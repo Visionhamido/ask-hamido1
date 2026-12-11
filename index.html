@@ -2901,5 +2901,24 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       document.getElementById('view-auth').classList.add('active');
     });
   </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAZ6SmepbZZBchLbPk3IC4oMdnewupLCk8",
+    authDomain: "ask-hamido.firebaseapp.com",
+    projectId: "ask-hamido",
+    storageBucket: "ask-hamido.firebasestorage.app",
+    messagingSenderId: "684064013618",
+    appId: "1:684064013618:web:28b57ae58fa91adee02b2b",
+    measurementId: "G-ZK4W75RNC8"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  window.auth = getAuth(app);
+  window.db = getFirestore(app);
+</script>
 </body>
 </html>
