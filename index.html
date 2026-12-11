@@ -221,6 +221,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .star-btn:hover {
       transform: scale(1.22);
     }
+    #printArea { display: none; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 24px; color: #000; background: #fff; direction: rtl; font-family: 'Cairo', sans-serif; }
+      #printArea h1 { font-size: 20px; margin-bottom: 8px; }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
@@ -329,6 +336,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         <!-- Right Controls: Sound Toggle & User Badge -->
         <div class="flex items-center gap-2 order-2 lg:order-3">
+          <!-- Favorites (star) button -->
+          <button
+            type="button"
+            id="headerFavBtn"
+            onclick="openFavorites()"
+            class="relative w-10 h-10 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/40 text-amber-200 flex items-center justify-center transition-all cursor-pointer"
+            title="مفضلتي"
+            aria-label="مفضلتي"
+          >
+            <i class="fa-solid fa-star text-base"></i>
+            <span id="headerFavCount" class="absolute -top-1.5 -left-1.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center">0</span>
+          </button>
+
           <!-- Sound Mute / Unmute Toggle -->
           <button
             type="button"
@@ -665,7 +685,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <i class="fa-solid fa-magnifying-glass text-blue-600 pr-3.5 text-lg"></i>
                 <input
                   type="text"
-                  id="homeSearchInput"
+                  id="homeSearchInput" oninput="showSuggestions(this.value)"
                   placeholder="اكتب سؤالك هنا... مثلاً: ما هو أقل عرض لدرج سكني؟ أو تسليح الأساسات المنفردة..."
                   class="w-full px-3 py-3 text-slate-900 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none bg-transparent"
                 />
@@ -689,6 +709,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </div>
           </form>
 
+          <div id="searchSuggestions" class="max-w-3xl mx-auto -mt-3 mb-4 text-right"></div>
           <!-- Category Filter Pills -->
           <div class="flex flex-wrap items-center justify-center gap-2 mb-5" id="homeCategoryChips" style="display:none">
             <!-- Populated dynamically via JS -->
@@ -1355,6 +1376,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
 
       <div id="modalEntryKeywords" class="flex flex-wrap gap-1.5 mb-5"></div>
+      <div id="modalExtras" class="mb-5"></div>
 
       <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
         <span class="text-xs text-slate-500 font-bold">المرجع: موسوعة اسأل حاميدو الهندسية</span>
@@ -1891,7 +1913,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       libPerPage: 24,
       libShowAll: false,
       scaleMode: 'realToDraw',
-      currentModalEntry: null
+      currentModalEntry: null,
+      favorites: []
     };
 
     function getStorageJSON(key, fallback) {
@@ -2176,11 +2199,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if (!container) return;
 
       const counts = getAllCategories();
-      const topCats = ['ALL', ...Object.keys(counts)];
+      updateFavBadge();
+      const topCats = ['ALL', 'FAV', ...Object.keys(counts)];
 
       container.innerHTML = topCats.map(cat => {
         const isActive = AppState.selectedHomeCategory === cat;
-        const label = cat === 'ALL' ? `الكل (${HAMIDO_DB.length})` : `${cat} (${counts[cat]})`;
+        const label = cat === 'ALL' ? `الكل (${HAMIDO_DB.length})` : cat === 'FAV' ? `⭐ مفضلتي (${AppState.favorites.length})` : `${cat} (${counts[cat]})`;
         return `
           <button
             type="button"
@@ -2244,7 +2268,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       const normQ = normalizeArabic(query);
       const tokens = normQ.split(/\s+/).filter(t => t.length > 1);
 
-      let filtered = HAMIDO_DB;
+      let filtered = category === 'FAV' ? HAMIDO_DB.filter(x => AppState.favorites.includes(x.id)) : HAMIDO_DB;
+      if (category === 'FAV') category = 'ALL';
       if (category && category !== 'ALL') {
         filtered = filtered.filter(item => item.category === category);
       }
@@ -2303,10 +2328,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         ? `نتائج البحث عن: «${query.trim()}»`
         : (AppState.selectedHomeCategory === 'ALL'
             ? 'أبرز الاستشارات المعمارية والإنشائية المختارة'
-            : `استشارات تصنيف: ${AppState.selectedHomeCategory}`);
+            : AppState.selectedHomeCategory === 'FAV' ? '⭐ مفضلتي' : `استشارات تصنيف: ${AppState.selectedHomeCategory}`);
 
       badge.textContent = `عرض ${shown.length} من أصل ${matches.length} نتيجة`;
 
+      if (shown.length === 0 && AppState.selectedHomeCategory === 'FAV' && !query.trim()) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-8 text-center">
+            <i class="fa-regular fa-star text-4xl text-amber-500 mb-3"></i>
+            <h3 class="text-lg font-black text-slate-900 mb-1">ما عندك استشارات محفوظة بعد</h3>
+            <p class="text-sm text-slate-600">اضغط على ☆ داخل أي استشارة لحفظها هون.</p>
+          </div>
+        `;
+        return;
+      }
       if (shown.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full glass-card rounded-3xl p-8 text-center">
@@ -2584,6 +2619,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if (!item) return;
 
       AppState.currentModalEntry = item;
+      renderModalExtras(item);
       document.getElementById('modalEntryId').textContent = `#${String(item.id).padStart(4, '0')}`;
       document.getElementById('modalEntryCategory').textContent = item.category;
       document.getElementById('modalEntryQuestion').textContent = item.question;
@@ -2926,6 +2962,198 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       }, 3400);
     }
 
+    /* ---------- Smart search: suggestions + "did you mean" ---------- */
+    let VOCAB_CACHE = null;
+    function getVocab() {
+      if (VOCAB_CACHE) return VOCAB_CACHE;
+      const set = new Set();
+      HAMIDO_DB.forEach(item => {
+        normalizeArabic(item.question).split(/\s+/).forEach(w => {
+          const clean = w.replace(/[؟?.,،:()]/g, '');
+          if (clean.length > 2) set.add(clean);
+        });
+      });
+      VOCAB_CACHE = [...set];
+      return VOCAB_CACHE;
+    }
+
+    function editDistance(a, b) {
+      const m = a.length, n = b.length;
+      const dp = [];
+      for (let i = 0; i <= m; i++) { dp.push(new Array(n + 1).fill(0)); dp[i][0] = i; }
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function didYouMean(query) {
+      const words = normalizeArabic(query).split(/\s+/).filter(w => w.length > 2);
+      const vocab = getVocab();
+      let changed = false;
+      const fixed = words.map(w => {
+        if (vocab.includes(w)) return w;
+        let best = null, bestD = 3;
+        vocab.forEach(v => {
+          if (Math.abs(v.length - w.length) > 2) return;
+          const d = editDistance(w, v);
+          if (d < bestD) { bestD = d; best = v; }
+        });
+        if (best) { changed = true; return best; }
+        return w;
+      });
+      return changed ? fixed.join(' ') : null;
+    }
+
+    function addChip(parent, label, onClick) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'inline-block m-1 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-blue-100 text-slate-800 text-xs font-bold border border-blue-200 cursor-pointer text-right';
+      b.textContent = label;
+      b.addEventListener('click', onClick);
+      parent.appendChild(b);
+    }
+
+    function showSuggestions(q) {
+      const box = document.getElementById('searchSuggestions');
+      if (!box) return;
+      box.innerHTML = '';
+      const query = (q || '').trim();
+      if (query.length < 2) return;
+      const matches = searchEntries(query, 'ALL').slice(0, 5);
+      if (matches.length === 0) {
+        const fix = didYouMean(query);
+        if (fix) addChip(box, `هل قصدت: «${fix}»؟`, () => quickAsk(fix));
+        return;
+      }
+      matches.forEach(item => addChip(box, item.question, () => openEntryModal(item.id)));
+    }
+
+    /* ---------- Similar questions ---------- */
+    function findSimilar(item, n) {
+      const toks = new Set(normalizeArabic(item.question).split(/\s+/).filter(w => w.length > 3));
+      const scored = [];
+      HAMIDO_DB.forEach(other => {
+        if (other.id === item.id) return;
+        let s = other.category === item.category ? 2 : 0;
+        normalizeArabic(other.question).split(/\s+/).forEach(w => { if (toks.has(w)) s += 3; });
+        if (s > 2) scored.push({ other, s });
+      });
+      scored.sort((a, b) => b.s - a.s);
+      return scored.slice(0, n).map(x => x.other);
+    }
+
+    /* ---------- Modal extras: favorite, PDF, similar ---------- */
+    function renderModalExtras(item) {
+      const box = document.getElementById('modalExtras');
+      if (!box) return;
+      box.innerHTML = '';
+
+      const row = document.createElement('div');
+      row.className = 'flex flex-wrap gap-2 mb-4';
+
+      const isFav = AppState.favorites.includes(item.id);
+      const favBtn = document.createElement('button');
+      favBtn.type = 'button';
+      favBtn.className = 'px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold cursor-pointer';
+      favBtn.textContent = isFav ? '⭐ محفوظة في المفضلة' : '☆ أضف للمفضلة';
+      favBtn.addEventListener('click', () => toggleFavorite(item.id));
+
+      const pdfBtn = document.createElement('button');
+      pdfBtn.type = 'button';
+      pdfBtn.className = 'px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-900 text-white text-xs font-extrabold cursor-pointer';
+      pdfBtn.textContent = '📄 تحميل PDF';
+      pdfBtn.addEventListener('click', exportEntryPDF);
+
+      row.append(favBtn, pdfBtn);
+      box.appendChild(row);
+
+      const sim = findSimilar(item, 3);
+      if (sim.length) {
+        const h = document.createElement('p');
+        h.className = 'text-xs font-extrabold text-slate-600 mb-1';
+        h.textContent = 'أسئلة مشابهة:';
+        box.appendChild(h);
+        sim.forEach(s => addChip(box, s.question, () => openEntryModal(s.id)));
+      }
+    }
+
+    /* ---------- Favorites (saved per account in Firestore) ---------- */
+    async function loadFavorites() {
+      const u = window.auth && window.auth.currentUser;
+      if (!u) { AppState.favorites = []; renderHomeCategories(); return; }
+      try {
+        const snap = await window.fb.getDoc(window.fb.doc(window.db, 'users', u.uid));
+        AppState.favorites = snap.exists() ? (snap.data().favorites || []) : [];
+      } catch (e) {
+        AppState.favorites = [];
+      }
+      renderHomeCategories();
+    }
+
+    async function toggleFavorite(id) {
+      const u = window.auth && window.auth.currentUser;
+      if (!u) { showToast('سجّل دخولك أولاً لحفظ المفضلة', 'error'); return; }
+      const idx = AppState.favorites.indexOf(id);
+      const removing = idx >= 0;
+      if (removing) AppState.favorites.splice(idx, 1); else AppState.favorites.push(id);
+      try {
+        await window.fb.setDoc(window.fb.doc(window.db, 'users', u.uid), { favorites: AppState.favorites }, { merge: true });
+        showToast(removing ? 'أُزيلت من المفضلة' : 'أُضيفت إلى المفضلة', 'success');
+      } catch (e) {
+        showToast('تعذّر الحفظ، تحقق من الاتصال', 'error');
+      }
+      if (AppState.currentModalEntry) renderModalExtras(AppState.currentModalEntry);
+      renderHomeCategories();
+    }
+
+    /* ---------- PDF export (uses the browser's Save as PDF) ---------- */
+    function exportEntryPDF() {
+      const item = AppState.currentModalEntry;
+      if (!item) return;
+      const area = document.getElementById('printArea');
+      area.innerHTML = '';
+      const h = document.createElement('h1');
+      h.textContent = item.question;
+      const meta = document.createElement('p');
+      meta.textContent = `${item.category} — الرقم #${String(item.id).padStart(4, '0')}`;
+      const body = document.createElement('p');
+      body.textContent = item.answer;
+      const note = document.createElement('p');
+      note.style.fontSize = '11px';
+      note.textContent = 'ملاحظة: الأرقام تقريبية وتحتاج التحقق من الكود المعتمد في مشروعك. منصة اسأل حاميدو';
+      area.append(h, meta, body, note);
+      window.print();
+    }
+
+    function updateFavBadge() {
+      const el = document.getElementById('headerFavCount');
+      if (el) el.textContent = String(AppState.favorites.length);
+    }
+
+    function openFavorites() {
+      soundEngine.playClick();
+      const u = window.auth && window.auth.currentUser;
+      if (!u) {
+        showToast('سجّل دخولك أولاً لعرض مفضلتك', 'error');
+        switchView('auth');
+        return;
+      }
+      AppState.selectedHomeCategory = 'FAV';
+      const input = document.getElementById('homeSearchInput');
+      if (input) input.value = '';
+      switchView('home');
+      renderHomeCategories();
+      renderHomeResults('');
+    }
+
     // Boot Application
     window.addEventListener('DOMContentLoaded', () => {
       recordVisitSession();
@@ -2954,8 +3182,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAZ6SmepbZZBchLbPk3IC4oMdnewupLCk8",
@@ -2970,7 +3198,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   const app = initializeApp(firebaseConfig);
   window.auth = getAuth(app);
   window.db = getFirestore(app);
-  window.fb = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut };
+  window.fb = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut, doc, getDoc, setDoc };
+  onAuthStateChanged(window.auth, () => { if (typeof loadFavorites === 'function') loadFavorites(); });
 </script>
+<div id="printArea"></div>
 </body>
 </html>
