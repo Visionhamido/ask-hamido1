@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <!-- Google Tag Manager -->
+<!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-KPJM2D2T');</script>
+})(window,document,'script','dataLayer','GTM-NQ9XD6GN');</script>
 <!-- End Google Tag Manager -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -224,8 +224,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </style>
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
-  <!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KPJM2D2T"
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NQ9XD6GN"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
@@ -2055,7 +2055,36 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       }
     }
 
-    function handleLoginSubmit(e) {
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) return;
+
+      try {
+        const cred = await window.fb.signInWithEmailAndPassword(window.auth, email, password);
+        if (!cred.user.emailVerified) {
+          showToast('لازم تتحقق من إيميلك أولاً. افتح الرسالة واضغط الرابط.', 'error');
+          await window.fb.signOut(window.auth);
+          return;
+        }
+        const isAdmin = email === ADMIN_EMAIL;
+        const registeredUsers = getStorageJSON('hamedo_registered_users', {});
+        const existing = registeredUsers[email];
+        const userObj = {
+          name: isAdmin ? 'م. محمد عمار حجيج' : (existing?.name || email.split('@')[0]),
+          email,
+          specialty: isAdmin ? 'المؤسس والمشرف العام' : (existing?.specialty || 'مهندس / طالب')
+        };
+        soundEngine.playWelcomeChord();
+        showToast(`مرحباً بك ${userObj.name} في منصة اسأل حاميدو!`, 'success');
+        applyUserSession(userObj, true);
+      } catch (err) {
+        showToast('الإيميل أو كلمة المرور غير صحيحة.', 'error');
+      }
+    }
+
+    function _legacyLoginUnused(e) {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
@@ -2077,7 +2106,29 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       applyUserSession(userObj, true);
     }
 
-    function handleSignupSubmit(e) {
+    async function handleSignupSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value.trim();
+      const specialty = document.getElementById('signupSpecialty').value;
+      const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+      const password = document.getElementById('signupPassword').value;
+      if (!name || !email || !password) return;
+
+      try {
+        const cred = await window.fb.createUserWithEmailAndPassword(window.auth, email, password);
+        await window.fb.sendEmailVerification(cred.user);
+        const registeredUsers = getStorageJSON('hamedo_registered_users', {});
+        registeredUsers[email] = { name, specialty, email };
+        setStorageJSON('hamedo_registered_users', registeredUsers);
+        await window.fb.signOut(window.auth);
+        setAuthTab('login');
+        showToast('أرسلنا رسالة تحقق لإيميلك. اضغط الرابط ثم سجّل دخولك.', 'info');
+      } catch (err) {
+        showToast(err.code === 'auth/email-already-in-use' ? 'الإيميل مسجل مسبقاً.' : 'تعذّر إنشاء الحساب، تحقق من البيانات.', 'error');
+      }
+    }
+
+    function _legacySignupUnused(e) {
       e.preventDefault();
       const name = document.getElementById('signupName').value.trim();
       const specialty = document.getElementById('signupSpecialty').value;
@@ -2903,7 +2954,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -2919,6 +2970,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   const app = initializeApp(firebaseConfig);
   window.auth = getAuth(app);
   window.db = getFirestore(app);
+  window.fb = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut };
 </script>
 </body>
 </html>
