@@ -4450,6 +4450,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         return;
       }
 
+      // Refresh the Firebase ID token so Firestore receives the latest
+      // email_verified claim after the user verifies their email address.
+      const tokenResult = await u.getIdTokenResult(true);
+      if (tokenResult.claims.email_verified !== true) {
+        toast('Firebase لم يحدّث حالة توثيق البريد بعد. سجّل الخروج ثم الدخول مجدداً وحاول مرة أخرى.', 'error');
+        return;
+      }
+
       const { addDoc, collection, serverTimestamp } = window.fb;
       await addDoc(collection(window.db, 'termSuggestions'), {
         ar,
@@ -4469,7 +4477,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       const code = String((err && err.code) || (err && err.message) || 'unknown').toLowerCase();
       let message = 'تعذّر إرسال المقترح. افتح أدوات المطوّر لمعرفة التفاصيل.';
       if (code.includes('permission-denied')) {
-        message = 'رفضت قواعد Firestore حفظ المقترح. انشر قواعد الأمان الموجودة في ملف firestore.rules المرفق.';
+        message = 'رفضت قواعد Firestore العملية. انشر أحدث ملف firestore.rules في مشروع ask-hamido وعلى قاعدة البيانات (default)، ثم جرّب مجدداً.';
       } else if (code.includes('unauthenticated')) {
         message = 'Firebase لا يتعرّف على جلسة الدخول. سجّل الخروج ثم الدخول مجدداً.';
       } else if (code.includes('unavailable') || code.includes('network-request-failed') || code.includes('deadline-exceeded')) {
