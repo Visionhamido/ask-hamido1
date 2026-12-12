@@ -5453,7 +5453,7 @@ root.addEventListener('click', e => {
       <label class="bd-room-row">
         <input type="checkbox" data-bd-choose="${esc(room.id)}" ${room.selected?'checked':''} class="w-4 h-4 accent-blue-700 cursor-pointer" />
         <span class="min-w-0"><span class="block text-xs font-extrabold text-slate-800">${esc(room.name)}</span><span class="block text-[9px] text-slate-400 mt-0.5">${ZONE_LABELS[room.zone] || 'مخصص'}${room.custom?' • مخصص':''}</span></span>
-        <span class="flex items-center gap-1"><input class="bd-room-area" type="number" min="1" max="10000" step="1" value="${Number(room.area)||1}" data-bd-area="${esc(room.id)}" aria-label="مساحة ${esc(room.name)} بالمتر المربع" ${room.selected?'':'disabled'} /><span class="text-[9px] text-slate-400">م²</span></span>
+        <span class="flex items-center gap-1"><input class="bd-room-area" type="number" min="1" max="10000" step="0.1" value="${Number(room.area)||1}" data-bd-area="${esc(room.id)}" aria-label="مساحة ${esc(room.name)} بالمتر المربع" ${room.selected?'':'disabled'} /><span class="text-[9px] text-slate-400">م²</span></span>
       </label>`).join('');
     updateAreaSummary();
   }
@@ -5476,9 +5476,29 @@ root.addEventListener('click', e => {
     }
   }
 
-  function nodeRadius(area) { return Math.max(32,Math.min(63,22 + Math.sqrt(Math.max(1,area))*4.2)); }
-  // visualScale changes only the displayed bubble size; the programmed m² value stays intact.
-  function displayRadius(node) { return node.r * (node.visualScale || 1); }
+  // Bubble radius and programmed area are two views of the same value.
+  // A logarithmic mapping keeps small rooms readable and supports large halls up to 10,000 m².
+  const AREA_MIN = 1;
+  const AREA_MAX = 10000;
+  const RADIUS_MIN = 24;
+  const RADIUS_MAX = 125;
+  const LOG_AREA_MAX = Math.log(AREA_MAX);
+
+  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+  function nodeRadius(area) {
+    const safeArea = clamp(Number(area) || AREA_MIN, AREA_MIN, AREA_MAX);
+    return RADIUS_MIN + (RADIUS_MAX - RADIUS_MIN) * Math.log(safeArea) / LOG_AREA_MAX;
+  }
+  function areaFromRadius(radius) {
+    const safeRadius = clamp(Number(radius) || RADIUS_MIN, RADIUS_MIN, RADIUS_MAX);
+    return clamp(Math.exp(((safeRadius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN)) * LOG_AREA_MAX), AREA_MIN, AREA_MAX);
+  }
+  function formatArea(area) {
+    const value = Math.round((Number(area) || 0) * 10) / 10;
+    return Number.isInteger(value) ? String(value) : value.toFixed(1);
+  }
+  function displayRadius(node) { return node.r; }
+  function labelScale(node) { return clamp(displayRadius(node) / 64, .72, 1.4); }
   function clampNodeToCanvas(node) {
     const r = displayRadius(node);
     node.x = Math.max(r + 8, Math.min(WIDTH - r - 8, node.x));
@@ -5493,7 +5513,6 @@ root.addEventListener('click', e => {
       const angle = (2*Math.PI*i/Math.max(1,count)) - Math.PI/2;
       const ring = count > 10 ? 210 : 185;
       return {id:room.id,name:room.name,area:room.area,zone:room.zone,r:nodeRadius(room.area),
-        visualScale:previous?.visualScale ?? 1,
         x:(preserve ? previous?.x : null) ?? WIDTH/2 + Math.cos(angle)*ring + (Math.random()-.5)*24,
         y:(preserve ? previous?.y : null) ?? HEIGHT/2 + Math.sin(angle)*ring + (Math.random()-.5)*24};
     });
@@ -5553,13 +5572,13 @@ root.addEventListener('click', e => {
     const nodeMarkup=nodes.map((n,i)=>{
       const color=ZONE_COLORS[n.zone] || '#475569';
       const visualR=displayRadius(n);
-      const scale=n.visualScale || 1;
+      const scale=labelScale(n);
       const lines=svgLabelLines(n.name);
       const lineH=15*scale;
       const startY=-(lines.length-1)*lineH/2+4*scale;
       const text=lines.map((line,k)=>`<tspan x="0" dy="${k===0?0:lineH}">${esc(line)}</tspan>`).join('');
       const selected=selectedNodeIndex===i?' is-selected':'';
-      return `<g class="bd-node${selected}" data-bd-node="${i}" tabindex="0" role="button" aria-label="${esc(n.name)} — انقر للتحديد، اسحب للتحريك، واستخدم عجلة الماوس لتغيير الحجم" transform="translate(${n.x},${n.y})"><circle class="bd-node-circle" data-bd-main-circle="${i}" r="${Math.max(18,visualR-3)}" fill="#ffffff" fill-opacity=".985" stroke="${color}" stroke-width="3.5"/><circle data-bd-inner-circle="${i}" r="${Math.max(4,visualR-11)}" fill="none" stroke="${color}" stroke-opacity=".13" stroke-width="1.5"/><text data-bd-label="${i}" x="0" y="${startY}" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#0f172a" font-family="Cairo,Tajawal,sans-serif" font-size="${Math.max(10,Math.min(16,13*scale))}" font-weight="800">${text}</text><text data-bd-area="${i}" x="0" y="${visualR-17*scale}" text-anchor="middle" fill="${color}" font-family="Cairo,Tajawal,sans-serif" font-size="${Math.max(8,Math.min(12,9*scale))}" font-weight="900">${Math.round(n.area)} م²</text></g>`;
+      return `<g class="bd-node${selected}" data-bd-node="${i}" tabindex="0" role="button" aria-label="${esc(n.name)} — انقر للتحديد، اسحب للتحريك، واستخدم عجلة الماوس لتغيير الحجم والمساحة" transform="translate(${n.x},${n.y})"><circle class="bd-node-circle" data-bd-main-circle="${i}" r="${Math.max(18,visualR-3)}" fill="#ffffff" fill-opacity=".985" stroke="${color}" stroke-width="3.5"/><circle data-bd-inner-circle="${i}" r="${Math.max(4,visualR-11)}" fill="none" stroke="${color}" stroke-opacity=".13" stroke-width="1.5"/><text data-bd-label="${i}" x="0" y="${startY}" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#0f172a" font-family="Cairo,Tajawal,sans-serif" font-size="${Math.max(10,Math.min(16,13*scale))}" font-weight="800">${text}</text><text data-bd-area="${i}" x="0" y="${visualR-17*scale}" text-anchor="middle" fill="${color}" font-family="Cairo,Tajawal,sans-serif" font-size="${Math.max(8,Math.min(12,9*scale))}" font-weight="900">${formatArea(n.area)} م²</text></g>`;
     }).join('');
 
     svg.innerHTML = `<defs>
@@ -5578,7 +5597,7 @@ root.addEventListener('click', e => {
     $('bd-empty').classList.add('hidden');
     $('bd-canvas-wrap').classList.remove('hidden');
     $('bd-reflow').disabled=false; $('bd-export-png').disabled=false; $('bd-export-json').disabled=false;
-    $('bd-node-count').textContent=`${nodes.length} فراغات • انقر فقاعة لتحديدها ثم استخدم عجلة الماوس لتغيير حجمها`;
+    $('bd-node-count').textContent=`${nodes.length} فراغات • انقر فقاعة ثم استخدم عجلة الماوس لتغيير مساحتها وحجمها معاً`;
     if(selectedNodeIndex>=nodes.length)selectedNodeIndex=-1;
     updateSelectedNodeStyle();
   }
@@ -5591,7 +5610,7 @@ root.addEventListener('click', e => {
       const n=nodes[selectedNodeIndex];
       status.textContent=`${nodes.length} فراغات • المحددة: ${n.name} • عجلة الماوس: تكبير / تصغير`;
     } else {
-      status.textContent=`${nodes.length} فراغات • انقر فقاعة لتحديدها ثم استخدم عجلة الماوس لتغيير حجمها`;
+      status.textContent=`${nodes.length} فراغات • انقر فقاعة ثم استخدم عجلة الماوس لتغيير مساحتها وحجمها معاً`;
     }
   }
 
@@ -5604,7 +5623,7 @@ root.addEventListener('click', e => {
   function updateBubbleVisual(index) {
     const n=nodes[index]; if(!n)return;
     const svg=$('bd-svg');
-    const visualR=displayRadius(n),scale=n.visualScale||1;
+    const visualR=displayRadius(n),scale=labelScale(n);
     const main=svg.querySelector(`[data-bd-main-circle="${index}"]`);
     const inner=svg.querySelector(`[data-bd-inner-circle="${index}"]`);
     const label=svg.querySelector(`[data-bd-label="${index}"]`);
@@ -5618,11 +5637,43 @@ root.addEventListener('click', e => {
       label.setAttribute('y',-(lineCount-1)*15*scale/2+4*scale);
       label.querySelectorAll('tspan').forEach((span,i)=>span.setAttribute('dy',i===0?0:15*scale));
     }
-    if(area){area.setAttribute('y',visualR-17*scale);area.setAttribute('font-size',Math.max(8,Math.min(12,9*scale)));}
+    if(area){area.setAttribute('y',visualR-17*scale);area.setAttribute('font-size',Math.max(8,Math.min(12,9*scale)));area.textContent=`${formatArea(n.area)} م²`;}
     if(goo)goo.setAttribute('r',visualR+14);
     clampNodeToCanvas(n);
     updateDiagramPositionsOnly();
     updateSelectedNodeStyle();
+  }
+
+  function syncRoomArea(roomId, rawArea, updateInput = false) {
+    const parsed = Number(rawArea);
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    const area = Math.round(clamp(parsed, AREA_MIN, AREA_MAX) * 10) / 10;
+
+    const choice = choices.find(room => room.id === roomId);
+    const room = rooms.find(item => item.id === roomId);
+    if (choice) choice.area = area;
+    if (room) room.area = area;
+
+    const nodeIndex = nodes.findIndex(node => node.id === roomId);
+    if (nodeIndex >= 0) {
+      const node = nodes[nodeIndex];
+      node.area = area;
+      node.r = nodeRadius(area);
+      clampNodeToCanvas(node);
+      updateBubbleVisual(nodeIndex);
+    }
+
+    const input = $('bd-room-list').querySelector(`[data-bd-area="${CSS.escape(roomId)}"]`);
+    if (input && updateInput) input.value = formatArea(area);
+    updateAreaSummary();
+  }
+
+  function changeBubbleRadius(index, delta) {
+    const node = nodes[index];
+    if (!node) return;
+    const nextRadius = clamp(node.r + delta, RADIUS_MIN, RADIUS_MAX);
+    if (Math.abs(nextRadius - node.r) < 0.001) return;
+    syncRoomArea(node.id, areaFromRadius(nextRadius), true);
   }
 
   const RELATION_OPTIONS = [
@@ -5737,11 +5788,18 @@ root.addEventListener('click', e => {
     image.src=url;
   }
 
+  $('bd-room-list').addEventListener('input',event=>{
+    const areaInput=event.target.closest('[data-bd-area]');
+    if(areaInput && areaInput.value.trim()!=='') syncRoomArea(areaInput.dataset.bdArea, areaInput.value, false);
+  });
   $('bd-room-list').addEventListener('change',event=>{
     const choose=event.target.closest('[data-bd-choose]');
     if(choose){const room=choices.find(r=>r.id===choose.dataset.bdChoose);if(room)room.selected=choose.checked;const area=$('bd-room-list').querySelector(`[data-bd-area="${choose.dataset.bdChoose}"]`);if(area)area.disabled=!choose.checked;updateAreaSummary();return;}
-    const area=event.target.closest('[data-bd-area]');
-    if(area){const room=choices.find(r=>r.id===area.dataset.bdArea);if(room)room.area=Math.max(1,Math.min(10000,Number(area.value)||1));updateAreaSummary();}
+    const areaInput=event.target.closest('[data-bd-area]');
+    if(areaInput){
+      const safeArea=clamp(Number(areaInput.value)||AREA_MIN,AREA_MIN,AREA_MAX);
+      syncRoomArea(areaInput.dataset.bdArea,safeArea,true);
+    }
   });
   $('bd-room-list').addEventListener('click',event=>{
     const remove=event.target.closest('[data-bd-remove]');
@@ -5792,17 +5850,14 @@ root.addEventListener('click', e => {
     try{svg.setPointerCapture(event.pointerId);}catch(e){}
     event.preventDefault();
   });
-  // Mouse wheel over the selected bubble changes only its visual radius; no re-generation is needed.
+  // Mouse wheel changes the actual room area; the bubble and the m² field stay synchronized.
   svg.addEventListener('wheel',event=>{
     const nodeEl=event.target.closest('[data-bd-node]');
     if(!nodeEl)return;
     const index=Number(nodeEl.dataset.bdNode);
     if(!nodes[index] || selectedNodeIndex!==index)return;
     event.preventDefault();
-    const n=nodes[index];
-    const direction=event.deltaY<0?1:-1;
-    n.visualScale=Math.max(.65,Math.min(1.7,(n.visualScale||1)+direction*.07));
-    updateBubbleVisual(index);
+    changeBubbleRadius(index,event.deltaY<0?1.8:-1.8);
   },{passive:false});
   svg.addEventListener('pointermove',event=>{
     if(!dragging||dragging.pointerId!==event.pointerId)return;
@@ -5817,8 +5872,8 @@ root.addEventListener('click', e => {
     const el=event.target.closest('[data-bd-node]');if(!el)return;
     const index=Number(el.dataset.bdNode),n=nodes[index];if(!n)return;
     if(event.key==='Enter'||event.key===' '){selectBubble(index);event.preventDefault();return;}
-    if(event.key==='+'||event.key==='='){selectBubble(index);n.visualScale=Math.min(1.7,(n.visualScale||1)+.07);updateBubbleVisual(index);event.preventDefault();return;}
-    if(event.key==='-'||event.key==='_'){selectBubble(index);n.visualScale=Math.max(.65,(n.visualScale||1)-.07);updateBubbleVisual(index);event.preventDefault();return;}
+    if(event.key==='+'||event.key==='='){selectBubble(index);changeBubbleRadius(index,1.8);event.preventDefault();return;}
+    if(event.key==='-'||event.key==='_'){selectBubble(index);changeBubbleRadius(index,-1.8);event.preventDefault();return;}
     const step=event.shiftKey?18:7;
     if(event.key==='ArrowLeft')n.x-=step;else if(event.key==='ArrowRight')n.x+=step;else if(event.key==='ArrowUp')n.y-=step;else if(event.key==='ArrowDown')n.y+=step;else return;
     clampNodeToCanvas(n);updateDiagramPositionsOnly();event.preventDefault();
