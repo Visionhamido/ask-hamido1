@@ -256,7 +256,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     #printArea .cc-res b { color: #1d4ed8 !important; }
   </style>
 
-\n  <style id="bubble-diagram-style">
+<style id="bubble-diagram-style">
     .bd-select,.bd-input{width:100%;border:1px solid #cbd5e1;border-radius:12px;background:#fff;padding:10px 12px;color:#0f172a;font-size:13px;font-weight:700;outline:none;transition:border-color .15s,box-shadow .15s}
     .bd-select:focus,.bd-input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
     .bd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:900;transition:all .18s;cursor:pointer}
@@ -270,21 +270,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .bd-room-area{width:100%;min-width:0;border:1px solid #e2e8f0;border-radius:8px;padding:5px 6px;font-size:11px;font-weight:800;text-align:center;direction:ltr}
     .bd-room-area:disabled{opacity:.35;background:#f1f5f9}
     .bd-legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
-    .bd-matrix-wrap{overflow:auto;border:1px solid #e2e8f0;border-radius:14px;max-height:520px}
-    .bd-matrix{border-collapse:separate;border-spacing:0;min-width:100%;font-size:11px;white-space:nowrap}
-    .bd-matrix th,.bd-matrix td{padding:7px 8px;text-align:center;border-bottom:1px solid #e2e8f0;border-left:1px solid #e2e8f0;background:#fff}
-    .bd-matrix thead th{position:sticky;top:0;z-index:2;background:#eff6ff;color:#1e3a8a;font-weight:900}
-    .bd-matrix th:first-child,.bd-matrix td:first-child{position:sticky;right:0;z-index:3;background:#f8fafc;text-align:right;min-width:130px;font-weight:900;color:#0f172a}
-    .bd-matrix thead th:first-child{z-index:4;background:#dbeafe}
-    .bd-matrix-select{width:66px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 3px;font-size:11px;font-weight:900;text-align:center;direction:rtl;outline:none}
-    .bd-matrix-select:focus{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.12)}
     #bd-svg{display:block;width:100%;height:auto;min-height:360px;touch-action:pan-y;background:radial-gradient(circle at 50% 45%,#fff 0%,#f8fbff 65%,#eef5ff 100%);border-radius:16px}
     .bd-node{cursor:grab;outline:none}.bd-node:active{cursor:grabbing}.bd-node:focus .bd-node-circle{stroke:#f59e0b;stroke-width:4}
     .bd-node-circle{filter:drop-shadow(0 5px 8px rgba(15,23,42,.12));transition:stroke-width .12s}
     .bd-empty{display:flex;min-height:360px;align-items:center;justify-content:center;text-align:center;padding:30px;border:1px dashed #bfdbfe;border-radius:16px;background:linear-gradient(135deg,#f8fbff,#eff6ff)}
-    @media(max-width:640px){.bd-room-row{grid-template-columns:20px minmax(0,1fr) 72px;padding:9px}.bd-matrix th:first-child,.bd-matrix td:first-child{min-width:112px}#bd-svg{min-height:280px}}
+    @media(max-width:640px){.bd-room-row{grid-template-columns:20px minmax(0,1fr) 72px;padding:9px}#bd-svg{min-height:280px}}
+  
+    .bd-rel-select{width:100%;border:1px solid #cbd5e1;border-radius:13px;background:#fff;padding:11px 12px;color:#0f172a;font-size:13px;font-weight:800;outline:none;transition:border-color .15s,box-shadow .15s}
+    .bd-rel-select:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+    .bd-rel-score{min-height:72px;border:1px solid #e2e8f0;border-radius:13px;background:#fff;padding:9px 5px;color:#334155;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:900;transition:all .16s;cursor:pointer}
+    .bd-rel-score:hover{transform:translateY(-2px);border-color:#93c5fd;background:#f8fbff}
+    .bd-rel-score[aria-pressed="true"]{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 2px rgba(37,99,235,.12);color:#1d4ed8}
+    .bd-rel-score .bd-rel-score-dot{height:8px;width:28px;border-radius:999px}
+    .bd-rel-summary{border:1px solid #bfdbfe;background:linear-gradient(135deg,#eff6ff,#f8fbff);border-radius:13px;padding:11px 13px;color:#1e3a8a;font-size:12px;font-weight:800;line-height:1.8}
+    #bd-svg{overflow:visible}
   </style>
-
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
 <!-- Google Tag Manager (noscript) -->
@@ -386,7 +386,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <span>الحاسبات الهندسية</span>
           </button>
 
-          <button
+<button
             type="button"
             data-nav="bubble"
             onclick="switchView('bubble')"
@@ -1547,7 +1547,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
     </section>
 
-\n    <!-- ====================================================================
+
+<!-- ====================================================================
          VIEW: FUNCTIONAL ADJACENCY & BUBBLE DIAGRAM GENERATOR
          ==================================================================== -->
     <section id="view-bubble" class="view-section">
@@ -1559,7 +1560,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               <span>أداة البرمجة المعمارية والتوزيع الوظيفي</span>
             </div>
             <h1 class="text-2xl sm:text-4xl font-black text-slate-900 mb-2">مخطط العلاقات الوظيفية <span class="text-blue-700">Bubble Diagram</span></h1>
-            <p class="text-slate-600 text-sm leading-7">اختر نوع المشروع، حدّد فراغاته ومساحاتها التقريبية، وسيقترح النظام علاقات التقارب بينها ويحوّلها إلى مخطط فقاعات ومصفوفة علاقات قابلة للتعديل.</p>
+            <p class="text-slate-600 text-sm leading-7">اختر نوع المشروع، حدّد فراغاته ومساحاتها التقريبية، وسيقترح النظام علاقات التقارب بينها ويحوّلها إلى مخطط فقاعات بروابط عضوية، مع لوحة بسيطة لتعديل العلاقة بين أي فراغين.</p>
           </div>
           <div class="flex flex-wrap gap-2 text-[11px] font-extrabold">
             <span class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-check-circle ml-1"></i> يعمل محلياً داخل الموقع</span>
@@ -1569,7 +1570,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-black">1</span><div><div class="text-xs font-black text-slate-900">اختر نوع المبنى</div><div class="text-[10px] text-slate-500">النظام يحمّل نموذجاً وظيفياً مبدئياً</div></div></div>
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-black">2</span><div><div class="text-xs font-black text-slate-900">حدّد الفراغات</div><div class="text-[10px] text-slate-500">أضف فراغاتك وعدّل المساحات</div></div></div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black">3</span><div><div class="text-xs font-black text-slate-900">ولّد المخطط</div><div class="text-[10px] text-slate-500">اسحب الفقاعات وعدّل المصفوفة</div></div></div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black">3</span><div><div class="text-xs font-black text-slate-900">ولّد المخطط</div><div class="text-[10px] text-slate-500">اسحب الفقاعات واضبط علاقاتها</div></div></div>
         </div>
       </div>
 
@@ -1637,7 +1638,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="xl:col-span-8 space-y-5">
           <div class="glass-card rounded-3xl p-4 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div><h2 class="text-lg font-black text-slate-900">مخطط الفقاعات</h2><p class="text-[11px] text-slate-500 mt-1">تقارب الفقاعات يعكس قوة العلاقة الوظيفية، وحجمها تقريبي حسب المساحة.</p></div>
+              <div><h2 class="text-lg font-black text-slate-900">مخطط الفقاعات</h2><p class="text-[11px] text-slate-500 mt-1">حجم الفقاعة تقريبي حسب المساحة، وكلما اقتربت فقاعتان تشكّل بينهما اتصال عضوي ناعم.</p></div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" id="bd-reflow" class="bd-btn bd-btn-light" disabled><i class="fa-solid fa-arrows-rotate"></i> إعادة ترتيب</button>
                 <button type="button" id="bd-export-png" class="bd-btn bd-btn-light" disabled><i class="fa-solid fa-image"></i> حفظ PNG</button>
@@ -1657,7 +1658,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               <span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#d97706"></i> خدمي</span>
               <span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#0d9488"></i> موظفون</span>
               <span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#64748b"></i> حركة</span>
-              <span class="mr-auto">سماكة الخط = قوة العلاقة</span>
+              <span class="mr-auto">الفقاعات المتقاربة تندمج بصرياً بروابط عضوية</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3">
               <div class="rounded-lg bg-slate-50 p-2 text-center"><div class="h-1 rounded bg-rose-400 mb-1.5"></div><span class="text-[9px] font-bold text-slate-600">1 ضعيفة جداً</span></div>
@@ -1668,13 +1669,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </div>
           </div>
 
-          <div class="glass-card rounded-3xl p-4 sm:p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-              <div><h2 class="text-lg font-black text-slate-900">مصفوفة العلاقات الوظيفية</h2><p class="text-[11px] text-slate-500 mt-1">عدّل أي قيمة من 0 إلى 5؛ سيُحدّث المخطط تلقائياً.</p></div>
-              <span class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 text-[10px] font-extrabold">0 = فصل مفضّل · 5 = تجاور أساسي</span>
+          <div id="bd-rel-panel" class="glass-card rounded-3xl p-4 sm:p-6 hidden">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-lg font-black text-slate-900">عدّل العلاقة بين فراغين</h2>
+                <p class="text-[11px] text-slate-500 mt-1 leading-6">بدلاً من جدول كبير، اختر فراغين وحدّد مدى حاجتهما إلى القرب. سيعيد النظام ترتيب الفقاعات بناءً على اختيارك.</p>
+              </div>
+              <span class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 text-[10px] font-extrabold whitespace-nowrap">تعديل مباشر للمخطط</span>
             </div>
-            <div id="bd-matrix-empty" class="text-center py-9 text-xs text-slate-400 bg-slate-50 rounded-xl">ستظهر مصفوفة العلاقات بعد توليد المخطط.</div>
-            <div id="bd-matrix-wrap" class="bd-matrix-wrap hidden"><table id="bd-matrix" class="bd-matrix"></table></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <label class="block text-xs font-extrabold text-slate-700">الفراغ الأول
+                <select id="bd-rel-a" class="bd-rel-select mt-1.5"></select>
+              </label>
+              <label class="block text-xs font-extrabold text-slate-700">الفراغ الثاني
+                <select id="bd-rel-b" class="bd-rel-select mt-1.5"></select>
+              </label>
+            </div>
+            <div id="bd-rel-summary" class="bd-rel-summary mb-4" aria-live="polite">اختر فراغين لعرض علاقتهما الحالية.</div>
+            <div class="mb-2 text-xs font-black text-slate-700">ما مدى قرب الفراغين المطلوب؟</div>
+            <div id="bd-rel-score-options" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <button type="button" class="bd-rel-score" data-bd-score="0"><span class="bd-rel-score-dot" style="background:#e11d48"></span><span>يفضّل الفصل</span><small class="text-[9px] text-slate-400">0</small></button>
+              <button type="button" class="bd-rel-score" data-bd-score="1"><span class="bd-rel-score-dot" style="background:#fb7185"></span><span>ضعيفة جداً</span><small class="text-[9px] text-slate-400">1</small></button>
+              <button type="button" class="bd-rel-score" data-bd-score="2"><span class="bd-rel-score-dot" style="background:#94a3b8"></span><span>ضعيفة</span><small class="text-[9px] text-slate-400">2</small></button>
+              <button type="button" class="bd-rel-score" data-bd-score="3"><span class="bd-rel-score-dot" style="background:#60a5fa"></span><span>متوسطة</span><small class="text-[9px] text-slate-400">3</small></button>
+              <button type="button" class="bd-rel-score" data-bd-score="4"><span class="bd-rel-score-dot" style="background:#06b6d4"></span><span>قوية</span><small class="text-[9px] text-slate-400">4</small></button>
+              <button type="button" class="bd-rel-score" data-bd-score="5"><span class="bd-rel-score-dot" style="background:#1e3a8a"></span><span>قرب أساسي</span><small class="text-[9px] text-slate-400">5</small></button>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-3 leading-5">0 يعني أن التجاور غير مرغوب أو يُفضّل الفصل، و5 يعني أن التقارب مهم جداً. هذه درجات تصميمية إرشادية وليست اشتراطات كودية.</p>
           </div>
 
           <div class="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-xs leading-6 text-amber-900">
@@ -1684,7 +1705,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
     </section>
-
   </main>
 
   <!-- ======================================================================
@@ -5277,33 +5297,7 @@ root.addEventListener('click', e => {
 })();
 </script>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAZ6SmepbZZBchLbPk3IC4oMdnewupLCk8",
-    authDomain: "ask-hamido.firebaseapp.com",
-    projectId: "ask-hamido",
-    storageBucket: "ask-hamido.firebasestorage.app",
-    messagingSenderId: "684064013618",
-    appId: "1:684064013618:web:28b57ae58fa91adee02b2b",
-    measurementId: "G-ZK4W75RNC8"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  window.auth = getAuth(app);
-  window.db = getFirestore(app);
-  window.fb = {
-    createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut, updateProfile,
-    doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp
-  };
-  window.dispatchEvent(new Event('hamedo-firebase-ready'));
-  onAuthStateChanged(window.auth, () => { if (typeof loadFavorites === 'function') loadFavorites(); });
-</script>
-<div id="printArea"></div>
-\n<script id="bubble-diagram-script">
+<script id="bubble-diagram-script">
 (function () {
   'use strict';
 
@@ -5445,8 +5439,7 @@ root.addEventListener('click', e => {
     hasDiagram = false;
     $('bd-empty').classList.remove('hidden');
     $('bd-canvas-wrap').classList.add('hidden');
-    $('bd-matrix-empty').classList.remove('hidden');
-    $('bd-matrix-wrap').classList.add('hidden');
+    $('bd-rel-panel').classList.add('hidden');
     ['bd-reflow','bd-export-png','bd-export-json'].forEach(id => $(id).disabled = true);
     renderChoices();
   }
@@ -5541,40 +5534,88 @@ root.addEventListener('click', e => {
 
   function drawDiagram() {
     const svg=$('bd-svg');
-    let edgeMarkup='';
-    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
-      const a=nodes[i],b=nodes[j],score=getRelation(a,b);
-      const width=[1.5,1.4,1.8,2.5,3.8,5.2][score];
-      const color=SCORE_COLORS[score];
-      const dash=score===0?'5 5':(score===1?'3 5':'none');
-      edgeMarkup += `<line data-bd-edge="${i}-${j}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${score===0?'.5':'.62'} />`;
-    }
+    const gooMarkup=nodes.map((n,i)=>{
+      const color=ZONE_COLORS[n.zone] || '#64748b';
+      return `<circle data-bd-goo="${i}" cx="${n.x}" cy="${n.y}" r="${n.r+7}" fill="${color}" fill-opacity=".96"/>`;
+    }).join('');
     const nodeMarkup=nodes.map((n,i)=>{
       const color=ZONE_COLORS[n.zone] || '#475569';
       const lines=svgLabelLines(n.name);
       const lineH=15;
       const startY=-(lines.length-1)*lineH/2+4;
       const text=lines.map((line,k)=>`<tspan x="0" dy="${k===0?0:lineH}">${esc(line)}</tspan>`).join('');
-      return `<g class="bd-node" data-bd-node="${i}" tabindex="0" role="button" aria-label="${esc(n.name)} — اسحب لتغيير الموضع" transform="translate(${n.x},${n.y})"><circle class="bd-node-circle" r="${n.r}" fill="#ffffff" fill-opacity=".97" stroke="${color}" stroke-width="3.5"/><circle r="${Math.max(4,n.r-7)}" fill="none" stroke="${color}" stroke-opacity=".13" stroke-width="1.5"/><text x="0" y="${startY}" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#0f172a" font-family="Cairo,Tajawal,sans-serif" font-size="13" font-weight="800">${text}</text><text x="0" y="${n.r-11}" text-anchor="middle" fill="${color}" font-family="Cairo,Tajawal,sans-serif" font-size="9" font-weight="900">${Math.round(n.area)} م²</text></g>`;
+      return `<g class="bd-node" data-bd-node="${i}" tabindex="0" role="button" aria-label="${esc(n.name)} — اسحب لتغيير الموضع" transform="translate(${n.x},${n.y})"><circle class="bd-node-circle" r="${Math.max(18,n.r-3)}" fill="#ffffff" fill-opacity=".985" stroke="${color}" stroke-width="3.5"/><circle r="${Math.max(4,n.r-11)}" fill="none" stroke="${color}" stroke-opacity=".13" stroke-width="1.5"/><text x="0" y="${startY}" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#0f172a" font-family="Cairo,Tajawal,sans-serif" font-size="13" font-weight="800">${text}</text><text x="0" y="${n.r-17}" text-anchor="middle" fill="${color}" font-family="Cairo,Tajawal,sans-serif" font-size="9" font-weight="900">${Math.round(n.area)} م²</text></g>`;
     }).join('');
-    svg.innerHTML = `<defs><filter id="bd-soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity=".12"/></filter></defs><rect x="0" y="0" width="${WIDTH}" height="${HEIGHT}" rx="18" fill="#f8fbff"/><g opacity=".55">${Array.from({length:18},(_,i)=>`<line x1="${i*54}" y1="0" x2="${i*54}" y2="${HEIGHT}" stroke="#dbeafe" stroke-width="1"/>`).join('')}${Array.from({length:12},(_,i)=>`<line x1="0" y1="${i*54}" x2="${WIDTH}" y2="${i*54}" stroke="#dbeafe" stroke-width="1"/>`).join('')}</g><g>${edgeMarkup}</g><g>${nodeMarkup}</g>`;
+
+    svg.innerHTML = `<defs>
+      <filter id="bd-metaball-filter" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="11" result="bd-blur"/>
+        <feColorMatrix in="bd-blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -9.1" result="bd-goo"/>
+      </filter>
+      <filter id="bd-soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity=".12"/></filter>
+      <linearGradient id="bd-goo-tint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
+    </defs>
+    <rect x="0" y="0" width="${WIDTH}" height="${HEIGHT}" rx="18" fill="#f8fbff"/>
+    <g opacity=".55">${Array.from({length:18},(_,i)=>`<line x1="${i*54}" y1="0" x2="${i*54}" y2="${HEIGHT}" stroke="#dbeafe" stroke-width="1"/>`).join('')}${Array.from({length:12},(_,i)=>`<line x1="0" y1="${i*54}" x2="${WIDTH}" y2="${i*54}" stroke="#dbeafe" stroke-width="1"/>`).join('')}</g>
+    <g class="bd-metaball-layer" filter="url(#bd-metaball-filter)" opacity=".72" pointer-events="none">${gooMarkup}</g>
+    <g>${nodeMarkup}</g>`;
+
     $('bd-empty').classList.add('hidden');
     $('bd-canvas-wrap').classList.remove('hidden');
     $('bd-reflow').disabled=false; $('bd-export-png').disabled=false; $('bd-export-json').disabled=false;
-    $('bd-node-count').textContent=`${nodes.length} فراغات • اسحب الفقاعات لتعديل الترتيب`;
+    $('bd-node-count').textContent=`${nodes.length} فراغات • اسحب الفقاعات؛ تتصل عضوياً عند التقارب`;
   }
 
-  function renderMatrix() {
-    const names=rooms;
-    const head=`<thead><tr><th>الفراغ</th>${names.map(r=>`<th title="${esc(r.name)}">${esc(r.name)}</th>`).join('')}</tr></thead>`;
-    const body=names.map((a,i)=>`<tr><td>${esc(a.name)}<span class="block text-[9px] text-slate-400 font-normal">${ZONE_LABELS[a.zone]||''}</span></td>${names.map((b,j)=>{
-      if(i===j)return '<td class="text-slate-300 font-black">—</td>';
-      const score=getRelation(a,b);
-      return `<td><select class="bd-matrix-select" data-bd-rel-i="${i}" data-bd-rel-j="${j}" aria-label="العلاقة بين ${esc(a.name)} و${esc(b.name)}" style="border-color:${SCORE_COLORS[score]};background:${score===0?'#fff1f2':'#fff'}"><option value="0" ${score===0?'selected':''}>0 فصل</option><option value="1" ${score===1?'selected':''}>1</option><option value="2" ${score===2?'selected':''}>2</option><option value="3" ${score===3?'selected':''}>3</option><option value="4" ${score===4?'selected':''}>4</option><option value="5" ${score===5?'selected':''}>5</option></select></td>`;
-    }).join('')}</tr>`).join('');
-    $('bd-matrix').innerHTML=head+`<tbody>${body}</tbody>`;
-    $('bd-matrix-empty').classList.add('hidden'); $('bd-matrix-wrap').classList.remove('hidden');
+  const RELATION_OPTIONS = [
+    {score:0,label:'يفضّل الفصل',detail:'لا يُنصح بالتجاور المباشر بين الفراغين.'},
+    {score:1,label:'ضعيفة جداً',detail:'يكفي وجود علاقة غير مباشرة أو بعيدة.'},
+    {score:2,label:'ضعيفة',detail:'يمكن أن يكونا ضمن المنطقة نفسها دون تجاور.'},
+    {score:3,label:'متوسطة',detail:'يفضّل قربهما النسبي مع بقاء قدر من الاستقلال.'},
+    {score:4,label:'قوية',detail:'من الأفضل أن يكون الوصول بينهما سهلاً وقريباً.'},
+    {score:5,label:'قرب أساسي',detail:'يُفضّل تجاور مباشر أو اتصال وظيفي واضح.'}
+  ];
+
+  function renderRelationEditor() {
+    const panel=$('bd-rel-panel');
+    const aSelect=$('bd-rel-a');
+    const bSelect=$('bd-rel-b');
+    if(!rooms || rooms.length<2){panel.classList.add('hidden');return;}
+
+    const oldA=aSelect.value, oldB=bSelect.value;
+    const options=rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
+    aSelect.innerHTML=options;
+    bSelect.innerHTML=options;
+    aSelect.value=rooms.some(r=>r.id===oldA)?oldA:rooms[0].id;
+    bSelect.value=rooms.some(r=>r.id===oldB && oldB!==aSelect.value)?oldB:rooms.find(r=>r.id!==aSelect.value).id;
+    panel.classList.remove('hidden');
+    updateRelationEditorState();
   }
+
+  function updateRelationEditorState() {
+    const a=rooms.find(r=>r.id===$('bd-rel-a').value);
+    const b=rooms.find(r=>r.id===$('bd-rel-b').value);
+    const summary=$('bd-rel-summary');
+    const buttons=$('bd-rel-score-options').querySelectorAll('[data-bd-score]');
+    if(!a || !b || a.id===b.id){summary.textContent='اختر فراغين مختلفين لعرض العلاقة بينهما.';buttons.forEach(btn=>btn.setAttribute('aria-pressed','false'));return;}
+    const score=getRelation(a,b);
+    const item=RELATION_OPTIONS[score];
+    summary.innerHTML=`العلاقة الحالية بين <strong>${esc(a.name)}</strong> و<strong>${esc(b.name)}</strong>: <strong>${item.label}</strong> — ${item.detail}`;
+    buttons.forEach(btn=>{
+      const active=Number(btn.dataset.bdScore)===score;
+      btn.setAttribute('aria-pressed',active?'true':'false');
+    });
+  }
+
+  function applyRelationScore(score) {
+    const a=rooms.find(r=>r.id===$('bd-rel-a').value);
+    const b=rooms.find(r=>r.id===$('bd-rel-b').value);
+    if(!a || !b || a.id===b.id || !Number.isInteger(score) || score<0 || score>5)return;
+    relations.set(pairKey(a.id,b.id),score);
+    calculatePositions(rooms,false);
+    drawDiagram();
+    updateRelationEditorState();
+  }
+
 
   function generate() {
     const selected=selectedRooms();
@@ -5584,7 +5625,7 @@ root.addEventListener('click', e => {
     buildRelations(programSelect.value,rooms);
     calculatePositions(rooms,false);
     hasDiagram=true;
-    renderMatrix(); drawDiagram();
+    renderRelationEditor(); drawDiagram();
   }
 
   function updateDiagramPositionsOnly() {
@@ -5592,11 +5633,9 @@ root.addEventListener('click', e => {
     nodes.forEach((n,i)=>{
       const group=svg.querySelector(`[data-bd-node="${i}"]`);
       if(group)group.setAttribute('transform',`translate(${n.x},${n.y})`);
+      const goo=svg.querySelector(`[data-bd-goo="${i}"]`);
+      if(goo){goo.setAttribute('cx',n.x);goo.setAttribute('cy',n.y);}
     });
-    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
-      const line=svg.querySelector(`[data-bd-edge="${i}-${j}"]`);
-      if(line){line.setAttribute('x1',nodes[i].x);line.setAttribute('y1',nodes[i].y);line.setAttribute('x2',nodes[j].x);line.setAttribute('y2',nodes[j].y);}
-    }
   }
 
   function pointerToSvg(event) {
@@ -5664,15 +5703,24 @@ root.addEventListener('click', e => {
   $('bd-reflow').addEventListener('click',()=>{if(!hasDiagram)return;calculatePositions(rooms,false);drawDiagram();});
   $('bd-export-png').addEventListener('click',()=>{if(hasDiagram)exportPng();});
   $('bd-export-json').addEventListener('click',()=>{if(hasDiagram)exportJson();});
-  $('bd-matrix').addEventListener('change',event=>{
-    const select=event.target.closest('[data-bd-rel-i]');if(!select)return;
-    const i=Number(select.dataset.bdRelI),j=Number(select.dataset.bdRelJ),score=Number(select.value);
-    if(!Number.isInteger(i)||!Number.isInteger(j)||!rooms[i]||!rooms[j]||i===j||!Number.isInteger(score)||score<0||score>5)return;
-    relations.set(pairKey(rooms[i].id,rooms[j].id),score);
-    const reverse=$('bd-matrix').querySelector(`[data-bd-rel-i="${j}"][data-bd-rel-j="${i}"]`);
-    if(reverse){reverse.value=String(score);reverse.style.borderColor=SCORE_COLORS[score];reverse.style.background=score===0?'#fff1f2':'#fff';}
-    select.style.borderColor=SCORE_COLORS[score];select.style.background=score===0?'#fff1f2':'#fff';
-    if(hasDiagram){calculatePositions(rooms,true);drawDiagram();}
+  $('bd-rel-a').addEventListener('change',()=>{
+    if($('bd-rel-a').value===$('bd-rel-b').value){
+      const alternative=rooms.find(r=>r.id!==$('bd-rel-a').value);
+      if(alternative)$('bd-rel-b').value=alternative.id;
+    }
+    updateRelationEditorState();
+  });
+  $('bd-rel-b').addEventListener('change',()=>{
+    if($('bd-rel-a').value===$('bd-rel-b').value){
+      const alternative=rooms.find(r=>r.id!==$('bd-rel-b').value);
+      if(alternative)$('bd-rel-a').value=alternative.id;
+    }
+    updateRelationEditorState();
+  });
+  $('bd-rel-score-options').addEventListener('click',event=>{
+    const button=event.target.closest('[data-bd-score]');
+    if(!button)return;
+    applyRelationScore(Number(button.dataset.bdScore));
   });
 
   const svg=$('bd-svg');
@@ -5704,5 +5752,31 @@ root.addEventListener('click', e => {
 })();
 </script>
 
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAZ6SmepbZZBchLbPk3IC4oMdnewupLCk8",
+    authDomain: "ask-hamido.firebaseapp.com",
+    projectId: "ask-hamido",
+    storageBucket: "ask-hamido.firebasestorage.app",
+    messagingSenderId: "684064013618",
+    appId: "1:684064013618:web:28b57ae58fa91adee02b2b",
+    measurementId: "G-ZK4W75RNC8"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  window.auth = getAuth(app);
+  window.db = getFirestore(app);
+  window.fb = {
+    createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut, updateProfile,
+    doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp
+  };
+  window.dispatchEvent(new Event('hamedo-firebase-ready'));
+  onAuthStateChanged(window.auth, () => { if (typeof loadFavorites === 'function') loadFavorites(); });
+</script>
+<div id="printArea"></div>
 </body>
 </html>
