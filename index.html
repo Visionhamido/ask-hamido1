@@ -249,6 +249,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .cc-ok { color: #047857; } .cc-bad { color: #be123c; } .cc-warn { color: #b45309; }
     .cc-num { direction: ltr; unicode-bidi: embed; display: inline-block; }
   </style>
+<style id="merge-extra-style">
+    #printArea { font-family: 'Cairo', sans-serif; }
+    #printArea * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #printArea .cc-res { background: #eff6ff !important; border: 1px solid #bfdbfe; }
+    #printArea .cc-res b { color: #1d4ed8 !important; }
+  </style>
+
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
 <!-- Google Tag Manager (noscript) -->
@@ -1291,6 +1298,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         <!-- Results -->
         <div id="tr-results" class="max-w-3xl mx-auto mt-6" aria-live="polite"></div>
+        <div class="max-w-3xl mx-auto mt-4 text-center">
+          <p class="text-xs font-bold text-slate-500 mb-2">لم تجد المصطلح؟ اقترحه وسيُراجَع من المشرف</p>
+          <button type="button" id="tr-add-btn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md cursor-pointer">
+            <i class="fa-solid fa-plus ml-1.5"></i> إضافة مصطلح
+          </button>
+        </div>
+
+        <div id="tr-add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+          <div class="glass-card rounded-3xl max-w-lg w-full p-6 relative">
+            <button type="button" id="tr-add-close" class="absolute top-4 left-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="text-lg font-black text-slate-900 mb-4">اقتراح مصطلح جديد</h3>
+            <div class="space-y-3">
+              <label class="block"><span class="text-xs font-extrabold text-slate-600">المصطلح بالعربي</span>
+                <input id="tr-add-ar" type="text" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" /></label>
+              <label class="block"><span class="text-xs font-extrabold text-slate-600">المصطلح بالإنجليزي</span>
+                <input id="tr-add-en" type="text" dir="ltr" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" /></label>
+              <label class="block"><span class="text-xs font-extrabold text-slate-600">التصنيف</span>
+                <select id="tr-add-cat" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold"></select></label>
+              <label class="block"><span class="text-xs font-extrabold text-slate-600">ملاحظة (اختياري)</span>
+                <input id="tr-add-note" type="text" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm" /></label>
+            </div>
+            <div class="flex justify-end gap-2 mt-5">
+              <button type="button" id="tr-add-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-extrabold cursor-pointer">إلغاء</button>
+              <button type="button" id="tr-add-submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold cursor-pointer">إرسال الاقتراح</button>
+            </div>
+          </div>
+        </div>
 
         <!-- Browse dictionary -->
         <div class="mt-10 pt-8 border-t border-slate-200">
@@ -1372,7 +1406,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <!-- Visitor count only -->
         <div class="my-6 p-5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-lg flex items-center justify-between gap-4">
           <div>
-            <div class="text-xs font-bold text-emerald-100">عدد الزوار</div>
+            <div class="text-xs font-bold text-emerald-100">عدد الحسابات المسجلة</div>
             <div id="adminVisitorCount" class="text-4xl font-black font-mono mt-1">0</div>
           </div>
           <i class="fa-solid fa-user-group text-emerald-200 text-3xl"></i>
@@ -1382,11 +1416,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
           <div class="p-5 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-lg">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-blue-100">إجمالي الزيارات والجلسات</span>
+              <span class="text-xs font-bold text-blue-100">المصطلحات المعتمدة</span>
               <i class="fa-solid fa-users text-sky-300 text-lg"></i>
             </div>
             <div id="adminTotalVisits" class="text-3xl font-black font-mono">0</div>
-            <div class="text-[11px] text-blue-200 mt-1">مسجلة في قاعدة المتصفح المحلية</div>
+            <div class="text-[11px] text-blue-200 mt-1">مضافة من المشرف والطلاب</div>
           </div>
 
           <div class="p-5 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 text-white shadow-lg">
@@ -1414,6 +1448,24 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </div>
             <div id="adminCustomQCount" class="text-3xl font-black font-mono">0</div>
             <div class="text-[11px] text-emerald-100 mt-1">أسئلة بانتظار المراجعة</div>
+          </div>
+        </div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+            <h3 class="text-base font-black text-slate-900 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-users text-emerald-600"></i>
+              <span>أسماء الحسابات المسجلة</span>
+            </h3>
+            <div id="adminAccountsList" class="space-y-2 max-h-96 overflow-y-auto"></div>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+            <h3 class="text-base font-black text-slate-900 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-inbox text-blue-600"></i>
+              <span>مقترحات المصطلحات</span>
+              <span id="adminSuggCount" class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-black">0</span>
+            </h3>
+            <div id="adminSuggestionsList" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
           </div>
         </div>
 
@@ -2238,6 +2290,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           email,
           specialty: isAdmin ? 'المؤسس والمشرف العام' : (existing?.specialty || 'مهندس / طالب')
         };
+        await saveUserProfile(cred.user, userObj);
         soundEngine.playWelcomeChord();
         showToast(`مرحباً بك ${userObj.name} في منصة اسأل حاميدو!`, 'success');
         applyUserSession(userObj, true);
@@ -2278,6 +2331,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       try {
         const cred = await window.fb.createUserWithEmailAndPassword(window.auth, email, password);
+        await window.fb.updateProfile(cred.user, { displayName: name });
         await window.fb.sendEmailVerification(cred.user);
         const registeredUsers = getStorageJSON('hamedo_registered_users', {});
         registeredUsers[email] = { name, specialty, email };
@@ -3291,6 +3345,29 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       switchView('home');
       renderHomeCategories();
       renderHomeResults('');
+    }
+
+    function whenFirebase() {
+      return new Promise(resolve => {
+        if (window.fb && window.db) return resolve();
+        window.addEventListener('hamedo-firebase-ready', () => resolve(), { once: true });
+      });
+    }
+
+    async function saveUserProfile(user, info = {}) {
+      try {
+        await whenFirebase();
+        const { doc, getDoc, setDoc, serverTimestamp } = window.fb;
+        const ref = doc(window.db, 'users', user.uid);
+        const snap = await getDoc(ref);
+        const data = { uid: user.uid, email: (user.email || '').toLowerCase(), lastLogin: serverTimestamp() };
+        if (info.name) data.name = info.name;
+        if (info.specialty) data.specialty = info.specialty;
+        if (!snap.exists()) data.createdAt = serverTimestamp();
+        await setDoc(ref, data, { merge: true });
+      } catch (e) {
+        console.warn('تعذّر حفظ ملف المستخدم', e);
+      }
     }
 
     // Boot Application
@@ -4311,6 +4388,81 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }
   }).observe(sec, { attributes: true, attributeFilter: ['class'] });
 
+/* ---- اقتراح مصطلح + تحميل المصطلحات المعتمدة ---- */
+(function () {
+  const addBtn = $('tr-add-btn'), modal = $('tr-add-modal');
+  if (!addBtn || !modal) return;
+  const arIn = $('tr-add-ar'), enIn = $('tr-add-en'), catSel = $('tr-add-cat'), noteIn = $('tr-add-note');
+
+  function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  function openModal() {
+    catSel.innerHTML = CATS.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('') + '<option value="أخرى">أخرى</option>';
+    const q = inputEl.value.trim(), dir = detectDir(q);
+    arIn.value = dir === 'ar' ? q : '';
+    enIn.value = dir === 'en' ? q : '';
+    noteIn.value = '';
+    modal.classList.remove('hidden'); modal.classList.add('flex');
+    click();
+  }
+
+  addBtn.addEventListener('click', openModal);
+  $('tr-add-close').addEventListener('click', closeModal);
+  $('tr-add-cancel').addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+  $('tr-add-submit').addEventListener('click', async () => {
+    const ar = arIn.value.trim(), en = enIn.value.trim();
+    if (!ar || !en) { toast('اكتب المصطلح بالعربي والإنجليزي', 'error'); return; }
+    const u = window.auth && window.auth.currentUser;
+    if (!u) { toast('سجّل دخولك أولاً', 'error'); return; }
+    try {
+      await whenFirebase();
+      const { addDoc, collection, serverTimestamp } = window.fb;
+      await addDoc(collection(window.db, 'termSuggestions'), {
+        ar, en, cat: catSel.value, note: noteIn.value.trim(),
+        status: 'pending',
+        byName: (AppState.currentUser && AppState.currentUser.name) || u.displayName || '',
+        byEmail: u.email || '', byUid: u.uid,
+        createdAt: serverTimestamp()
+      });
+      closeModal();
+      toast('شكراً! أُرسل الاقتراح للمراجعة', 'success');
+    } catch (err) {
+      toast('تعذّر الإرسال، تحقق من الاتصال', 'error');
+    }
+  });
+
+  async function loadApprovedTerms() {
+    try {
+      await whenFirebase();
+      const { getDocs, collection } = window.fb;
+      const snap = await getDocs(collection(window.db, 'approvedTerms'));
+      let added = 0;
+      snap.forEach(d => {
+        const t = d.data();
+        const ar = String(t.ar || '').split('/').map(s => s.trim()).filter(Boolean);
+        const en = String(t.en || '').split('/').map(s => s.trim()).filter(Boolean);
+        if (!ar.length || !en.length) return;
+        if (TERMS.some(x => x.ar[0] === ar[0] && x.en[0] === en[0])) return;
+        const cat = t.cat || 'أخرى';
+        if (!CATS.includes(cat)) CATS.push(cat);
+        TERMS.push({
+          id: TERMS.length, ar, en, cat,
+          arK: ar.map(normAr).filter(Boolean),
+          enK: en.reduce((acc, s) => acc.concat(enKeys(s)), [])
+        });
+        added++;
+      });
+      if (added) { renderCats(); renderBrowse(); }
+    } catch (e) { /* القاموس الأساسي يبقى شغال حتى بدون اتصال */ }
+  }
+
+  loadApprovedTerms();
+  new MutationObserver(() => {
+    if ($('view-terms').classList.contains('active')) loadApprovedTerms();
+  }).observe($('view-terms'), { attributes: true, attributeFilter: ['class'] });
+})();
+
   renderExamples(); renderRecent(); renderCats(); renderBrowse();
 })();
 </script>
@@ -4369,7 +4521,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     '<li class="flex items-start gap-2 ' + (ok === true ? 'cc-ok' : ok === false ? 'cc-bad' : 'cc-warn') + '"><i class="fa-solid ' +
     (ok === true ? 'fa-circle-check' : 'fa-triangle-exclamation') + ' mt-0.5"></i><span>' + text + '</span></li>';
   const note = t => '<p class="text-[11px] text-slate-500 leading-relaxed mt-3"><i class="fa-solid fa-circle-info ml-1"></i>' + t + '</p>';
-  const copyBtn = id => '<button type="button" data-copyres="' + id + '" class="mt-4 px-4 py-2 rounded-xl bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-extrabold transition cursor-pointer"><i class="fa-regular fa-copy ml-1.5"></i> نسخ ملخص النتائج</button>';
+  const copyBtn = id =>
+    '<div class="flex flex-wrap gap-2 mt-4">' +
+    '<button type="button" data-copyres="' + id + '" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-extrabold transition cursor-pointer"><i class="fa-regular fa-copy ml-1.5"></i> نسخ ملخص النتائج</button>' +
+    '<button type="button" data-pdfres="' + id + '" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition cursor-pointer"><i class="fa-solid fa-file-pdf ml-1.5"></i> تصدير PDF</button>' +
+    '</div>';
   const summaries = {};
 
   /* =====================================================================
@@ -4737,6 +4893,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   root.addEventListener('input', onInput);
   root.addEventListener('change', onInput);
 
+/* ---- تصدير نتائج الحاسبة كملف PDF (حفظ الطباعة في المتصفح) ---- */
+const PDF_SRC = { stairs: 'st-out', block: 'bk-out', conc: 'cn-out', tile: 'tl-out', paint: 'pt-out' };
+const PDF_TITLE = { stairs: 'حاسبة الدرج', block: 'حاسبة البلوك', conc: 'حاسبة الخرسانة', tile: 'حاسبة البلاط', paint: 'حاسبة الدهان' };
+
+root.addEventListener('click', e => {
+  const b = e.target.closest('[data-pdfres]');
+  if (!b) return;
+  click();
+  const key = b.dataset.pdfres;
+  const src = $(PDF_SRC[key]);
+  if (!src) return;
+  const clone = src.cloneNode(true);
+  clone.querySelectorAll('button').forEach(x => x.remove());
+  const area = $('printArea');
+  area.innerHTML =
+    '<h1>' + PDF_TITLE[key] + ' — اسأل حاميدو</h1>' +
+    '<p style="font-size:11px;color:#475569">تاريخ الإصدار: ' + new Date().toLocaleDateString('ar-EG') + '</p>' +
+    clone.innerHTML +
+    '<p style="font-size:10px;color:#64748b;margin-top:18px">النتائج تقديرية للتصميم الأولي، ويجب اعتماد الأرقام من المهندس المختص قبل التنفيذ.</p>';
+  window.print();
+});
+
   buildStairs(); buildQty(); buildUnits();
   showTab('stairs'); calcStairs(); calcBlocks(); calcConcrete(); calcTiles(); calcPaint(); calcUnits();
 
@@ -4744,10 +4922,103 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 })();
 </script>
 
+
+<script id="admin-firebase-script">
+(function () {
+  const ADMIN = 'visionhamido@gmail.com';
+  const suggMap = new Map();
+  const $ = id => document.getElementById(id);
+  const isAdmin = () => ((AppState.currentUser && AppState.currentUser.email) || '').toLowerCase() === ADMIN;
+  const fmtDate = ts => (ts && ts.toDate) ? ts.toDate().toLocaleDateString('ar-EG') : '';
+
+  async function loadAdminFirebase() {
+    if (!isAdmin()) return;
+    await whenFirebase();
+    const { collection, getDocs, query, where } = window.fb;
+    const db = window.db;
+
+    const usersSnap = await getDocs(collection(db, 'users'));
+    const users = [];
+    usersSnap.forEach(d => users.push(d.data()));
+    users.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
+    $('adminVisitorCount').textContent = users.length.toLocaleString('en-US');
+    $('adminAccountsList').innerHTML = users.length
+      ? users.map((u, i) => `
+          <div class="p-3 rounded-xl bg-white border border-slate-200">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-black text-slate-900">${i + 1}. ${escapeHTML(u.name || 'بدون اسم')}</span>
+              <span class="text-[10px] text-slate-400">${fmtDate(u.createdAt)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(u.email || '')} • ${escapeHTML(u.specialty || '')}</p>
+          </div>`).join('')
+      : '<p class="text-xs text-slate-500">لا توجد حسابات مسجلة بعد.</p>';
+
+    const approvedSnap = await getDocs(collection(db, 'approvedTerms'));
+    $('adminTotalVisits').textContent = approvedSnap.size;
+
+    const pendSnap = await getDocs(query(collection(db, 'termSuggestions'), where('status', '==', 'pending')));
+    suggMap.clear();
+    pendSnap.forEach(d => suggMap.set(d.id, { id: d.id, ...d.data() }));
+    renderSuggestions();
+  }
+
+  function renderSuggestions() {
+    const list = [...suggMap.values()];
+    $('adminSuggCount').textContent = list.length;
+    $('adminSuggestionsList').innerHTML = list.length
+      ? list.map(s => `
+          <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2" data-sugg="${s.id}">
+            <div>
+              <p class="text-sm font-black text-slate-900">${escapeHTML(s.ar)} <span dir="ltr" class="text-blue-700">${escapeHTML(s.en)}</span></p>
+              <p class="text-[11px] text-slate-500">${escapeHTML(s.cat || '')} • من: ${escapeHTML(s.byName || '')}${s.note ? ' • ' + escapeHTML(s.note) : ''}</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-act="approve" data-id="${s.id}" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-check ml-1"></i> اعتماد</button>
+              <button type="button" data-act="reject" data-id="${s.id}" class="flex-1 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-xmark ml-1"></i> رفض</button>
+            </div>
+          </div>`).join('')
+      : '<p class="text-xs text-slate-500">لا توجد مقترحات بانتظار المراجعة.</p>';
+  }
+
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('#adminSuggestionsList [data-act]');
+    if (!b) return;
+    const { addDoc, collection, updateDoc, doc, serverTimestamp } = window.fb;
+    const id = b.dataset.id, s = suggMap.get(id);
+    if (!s) return;
+    b.disabled = true;
+    try {
+      if (b.dataset.act === 'approve') {
+        await addDoc(collection(window.db, 'approvedTerms'), {
+          ar: s.ar, en: s.en, cat: s.cat || 'أخرى',
+          suggestionId: id, approvedAt: serverTimestamp()
+        });
+        await updateDoc(doc(window.db, 'termSuggestions', id), { status: 'approved' });
+        showToast('تم اعتماد المصطلح وإضافته للقاموس', 'success');
+      } else {
+        await updateDoc(doc(window.db, 'termSuggestions', id), { status: 'rejected' });
+        showToast('تم رفض الاقتراح', 'info');
+      }
+      suggMap.delete(id);
+      renderSuggestions();
+    } catch (err) {
+      b.disabled = false;
+      showToast('تعذّر التنفيذ، تحقق من قواعد Firestore', 'error');
+    }
+  });
+
+  const oldRefresh = window.refreshAdminAnalytics;
+  window.refreshAdminAnalytics = function () {
+    if (typeof oldRefresh === 'function') oldRefresh();
+    loadAdminFirebase().catch(() => {});
+  };
+})();
+</script>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAZ6SmepbZZBchLbPk3IC4oMdnewupLCk8",
@@ -4762,7 +5033,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   const app = initializeApp(firebaseConfig);
   window.auth = getAuth(app);
   window.db = getFirestore(app);
-  window.fb = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut, doc, getDoc, setDoc };
+  window.fb = {
+    createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut, updateProfile,
+    doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp
+  };
+  window.dispatchEvent(new Event('hamedo-firebase-ready'));
   onAuthStateChanged(window.auth, () => { if (typeof loadFavorites === 'function') loadFavorites(); });
 </script>
 <div id="printArea"></div>
