@@ -1834,6 +1834,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="text-slate-600 text-sm">تنقّل بالسحب والزوم، وفعّل أو أخفِ كل طبقة على حدة، أو بدّل إلى العرض المجسّم لترى الطبقات منفصلة فوق بعضها.</p>
     </div>
 
+    <div class="mb-4 rounded-2xl bg-white/80 border border-slate-200 p-3">
+      <div class="flex gap-2">
+        <input id="mapSearch" type="search" placeholder="اكتب اسم المدينة أو المنطقة، مثلاً: دمشق أو حلب" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
+        <button id="mapSearchBtn" type="button" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold cursor-pointer whitespace-nowrap"><i class="fa-solid fa-magnifying-glass ml-1"></i> بحث</button>
+      </div>
+      <div id="mapResults" class="mt-2 space-y-1"></div>
+      <div id="mapSelected" class="hidden mt-3 flex flex-wrap items-center justify-between gap-2 text-sm"></div>
+    </div>
+
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_290px]">
       <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100" style="height:68vh;min-height:440px">
         <div id="mapCanvas" style="position:absolute;top:0;right:0;bottom:0;left:0;"></div>
@@ -1858,6 +1867,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="rounded-2xl bg-white/80 border border-slate-200 p-4">
           <h2 class="text-sm font-black text-slate-900 mb-3"><i class="fa-solid fa-layer-group text-blue-600 ml-1"></i> الطبقات</h2>
           <div id="mapLayersList" class="space-y-1.5"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white/80 border border-slate-200 p-4">
+          <h2 class="text-sm font-black text-slate-900 mb-3"><i class="fa-solid fa-list-ul text-blue-600 ml-1"></i> المفتاح</h2>
+          <div id="mapLegend" class="space-y-2"></div>
         </div>
 
         <div class="rounded-2xl bg-white/80 border border-slate-200 p-4">
@@ -7465,6 +7479,147 @@ root.addEventListener('click', e => {
     });
   }
 
+  // ====== البحث عن المنطقة وتحديدها ======
+  const SEARCH_URL = 'https://nominatim.openstreetmap.org/search';
+  const LEGEND = [
+    { label: 'الفيضانات', color: '#bfdbfe', note: 'غير متوفرة في بيانات الخريطة الحالية' },
+    { label: 'الطرق', color: '#f9c74f' },
+    { label: 'المساحات الخضراء', color: '#bcd9ab' },
+    { label: 'المباني', color: '#cdbfae' },
+    { label: 'المياه', color: '#9bd0f2' },
+    { label: 'استخدامات الأراضي', color: '#f3ece2' },
+    { label: 'صور الأقمار الصناعية', color: '#64748b', note: 'تحتاج مصدر صور خارجي' }
+  ];
+  let selection = null;
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function buildLegend() {
+    document.getElementById('mapLegend').innerHTML = LEGEND.map(i => `
+      <div class="flex items-start gap-2 text-xs text-slate-800">
+        <span class="mt-0.5 w-4 h-4 rounded border border-slate-300 shrink-0" style="background:${i.color}"></span>
+        <span><b>${i.label}</b>${i.note ? `<span class="block text-[11px] text-slate-500">${i.note}</span>` : ''}</span>
+      </div>`).join('');
+  }
+
+  async function searchPlaces(q) {
+    const box = document.getElementById('mapResults');
+    box.innerHTML = '<p class="text-xs text-slate-500 px-2">جاري البحث…</p>';
+    const url = `${SEARCH_URL}?format=jsonv2&polygon_geojson=1&limit=5&accept-language=ar&countrycodes=sy&q=${encodeURIComponent(q)}`;
+    try {
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data.length) {
+        box.innerHTML = '<p class="text-xs text-slate-500 px-2">لا توجد نتائج. جرّب اسماً آخر.</p>';
+        return;
+      }
+      box.innerHTML = data.map((r, i) => `
+        <button type="button" data-idx="${i}" class="w-full text-right px-3 py-2 rounded-xl hover:bg-slate-100 cursor-pointer">
+          <b class="block text-xs text-slate-900">${escapeHtml(r.name || r.display_name.split(',')[0])}</b>
+          <span class="block text-[11px] text-slate-500">${escapeHtml(r.display_name)}</span>
+        </button>`).join('');
+      box.querySelectorAll('button[data-idx]').forEach(b =>
+        b.addEventListener('click', () => selectPlace(data[Number(b.dataset.idx)])));
+    } catch (err) {
+      console.warn('[search]', err);
+      box.innerHTML = '<p class="text-xs text-red-600 px-2">تعذّر البحث. حاول مرة ثانية.</p>';
+    }
+  }
+
+  function selectPlace(r) {
+    const [s, n, w, e] = r.boundingbox.map(Number); // minlat, maxlat, minlon, maxlon
+    const g = r.geojson;
+    selection = {
+      name: r.name || r.display_name.split(',')[0],
+      bbox: { s, n, w, e },
+      geom: g && (g.type === 'Polygon' || g.type === 'MultiPolygon') ? g : null
+    };
+    document.getElementById('mapResults').innerHTML = '';
+    document.getElementById('mapSearch').value = selection.name;
+
+    const box = document.getElementById('mapSelected');
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <span class="font-bold text-slate-800"><i class="fa-solid fa-location-crosshairs text-blue-600 ml-1"></i>${escapeHtml(selection.name)}</span>
+      <span class="flex gap-2">
+        <button id="mapStudy" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">ابدأ الدراسة</button>
+        <button id="mapClear" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">إلغاء التحديد</button>
+      </span>`;
+    document.getElementById('mapStudy').addEventListener('click', startStudy);
+    document.getElementById('mapClear').addEventListener('click', clearSelection);
+
+    applySelectionToMap();
+    if (map) map.fitBounds([[w, s], [e, n]], { padding: 40, duration: 800 });
+  }
+
+  function selectionRing() {
+    const { s, n, w, e } = selection.bbox;
+    return [[w, s], [e, s], [e, n], [w, n], [w, s]];
+  }
+
+  function removeSelectionLayers() {
+    ['sel-line', 'sel-mask'].forEach(id => {
+      if (map.getLayer(id)) map.removeLayer(id);
+      if (map.getSource(id)) map.removeSource(id);
+    });
+  }
+
+  function applySelectionToMap() {
+    if (!map) return;
+    if (!map.loaded()) { map.once('load', applySelectionToMap); return; }
+    removeSelectionLayers();
+    if (!selection) { map.setMaxBounds(null); return; }
+
+    // المنطقة المحددة تبقى واضحة، وما حولها يتم تعتيمه
+    const holes = selection.geom
+      ? (selection.geom.type === 'Polygon' ? [selection.geom.coordinates[0]] : selection.geom.coordinates.map(p => p[0]))
+      : [selectionRing()];
+    const outer = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
+    map.addSource('sel-mask', {
+      type: 'geojson',
+      data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [outer, ...holes] } }
+    });
+    map.addLayer({ id: 'sel-mask', type: 'fill', source: 'sel-mask', paint: { 'fill-color': '#0f172a', 'fill-opacity': 0.45 } });
+
+    map.addSource('sel-line', {
+      type: 'geojson',
+      data: { type: 'Feature', properties: {}, geometry: selection.geom || { type: 'Polygon', coordinates: [selectionRing()] } }
+    });
+    map.addLayer({ id: 'sel-line', type: 'line', source: 'sel-line', paint: { 'line-color': '#38bdf8', 'line-width': 2.5 } });
+
+    const pad = 0.2, b = selection.bbox;
+    map.setMaxBounds([[b.w - pad, b.s - pad], [b.e + pad, b.n + pad]]);
+  }
+
+  function startStudy() {
+    if (!selection) return;
+    setMode(true);
+    if (map) map.fitBounds([[selection.bbox.w, selection.bbox.s], [selection.bbox.e, selection.bbox.n]], { padding: 40, duration: 800 });
+  }
+
+  function clearSelection() {
+    selection = null;
+    document.getElementById('mapSelected').classList.add('hidden');
+    document.getElementById('mapSelected').innerHTML = '';
+    document.getElementById('mapSearch').value = '';
+    applySelectionToMap();
+    if (map) map.fitBounds(CONFIG.bounds, { padding: 24, duration: 600 });
+  }
+
+  function setupSearch() {
+    const input = document.getElementById('mapSearch');
+    const btn = document.getElementById('mapSearchBtn');
+    const run = () => {
+      const q = input.value.trim();
+      if (q.length >= 2) searchPlaces(q);
+    };
+    btn.addEventListener('click', run);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  }
+
   async function initMap() {
     if (map) return;
     if (CONFIG.tilesUrl.includes('YOUR-SUBDOMAIN')) {
@@ -7472,6 +7627,8 @@ root.addEventListener('click', e => {
       return;
     }
     buildUI();
+    setupSearch();
+    buildLegend();
     try {
       await loadLibs();
     } catch (err) {
@@ -7494,6 +7651,7 @@ root.addEventListener('click', e => {
       map.fitBounds(CONFIG.bounds, { padding: 24, duration: 0 });
       applyExplode(state.gap);
       applyVisibility();
+      applySelectionToMap();
     });
 
     map.on('error', e => {
