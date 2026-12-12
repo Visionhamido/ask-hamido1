@@ -272,7 +272,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .bd-legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
     #bd-svg{display:block;width:100%;height:auto;min-height:360px;touch-action:pan-y;background:radial-gradient(circle at 50% 45%,#fff 0%,#f8fbff 65%,#eef5ff 100%);border-radius:16px}
     .bd-node{cursor:grab;outline:none}.bd-node:active{cursor:grabbing}.bd-node:focus .bd-node-circle{stroke:#f59e0b;stroke-width:4}
-    .bd-node-circle{filter:drop-shadow(0 5px 8px rgba(15,23,42,.12));transition:stroke-width .12s}
+    .bd-node.is-selected .bd-node-circle{stroke:#f59e0b;stroke-width:6;filter:drop-shadow(0 0 9px rgba(245,158,11,.42)) drop-shadow(0 5px 8px rgba(15,23,42,.12))}
+    .bd-node-circle{filter:drop-shadow(0 5px 8px rgba(15,23,42,.12));transition:stroke-width .12s,filter .12s}
     .bd-empty{display:flex;min-height:360px;align-items:center;justify-content:center;text-align:center;padding:30px;border:1px dashed #bfdbfe;border-radius:16px;background:linear-gradient(135deg,#f8fbff,#eff6ff)}
     @media(max-width:640px){.bd-room-row{grid-template-columns:20px minmax(0,1fr) 72px;padding:9px}#bd-svg{min-height:280px}}
   
@@ -1638,7 +1639,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="xl:col-span-8 space-y-5">
           <div class="glass-card rounded-3xl p-4 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div><h2 class="text-lg font-black text-slate-900">مخطط الفقاعات</h2><p class="text-[11px] text-slate-500 mt-1">حجم الفقاعة تقريبي حسب المساحة، وكلما اقتربت فقاعتان تشكّل بينهما اتصال عضوي ناعم.</p></div>
+              <div><h2 class="text-lg font-black text-slate-900">مخطط الفقاعات</h2><p class="text-[11px] text-slate-500 mt-1">حجم الفقاعة يبدأ وفق المساحة. انقر عليها ثم استخدم عجلة الماوس لتكبير العرض أو تصغيره؛ قيمة المساحة المكتوبة لا تتغير.</p></div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" id="bd-reflow" class="bd-btn bd-btn-light" disabled><i class="fa-solid fa-arrows-rotate"></i> إعادة ترتيب</button>
                 <button type="button" id="bd-export-png" class="bd-btn bd-btn-light" disabled><i class="fa-solid fa-image"></i> حفظ PNG</button>
@@ -1650,7 +1651,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </div>
             <div id="bd-canvas-wrap" class="hidden">
               <svg id="bd-svg" viewBox="0 0 900 590" role="img" aria-label="مخطط فقاعات للعلاقات الوظيفية بين الفراغات"></svg>
-              <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-[10px] text-slate-500"><span><i class="fa-solid fa-hand-pointer text-blue-600 ml-1"></i> اسحب أي فقاعة لتغيير موقعها.</span><span id="bd-node-count" class="font-extrabold text-blue-700"></span></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-[10px] text-slate-500"><span><i class="fa-solid fa-hand-pointer text-blue-600 ml-1"></i> اسحب الفقاعة لتحريكها، وانقر عليها ثم استخدم عجلة الماوس لتكبيرها أو تصغيرها.</span><span id="bd-node-count" class="font-extrabold text-blue-700"></span></div>
             </div>
             <div class="flex flex-wrap gap-x-4 gap-y-2 mt-4 pt-4 border-t border-slate-100 text-[10px] font-bold text-slate-600">
               <span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#2563eb"></i> عام</span>
@@ -5404,6 +5405,7 @@ root.addEventListener('click', e => {
   let nodes = [];
   let hasDiagram = false;
   let dragging = null;
+  let selectedNodeIndex = -1;
 
   function esc(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -5437,6 +5439,8 @@ root.addEventListener('click', e => {
     choices = p.rooms.map(([id,name,area,zone,on]) => ({id,name,area,zone,selected:!!on,custom:false}));
     $('bd-program-description').textContent = p.description;
     hasDiagram = false;
+    nodes = [];
+    selectedNodeIndex = -1;
     $('bd-empty').classList.remove('hidden');
     $('bd-canvas-wrap').classList.add('hidden');
     $('bd-rel-panel').classList.add('hidden');
@@ -5473,17 +5477,25 @@ root.addEventListener('click', e => {
   }
 
   function nodeRadius(area) { return Math.max(32,Math.min(63,22 + Math.sqrt(Math.max(1,area))*4.2)); }
+  // visualScale changes only the displayed bubble size; the programmed m² value stays intact.
+  function displayRadius(node) { return node.r * (node.visualScale || 1); }
+  function clampNodeToCanvas(node) {
+    const r = displayRadius(node);
+    node.x = Math.max(r + 8, Math.min(WIDTH - r - 8, node.x));
+    node.y = Math.max(r + 8, Math.min(HEIGHT - r - 8, node.y));
+  }
 
   function calculatePositions(selected,preserve=false) {
     const old = new Map(nodes.map(n => [n.id,n]));
     const count = selected.length;
     nodes = selected.map((room,i) => {
-      const previous = preserve ? old.get(room.id) : null;
+      const previous = old.get(room.id);
       const angle = (2*Math.PI*i/Math.max(1,count)) - Math.PI/2;
       const ring = count > 10 ? 210 : 185;
       return {id:room.id,name:room.name,area:room.area,zone:room.zone,r:nodeRadius(room.area),
-        x:previous?.x ?? WIDTH/2 + Math.cos(angle)*ring + (Math.random()-.5)*24,
-        y:previous?.y ?? HEIGHT/2 + Math.sin(angle)*ring + (Math.random()-.5)*24};
+        visualScale:previous?.visualScale ?? 1,
+        x:(preserve ? previous?.x : null) ?? WIDTH/2 + Math.cos(angle)*ring + (Math.random()-.5)*24,
+        y:(preserve ? previous?.y : null) ?? HEIGHT/2 + Math.sin(angle)*ring + (Math.random()-.5)*24};
     });
     if (preserve) return;
     const cx=WIDTH/2, cy=HEIGHT/2;
@@ -5536,34 +5548,81 @@ root.addEventListener('click', e => {
     const svg=$('bd-svg');
     const gooMarkup=nodes.map((n,i)=>{
       const color=ZONE_COLORS[n.zone] || '#64748b';
-      return `<circle data-bd-goo="${i}" cx="${n.x}" cy="${n.y}" r="${n.r+7}" fill="${color}" fill-opacity=".96"/>`;
+      return `<circle data-bd-goo="${i}" cx="${n.x}" cy="${n.y}" r="${displayRadius(n)+14}" fill="${color}" fill-opacity=".96"/>`;
     }).join('');
     const nodeMarkup=nodes.map((n,i)=>{
       const color=ZONE_COLORS[n.zone] || '#475569';
+      const visualR=displayRadius(n);
+      const scale=n.visualScale || 1;
       const lines=svgLabelLines(n.name);
-      const lineH=15;
-      const startY=-(lines.length-1)*lineH/2+4;
+      const lineH=15*scale;
+      const startY=-(lines.length-1)*lineH/2+4*scale;
       const text=lines.map((line,k)=>`<tspan x="0" dy="${k===0?0:lineH}">${esc(line)}</tspan>`).join('');
-      return `<g class="bd-node" data-bd-node="${i}" tabindex="0" role="button" aria-label="${esc(n.name)} — اسحب لتغيير الموضع" transform="translate(${n.x},${n.y})"><circle class="bd-node-circle" r="${Math.max(18,n.r-3)}" fill="#ffffff" fill-opacity=".985" stroke="${color}" stroke-width="3.5"/><circle r="${Math.max(4,n.r-11)}" fill="none" stroke="${color}" stroke-opacity=".13" stroke-width="1.5"/><text x="0" y="${startY}" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#0f172a" font-family="Cairo,Tajawal,sans-serif" font-size="13" font-weight="800">${text}</text><text x="0" y="${n.r-17}" text-anchor="middle" fill="${color}" font-family="Cairo,Tajawal,sans-serif" font-size="9" font-weight="900">${Math.round(n.area)} م²</text></g>`;
+      const selected=selectedNodeIndex===i?' is-selected':'';
+      return `<g class="bd-node${selected}" data-bd-node="${i}" tabindex="0" role="button" aria-label="${esc(n.name)} — انقر للتحديد، اسحب للتحريك، واستخدم عجلة الماوس لتغيير الحجم" transform="translate(${n.x},${n.y})"><circle class="bd-node-circle" data-bd-main-circle="${i}" r="${Math.max(18,visualR-3)}" fill="#ffffff" fill-opacity=".985" stroke="${color}" stroke-width="3.5"/><circle data-bd-inner-circle="${i}" r="${Math.max(4,visualR-11)}" fill="none" stroke="${color}" stroke-opacity=".13" stroke-width="1.5"/><text data-bd-label="${i}" x="0" y="${startY}" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#0f172a" font-family="Cairo,Tajawal,sans-serif" font-size="${Math.max(10,Math.min(16,13*scale))}" font-weight="800">${text}</text><text data-bd-area="${i}" x="0" y="${visualR-17*scale}" text-anchor="middle" fill="${color}" font-family="Cairo,Tajawal,sans-serif" font-size="${Math.max(8,Math.min(12,9*scale))}" font-weight="900">${Math.round(n.area)} م²</text></g>`;
     }).join('');
 
     svg.innerHTML = `<defs>
-      <filter id="bd-metaball-filter" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="11" result="bd-blur"/>
-        <feColorMatrix in="bd-blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -9.1" result="bd-goo"/>
+      <filter id="bd-metaball-filter" x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="18" result="bd-blur"/>
+        <feColorMatrix in="bd-blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -7.8" result="bd-goo"/>
       </filter>
       <filter id="bd-soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity=".12"/></filter>
       <linearGradient id="bd-goo-tint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
     </defs>
     <rect x="0" y="0" width="${WIDTH}" height="${HEIGHT}" rx="18" fill="#f8fbff"/>
     <g opacity=".55">${Array.from({length:18},(_,i)=>`<line x1="${i*54}" y1="0" x2="${i*54}" y2="${HEIGHT}" stroke="#dbeafe" stroke-width="1"/>`).join('')}${Array.from({length:12},(_,i)=>`<line x1="0" y1="${i*54}" x2="${WIDTH}" y2="${i*54}" stroke="#dbeafe" stroke-width="1"/>`).join('')}</g>
-    <g class="bd-metaball-layer" filter="url(#bd-metaball-filter)" opacity=".72" pointer-events="none">${gooMarkup}</g>
+    <g class="bd-metaball-layer" filter="url(#bd-metaball-filter)" opacity=".78" pointer-events="none">${gooMarkup}</g>
     <g>${nodeMarkup}</g>`;
 
     $('bd-empty').classList.add('hidden');
     $('bd-canvas-wrap').classList.remove('hidden');
     $('bd-reflow').disabled=false; $('bd-export-png').disabled=false; $('bd-export-json').disabled=false;
-    $('bd-node-count').textContent=`${nodes.length} فراغات • اسحب الفقاعات؛ تتصل عضوياً عند التقارب`;
+    $('bd-node-count').textContent=`${nodes.length} فراغات • انقر فقاعة لتحديدها ثم استخدم عجلة الماوس لتغيير حجمها`;
+    if(selectedNodeIndex>=nodes.length)selectedNodeIndex=-1;
+    updateSelectedNodeStyle();
+  }
+
+  function updateSelectedNodeStyle() {
+    const svg=$('bd-svg');
+    svg.querySelectorAll('[data-bd-node]').forEach((el,index)=>el.classList.toggle('is-selected',index===selectedNodeIndex));
+    const status=$('bd-node-count');
+    if(selectedNodeIndex>=0 && nodes[selectedNodeIndex]){
+      const n=nodes[selectedNodeIndex];
+      status.textContent=`${nodes.length} فراغات • المحددة: ${n.name} • عجلة الماوس: تكبير / تصغير`;
+    } else {
+      status.textContent=`${nodes.length} فراغات • انقر فقاعة لتحديدها ثم استخدم عجلة الماوس لتغيير حجمها`;
+    }
+  }
+
+  function selectBubble(index) {
+    if(!Number.isInteger(index)||!nodes[index])return;
+    selectedNodeIndex=index;
+    updateSelectedNodeStyle();
+  }
+
+  function updateBubbleVisual(index) {
+    const n=nodes[index]; if(!n)return;
+    const svg=$('bd-svg');
+    const visualR=displayRadius(n),scale=n.visualScale||1;
+    const main=svg.querySelector(`[data-bd-main-circle="${index}"]`);
+    const inner=svg.querySelector(`[data-bd-inner-circle="${index}"]`);
+    const label=svg.querySelector(`[data-bd-label="${index}"]`);
+    const area=svg.querySelector(`[data-bd-area="${index}"]`);
+    const goo=svg.querySelector(`[data-bd-goo="${index}"]`);
+    if(main)main.setAttribute('r',Math.max(18,visualR-3));
+    if(inner)inner.setAttribute('r',Math.max(4,visualR-11));
+    if(label){
+      const lineCount=label.querySelectorAll('tspan').length||1;
+      label.setAttribute('font-size',Math.max(10,Math.min(16,13*scale)));
+      label.setAttribute('y',-(lineCount-1)*15*scale/2+4*scale);
+      label.querySelectorAll('tspan').forEach((span,i)=>span.setAttribute('dy',i===0?0:15*scale));
+    }
+    if(area){area.setAttribute('y',visualR-17*scale);area.setAttribute('font-size',Math.max(8,Math.min(12,9*scale)));}
+    if(goo)goo.setAttribute('r',visualR+14);
+    clampNodeToCanvas(n);
+    updateDiagramPositionsOnly();
+    updateSelectedNodeStyle();
   }
 
   const RELATION_OPTIONS = [
@@ -5622,6 +5681,7 @@ root.addEventListener('click', e => {
     if(selected.length<2){alert('اختر فراغين على الأقل لتوليد مخطط العلاقات.');return;}
     if(selected.length>22){alert('النسخة الأولى تدعم حتى 22 فراغاً في المخطط الواحد حتى تبقى المصفوفة واضحة.');return;}
     rooms=selected;
+    selectedNodeIndex=-1;
     buildRelations(programSelect.value,rooms);
     calculatePositions(rooms,false);
     hasDiagram=true;
@@ -5634,7 +5694,7 @@ root.addEventListener('click', e => {
       const group=svg.querySelector(`[data-bd-node="${i}"]`);
       if(group)group.setAttribute('transform',`translate(${n.x},${n.y})`);
       const goo=svg.querySelector(`[data-bd-goo="${i}"]`);
-      if(goo){goo.setAttribute('cx',n.x);goo.setAttribute('cy',n.y);}
+      if(goo){goo.setAttribute('cx',n.x);goo.setAttribute('cy',n.y);goo.setAttribute('r',displayRadius(n)+14);}
     });
   }
 
@@ -5727,25 +5787,41 @@ root.addEventListener('click', e => {
   svg.addEventListener('pointerdown',event=>{
     const nodeEl=event.target.closest('[data-bd-node]');if(!nodeEl)return;
     const index=Number(nodeEl.dataset.bdNode);if(!nodes[index])return;
+    selectBubble(index);
     dragging={index,pointerId:event.pointerId};
     try{svg.setPointerCapture(event.pointerId);}catch(e){}
     event.preventDefault();
   });
+  // Mouse wheel over the selected bubble changes only its visual radius; no re-generation is needed.
+  svg.addEventListener('wheel',event=>{
+    const nodeEl=event.target.closest('[data-bd-node]');
+    if(!nodeEl)return;
+    const index=Number(nodeEl.dataset.bdNode);
+    if(!nodes[index] || selectedNodeIndex!==index)return;
+    event.preventDefault();
+    const n=nodes[index];
+    const direction=event.deltaY<0?1:-1;
+    n.visualScale=Math.max(.65,Math.min(1.7,(n.visualScale||1)+direction*.07));
+    updateBubbleVisual(index);
+  },{passive:false});
   svg.addEventListener('pointermove',event=>{
     if(!dragging||dragging.pointerId!==event.pointerId)return;
-    const p=pointerToSvg(event),n=nodes[dragging.index];
-    n.x=Math.max(n.r+8,Math.min(WIDTH-n.r-8,p.x));
-    n.y=Math.max(n.r+8,Math.min(HEIGHT-n.r-8,p.y));
+    const p=pointerToSvg(event),n=nodes[dragging.index],r=displayRadius(n);
+    n.x=Math.max(r+8,Math.min(WIDTH-r-8,p.x));
+    n.y=Math.max(r+8,Math.min(HEIGHT-r-8,p.y));
     updateDiagramPositionsOnly();
   });
   function stopDragging(event){if(dragging&&(!event||dragging.pointerId===event.pointerId)){try{svg.releasePointerCapture(dragging.pointerId);}catch(e){}dragging=null;}}
   svg.addEventListener('pointerup',stopDragging);svg.addEventListener('pointercancel',stopDragging);svg.addEventListener('lostpointercapture',()=>{dragging=null;});
   svg.addEventListener('keydown',event=>{
     const el=event.target.closest('[data-bd-node]');if(!el)return;
-    const n=nodes[Number(el.dataset.bdNode)];if(!n)return;
+    const index=Number(el.dataset.bdNode),n=nodes[index];if(!n)return;
+    if(event.key==='Enter'||event.key===' '){selectBubble(index);event.preventDefault();return;}
+    if(event.key==='+'||event.key==='='){selectBubble(index);n.visualScale=Math.min(1.7,(n.visualScale||1)+.07);updateBubbleVisual(index);event.preventDefault();return;}
+    if(event.key==='-'||event.key==='_'){selectBubble(index);n.visualScale=Math.max(.65,(n.visualScale||1)-.07);updateBubbleVisual(index);event.preventDefault();return;}
     const step=event.shiftKey?18:7;
     if(event.key==='ArrowLeft')n.x-=step;else if(event.key==='ArrowRight')n.x+=step;else if(event.key==='ArrowUp')n.y-=step;else if(event.key==='ArrowDown')n.y+=step;else return;
-    n.x=Math.max(n.r+8,Math.min(WIDTH-n.r-8,n.x));n.y=Math.max(n.r+8,Math.min(HEIGHT-n.r-8,n.y));updateDiagramPositionsOnly();event.preventDefault();
+    clampNodeToCanvas(n);updateDiagramPositionsOnly();event.preventDefault();
   });
 
   loadProgram('residential');
