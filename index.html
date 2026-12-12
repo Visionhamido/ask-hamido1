@@ -256,6 +256,35 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     #printArea .cc-res b { color: #1d4ed8 !important; }
   </style>
 
+\n  <style id="bubble-diagram-style">
+    .bd-select,.bd-input{width:100%;border:1px solid #cbd5e1;border-radius:12px;background:#fff;padding:10px 12px;color:#0f172a;font-size:13px;font-weight:700;outline:none;transition:border-color .15s,box-shadow .15s}
+    .bd-select:focus,.bd-input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+    .bd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:900;transition:all .18s;cursor:pointer}
+    .bd-btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+    .bd-btn-primary{color:#fff;background:linear-gradient(135deg,#0f2964,#1d4ed8 58%,#0284c7);box-shadow:0 8px 18px rgba(29,78,216,.2)}
+    .bd-btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(29,78,216,.28)}
+    .bd-btn-light{color:#1e3a8a;background:#eff6ff;border:1px solid #bfdbfe}
+    .bd-btn-light:hover{background:#dbeafe}
+    .bd-room-row{display:grid;grid-template-columns:20px minmax(0,1fr) 86px;align-items:center;gap:9px;padding:10px 11px;border:1px solid #e2e8f0;border-radius:13px;background:#fff;transition:border-color .15s,background .15s}
+    .bd-room-row:has(input[type=checkbox]:checked){border-color:#93c5fd;background:#f8fbff}
+    .bd-room-area{width:100%;min-width:0;border:1px solid #e2e8f0;border-radius:8px;padding:5px 6px;font-size:11px;font-weight:800;text-align:center;direction:ltr}
+    .bd-room-area:disabled{opacity:.35;background:#f1f5f9}
+    .bd-legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
+    .bd-matrix-wrap{overflow:auto;border:1px solid #e2e8f0;border-radius:14px;max-height:520px}
+    .bd-matrix{border-collapse:separate;border-spacing:0;min-width:100%;font-size:11px;white-space:nowrap}
+    .bd-matrix th,.bd-matrix td{padding:7px 8px;text-align:center;border-bottom:1px solid #e2e8f0;border-left:1px solid #e2e8f0;background:#fff}
+    .bd-matrix thead th{position:sticky;top:0;z-index:2;background:#eff6ff;color:#1e3a8a;font-weight:900}
+    .bd-matrix th:first-child,.bd-matrix td:first-child{position:sticky;right:0;z-index:3;background:#f8fafc;text-align:right;min-width:130px;font-weight:900;color:#0f172a}
+    .bd-matrix thead th:first-child{z-index:4;background:#dbeafe}
+    .bd-matrix-select{width:66px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 3px;font-size:11px;font-weight:900;text-align:center;direction:rtl;outline:none}
+    .bd-matrix-select:focus{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.12)}
+    #bd-svg{display:block;width:100%;height:auto;min-height:360px;touch-action:pan-y;background:radial-gradient(circle at 50% 45%,#fff 0%,#f8fbff 65%,#eef5ff 100%);border-radius:16px}
+    .bd-node{cursor:grab;outline:none}.bd-node:active{cursor:grabbing}.bd-node:focus .bd-node-circle{stroke:#f59e0b;stroke-width:4}
+    .bd-node-circle{filter:drop-shadow(0 5px 8px rgba(15,23,42,.12));transition:stroke-width .12s}
+    .bd-empty{display:flex;min-height:360px;align-items:center;justify-content:center;text-align:center;padding:30px;border:1px dashed #bfdbfe;border-radius:16px;background:linear-gradient(135deg,#f8fbff,#eff6ff)}
+    @media(max-width:640px){.bd-room-row{grid-template-columns:20px minmax(0,1fr) 72px;padding:9px}.bd-matrix th:first-child,.bd-matrix td:first-child{min-width:112px}#bd-svg{min-height:280px}}
+  </style>
+
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
 <!-- Google Tag Manager (noscript) -->
@@ -355,6 +384,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           >
             <i class="fa-solid fa-calculator text-sky-300"></i>
             <span>الحاسبات الهندسية</span>
+          </button>
+
+          <button
+            type="button"
+            data-nav="bubble"
+            onclick="switchView('bubble')"
+            class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer"
+          >
+            <i class="fa-solid fa-circle-nodes text-sky-300"></i>
+            <span>مخطط العلاقات الوظيفية</span>
           </button>
 
           <button
@@ -1503,6 +1542,144 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <div id="adminRatingsList" class="space-y-2.5 max-h-80 overflow-y-auto">
               <!-- Populated dynamically -->
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+\n    <!-- ====================================================================
+         VIEW: FUNCTIONAL ADJACENCY & BUBBLE DIAGRAM GENERATOR
+         ==================================================================== -->
+    <section id="view-bubble" class="view-section">
+      <div class="glass-card rounded-3xl p-5 sm:p-8 mb-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-extrabold mb-3">
+              <i class="fa-solid fa-circle-nodes text-blue-600"></i>
+              <span>أداة البرمجة المعمارية والتوزيع الوظيفي</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black text-slate-900 mb-2">مخطط العلاقات الوظيفية <span class="text-blue-700">Bubble Diagram</span></h1>
+            <p class="text-slate-600 text-sm leading-7">اختر نوع المشروع، حدّد فراغاته ومساحاتها التقريبية، وسيقترح النظام علاقات التقارب بينها ويحوّلها إلى مخطط فقاعات ومصفوفة علاقات قابلة للتعديل.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px] font-extrabold">
+            <span class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-check-circle ml-1"></i> يعمل محلياً داخل الموقع</span>
+            <span class="px-3 py-2 rounded-xl bg-blue-50 text-blue-800 border border-blue-200"><i class="fa-solid fa-arrows-left-right ml-1"></i> قابل للتعديل والسحب</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-black">1</span><div><div class="text-xs font-black text-slate-900">اختر نوع المبنى</div><div class="text-[10px] text-slate-500">النظام يحمّل نموذجاً وظيفياً مبدئياً</div></div></div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-black">2</span><div><div class="text-xs font-black text-slate-900">حدّد الفراغات</div><div class="text-[10px] text-slate-500">أضف فراغاتك وعدّل المساحات</div></div></div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black">3</span><div><div class="text-xs font-black text-slate-900">ولّد المخطط</div><div class="text-[10px] text-slate-500">اسحب الفقاعات وعدّل المصفوفة</div></div></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- Program builder -->
+        <aside class="xl:col-span-4 space-y-5">
+          <div class="glass-card rounded-3xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-black text-slate-900"><i class="fa-solid fa-building text-blue-600 ml-2"></i>نوع المشروع</h2>
+              <span class="text-[10px] font-bold text-slate-400">STEP 01</span>
+            </div>
+            <select id="bd-program" class="bd-select">
+              <option value="residential">سكني</option>
+              <option value="commercial">تجاري / محلات</option>
+              <option value="cultural">ثقافي ومركز ثقافي</option>
+              <option value="social">اجتماعي / مجتمعي</option>
+              <option value="mixed">متعدد الاستخدامات</option>
+              <option value="administrative">إداري ومكاتب</option>
+              <option value="museum">متحف</option>
+              <option value="exhibition">معارض وقاعات عرض</option>
+              <option value="education">تعليمي</option>
+              <option value="hotel">فندقي وضيافة</option>
+            </select>
+            <p id="bd-program-description" class="mt-3 text-xs leading-6 text-slate-500"></p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div><h2 class="text-base font-black text-slate-900"><i class="fa-solid fa-layer-group text-blue-600 ml-2"></i>البرنامج الفراغي</h2><p class="text-[10px] text-slate-500 mt-1">حدّد الفراغات المطلوبة والمساحة الصافية لكل منها.</p></div>
+              <span class="text-[10px] font-bold text-slate-400">STEP 02</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-extrabold text-slate-600">الفراغات المقترحة</span>
+              <div class="flex gap-1.5">
+                <button type="button" id="bd-select-all" class="text-[10px] font-extrabold text-blue-700 hover:underline">تحديد الكل</button>
+                <span class="text-slate-300">|</span>
+                <button type="button" id="bd-clear-all" class="text-[10px] font-extrabold text-slate-500 hover:underline">إلغاء الكل</button>
+              </div>
+            </div>
+            <div id="bd-room-list" class="space-y-2 max-h-[440px] overflow-y-auto pl-1"></div>
+            <div class="mt-3 p-3 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-blue-900">المساحة الصافية المختارة</span>
+              <strong id="bd-total-area" class="text-sm font-black text-blue-700" dir="ltr">0 m²</strong>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-200">
+              <h3 class="text-sm font-black text-slate-900 mb-3"><i class="fa-solid fa-plus-circle text-emerald-600 ml-1"></i> إضافة فراغ مخصص</h3>
+              <div class="space-y-2.5">
+                <input id="bd-custom-name" class="bd-input" type="text" maxlength="42" placeholder="اسم الفراغ، مثال: صالة ألعاب" />
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="text-[10px] font-extrabold text-slate-600">المساحة م²<input id="bd-custom-area" class="bd-input mt-1" type="number" min="1" max="10000" value="20" dir="ltr" /></label>
+                  <label class="text-[10px] font-extrabold text-slate-600">طبيعة الفراغ<select id="bd-custom-zone" class="bd-select mt-1"><option value="public">عام</option><option value="private">خاص</option><option value="service">خدمي</option><option value="staff">موظفون</option><option value="transition">حركة وانتقال</option><option value="display">عرض / نشاط</option><option value="support">دعم وتخزين</option></select></label>
+                </div>
+                <button type="button" id="bd-add-custom" class="bd-btn bd-btn-light w-full"><i class="fa-solid fa-plus"></i> إضافة إلى البرنامج</button>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2 mt-5">
+              <button type="button" id="bd-generate" class="bd-btn bd-btn-primary w-full py-3.5"><i class="fa-solid fa-wand-magic-sparkles"></i> توليد مخطط العلاقات</button>
+              <p class="text-[10px] text-slate-400 text-center">يمكنك تعديل العلاقات يدوياً بعد التوليد.</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Diagram and matrix -->
+        <div class="xl:col-span-8 space-y-5">
+          <div class="glass-card rounded-3xl p-4 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div><h2 class="text-lg font-black text-slate-900">مخطط الفقاعات</h2><p class="text-[11px] text-slate-500 mt-1">تقارب الفقاعات يعكس قوة العلاقة الوظيفية، وحجمها تقريبي حسب المساحة.</p></div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="bd-reflow" class="bd-btn bd-btn-light" disabled><i class="fa-solid fa-arrows-rotate"></i> إعادة ترتيب</button>
+                <button type="button" id="bd-export-png" class="bd-btn bd-btn-light" disabled><i class="fa-solid fa-image"></i> حفظ PNG</button>
+                <button type="button" id="bd-export-json" class="bd-btn bd-btn-light" disabled><i class="fa-solid fa-file-code"></i> تصدير البيانات</button>
+              </div>
+            </div>
+            <div id="bd-empty" class="bd-empty">
+              <div><div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-3xl"><i class="fa-solid fa-circle-nodes"></i></div><h3 class="font-black text-slate-800 mb-2">مخططك الوظيفي سيظهر هنا</h3><p class="text-xs text-slate-500 leading-6 max-w-sm">اختر نوع المبنى والفراغات من اللوحة الجانبية، ثم اضغط «توليد مخطط العلاقات».</p></div>
+            </div>
+            <div id="bd-canvas-wrap" class="hidden">
+              <svg id="bd-svg" viewBox="0 0 900 590" role="img" aria-label="مخطط فقاعات للعلاقات الوظيفية بين الفراغات"></svg>
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-[10px] text-slate-500"><span><i class="fa-solid fa-hand-pointer text-blue-600 ml-1"></i> اسحب أي فقاعة لتغيير موقعها.</span><span id="bd-node-count" class="font-extrabold text-blue-700"></span></div>
+            </div>
+            <div class="flex flex-wrap gap-x-4 gap-y-2 mt-4 pt-4 border-t border-slate-100 text-[10px] font-bold text-slate-600">
+              <span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#2563eb"></i> عام</span>
+              <span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#7c3aed"></i> خاص</span>
+              <span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#d97706"></i> خدمي</span>
+              <span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#0d9488"></i> موظفون</span>
+              <span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#64748b"></i> حركة</span>
+              <span class="mr-auto">سماكة الخط = قوة العلاقة</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3">
+              <div class="rounded-lg bg-slate-50 p-2 text-center"><div class="h-1 rounded bg-rose-400 mb-1.5"></div><span class="text-[9px] font-bold text-slate-600">1 ضعيفة جداً</span></div>
+              <div class="rounded-lg bg-slate-50 p-2 text-center"><div class="h-1 rounded bg-slate-400 mb-1.5"></div><span class="text-[9px] font-bold text-slate-600">2 ضعيفة</span></div>
+              <div class="rounded-lg bg-slate-50 p-2 text-center"><div class="h-1.5 rounded bg-blue-400 mb-1.5"></div><span class="text-[9px] font-bold text-slate-600">3 متوسطة</span></div>
+              <div class="rounded-lg bg-slate-50 p-2 text-center"><div class="h-2 rounded bg-cyan-500 mb-1"></div><span class="text-[9px] font-bold text-slate-600">4 قوية</span></div>
+              <div class="rounded-lg bg-slate-50 p-2 text-center"><div class="h-2.5 rounded bg-blue-800 mb-0.5"></div><span class="text-[9px] font-bold text-slate-600">5 أساسية</span></div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-4 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div><h2 class="text-lg font-black text-slate-900">مصفوفة العلاقات الوظيفية</h2><p class="text-[11px] text-slate-500 mt-1">عدّل أي قيمة من 0 إلى 5؛ سيُحدّث المخطط تلقائياً.</p></div>
+              <span class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 text-[10px] font-extrabold">0 = فصل مفضّل · 5 = تجاور أساسي</span>
+            </div>
+            <div id="bd-matrix-empty" class="text-center py-9 text-xs text-slate-400 bg-slate-50 rounded-xl">ستظهر مصفوفة العلاقات بعد توليد المخطط.</div>
+            <div id="bd-matrix-wrap" class="bd-matrix-wrap hidden"><table id="bd-matrix" class="bd-matrix"></table></div>
+          </div>
+
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-xs leading-6 text-amber-900">
+            <div class="font-black mb-1"><i class="fa-solid fa-circle-info ml-1"></i> ملاحظة تصميمية مهمة</div>
+            العلاقات المعروضة افتراضات برمجية أولية للمساعدة في مرحلة البرمجة المعمارية، وليست اشتراطات كودية أو قيماً ثابتة. يجب مراجعتها بحسب طبيعة التشغيل، المستخدمين، الموقع، الخصوصية، السلامة، الكود المحلي، ورأي المصمم. المخطط يوضح العلاقات والتقارب فقط ولا ينتج مسقطاً معمارياً تنفيذياً.
           </div>
         </div>
       </div>
@@ -5126,5 +5303,406 @@ root.addEventListener('click', e => {
   onAuthStateChanged(window.auth, () => { if (typeof loadFavorites === 'function') loadFavorites(); });
 </script>
 <div id="printArea"></div>
+\n<script id="bubble-diagram-script">
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const programSelect = $('bd-program');
+  if (!programSelect) return;
+
+  // Default areas are preliminary programming placeholders (m²), not code minima.
+  const PROGRAMS = {
+    residential: {
+      title: 'سكني',
+      description: 'نموذج لمسكن عائلي: يفصل نسبياً بين الحركة العامة والخاصة، ويقرّب المعيشة والطعام والمطبخ، ويربط غرفة النوم الرئيسية بحمامها الخاص.',
+      rooms: [
+        ['entry','مدخل رئيسي',8,'transition',1],['living','صالة معيشة',28,'public',1],['dining','منطقة طعام',14,'public',1],['kitchen','مطبخ',15,'service',1],['master','غرفة نوم رئيسية',18,'private',1],['masterBath','حمام رئيسي',6,'private',1],['bedrooms','غرف نوم إضافية',28,'private',1],['sharedBath','حمام مشترك',6,'private',1],['guest','غرفة ضيوف',14,'public',1],['laundry','غسيل وكي',5,'service',0],['storage','مخزن منزلي',4,'service',0],['balcony','شرفة / تراس',8,'outdoor',1],['stair','درج / مصعد',10,'transition',0]
+      ],
+      rules: [['entry','living',5],['entry','guest',4],['entry','stair',4],['living','dining',5],['dining','kitchen',5],['kitchen','storage',4],['master','masterBath',5],['bedrooms','sharedBath',4],['guest','living',4],['living','balcony',4],['master','living',2],['bedrooms','living',2],['kitchen','bedrooms',1],['guest','master',1],['laundry','kitchen',3],['laundry','sharedBath',3],['entry','kitchen',2],['stair','bedrooms',3]]
+    },
+    commercial: {
+      title: 'تجاري / محلات',
+      description: 'نموذج لمحل أو مساحة بيع: يربط المدخل بمنطقة العرض والكاشير، ويقرب التخزين من الاستلام والخدمات مع فصل نسبي عن مسار الزبائن.',
+      rooms: [
+        ['entry','مدخل وواجهة',12,'public',1],['sales','منطقة بيع وعرض',75,'public',1],['cashier','كاشير / دفع',8,'public',1],['stock','مخزن بضائع',20,'support',1],['loading','استلام وتحميل',14,'service',0],['admin','إدارة / مكتب',12,'staff',0],['staff','استراحة موظفين',12,'staff',0],['toilets','دورات مياه',10,'service',1],['fitting','غرف قياس / تجربة',12,'public',0],['security','أمن ومراقبة',5,'staff',0]
+      ],
+      rules: [['entry','sales',5],['sales','cashier',5],['sales','fitting',5],['stock','loading',5],['sales','stock',4],['admin','staff',4],['staff','toilets',3],['sales','toilets',2],['entry','cashier',3],['loading','sales',2],['loading','entry',1],['admin','sales',2],['security','entry',4],['security','sales',3]]
+    },
+    cultural: {
+      title: 'ثقافي ومركز ثقافي',
+      description: 'يربط الاستقبال بالفعاليات والمعارض، ويقرب الورش من التخزين والتحضير، مع فصل حركة الخدمات عن الجمهور قدر الإمكان.',
+      rooms: [
+        ['entry','مدخل رئيسي',20,'transition',1],['lobby','بهو واستقبال',55,'public',1],['gallery','معرض / مساحة عرض',100,'display',1],['hall','قاعة متعددة الاستخدام',120,'display',1],['workshop','ورش تعليمية',45,'learning',1],['library','مكتبة / موارد',50,'learning',0],['admin','إدارة وموظفون',30,'staff',0],['storage','مخازن وتجهيزات',22,'support',1],['loading','تحميل وخدمة',18,'service',0],['cafe','مقهى / ضيافة',35,'public',0],['toilets','خدمات ودورات مياه',22,'service',1],['courtyard','فناء / ساحة خارجية',70,'outdoor',0]
+      ],
+      rules: [['entry','lobby',5],['lobby','gallery',5],['lobby','hall',5],['gallery','hall',3],['workshop','storage',5],['workshop','library',4],['loading','storage',5],['loading','gallery',2],['admin','lobby',3],['cafe','lobby',4],['cafe','courtyard',4],['toilets','lobby',3],['toilets','hall',3],['workshop','hall',3],['loading','entry',1]]
+    },
+    social: {
+      title: 'اجتماعي / مجتمعي',
+      description: 'نموذج لمركز مجتمعي: يجعل الاستقبال نقطة توزيع، ويربط القاعات والأنشطة بالخدمات، مع وصول واضح وآمن للفراغات العامة.',
+      rooms: [
+        ['entry','مدخل',14,'transition',1],['reception','استقبال وانتظار',28,'public',1],['hall','قاعة مجتمعية',100,'display',1],['activities','غرف أنشطة',55,'learning',1],['meeting','غرف اجتماعات',30,'staff',0],['training','قاعة تدريب',55,'learning',1],['admin','إدارة',18,'staff',0],['kitchen','مطبخ تحضيري / ضيافة',14,'service',0],['storage','مخزن',12,'support',0],['toilets','دورات مياه',20,'service',1],['courtyard','ساحة خارجية',65,'outdoor',0]
+      ],
+      rules: [['entry','reception',5],['reception','hall',5],['hall','activities',4],['activities','training',4],['meeting','admin',4],['kitchen','hall',4],['storage','hall',2],['toilets','hall',3],['toilets','activities',3],['reception','admin',3],['hall','courtyard',5],['entry','courtyard',3],['kitchen','storage',4]]
+    },
+    mixed: {
+      title: 'متعدد الاستخدامات',
+      description: 'نموذج يجمع أنشطة عامة وتجارية ومكاتب أو سكن: يركز على وضوح المداخل والنوى الرأسية، ويقلل التعارض بين الخدمة والحركة الخاصة.',
+      rooms: [
+        ['mainEntry','مدخل / بهو مركزي',35,'transition',1],['retail','محلات ومنطقة تجارية',110,'public',1],['office','مكاتب',80,'staff',1],['resLobby','بهو سكني خاص',28,'private',1],['residential','وحدات سكنية',160,'private',1],['core','نواة حركة رأسية',35,'transition',1],['shared','مرافق مشتركة',55,'public',0],['loading','تحميل وخدمات',25,'service',1],['storage','مخازن',24,'support',0],['toilets','دورات مياه عامة',20,'service',1],['plant','غرف ميكانيك وكهرباء',18,'service',0]
+      ],
+      rules: [['mainEntry','retail',5],['mainEntry','office',4],['mainEntry','resLobby',4],['resLobby','core',5],['residential','core',5],['retail','loading',4],['loading','storage',5],['office','core',4],['shared','resLobby',3],['shared','office',3],['toilets','retail',3],['toilets','office',3],['loading','resLobby',0],['loading','residential',0],['plant','core',4],['plant','loading',3]]
+    },
+    administrative: {
+      title: 'إداري ومكاتب',
+      description: 'نموذج لمبنى إداري: يربط الاستقبال بخدمات الجمهور والاجتماعات، ويجمع المكاتب ومساندتها، ويحد من مرور الزوار داخل مناطق الموظفين.',
+      rooms: [
+        ['entry','مدخل رئيسي',15,'transition',1],['reception','استقبال وانتظار',35,'public',1],['openOffice','مكاتب مفتوحة',95,'staff',1],['privateOffice','مكاتب إدارية',45,'staff',1],['meeting','قاعات اجتماعات',40,'staff',1],['records','أرشيف وسجلات',24,'support',0],['it','غرفة تقنية / خوادم',12,'service',0],['pantry','استراحة موظفين',18,'staff',0],['toilets','دورات مياه',20,'service',1],['copy','طباعة ونسخ',12,'support',0],['security','أمن وتحكم',8,'staff',0]
+      ],
+      rules: [['entry','reception',5],['reception','meeting',4],['reception','openOffice',3],['openOffice','privateOffice',4],['openOffice','copy',4],['privateOffice','meeting',4],['records','privateOffice',4],['records','openOffice',2],['it','openOffice',3],['it','security',3],['pantry','openOffice',4],['pantry','toilets',3],['toilets','reception',3],['entry','openOffice',2],['security','entry',4]]
+    },
+    museum: {
+      title: 'متحف',
+      description: 'نموذج متحف: يربط المدخل والتذاكر بمسار العرض العام، بينما ترتبط المخازن والتحضير والترميم بمسار خدمة ومناولة منفصل.',
+      rooms: [
+        ['entry','مدخل رئيسي',30,'transition',1],['lobby','بهو وتذاكر',65,'public',1],['permanent','معرض دائم',180,'display',1],['temporary','معرض مؤقت',110,'display',1],['education','تعليم وورش',55,'learning',0],['collection','مخزن مقتنيات',45,'support',0],['conservation','ترميم وتحضير',35,'service',0],['loading','استلام أعمال فنية',22,'service',0],['admin','إدارة وموظفون',28,'staff',0],['shop','متجر متحف',25,'public',0],['cafe','مقهى',45,'public',0],['toilets','دورات مياه',25,'service',1],['courtyard','فناء',70,'outdoor',0]
+      ],
+      rules: [['entry','lobby',5],['lobby','permanent',5],['lobby','temporary',5],['permanent','temporary',3],['education','permanent',4],['collection','conservation',5],['loading','collection',5],['conservation','permanent',3],['admin','lobby',2],['shop','lobby',4],['cafe','lobby',4],['toilets','lobby',3],['loading','lobby',1],['loading','entry',1],['courtyard','cafe',4]]
+    },
+    exhibition: {
+      title: 'معارض وقاعات عرض',
+      description: 'نموذج مركز معارض: يربط التسجيل والبهو بقاعات العرض، ويجعل التحميل والمخازن والخدمات قريبة من مناطق التجهيز لا من مسارات الزوار.',
+      rooms: [
+        ['entry','مدخل وتسجيل',24,'transition',1],['foyer','بهو تمهيدي',55,'public',1],['hallA','قاعة عرض رئيسية',180,'display',1],['hallB','قاعة عرض مرنة',130,'display',0],['conference','قاعة مؤتمرات',90,'display',0],['storage','مخزن تجهيزات',35,'support',1],['loading','تحميل وتنزيل',28,'service',1],['technical','خدمات تقنية',20,'service',0],['admin','إدارة وتنظيم',24,'staff',0],['cafe','مقهى واستراحة',40,'public',0],['toilets','دورات مياه',24,'service',1],['security','أمن',10,'staff',0]
+      ],
+      rules: [['entry','foyer',5],['foyer','hallA',5],['foyer','hallB',4],['hallA','hallB',4],['hallA','storage',3],['storage','loading',5],['technical','hallA',5],['technical','hallB',5],['admin','entry',3],['admin','foyer',3],['cafe','foyer',4],['toilets','foyer',3],['security','entry',4],['loading','foyer',1],['loading','entry',1]]
+    },
+    education: {
+      title: 'تعليمي',
+      description: 'نموذج مدرسة أو مركز تعلم: يربط المدخل بالاستقبال، ويجمع الصفوف والمكتبة والمختبرات ضمن مناطق تعلم واضحة، مع خدمات مساندة قريبة.',
+      rooms: [
+        ['entry','مدخل',20,'transition',1],['reception','استقبال وإدارة',30,'public',1],['classrooms','صفوف تعليمية',150,'learning',1],['labs','مختبرات',70,'learning',1],['prep','تحضير ومخازن مختبر',22,'support',0],['library','مكتبة',55,'learning',1],['staff','غرف المدرسين',35,'staff',0],['hall','قاعة متعددة',90,'display',0],['cafeteria','كافتيريا',50,'public',0],['toilets','دورات مياه',30,'service',1],['courtyard','ساحة / ملعب',120,'outdoor',0],['plant','خدمات تقنية',15,'service',0]
+      ],
+      rules: [['entry','reception',5],['reception','classrooms',4],['classrooms','library',4],['classrooms','labs',3],['labs','prep',5],['staff','classrooms',4],['staff','labs',3],['hall','courtyard',4],['cafeteria','courtyard',4],['toilets','classrooms',3],['toilets','hall',3],['plant','labs',4],['entry','courtyard',3],['reception','staff',4]]
+    },
+    hotel: {
+      title: 'فندقي وضيافة',
+      description: 'نموذج فندق: يربط الاستقبال بالردهة والخدمات العامة، ويجمع غرف النزلاء مع الحركة الرأسية وخدمات الطوابق، ويفصل مسارات الخدمة قدر الإمكان.',
+      rooms: [
+        ['entry','مدخل',18,'transition',1],['lobby','ردهة واستقبال',75,'public',1],['rooms','غرف النزلاء',180,'private',1],['corridor','ممرات ونواة حركة',65,'transition',1],['restaurant','مطعم',85,'public',1],['kitchen','مطبخ',45,'service',1],['housekeeping','خدمات الطوابق',25,'support',0],['laundry','مغسلة',24,'service',0],['admin','إدارة',25,'staff',0],['loading','تحميل وخدمة',20,'service',0],['gym','نادي / مرافق',65,'public',0],['toilets','دورات مياه عامة',25,'service',1]
+      ],
+      rules: [['entry','lobby',5],['lobby','restaurant',4],['lobby','rooms',3],['rooms','corridor',5],['rooms','housekeeping',4],['housekeeping','laundry',4],['kitchen','restaurant',5],['kitchen','loading',4],['admin','lobby',3],['gym','lobby',4],['toilets','lobby',3],['loading','lobby',1],['loading','rooms',0],['laundry','rooms',2]]
+    }
+  };
+
+  const ZONE_COLORS = {
+    public:'#2563eb', private:'#7c3aed', service:'#d97706', staff:'#0d9488',
+    transition:'#64748b', display:'#0891b2', learning:'#4f46e5', support:'#b45309', outdoor:'#16a34a'
+  };
+  const ZONE_LABELS = {public:'عام',private:'خاص',service:'خدمي',staff:'موظفون',transition:'حركة',display:'عرض / نشاط',learning:'تعلم',support:'دعم',outdoor:'خارجي'};
+  const SCORE_LABELS = ['فصل مفضّل','ضعيفة جداً','ضعيفة','متوسطة','قوية','أساسية'];
+  const SCORE_COLORS = ['#e11d48','#fb7185','#94a3b8','#60a5fa','#06b6d4','#1e3a8a'];
+  const WIDTH = 900, HEIGHT = 590;
+
+  let choices = [];
+  let rooms = [];
+  let relations = new Map();
+  let nodes = [];
+  let hasDiagram = false;
+  let dragging = null;
+
+  function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  function pairKey(a,b) { return [a,b].sort().join('::'); }
+  function getRelation(a,b) { return relations.get(pairKey(a.id,b.id)) ?? 2; }
+  function relationDefault(programId,a,b) {
+    const p = PROGRAMS[programId];
+    const explicit = (p.rules || []).find(r => pairKey(r[0],r[1]) === pairKey(a.id,b.id));
+    if (explicit) return explicit[2];
+    if (a.zone === b.zone) {
+      if (['public','display','learning','outdoor'].includes(a.zone)) return 3;
+      if (['private','staff'].includes(a.zone)) return 3;
+      if (['service','support'].includes(a.zone)) return 3;
+      return 2;
+    }
+    const combo = [a.zone,b.zone].sort().join('::');
+    const generic = {
+      'public::transition':4,'display::public':4,'learning::public':3,'outdoor::public':4,
+      'private::transition':2,'private::public':2,'private::service':2,'private::support':2,
+      'service::support':4,'service::transition':2,'service::public':2,'public::staff':2,
+      'staff::support':3,'display::service':2,'display::support':2,'learning::support':4,
+      'outdoor::transition':3,'private::staff':2,'learning::staff':3,'service::staff':2,
+      'display::transition':3,'outdoor::display':3,'learning::transition':3
+    };
+    return generic[combo] ?? 2;
+  }
+
+  function loadProgram(programId) {
+    const p = PROGRAMS[programId] || PROGRAMS.residential;
+    choices = p.rooms.map(([id,name,area,zone,on]) => ({id,name,area,zone,selected:!!on,custom:false}));
+    $('bd-program-description').textContent = p.description;
+    hasDiagram = false;
+    $('bd-empty').classList.remove('hidden');
+    $('bd-canvas-wrap').classList.add('hidden');
+    $('bd-matrix-empty').classList.remove('hidden');
+    $('bd-matrix-wrap').classList.add('hidden');
+    ['bd-reflow','bd-export-png','bd-export-json'].forEach(id => $(id).disabled = true);
+    renderChoices();
+  }
+
+  function renderChoices() {
+    $('bd-room-list').innerHTML = choices.map(room => `
+      <label class="bd-room-row">
+        <input type="checkbox" data-bd-choose="${esc(room.id)}" ${room.selected?'checked':''} class="w-4 h-4 accent-blue-700 cursor-pointer" />
+        <span class="min-w-0"><span class="block text-xs font-extrabold text-slate-800">${esc(room.name)}</span><span class="block text-[9px] text-slate-400 mt-0.5">${ZONE_LABELS[room.zone] || 'مخصص'}${room.custom?' • مخصص':''}</span></span>
+        <span class="flex items-center gap-1"><input class="bd-room-area" type="number" min="1" max="10000" step="1" value="${Number(room.area)||1}" data-bd-area="${esc(room.id)}" aria-label="مساحة ${esc(room.name)} بالمتر المربع" ${room.selected?'':'disabled'} /><span class="text-[9px] text-slate-400">م²</span></span>
+      </label>`).join('');
+    updateAreaSummary();
+  }
+
+  function updateAreaSummary() {
+    const selected = choices.filter(r => r.selected);
+    const total = selected.reduce((sum,r) => sum + (Number(r.area)||0),0);
+    $('bd-total-area').textContent = `${Math.round(total*10)/10} m²`;
+    $('bd-node-count').textContent = `${selected.length} فراغات مختارة`;
+  }
+
+  function selectedRooms() {
+    return choices.filter(r => r.selected).map(r => ({...r, area:Math.max(1,Math.min(10000,Number(r.area)||1))}));
+  }
+
+  function buildRelations(programId,selected) {
+    relations = new Map();
+    for (let i=0;i<selected.length;i++) for (let j=i+1;j<selected.length;j++) {
+      relations.set(pairKey(selected[i].id,selected[j].id), relationDefault(programId,selected[i],selected[j]));
+    }
+  }
+
+  function nodeRadius(area) { return Math.max(32,Math.min(63,22 + Math.sqrt(Math.max(1,area))*4.2)); }
+
+  function calculatePositions(selected,preserve=false) {
+    const old = new Map(nodes.map(n => [n.id,n]));
+    const count = selected.length;
+    nodes = selected.map((room,i) => {
+      const previous = preserve ? old.get(room.id) : null;
+      const angle = (2*Math.PI*i/Math.max(1,count)) - Math.PI/2;
+      const ring = count > 10 ? 210 : 185;
+      return {id:room.id,name:room.name,area:room.area,zone:room.zone,r:nodeRadius(room.area),
+        x:previous?.x ?? WIDTH/2 + Math.cos(angle)*ring + (Math.random()-.5)*24,
+        y:previous?.y ?? HEIGHT/2 + Math.sin(angle)*ring + (Math.random()-.5)*24};
+    });
+    if (preserve) return;
+    const cx=WIDTH/2, cy=HEIGHT/2;
+    for(let iter=0;iter<240;iter++){
+      const fx=nodes.map(()=>0), fy=nodes.map(()=>0);
+      for(let i=0;i<count;i++){
+        for(let j=i+1;j<count;j++){
+          const a=nodes[i],b=nodes[j];
+          let dx=a.x-b.x,dy=a.y-b.y;
+          let d=Math.max(1,Math.hypot(dx,dy));
+          const ux=dx/d,uy=dy/d;
+          const score=getRelation(a,b);
+          const repel=1500/(d*d);
+          let force=repel;
+          if(score>0){
+            const target=a.r+b.r+10+(5-score)*19;
+            force += (d-target)*0.0017*score;
+          } else {
+            force += 0.045;
+          }
+          force=Math.max(-2.2,Math.min(2.2,force));
+          fx[i]+=ux*force; fy[i]+=uy*force;
+          fx[j]-=ux*force; fy[j]-=uy*force;
+        }
+      }
+      for(let i=0;i<count;i++){
+        const n=nodes[i];
+        fx[i]+=(cx-n.x)*0.0016;
+        fy[i]+=(cy-n.y)*0.0016;
+        const dx=Math.max(-4,Math.min(4,fx[i]*0.82));
+        const dy=Math.max(-4,Math.min(4,fy[i]*0.82));
+        n.x=Math.max(n.r+12,Math.min(WIDTH-n.r-12,n.x+dx));
+        n.y=Math.max(n.r+12,Math.min(HEIGHT-n.r-12,n.y+dy));
+      }
+    }
+  }
+
+  function svgLabelLines(label,maxChars=13) {
+    const words=String(label).split(/\s+/);
+    const lines=[]; let current='';
+    words.forEach(word=>{
+      const next=current ? current+' '+word : word;
+      if(next.length>maxChars && current){lines.push(current);current=word;} else current=next;
+    });
+    if(current)lines.push(current);
+    return lines.slice(0,3);
+  }
+
+  function drawDiagram() {
+    const svg=$('bd-svg');
+    let edgeMarkup='';
+    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+      const a=nodes[i],b=nodes[j],score=getRelation(a,b);
+      const width=[1.5,1.4,1.8,2.5,3.8,5.2][score];
+      const color=SCORE_COLORS[score];
+      const dash=score===0?'5 5':(score===1?'3 5':'none');
+      edgeMarkup += `<line data-bd-edge="${i}-${j}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${score===0?'.5':'.62'} />`;
+    }
+    const nodeMarkup=nodes.map((n,i)=>{
+      const color=ZONE_COLORS[n.zone] || '#475569';
+      const lines=svgLabelLines(n.name);
+      const lineH=15;
+      const startY=-(lines.length-1)*lineH/2+4;
+      const text=lines.map((line,k)=>`<tspan x="0" dy="${k===0?0:lineH}">${esc(line)}</tspan>`).join('');
+      return `<g class="bd-node" data-bd-node="${i}" tabindex="0" role="button" aria-label="${esc(n.name)} — اسحب لتغيير الموضع" transform="translate(${n.x},${n.y})"><circle class="bd-node-circle" r="${n.r}" fill="#ffffff" fill-opacity=".97" stroke="${color}" stroke-width="3.5"/><circle r="${Math.max(4,n.r-7)}" fill="none" stroke="${color}" stroke-opacity=".13" stroke-width="1.5"/><text x="0" y="${startY}" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#0f172a" font-family="Cairo,Tajawal,sans-serif" font-size="13" font-weight="800">${text}</text><text x="0" y="${n.r-11}" text-anchor="middle" fill="${color}" font-family="Cairo,Tajawal,sans-serif" font-size="9" font-weight="900">${Math.round(n.area)} م²</text></g>`;
+    }).join('');
+    svg.innerHTML = `<defs><filter id="bd-soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity=".12"/></filter></defs><rect x="0" y="0" width="${WIDTH}" height="${HEIGHT}" rx="18" fill="#f8fbff"/><g opacity=".55">${Array.from({length:18},(_,i)=>`<line x1="${i*54}" y1="0" x2="${i*54}" y2="${HEIGHT}" stroke="#dbeafe" stroke-width="1"/>`).join('')}${Array.from({length:12},(_,i)=>`<line x1="0" y1="${i*54}" x2="${WIDTH}" y2="${i*54}" stroke="#dbeafe" stroke-width="1"/>`).join('')}</g><g>${edgeMarkup}</g><g>${nodeMarkup}</g>`;
+    $('bd-empty').classList.add('hidden');
+    $('bd-canvas-wrap').classList.remove('hidden');
+    $('bd-reflow').disabled=false; $('bd-export-png').disabled=false; $('bd-export-json').disabled=false;
+    $('bd-node-count').textContent=`${nodes.length} فراغات • اسحب الفقاعات لتعديل الترتيب`;
+  }
+
+  function renderMatrix() {
+    const names=rooms;
+    const head=`<thead><tr><th>الفراغ</th>${names.map(r=>`<th title="${esc(r.name)}">${esc(r.name)}</th>`).join('')}</tr></thead>`;
+    const body=names.map((a,i)=>`<tr><td>${esc(a.name)}<span class="block text-[9px] text-slate-400 font-normal">${ZONE_LABELS[a.zone]||''}</span></td>${names.map((b,j)=>{
+      if(i===j)return '<td class="text-slate-300 font-black">—</td>';
+      const score=getRelation(a,b);
+      return `<td><select class="bd-matrix-select" data-bd-rel-i="${i}" data-bd-rel-j="${j}" aria-label="العلاقة بين ${esc(a.name)} و${esc(b.name)}" style="border-color:${SCORE_COLORS[score]};background:${score===0?'#fff1f2':'#fff'}"><option value="0" ${score===0?'selected':''}>0 فصل</option><option value="1" ${score===1?'selected':''}>1</option><option value="2" ${score===2?'selected':''}>2</option><option value="3" ${score===3?'selected':''}>3</option><option value="4" ${score===4?'selected':''}>4</option><option value="5" ${score===5?'selected':''}>5</option></select></td>`;
+    }).join('')}</tr>`).join('');
+    $('bd-matrix').innerHTML=head+`<tbody>${body}</tbody>`;
+    $('bd-matrix-empty').classList.add('hidden'); $('bd-matrix-wrap').classList.remove('hidden');
+  }
+
+  function generate() {
+    const selected=selectedRooms();
+    if(selected.length<2){alert('اختر فراغين على الأقل لتوليد مخطط العلاقات.');return;}
+    if(selected.length>22){alert('النسخة الأولى تدعم حتى 22 فراغاً في المخطط الواحد حتى تبقى المصفوفة واضحة.');return;}
+    rooms=selected;
+    buildRelations(programSelect.value,rooms);
+    calculatePositions(rooms,false);
+    hasDiagram=true;
+    renderMatrix(); drawDiagram();
+  }
+
+  function updateDiagramPositionsOnly() {
+    const svg=$('bd-svg');
+    nodes.forEach((n,i)=>{
+      const group=svg.querySelector(`[data-bd-node="${i}"]`);
+      if(group)group.setAttribute('transform',`translate(${n.x},${n.y})`);
+    });
+    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+      const line=svg.querySelector(`[data-bd-edge="${i}-${j}"]`);
+      if(line){line.setAttribute('x1',nodes[i].x);line.setAttribute('y1',nodes[i].y);line.setAttribute('x2',nodes[j].x);line.setAttribute('y2',nodes[j].y);}
+    }
+  }
+
+  function pointerToSvg(event) {
+    const svg=$('bd-svg');
+    const point=svg.createSVGPoint(); point.x=event.clientX; point.y=event.clientY;
+    const ctm=svg.getScreenCTM();
+    return ctm ? point.matrixTransform(ctm.inverse()) : {x:WIDTH/2,y:HEIGHT/2};
+  }
+
+  function exportJson() {
+    const payload={schema:'hamedo-bubble-v1',projectType:programSelect.value,projectTitle:PROGRAMS[programSelect.value].title,createdAt:new Date().toISOString(),note:'العلاقات قيم برمجية إرشادية وليست اشتراطات كودية.',spaces:rooms.map(r=>({id:r.id,name:r.name,areaM2:r.area,zone:r.zone})),relationships:rooms.flatMap((a,i)=>rooms.slice(i+1).map(b=>({from:a.name,to:b.name,score:getRelation(a,b),label:SCORE_LABELS[getRelation(a,b)]})))};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+    downloadBlob(blob,`hamedo-bubble-${programSelect.value}.json`);
+  }
+
+  function downloadBlob(blob,filename) {
+    const url=URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1200);
+  }
+
+  function exportPng() {
+    const svg=$('bd-svg');
+    const clone=svg.cloneNode(true);
+    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    clone.setAttribute('width',WIDTH); clone.setAttribute('height',HEIGHT);
+    const source=new XMLSerializer().serializeToString(clone);
+    const blob=new Blob([source],{type:'image/svg+xml;charset=utf-8'});
+    const url=URL.createObjectURL(blob); const image=new Image();
+    image.onload=()=>{
+      try{
+        const canvas=document.createElement('canvas');canvas.width=WIDTH*2;canvas.height=HEIGHT*2;
+        const ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.drawImage(image,0,0,WIDTH,HEIGHT);
+        canvas.toBlob(png=>{if(png)downloadBlob(png,`hamedo-bubble-${programSelect.value}.png`);else alert('تعذر تجهيز صورة PNG في هذا المتصفح.');},'image/png');
+      }catch(err){console.error(err);alert('تعذر تصدير الصورة. يمكنك استخدام تصدير JSON بدلاً من ذلك.');}
+      URL.revokeObjectURL(url);
+    };
+    image.onerror=()=>{URL.revokeObjectURL(url);alert('تعذر تصدير الصورة. جرّب مرة أخرى.');};
+    image.src=url;
+  }
+
+  $('bd-room-list').addEventListener('change',event=>{
+    const choose=event.target.closest('[data-bd-choose]');
+    if(choose){const room=choices.find(r=>r.id===choose.dataset.bdChoose);if(room)room.selected=choose.checked;const area=$('bd-room-list').querySelector(`[data-bd-area="${choose.dataset.bdChoose}"]`);if(area)area.disabled=!choose.checked;updateAreaSummary();return;}
+    const area=event.target.closest('[data-bd-area]');
+    if(area){const room=choices.find(r=>r.id===area.dataset.bdArea);if(room)room.area=Math.max(1,Math.min(10000,Number(area.value)||1));updateAreaSummary();}
+  });
+  $('bd-room-list').addEventListener('click',event=>{
+    const remove=event.target.closest('[data-bd-remove]');
+    if(remove){choices=choices.filter(r=>r.id!==remove.dataset.bdRemove);renderChoices();}
+  });
+  $('bd-program').addEventListener('change',()=>loadProgram(programSelect.value));
+  $('bd-select-all').addEventListener('click',()=>{choices.forEach(r=>r.selected=true);renderChoices();});
+  $('bd-clear-all').addEventListener('click',()=>{choices.forEach(r=>r.selected=false);renderChoices();});
+  $('bd-add-custom').addEventListener('click',()=>{
+    const name=$('bd-custom-name').value.trim();
+    const area=Math.max(1,Math.min(10000,Number($('bd-custom-area').value)||20));
+    const zone=$('bd-custom-zone').value;
+    if(!name){alert('اكتب اسم الفراغ أولاً.');$('bd-custom-name').focus();return;}
+    if(choices.some(r=>r.name.trim().toLowerCase()===name.toLowerCase())){alert('هذا الفراغ موجود بالفعل في القائمة.');return;}
+    choices.push({id:`custom_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,name,area,zone,selected:true,custom:true});
+    $('bd-custom-name').value='';renderChoices();
+  });
+  $('bd-generate').addEventListener('click',generate);
+  $('bd-reflow').addEventListener('click',()=>{if(!hasDiagram)return;calculatePositions(rooms,false);drawDiagram();});
+  $('bd-export-png').addEventListener('click',()=>{if(hasDiagram)exportPng();});
+  $('bd-export-json').addEventListener('click',()=>{if(hasDiagram)exportJson();});
+  $('bd-matrix').addEventListener('change',event=>{
+    const select=event.target.closest('[data-bd-rel-i]');if(!select)return;
+    const i=Number(select.dataset.bdRelI),j=Number(select.dataset.bdRelJ),score=Number(select.value);
+    if(!Number.isInteger(i)||!Number.isInteger(j)||!rooms[i]||!rooms[j]||i===j||!Number.isInteger(score)||score<0||score>5)return;
+    relations.set(pairKey(rooms[i].id,rooms[j].id),score);
+    const reverse=$('bd-matrix').querySelector(`[data-bd-rel-i="${j}"][data-bd-rel-j="${i}"]`);
+    if(reverse){reverse.value=String(score);reverse.style.borderColor=SCORE_COLORS[score];reverse.style.background=score===0?'#fff1f2':'#fff';}
+    select.style.borderColor=SCORE_COLORS[score];select.style.background=score===0?'#fff1f2':'#fff';
+    if(hasDiagram){calculatePositions(rooms,true);drawDiagram();}
+  });
+
+  const svg=$('bd-svg');
+  svg.addEventListener('pointerdown',event=>{
+    const nodeEl=event.target.closest('[data-bd-node]');if(!nodeEl)return;
+    const index=Number(nodeEl.dataset.bdNode);if(!nodes[index])return;
+    dragging={index,pointerId:event.pointerId};
+    try{svg.setPointerCapture(event.pointerId);}catch(e){}
+    event.preventDefault();
+  });
+  svg.addEventListener('pointermove',event=>{
+    if(!dragging||dragging.pointerId!==event.pointerId)return;
+    const p=pointerToSvg(event),n=nodes[dragging.index];
+    n.x=Math.max(n.r+8,Math.min(WIDTH-n.r-8,p.x));
+    n.y=Math.max(n.r+8,Math.min(HEIGHT-n.r-8,p.y));
+    updateDiagramPositionsOnly();
+  });
+  function stopDragging(event){if(dragging&&(!event||dragging.pointerId===event.pointerId)){try{svg.releasePointerCapture(dragging.pointerId);}catch(e){}dragging=null;}}
+  svg.addEventListener('pointerup',stopDragging);svg.addEventListener('pointercancel',stopDragging);svg.addEventListener('lostpointercapture',()=>{dragging=null;});
+  svg.addEventListener('keydown',event=>{
+    const el=event.target.closest('[data-bd-node]');if(!el)return;
+    const n=nodes[Number(el.dataset.bdNode)];if(!n)return;
+    const step=event.shiftKey?18:7;
+    if(event.key==='ArrowLeft')n.x-=step;else if(event.key==='ArrowRight')n.x+=step;else if(event.key==='ArrowUp')n.y-=step;else if(event.key==='ArrowDown')n.y+=step;else return;
+    n.x=Math.max(n.r+8,Math.min(WIDTH-n.r-8,n.x));n.y=Math.max(n.r+8,Math.min(HEIGHT-n.r-8,n.y));updateDiagramPositionsOnly();event.preventDefault();
+  });
+
+  loadProgram('residential');
+})();
+</script>
+
 </body>
 </html>
