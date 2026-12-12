@@ -1407,7 +1407,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="my-6 p-5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-lg flex items-center justify-between gap-4">
           <div>
             <div class="text-xs font-bold text-emerald-100">عدد الحسابات المسجلة</div>
-            <div id="adminVisitorCount" class="text-4xl font-black font-mono mt-1">0</div>
+            <div id="adminVisitorCount" class="text-4xl font-black font-mono mt-1">—</div>
+            <div class="text-[10px] text-emerald-100/80 mt-1">العدد مأخوذ من ملفات الحسابات في Firestore، وليس من زيارات المتصفح</div>
           </div>
           <i class="fa-solid fa-user-group text-emerald-200 text-3xl"></i>
         </div>
@@ -2332,13 +2333,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       try {
         const cred = await window.fb.createUserWithEmailAndPassword(window.auth, email, password);
         await window.fb.updateProfile(cred.user, { displayName: name });
+        // Create the Firestore profile immediately so the admin counter includes
+        // the new account even before the user verifies email and logs in later.
+        const profileSaved = await saveUserProfile(cred.user, { name, specialty }, false);
         await window.fb.sendEmailVerification(cred.user);
         const registeredUsers = getStorageJSON('hamedo_registered_users', {});
         registeredUsers[email] = { name, specialty, email };
         setStorageJSON('hamedo_registered_users', registeredUsers);
         await window.fb.signOut(window.auth);
         setAuthTab('login');
-        showToast('أرسلنا رسالة تحقق لإيميلك. اضغط الرابط ثم سجّل دخولك.', 'info');
+        showToast(
+          profileSaved
+            ? 'أرسلنا رسالة تحقق لإيميلك. تم تسجيل الحساب في قاعدة البيانات؛ اضغط الرابط ثم سجّل دخولك.'
+            : 'أرسلنا رسالة التحقق، لكن تعذّر تسجيل ملف الحساب في Firestore. سيُعاد إنشاؤه عند أول تسجيل دخول.',
+          profileSaved ? 'info' : 'error'
+        );
       } catch (err) {
         showToast(err.code === 'auth/email-already-in-use' ? 'الإيميل مسجل مسبقاً.' : 'تعذّر إنشاء الحساب، تحقق من البيانات.', 'error');
       }
@@ -3062,7 +3071,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       const ratings = getStorageJSON('hamedo_user_ratings', []);
 
       document.getElementById('adminTotalVisits').textContent = visits.toLocaleString('en-US');
-      document.getElementById('adminVisitorCount').textContent = visits.toLocaleString('en-US');
       document.getElementById('adminTotalSearches').textContent = totalSearches.toLocaleString('en-US');
       document.getElementById('adminCustomQCount').textContent = customQs.length.toLocaleString('en-US');
 
@@ -3368,19 +3376,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       });
     }
 
-    async function saveUserProfile(user, info = {}) {
+    async function saveUserProfile(user, info = {}, recordLogin = true) {
       try {
         await whenFirebase();
         const { doc, getDoc, setDoc, serverTimestamp } = window.fb;
         const ref = doc(window.db, 'users', user.uid);
         const snap = await getDoc(ref);
-        const data = { uid: user.uid, email: (user.email || '').toLowerCase(), lastLogin: serverTimestamp() };
+        const data = { uid: user.uid, email: (user.email || '').toLowerCase() };
+        if (recordLogin) data.lastLogin = serverTimestamp();
         if (info.name) data.name = info.name;
         if (info.specialty) data.specialty = info.specialty;
         if (!snap.exists()) data.createdAt = serverTimestamp();
         await setDoc(ref, data, { merge: true });
+        return true;
       } catch (e) {
-        console.warn('تعذّر حفظ ملف المستخدم', e);
+        console.warn('تعذّر حفظ ملف المستخدم في Firestore', e);
+        return false;
       }
     }
 
@@ -4477,7 +4488,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       const code = String((err && err.code) || (err && err.message) || 'unknown').toLowerCase();
       let message = 'تعذّر إرسال المقترح. افتح أدوات المطوّر لمعرفة التفاصيل.';
       if (code.includes('permission-denied')) {
-        message = 'رفضت قواعد Firestore العملية. انشر أحدث ملف firestore.rules في مشروع ask-hamido وعلى قاعدة البيانات (default)، ثم جرّب مجدداً.';
+        message = 'Firestore رفض حفظ المقترح (permission-denied). انشر قواعد firestore-v3.rules على مشروع ask-hamido وقاعدة (default)، ثم حدّث الصفحة.';
       } else if (code.includes('unauthenticated')) {
         message = 'Firebase لا يتعرّف على جلسة الدخول. سجّل الخروج ثم الدخول مجدداً.';
       } else if (code.includes('unavailable') || code.includes('network-request-failed') || code.includes('deadline-exceeded')) {
@@ -4999,11 +5010,23 @@ root.addEventListener('click', e => {
     const { collection, getDocs, query, where } = window.fb;
     const db = window.db;
 
-    const usersSnap = await getDocs(collection(db, 'users'));
+    const countEl = $('adminVisitorCount');
+    countEl.textContent = '…';
+    let usersSnap;
+    try {
+      usersSnap = await getDocs(collection(db, 'users'));
+      countEl.textContent = usersSnap.size.toLocaleString('en-US');
+      countEl.title = 'عدد مستندات مجموعة users في Firestore';
+    } catch (countError) {
+      console.error('تعذّر قراءة عدد الحسابات من Firestore:', countError);
+      countEl.textContent = '—';
+      countEl.title = 'تعذّرت قراءة مجموعة users. تحقق من صلاحيات المشرف في Firestore Rules.';
+      throw countError;
+    }
+
     const users = [];
     usersSnap.forEach(d => users.push(d.data()));
     users.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
-    $('adminVisitorCount').textContent = users.length.toLocaleString('en-US');
     $('adminAccountsList').innerHTML = users.length
       ? users.map((u, i) => `
           <div class="p-3 rounded-xl bg-white border border-slate-200">
