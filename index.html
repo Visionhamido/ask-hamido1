@@ -490,6 +490,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </button>
 
 
+                    <button type="button" data-nav="map" onclick="switchView('map')" class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-map-location-dot text-sky-300"></i>
+            <span>الخريطة التفاعلية</span>
+          </button>
+
           <button type="button" data-nav="designlab" onclick="switchView('designlab')" class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-cubes-stacked text-sky-300"></i>
             <span>مختبر التصميم</span>
@@ -1818,6 +1823,57 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- ================================================================
      HAMEDO DESIGN LAB — FULL-SCREEN ARCHITECTURAL WORKSPACE
      ================================================================ -->
+<section id="view-map" class="view-section">
+  <div class="glass-card rounded-3xl p-4 sm:p-6 max-w-6xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-5">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-extrabold mb-3">
+        <i class="fa-solid fa-map-location-dot text-blue-600"></i>
+        <span>خريطة تفاعلية مجانية بدون مفاتيح دفع</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 mb-1">الخريطة التفاعلية</h1>
+      <p class="text-slate-600 text-sm">تنقّل بالسحب والزوم، وفعّل أو أخفِ كل طبقة على حدة، أو بدّل إلى العرض المجسّم لترى الطبقات منفصلة فوق بعضها.</p>
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_290px]">
+      <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100" style="height:68vh;min-height:440px">
+        <div id="mapCanvas" class="absolute inset-0"></div>
+        <div id="mapStatus" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-10 px-4 py-2 rounded-xl bg-white/95 border border-amber-300 text-amber-800 text-xs font-bold shadow"></div>
+      </div>
+
+      <aside class="space-y-4">
+        <div class="rounded-2xl bg-white/80 border border-slate-200 p-4">
+          <h2 class="text-sm font-black text-slate-900 mb-3"><i class="fa-solid fa-eye text-blue-600 ml-1"></i> وضع العرض</h2>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="mapModeFlat" class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white cursor-pointer"><i class="fa-solid fa-map ml-1"></i> خريطة</button>
+            <button type="button" id="mapModeIso" class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 cursor-pointer"><i class="fa-solid fa-cubes ml-1"></i> مجسّم الطبقات</button>
+          </div>
+          <div id="mapGapBox" class="mt-3 hidden">
+            <label for="mapGap" class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>المسافة بين الطبقات</span><span id="mapGapVal">120 م</span>
+            </label>
+            <input id="mapGap" type="range" min="0" max="400" step="10" value="120" class="w-full cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white/80 border border-slate-200 p-4">
+          <h2 class="text-sm font-black text-slate-900 mb-3"><i class="fa-solid fa-layer-group text-blue-600 ml-1"></i> الطبقات</h2>
+          <div id="mapLayersList" class="space-y-1.5"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white/80 border border-slate-200 p-4">
+          <h2 class="text-sm font-black text-slate-900 mb-3"><i class="fa-solid fa-compass text-blue-600 ml-1"></i> التحكم بالعرض</h2>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="mapZoomIn" class="px-2 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer" title="تكبير"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+            <button type="button" id="mapZoomOut" class="px-2 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer" title="تصغير"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+            <button type="button" id="mapReset" class="px-2 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer" title="إعادة ضبط"><i class="fa-solid fa-rotate-left"></i></button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3 leading-5">الماوس: سحب للتحريك، عجلة الماوس للزوم، Ctrl + سحب للتدوير. على الجوال: إصبعان للزوم والتدوير.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
 <section id="view-designlab" class="view-section">
   <div class="dl-app" id="dl-app">
     <header class="dl-topbar">
@@ -7188,6 +7244,284 @@ root.addEventListener('click', e => {
   window.dispatchEvent(new Event('hamedo-firebase-ready'));
   onAuthStateChanged(window.auth, () => { if (typeof loadFavorites === 'function') loadFavorites(); });
 </script>
+<script>
+(function () {
+  // ====== الإعدادات ======
+  // ضع هنا رابط الوكيل (Cloudflare Worker) الذي يخدم ملف PMTiles مع دعم CORS.
+  const CONFIG = {
+    tilesUrl: 'https://syria-tiles.YOUR-SUBDOMAIN.workers.dev/syria.pmtiles',
+    bounds: [[35.5, 32.2], [42.5, 37.4]],
+    center: [38.5, 35.0]
+  };
+  const LIB = {
+    css: 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css',
+    js: 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js',
+    pm: 'https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js'
+  };
+  const GLYPHS = 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf';
+  const FONT = ['Noto Sans Regular'];
+
+  // كل فئة تعرض طبقات الخريطة المسطحة (flat) وطبقات العرض المجسّم (iso)
+  const CATEGORIES = [
+    { key: 'landcover',  label: 'الغطاء النباتي',       icon: 'fa-tree',           on: true,  flat: ['landcover'],     iso: ['landcover'] },
+    { key: 'landuse',    label: 'استخدامات الأراضي',    icon: 'fa-draw-polygon',   on: true,  flat: ['landuse'],       iso: ['ext-landuse'] },
+    { key: 'water',      label: 'المياه',               icon: 'fa-water',          on: true,  flat: ['water'],         iso: ['ext-water'] },
+    { key: 'buildings',  label: 'المباني',              icon: 'fa-building',       on: true,  flat: ['buildings'],     iso: ['ext-buildings'] },
+    { key: 'roads',      label: 'الطرق',                icon: 'fa-road',           on: true,  flat: ['roads'],         iso: ['roads'] },
+    { key: 'boundaries', label: 'الحدود',               icon: 'fa-border-all',     on: true,  flat: ['boundaries'],    iso: ['boundaries'] },
+    { key: 'pois',       label: 'نقاط الاهتمام',        icon: 'fa-location-dot',   on: false, flat: ['pois'],          iso: ['pois'] },
+    { key: 'labels',     label: 'أسماء المدن والمواقع', icon: 'fa-font',           on: true,  flat: ['places-labels'], iso: ['places-labels'] }
+  ];
+
+  let map = null;
+  let libsPromise = null;
+  let errorShown = false;
+  const state = { iso: false, gap: 120, checked: {} };
+  CATEGORIES.forEach(c => { state.checked[c.key] = c.on; });
+
+  function showStatus(msg) {
+    const el = document.getElementById('mapStatus');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('failed: ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  function loadLibs() {
+    if (!libsPromise) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = LIB.css;
+      document.head.appendChild(link);
+      libsPromise = loadScript(LIB.js)
+        .then(() => loadScript(LIB.pm))
+        .then(() => {
+          const protocol = new pmtiles.Protocol();
+          maplibregl.addProtocol('pmtiles', protocol.tile);
+        });
+    }
+    return libsPromise;
+  }
+
+  function buildStyle() {
+    const src = 'syria';
+    return {
+      version: 8,
+      glyphs: GLYPHS,
+      sources: {
+        [src]: {
+          type: 'vector',
+          url: 'pmtiles://' + CONFIG.tilesUrl,
+          attribution: '© OpenStreetMap · Protomaps'
+        }
+      },
+      layers: [
+        { id: 'bg', type: 'background', paint: { 'background-color': '#eef2f7' } },
+
+        { id: 'landcover', type: 'fill', source: src, 'source-layer': 'landcover',
+          paint: { 'fill-color': ['match', ['get', 'kind'],
+            'forest', '#bcd9ab', 'wood', '#bcd9ab', 'grassland', '#dbe9c6', 'farmland', '#eceed0', '#e4ebd6'],
+            'fill-opacity': 0.9 } },
+
+        { id: 'landuse', type: 'fill', source: src, 'source-layer': 'landuse',
+          paint: { 'fill-color': ['match', ['get', 'kind'],
+            'residential', '#f3ece2', 'commercial', '#f1e4d4', 'industrial', '#e5e0ea', 'cemetery', '#d9e5d0', '#eae4da'],
+            'fill-opacity': 0.85 } },
+
+        { id: 'water', type: 'fill', source: src, 'source-layer': 'water',
+          paint: { 'fill-color': '#9bd0f2' } },
+
+        { id: 'buildings', type: 'fill', source: src, 'source-layer': 'buildings', minzoom: 12,
+          paint: { 'fill-color': '#cdbfae', 'fill-opacity': 0.92 } },
+
+        { id: 'roads', type: 'line', source: src, 'source-layer': 'roads',
+          paint: {
+            'line-color': ['match', ['get', 'kind'],
+              'highway', '#f4a259', 'major_road', '#f9c74f', 'medium_road', '#ffffff', 'minor_road', '#ffffff', 'path', '#b9a88c', '#d4d4d8'],
+            'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.3, 10, 1, 14, 4],
+            'line-opacity': 0.95
+          } },
+
+        { id: 'boundaries', type: 'line', source: src, 'source-layer': 'boundaries',
+          paint: {
+            'line-color': '#6b7280',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 10, 1.6],
+            'line-dasharray': [3, 2]
+          } },
+
+        { id: 'pois', type: 'circle', source: src, 'source-layer': 'pois', minzoom: 11,
+          paint: { 'circle-radius': 3, 'circle-color': '#e11d48', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1 } },
+
+        { id: 'places-labels', type: 'symbol', source: src, 'source-layer': 'places',
+          layout: {
+            'text-field': ['coalesce', ['get', 'name:ar'], ['get', 'name']],
+            'text-font': FONT,
+            'text-size': ['interpolate', ['linear'], ['zoom'], 4, 10, 10, 14],
+            'text-max-width': 8
+          },
+          paint: { 'text-color': '#1e293b', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 } },
+
+        // طبقات العرض المجسّم: كل طبقة على ارتفاع مستقل حسب المسافة المختارة
+        { id: 'ext-landuse', type: 'fill-extrusion', source: src, 'source-layer': 'landuse', layout: { visibility: 'none' },
+          paint: { 'fill-extrusion-color': '#f3ece2', 'fill-extrusion-opacity': 0.92, 'fill-extrusion-base': 0, 'fill-extrusion-height': 6 } },
+
+        { id: 'ext-water', type: 'fill-extrusion', source: src, 'source-layer': 'water', layout: { visibility: 'none' },
+          paint: { 'fill-extrusion-color': '#7cc4ee', 'fill-extrusion-opacity': 0.92, 'fill-extrusion-base': 0, 'fill-extrusion-height': 3 } },
+
+        { id: 'ext-buildings', type: 'fill-extrusion', source: src, 'source-layer': 'buildings', minzoom: 12, layout: { visibility: 'none' },
+          paint: { 'fill-extrusion-color': '#b9a792', 'fill-extrusion-opacity': 0.95, 'fill-extrusion-base': 0, 'fill-extrusion-height': 8 } }
+      ]
+    };
+  }
+
+  // المسافة بين الطبقات: الأرضية تبقى عند 0، ثم تطفو كل طبقة فوق السابقة
+  function applyExplode(gap) {
+    if (!map || !map.getLayer('ext-landuse')) return;
+    map.setPaintProperty('ext-landuse', 'fill-extrusion-base', gap * 1);
+    map.setPaintProperty('ext-landuse', 'fill-extrusion-height', gap * 1 + 6);
+    map.setPaintProperty('ext-water', 'fill-extrusion-base', gap * 2);
+    map.setPaintProperty('ext-water', 'fill-extrusion-height', gap * 2 + 3);
+    map.setPaintProperty('ext-buildings', 'fill-extrusion-base', gap * 3);
+    map.setPaintProperty('ext-buildings', 'fill-extrusion-height',
+      ['+', gap * 3, ['coalesce', ['get', 'height'], 8]]);
+  }
+
+  function applyVisibility() {
+    if (!map || !map.isStyleLoaded()) return;
+    const visible = new Set();
+    const known = new Set();
+    CATEGORIES.forEach(c => {
+      c.flat.concat(c.iso).forEach(id => known.add(id));
+      if (state.checked[c.key]) {
+        (state.iso ? c.iso : c.flat).forEach(id => visible.add(id));
+      }
+    });
+    known.forEach(id => {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, 'visibility', visible.has(id) ? 'visible' : 'none');
+      }
+    });
+  }
+
+  function setMode(iso) {
+    state.iso = iso;
+    const flatBtn = document.getElementById('mapModeFlat');
+    const isoBtn = document.getElementById('mapModeIso');
+    flatBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold cursor-pointer ' +
+      (iso ? 'bg-white text-slate-700 border border-slate-300' : 'bg-blue-600 text-white');
+    isoBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold cursor-pointer ' +
+      (iso ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 border border-slate-300');
+    document.getElementById('mapGapBox').classList.toggle('hidden', !iso);
+    if (map) {
+      map.easeTo({ pitch: iso ? 60 : 0, bearing: iso ? -25 : 0, duration: 700 });
+    }
+    applyVisibility();
+  }
+
+  function buildUI() {
+    const list = document.getElementById('mapLayersList');
+    list.innerHTML = CATEGORIES.map(c => `
+      <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-slate-100 cursor-pointer">
+        <span class="flex items-center gap-2 text-sm font-bold text-slate-800">
+          <i class="fa-solid ${c.icon} text-blue-600 w-4 text-center"></i>${c.label}
+        </span>
+        <input type="checkbox" data-map-layer="${c.key}" ${state.checked[c.key] ? 'checked' : ''} class="w-4 h-4 accent-blue-600 cursor-pointer" />
+      </label>`).join('');
+
+    list.addEventListener('change', e => {
+      const key = e.target.dataset.mapLayer;
+      if (!key) return;
+      state.checked[key] = e.target.checked;
+      applyVisibility();
+    });
+
+    document.getElementById('mapModeFlat').addEventListener('click', () => setMode(false));
+    document.getElementById('mapModeIso').addEventListener('click', () => setMode(true));
+
+    const gap = document.getElementById('mapGap');
+    const gapVal = document.getElementById('mapGapVal');
+    gap.addEventListener('input', () => {
+      state.gap = Number(gap.value);
+      gapVal.textContent = state.gap + ' م';
+      applyExplode(state.gap);
+    });
+
+    document.getElementById('mapZoomIn').addEventListener('click', () => map && map.zoomIn());
+    document.getElementById('mapZoomOut').addEventListener('click', () => map && map.zoomOut());
+    document.getElementById('mapReset').addEventListener('click', () => {
+      if (!map) return;
+      map.fitBounds(CONFIG.bounds, { padding: 24, duration: 600, pitch: 0, bearing: 0 });
+      setMode(false);
+      document.getElementById('mapModeFlat').click();
+    });
+  }
+
+  async function initMap() {
+    if (map) return;
+    if (CONFIG.tilesUrl.includes('YOUR-SUBDOMAIN')) {
+      showStatus('لم يُضبط رابط ملف الخريطة بعد. راجع إعدادات الوكيل.');
+      return;
+    }
+    buildUI();
+    try {
+      await loadLibs();
+    } catch (err) {
+      showStatus('تعذّر تحميل مكتبة الخريطة. تحقق من اتصال الإنترنت.');
+      return;
+    }
+
+    map = new maplibregl.Map({
+      container: 'mapCanvas',
+      style: buildStyle(),
+      center: CONFIG.center,
+      zoom: 5,
+      maxPitch: 70,
+      attributionControl: { compact: true }
+    });
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
+    map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
+
+    map.on('load', () => {
+      map.fitBounds(CONFIG.bounds, { padding: 24, duration: 0 });
+      applyExplode(state.gap);
+      applyVisibility();
+    });
+
+    map.on('error', e => {
+      const msg = (e && e.error && e.error.message) || '';
+      const fromSyria = e && e.sourceId === 'syria';
+      if (!errorShown && (fromSyria || /fetch|pmtiles|range|cors/i.test(msg))) {
+        errorShown = true;
+        showStatus('تعذّر تحميل بيانات الخريطة. تأكد من إعداد رابط الوكيل (Proxy).');
+      }
+      console.warn('[map]', e && e.error ? e.error : e);
+    });
+  }
+
+  // تهيئة الخريطة عند فتح الصفحة لأول مرة، وإعادة حساب المقاس عند كل فتح لاحق
+  const section = document.getElementById('view-map');
+  if (section) {
+    const observer = new MutationObserver(() => {
+      if (section.classList.contains('active')) {
+        if (!map) initMap();
+        else map.resize();
+      }
+    });
+    observer.observe(section, { attributes: true, attributeFilter: ['class'] });
+    if (section.classList.contains('active')) initMap();
+  }
+})();
+</script>
+
 <div id="printArea"></div>
 </body>
 </html>
