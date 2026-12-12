@@ -271,7 +271,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .bd-room-area:disabled{opacity:.35;background:#f1f5f9}
     .bd-legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
     #bd-svg{display:block;width:100%;height:auto;min-height:360px;touch-action:pan-y;background:radial-gradient(circle at 50% 45%,#fff 0%,#f8fbff 65%,#eef5ff 100%);border-radius:16px}
-    .bd-node{cursor:grab;outline:none}.bd-node:active{cursor:grabbing}.bd-node:focus .bd-node-circle{stroke:#f59e0b;stroke-width:4}
+    .bd-node{cursor:grab;outline:none;user-select:none;-webkit-user-select:none;touch-action:none}.bd-node:active{cursor:grabbing}.bd-node:focus .bd-node-circle{stroke:#f59e0b;stroke-width:4}
     .bd-node.is-selected .bd-node-circle{stroke:#f59e0b;stroke-width:6;filter:drop-shadow(0 0 9px rgba(245,158,11,.42)) drop-shadow(0 5px 8px rgba(15,23,42,.12))}
     .bd-node-circle{filter:drop-shadow(0 5px 8px rgba(15,23,42,.12));transition:stroke-width .12s,filter .12s}
     .bd-empty{display:flex;min-height:360px;align-items:center;justify-content:center;text-align:center;padding:30px;border:1px dashed #bfdbfe;border-radius:16px;background:linear-gradient(135deg,#f8fbff,#eff6ff)}
@@ -1639,7 +1639,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="xl:col-span-8 space-y-5">
           <div class="glass-card rounded-3xl p-4 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div><h2 class="text-lg font-black text-slate-900">مخطط الفقاعات</h2><p class="text-[11px] text-slate-500 mt-1">حجم الفقاعة يبدأ وفق المساحة. انقر عليها ثم استخدم عجلة الماوس لتكبير العرض أو تصغيره؛ قيمة المساحة المكتوبة لا تتغير.</p></div>
+              <div><h2 class="text-lg font-black text-slate-900">مخطط الفقاعات</h2><p class="text-[11px] text-slate-500 mt-1">حجم الفقاعة مرتبط بالمساحة. حدّدها ثم استخدم عجلة الماوس لتعديل الحجم والمساحة معاً، وانقر مرتين لنسخها أو احذفها من لوحة التحكم.</p></div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" id="bd-reflow" class="bd-btn bd-btn-light" disabled><i class="fa-solid fa-arrows-rotate"></i> إعادة ترتيب</button>
                 <button type="button" id="bd-export-png" class="bd-btn bd-btn-light" disabled><i class="fa-solid fa-image"></i> حفظ PNG</button>
@@ -1651,7 +1651,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </div>
             <div id="bd-canvas-wrap" class="hidden">
               <svg id="bd-svg" viewBox="0 0 900 590" role="img" aria-label="مخطط فقاعات للعلاقات الوظيفية بين الفراغات"></svg>
-              <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-[10px] text-slate-500"><span><i class="fa-solid fa-hand-pointer text-blue-600 ml-1"></i> اسحب الفقاعة لتحريكها، وانقر عليها ثم استخدم عجلة الماوس لتكبيرها أو تصغيرها.</span><span id="bd-node-count" class="font-extrabold text-blue-700"></span></div>
+              <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="bd-duplicate-selected" class="bd-btn bd-btn-light" disabled><i class="fa-regular fa-copy"></i> تكرار الفقاعة المحددة</button>
+                  <button type="button" id="bd-delete-selected" class="bd-btn" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3" disabled><i class="fa-regular fa-trash-can"></i> حذف الفقاعة المحددة</button>
+                </div>
+                <span id="bd-node-count" class="text-[10px] font-extrabold text-blue-700"></span>
+              </div>
+              <div class="mt-3 rounded-xl border border-blue-100 bg-blue-50/80 px-3 py-2 text-[10px] leading-6 text-blue-900">
+                <i class="fa-solid fa-circle-info ml-1"></i>
+                اسحب الفقاعة لتحريكها، وانقر مرة لتحديدها ثم استخدم عجلة الماوس لتغيير مساحتها. انقر مرتين بالزر الأيسر لتكرارها، أو مرتين بالزر الأيمن لحذفها. يمكنك أيضاً استخدام زري التكرار والحذف أعلاه.
+              </div>
             </div>
             <div class="flex flex-wrap gap-x-4 gap-y-2 mt-4 pt-4 border-t border-slate-100 text-[10px] font-bold text-slate-600">
               <span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#2563eb"></i> عام</span>
@@ -5445,6 +5455,8 @@ root.addEventListener('click', e => {
     $('bd-canvas-wrap').classList.add('hidden');
     $('bd-rel-panel').classList.add('hidden');
     ['bd-reflow','bd-export-png','bd-export-json'].forEach(id => $(id).disabled = true);
+    if ($('bd-duplicate-selected')) $('bd-duplicate-selected').disabled = true;
+    if ($('bd-delete-selected')) $('bd-delete-selected').disabled = true;
     renderChoices();
   }
 
@@ -5606,11 +5618,15 @@ root.addEventListener('click', e => {
     const svg=$('bd-svg');
     svg.querySelectorAll('[data-bd-node]').forEach((el,index)=>el.classList.toggle('is-selected',index===selectedNodeIndex));
     const status=$('bd-node-count');
-    if(selectedNodeIndex>=0 && nodes[selectedNodeIndex]){
-      const n=nodes[selectedNodeIndex];
-      status.textContent=`${nodes.length} فراغات • المحددة: ${n.name} • عجلة الماوس: تكبير / تصغير`;
+    const selected = selectedNodeIndex >= 0 ? nodes[selectedNodeIndex] : null;
+    const duplicateButton = $('bd-duplicate-selected');
+    const deleteButton = $('bd-delete-selected');
+    if (duplicateButton) duplicateButton.disabled = !selected || nodes.length >= 22;
+    if (deleteButton) deleteButton.disabled = !selected;
+    if(selected){
+      status.textContent=`${nodes.length} فراغات • المحددة: ${selected.name} • عجلة الماوس: تعديل المساحة`;
     } else {
-      status.textContent=`${nodes.length} فراغات • انقر فقاعة ثم استخدم عجلة الماوس لتغيير مساحتها وحجمها معاً`;
+      status.textContent=`${nodes.length} فراغات • حدّد فقاعة لتكرارها أو حذفها أو تعديل مساحتها`;
     }
   }
 
@@ -5727,6 +5743,113 @@ root.addEventListener('click', e => {
   }
 
 
+  function makeUniqueCopyName(baseName) {
+    let number = 2;
+    let candidate = `${baseName} (نسخة ${number})`;
+    while (rooms.some(room => room.name === candidate)) {
+      number += 1;
+      candidate = `${baseName} (نسخة ${number})`;
+    }
+    return candidate;
+  }
+
+  function duplicateBubble(index) {
+    const sourceNode = nodes[index];
+    if (!sourceNode) return;
+    if (nodes.length >= 22) {
+      alert('وصل المخطط إلى الحد الأقصى وهو 22 فراغاً. احذف فقاعات غير ضرورية قبل التكرار.');
+      return;
+    }
+
+    const sourceRoom = rooms.find(room => room.id === sourceNode.id);
+    if (!sourceRoom) return;
+
+    const baseName = sourceNode.originalName || sourceNode.name;
+    const newId = `copy_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const newName = makeUniqueCopyName(baseName);
+    const copiedChoice = choices.find(room => room.id === sourceNode.id);
+    const newRoom = {
+      ...(copiedChoice || sourceRoom),
+      id: newId,
+      name: newName,
+      originalName: baseName,
+      area: sourceNode.area,
+      zone: sourceNode.zone,
+      selected: true,
+      custom: !!(sourceRoom.custom || (copiedChoice && copiedChoice.custom))
+    };
+
+    // Copy the selected room's current relationship profile to every existing room.
+    rooms.forEach(room => {
+      const score = room.id === sourceRoom.id ? 5 : getRelation(sourceRoom, room);
+      relations.set(pairKey(newId, room.id), score);
+    });
+
+    rooms.push({...newRoom});
+    const existingChoiceIndex = choices.findIndex(room => room.id === newId);
+    if (existingChoiceIndex < 0) choices.push({...newRoom});
+
+    const copyRadius = nodeRadius(newRoom.area);
+    const familyRoot = sourceNode.sourceId || sourceNode.id;
+    const familyCount = nodes.filter(node => node.id === familyRoot || node.sourceId === familyRoot).length;
+    const angle = (familyCount * 0.85) + 0.45;
+    const offset = (displayRadius(sourceNode) + copyRadius) * 0.72;
+    const newNode = {
+      id: newId,
+      name: newName,
+      originalName: baseName,
+      sourceId: sourceNode.sourceId || sourceNode.id,
+      area: sourceNode.area,
+      zone: sourceNode.zone,
+      r: copyRadius,
+      x: sourceNode.x + Math.cos(angle) * offset,
+      y: sourceNode.y + Math.sin(angle) * offset
+    };
+    clampNodeToCanvas(newNode);
+    nodes.push(newNode);
+    selectedNodeIndex = nodes.length - 1;
+
+    renderChoices();
+    renderRelationEditor();
+    drawDiagram();
+    updateSelectedNodeStyle();
+  }
+
+  function deleteBubble(index) {
+    const node = nodes[index];
+    if (!node) return;
+    const roomId = node.id;
+
+    nodes.splice(index, 1);
+    rooms = rooms.filter(room => room.id !== roomId);
+    const choice = choices.find(room => room.id === roomId);
+    if (choice) choice.selected = false;
+
+    // Remove only relationships that include the deleted bubble.
+    for (const key of [...relations.keys()]) {
+      if (key.split('::').includes(roomId)) relations.delete(key);
+    }
+
+    selectedNodeIndex = -1;
+    renderChoices();
+    renderRelationEditor();
+
+    if (nodes.length === 0) {
+      hasDiagram = false;
+      $('bd-empty').classList.remove('hidden');
+      $('bd-canvas-wrap').classList.add('hidden');
+      ['bd-reflow','bd-export-png','bd-export-json'].forEach(id => $(id).disabled = true);
+      $('bd-node-count').textContent = 'لا توجد فقاعات في المخطط. اختر فراغات ثم ولّد المخطط من جديد.';
+      if ($('bd-duplicate-selected')) $('bd-duplicate-selected').disabled = true;
+      if ($('bd-delete-selected')) $('bd-delete-selected').disabled = true;
+      return;
+    }
+
+    hasDiagram = true;
+    drawDiagram();
+    updateSelectedNodeStyle();
+  }
+
   function generate() {
     const selected=selectedRooms();
     if(selected.length<2){alert('اختر فراغين على الأقل لتوليد مخطط العلاقات.');return;}
@@ -5821,6 +5944,12 @@ root.addEventListener('click', e => {
   $('bd-reflow').addEventListener('click',()=>{if(!hasDiagram)return;calculatePositions(rooms,false);drawDiagram();});
   $('bd-export-png').addEventListener('click',()=>{if(hasDiagram)exportPng();});
   $('bd-export-json').addEventListener('click',()=>{if(hasDiagram)exportJson();});
+  $('bd-duplicate-selected').addEventListener('click',()=>{
+    if(selectedNodeIndex>=0) duplicateBubble(selectedNodeIndex);
+  });
+  $('bd-delete-selected').addEventListener('click',()=>{
+    if(selectedNodeIndex>=0) deleteBubble(selectedNodeIndex);
+  });
   $('bd-rel-a').addEventListener('change',()=>{
     if($('bd-rel-a').value===$('bd-rel-b').value){
       const alternative=rooms.find(r=>r.id!==$('bd-rel-a').value);
@@ -5843,13 +5972,47 @@ root.addEventListener('click', e => {
 
   const svg=$('bd-svg');
   svg.addEventListener('pointerdown',event=>{
+    if (event.button !== 0) return;
     const nodeEl=event.target.closest('[data-bd-node]');if(!nodeEl)return;
     const index=Number(nodeEl.dataset.bdNode);if(!nodes[index])return;
     selectBubble(index);
     dragging={index,pointerId:event.pointerId};
     try{svg.setPointerCapture(event.pointerId);}catch(e){}
-    event.preventDefault();
   });
+
+  // Double left-click on a bubble creates an in-place copy of that space.
+  svg.addEventListener('dblclick', event => {
+    const nodeEl = event.target.closest('[data-bd-node]');
+    if (!nodeEl) return;
+    const index = Number(nodeEl.dataset.bdNode);
+    if (!nodes[index]) return;
+    event.preventDefault();
+    event.stopPropagation();
+    selectBubble(index);
+    duplicateBubble(index);
+  });
+
+  // Browsers show the native context menu on right-click. Suppress it on the canvas
+  // and treat two right-clicks on the same bubble within 700 ms as a delete gesture.
+  let lastRightClick = null;
+  svg.addEventListener('contextmenu', event => {
+    event.preventDefault();
+    const nodeEl = event.target.closest('[data-bd-node]');
+    if (!nodeEl) { lastRightClick = null; return; }
+    const index = Number(nodeEl.dataset.bdNode);
+    const node = nodes[index];
+    if (!node) return;
+    const now = Date.now();
+    if (lastRightClick && lastRightClick.id === node.id && now - lastRightClick.time <= 700) {
+      lastRightClick = null;
+      deleteBubble(index);
+      return;
+    }
+    lastRightClick = {id: node.id, time: now};
+    selectBubble(index);
+    $('bd-node-count').textContent = `لحذف ${node.name}: انقر بالزر الأيمن مرة ثانية خلال أقل من ثانية`;
+  });
+
   // Mouse wheel changes the actual room area; the bubble and the m² field stay synchronized.
   svg.addEventListener('wheel',event=>{
     const nodeEl=event.target.closest('[data-bd-node]');
