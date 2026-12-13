@@ -4352,6 +4352,10 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           && history.state.hamedoAppView === 'welcome' ? 'push' : 'replace';
         window.switchView(targetView, { historyMode: routeHistoryMode, silent: true });
       }
+      // Only after Firebase confirms a verified account and restores its route.
+      if (window.HamidoPerformance && typeof window.HamidoPerformance.onAuthenticated === 'function') {
+        window.HamidoPerformance.onAuthenticated(user.uid);
+      }
     } else {
       // No verified Firebase session: remove stale UI cache and show login.
       if (!window.HX_PREVIEW) {
@@ -4519,5 +4523,393 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   if(location.hash==='#signup') hideWelcome();
 })();
 </script>
+
+<script id="hamido-adaptive-performance">
+(function () {
+  'use strict';
+  const STORAGE_KEY = 'hamedo_performance_preference_v1';
+  const MODES = ['auto', 'ultra', 'high', 'balanced', 'saving'];
+  const ORDER = ['saving', 'balanced', 'high', 'ultra'];
+  const INFO = {
+    auto: { name: 'Auto', ar: 'تلقائي' },
+    ultra: { name: 'Ultra Performance', ar: 'أعلى أداء' },
+    high: { name: 'High Performance', ar: 'أداء عالٍ' },
+    balanced: { name: 'Balanced', ar: 'متوازن' },
+    saving: { name: 'Power Saving', ar: 'توفير الطاقة' }
+  };
+  let scanPromise = null, report = null, modal = null;
+  let preference = null, effective = null, selected = 'auto';
+  let lastPromptUid = null, monitor = null, lowSamples = 0, highSamples = 0;
+
+  const readPreference = () => { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } };
+  const savePreference = value => { try { localStorage.setItem(STORAGE_KEY, value); } catch (e) {} };
+
+  function fpsSample(ms) {
+    return new Promise(resolve => {
+      let start = 0, frames = 0;
+      const tick = now => {
+        if (!start) start = now;
+        frames++;
+        if (now - start >= ms) resolve(Math.max(1, Math.round((frames - 1) * 1000 / (now - start))));
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  async function graphicsSupport() {
+    const info = { webgpu: false, webgl2: false, maxTextureSize: null };
+    try {
+      if (navigator.gpu && navigator.gpu.requestAdapter) {
+        const adapter = await Promise.race([
+          navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }),
+          new Promise(resolve => setTimeout(() => resolve(null), 1200))
+        ]);
+        if (adapter) {
+          info.webgpu = true;
+          info.maxTextureSize = adapter.limits?.maxTextureDimension2D || null;
+        }
+      }
+    } catch (e) {}
+    try {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl2');
+      if (gl) {
+        info.webgl2 = true;
+        info.maxTextureSize = info.maxTextureSize || gl.getParameter(gl.MAX_TEXTURE_SIZE);
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      }
+    } catch (e) {}
+    return info;
+  }
+
+  async function scanDevice() {
+    const cpu = Number(navigator.hardwareConcurrency) || null;
+    const ram = Number(navigator.deviceMemory) || null; // Approximate browser-provided bucket, not exact RAM.
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+    const saveData = !!conn?.saveData;
+    const networkType = conn?.effectiveType || 'غير متاح';
+    const mobile = !!((matchMedia && matchMedia('(pointer: coarse)').matches) ||
+      Math.min(innerWidth || 1200, screen?.width || 1200) < 700);
+    const graphics = await graphicsSupport();
+    const fps = await fpsSample(420);
+    let score = 0;
+    if (cpu !== null) score += cpu >= 12 ? 2 : cpu >= 8 ? 1 : cpu <= 4 ? -1 : 0;
+    if (ram !== null) score += ram >= 16 ? 2 : ram >= 8 ? 1 : ram <= 4 ? -1 : 0;
+    score += graphics.webgpu ? 2 : graphics.webgl2 ? 1 : 0;
+    score += mobile ? -1 : 1;
+    if (saveData || /^(slow-2g|2g)$/i.test(networkType)) score--;
+    score += fps >= 55 ? 1 : fps <= 28 ? -1 : 0;
+    let recommended = score >= 6 && !mobile && !saveData ? 'ultra'
+      : score >= 4 ? 'high'
+      : score <= 0 || (mobile && ram !== null && ram <= 4) ? 'saving'
+      : 'balanced';
+    return { cpu, ram, graphics, fps, mobile, saveData, networkType, score, recommended };
+  }
+
+  function startScan() {
+    if (!scanPromise) {
+      scanPromise = scanDevice().then(result => {
+        report = result;
+        document.documentElement.dataset.hamidoDeviceScan = 'complete';
+        return result;
+      }).catch(error => {
+        console.warn('[Hamido Performance] Device check failed:', error);
+        report = { cpu: Number(navigator.hardwareConcurrency) || null,
+          ram: Number(navigator.deviceMemory) || null,
+          graphics: { webgpu: false, webgl2: false }, fps: null,
+          mobile: innerWidth < 700, saveData: false, networkType: 'غير متاح',
+          score: 0, recommended: 'balanced', scanLimited: true };
+        return report;
+      });
+    }
+    return scanPromise;
+  }
+
+  function iframeCss() {
+    return `
+      body.hx-perf-high #ambient .scene { animation-duration:30s!important; }
+      body.hx-perf-high .grain { opacity:.07!important; }
+      body.hx-perf-balanced #ambient .scene { animation:none!important; transform:none!important; }
+      body.hx-perf-balanced .grain { display:none!important; }
+      body.hx-perf-balanced .topbar,body.hx-perf-balanced .bio-card,
+      body.hx-perf-balanced .service-card,body.hx-perf-balanced .ask-panel,
+      body.hx-perf-balanced .quick-panel,body.hx-perf-balanced .login-card {
+        backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important;
+      }
+      body.hx-perf-saving #ambient .scene { animation:none!important; transform:none!important; }
+      body.hx-perf-saving .grain,body.hx-perf-saving #ambient::after { display:none!important; }
+      body.hx-perf-saving .topbar,body.hx-perf-saving .bio-card,
+      body.hx-perf-saving .service-card,body.hx-perf-saving .ask-panel,
+      body.hx-perf-saving .quick-panel,body.hx-perf-saving .login-card {
+        backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;
+      }
+      body.hx-perf-saving *,body.hx-perf-saving *::before,body.hx-perf-saving *::after {
+        animation:none!important;transition-duration:.08s!important;
+      }`;
+  }
+
+  function applyIframeMode() {
+    const frame = document.getElementById('hxWelcomeFrame');
+    try {
+      const doc = frame?.contentDocument;
+      if (!doc?.head || !doc?.body) return;
+      let style = doc.getElementById('hamidoPerfIframeStyles');
+      if (!style) { style = doc.createElement('style'); style.id = 'hamidoPerfIframeStyles'; doc.head.appendChild(style); }
+      style.textContent = iframeCss();
+      doc.body.classList.remove('hx-perf-ultra','hx-perf-high','hx-perf-balanced','hx-perf-saving');
+      if (effective) doc.body.classList.add('hx-perf-' + effective);
+    } catch (e) {}
+  }
+
+  function addStyles() {
+    if (document.getElementById('hamidoPerformanceDialogStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'hamidoPerformanceDialogStyles';
+    style.textContent = `
+      #hamidoPerfBadge{position:fixed;right:16px;bottom:16px;z-index:8500;display:none;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(125,190,255,.28);border-radius:999px;background:rgba(7,19,43,.9);color:#eaf5ff;font:800 11px Cairo,Tajawal,sans-serif;box-shadow:0 8px 26px #0003;backdrop-filter:blur(12px);cursor:pointer}
+      #hamidoPerfBadge i{color:#7dd3fc}
+      #hamidoPerfOverlay{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:rgba(2,8,22,.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+      #hamidoPerfOverlay[hidden]{display:none}
+      #hamidoPerfDialog{width:min(670px,100%);max-height:90vh;overflow:auto;direction:rtl;border:1px solid #94beff48;border-radius:26px;background:linear-gradient(145deg,#10264a,#08152c 72%);color:#edf6ff;box-shadow:0 30px 100px #0008;padding:clamp(20px,4vw,32px);font-family:Cairo,Tajawal,sans-serif}
+      #hamidoPerfDialog *{box-sizing:border-box}
+      #hamidoPerfDialog .hp-kicker{font:800 10px Manrope,Cairo,sans-serif;letter-spacing:2px;color:#8bdcf7;direction:ltr}
+      #hamidoPerfDialog h2{margin:8px 0;font-size:clamp(21px,4vw,29px);font-weight:900}
+      #hamidoPerfDialog .hp-sub{color:#b9c9df;font-size:12px;line-height:1.9}
+      #hamidoPerfDialog .hp-report{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+      #hamidoPerfDialog .hp-stat{min-width:0;padding:11px 9px;border:1px solid #97bbe629;border-radius:13px;background:#ffffff0e}
+      #hamidoPerfDialog .hp-stat b{display:block;color:#f3f8ff;font-size:13px;overflow-wrap:anywhere}
+      #hamidoPerfDialog .hp-stat small{display:block;color:#9fb4cf;font-size:9px;margin-top:3px}
+      #hamidoPerfDialog .hp-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 17px}
+      #hamidoPerfDialog .hp-mode{border:1px solid #96b9e633;border-radius:14px;padding:12px;text-align:right;background:#ffffff0b;color:#edf6ff;cursor:pointer}
+      #hamidoPerfDialog .hp-mode[aria-pressed=true]{border-color:#39c8ed;background:#1a99d333;box-shadow:inset 0 0 0 1px #39c8ed40}
+      #hamidoPerfDialog .hp-mode strong{display:block;font-size:12px;margin-bottom:3px}
+      #hamidoPerfDialog .hp-mode span{display:block;color:#a8bdd7;font-size:10px;line-height:1.7}
+      #hamidoPerfDialog .hp-recommended{display:inline-block;margin-top:6px;border-radius:99px;background:#22c55e24;color:#86efac;padding:3px 8px;font-size:9px;font-weight:800}
+      #hamidoPerfDialog .hp-actions{display:flex;gap:9px;flex-wrap:wrap}
+      #hamidoPerfDialog .hp-primary{flex:1;min-width:190px;border:0;border-radius:14px;background:linear-gradient(135deg,#29b9dc,#2563eb);color:#fff;padding:13px 18px;font:900 13px Cairo,Tajawal,sans-serif;cursor:pointer}
+      #hamidoPerfDialog .hp-secondary{border:1px solid #adceee4d;border-radius:14px;background:#ffffff0f;color:#e6f2ff;padding:13px 16px;font:800 12px Cairo,Tajawal,sans-serif;cursor:pointer}
+      #hamidoPerfDialog .hp-note{margin-top:13px;color:#8fa8c8;font-size:10px;line-height:1.8}
+      @media(max-width:520px){#hamidoPerfDialog .hp-report{grid-template-columns:repeat(2,minmax(0,1fr))}#hamidoPerfDialog .hp-mode-grid{grid-template-columns:1fr}}
+      body.hx-perf-high .luxury-aurora{opacity:.78}
+      body.hx-perf-balanced .luxury-aurora,body.hx-perf-balanced .blueprint-grid{opacity:.18}
+      body.hx-perf-balanced .glass-card,body.hx-perf-balanced .glass-card-soft,body.hx-perf-balanced .glass-header{backdrop-filter:blur(8px) saturate(120%)!important;-webkit-backdrop-filter:blur(8px) saturate(120%)!important}
+      body.hx-perf-saving .luxury-aurora,body.hx-perf-saving .blueprint-grid{display:none!important}
+      body.hx-perf-saving .luxury-canvas-bg{transition:none!important;background:radial-gradient(ellipse at 50% 35%,#103670b3,transparent 65%),#060e21!important}
+      body.hx-perf-saving .glass-card,body.hx-perf-saving .glass-card-soft,body.hx-perf-saving .glass-header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+      body.hx-perf-saving .service-card,body.hx-perf-saving .btn-royal,body.hx-perf-saving .nav-pill{transition:background-color .12s,color .12s,border-color .12s!important}
+      body.hx-perf-saving .service-card:hover,body.hx-perf-saving .btn-royal:hover{transform:none!important;box-shadow:none!important}
+      body.hx-perf-saving .view-section{animation:none!important}
+    `;
+    document.head.appendChild(style);
+  }
+
+  function ensureModal() {
+    if (modal) return modal;
+    addStyles();
+    modal = document.createElement('div');
+    modal.id = 'hamidoPerfOverlay';
+    modal.hidden = true;
+    modal.innerHTML = `
+      <section id="hamidoPerfDialog" role="dialog" aria-modal="true" aria-labelledby="hamidoPerfTitle">
+        <div class="hp-kicker">HAMIDO ADAPTIVE PERFORMANCE</div>
+        <h2 id="hamidoPerfTitle">اكتمل فحص جهازك</h2>
+        <p class="hp-sub" id="hamidoPerfIntro"></p>
+        <div class="hp-report" id="hamidoPerfReport"></div>
+        <div style="font-size:12px;font-weight:900">اختر كيف تريد تشغيل اسأل حاميدو</div>
+        <div class="hp-mode-grid" id="hamidoPerfModes"></div>
+        <div class="hp-actions">
+          <button type="button" class="hp-primary" id="hamidoPerfApply">متابعة بالوضع المقترح</button>
+          <button type="button" class="hp-secondary" id="hamidoPerfCancel">ليس الآن</button>
+        </div>
+        <p class="hp-note">يمكنك تغيير اختيارك لاحقاً من زر الأداء أسفل الشاشة. الذاكرة وقدرات الرسوميات تقديرية بحسب ما يسمح به المتصفح.</p>
+      </section>`;
+    document.body.appendChild(modal);
+    modal.querySelector('#hamidoPerfApply').addEventListener('click', () => saveAndApply(selected));
+    modal.querySelector('#hamidoPerfCancel').addEventListener('click', () => saveAndApply('auto'));
+    modal.addEventListener('click', e => { if (e.target === modal) saveAndApply('auto'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal && !modal.hidden) saveAndApply('auto'); });
+    return modal;
+  }
+
+  function reportMarkup(r) {
+    const stats = [
+      [r.cpu ? r.cpu + ' threads' : 'غير متاح', 'المعالج · خيوط منطقية'],
+      [r.ram ? '≈ ' + r.ram + ' GB' : 'غير متاح', 'الذاكرة · تقدير المتصفح'],
+      [r.graphics.webgpu ? 'WebGPU' : r.graphics.webgl2 ? 'WebGL 2' : 'أساسي', 'الرسوميات'],
+      [r.fps ? r.fps + ' FPS' : 'غير متاح', 'استجابة أولية تقريبية']
+    ];
+    return stats.map(([value, label]) => `<div class="hp-stat"><b>${value}</b><small>${label}</small></div>`).join('');
+  }
+
+  function refreshApplyLabel(r) {
+    const button = modal?.querySelector('#hamidoPerfApply');
+    if (!button) return;
+    button.textContent = selected === 'auto'
+      ? `متابعة بـ Auto · ${INFO[r.recommended || 'balanced'].name} مقترح`
+      : `متابعة بوضع ${INFO[selected].name}`;
+  }
+
+  function showModal(r, settingsOnly) {
+    ensureModal();
+    selected = settingsOnly ? (preference || 'auto') : 'auto';
+    modal.querySelector('#hamidoPerfTitle').textContent = settingsOnly ? 'إعدادات أداء الموقع' : 'اكتمل فحص جهازك';
+    modal.querySelector('#hamidoPerfIntro').textContent = settingsOnly
+      ? 'يمكنك تغيير مستوى الأداء في أي وقت.'
+      : `فحصنا الإمكانيات المتاحة، والمستوى المقترح لجهازك هو ${INFO[r.recommended || 'balanced'].name}. يمكنك المتابعة به أو اختيار مستوى آخر.`;
+    modal.querySelector('#hamidoPerfReport').innerHTML = reportMarkup(r);
+    const root = modal.querySelector('#hamidoPerfModes');
+    root.innerHTML = '';
+    const options = [
+      ['auto','Auto','اختيار تلقائي والتكيف مع أداء الجهاز.'],
+      ['ultra','Ultra Performance','جميع المؤثرات بأعلى مستوى بصري.'],
+      ['high','High Performance','جودة عالية مع تخفيف محدود.'],
+      ['balanced','Balanced','توازن بين الجودة والسلاسة.'],
+      ['saving','Power Saving','تقليل الحركة والضبابية واستهلاك الموارد.']
+    ];
+    options.forEach(([mode,label,description]) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'hp-mode'; button.dataset.mode = mode;
+      button.setAttribute('aria-pressed', mode === selected ? 'true' : 'false');
+      const tag = mode === 'auto' ? `<em class="hp-recommended">يقترح: ${INFO[r.recommended || 'balanced'].name}</em>`
+        : mode === r.recommended ? '<em class="hp-recommended">المستوى المقترح</em>' : '';
+      button.innerHTML = `<strong>${label}</strong><span>${description}</span>${tag}`;
+      button.addEventListener('click', () => {
+        selected = mode;
+        root.querySelectorAll('.hp-mode').forEach(el => el.setAttribute('aria-pressed', el.dataset.mode === mode ? 'true' : 'false'));
+        refreshApplyLabel(r);
+      });
+      root.appendChild(button);
+    });
+    refreshApplyLabel(r);
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => modal?.querySelector('[aria-pressed=true]')?.focus(), 40);
+  }
+
+  function updateBadge() {
+    let badge = document.getElementById('hamidoPerfBadge');
+    if (!badge) {
+      badge = document.createElement('button');
+      badge.id = 'hamidoPerfBadge'; badge.type = 'button';
+      badge.title = 'إعدادات أداء الموقع'; badge.setAttribute('aria-label', 'تغيير إعدادات أداء الموقع');
+      badge.innerHTML = '<i class="fa-solid fa-gauge-high"></i><span></span>';
+      badge.addEventListener('click', openSettings);
+      document.body.appendChild(badge);
+    }
+    const label = badge.querySelector('span');
+    if (label) label.textContent = (preference === 'auto' ? 'Auto · ' : '') + INFO[effective || 'balanced'].name;
+    let signedIn = !!window.auth?.currentUser;
+    try {
+      if (typeof AppState !== 'undefined') signedIn = !!AppState.currentUser;
+    } catch (e) {}
+    badge.style.display = signedIn && !document.getElementById('view-auth')?.classList.contains('active')
+      ? 'inline-flex' : 'none';
+  }
+
+  function applyMode(mode) {
+    preference = MODES.includes(mode) ? mode : 'auto';
+    effective = preference === 'auto' ? (report?.recommended || 'balanced') : preference;
+    document.body.classList.remove('hx-perf-ultra','hx-perf-high','hx-perf-balanced','hx-perf-saving');
+    document.body.classList.add('hx-perf-' + effective);
+    document.documentElement.dataset.hamidoPerformanceMode = preference;
+    document.documentElement.dataset.hamidoEffectivePerformance = effective;
+    applyIframeMode();
+    startAutoMonitor();
+    updateBadge();
+  }
+
+  function saveAndApply(mode) {
+    const value = MODES.includes(mode) ? mode : 'auto';
+    savePreference(value);
+    if (modal) { modal.hidden = true; document.body.style.overflow = ''; }
+    applyMode(value);
+  }
+
+  function downgrade() {
+    const index = ORDER.indexOf(effective || 'balanced');
+    if (index > 0) { effective = ORDER[index - 1]; applyEffectiveOnly(); }
+  }
+  function upgrade() {
+    const index = ORDER.indexOf(effective || 'balanced');
+    if (index >= 0 && index < ORDER.length - 1) { effective = ORDER[index + 1]; applyEffectiveOnly(); }
+  }
+  function applyEffectiveOnly() {
+    document.body.classList.remove('hx-perf-ultra','hx-perf-high','hx-perf-balanced','hx-perf-saving');
+    document.body.classList.add('hx-perf-' + effective);
+    document.documentElement.dataset.hamidoEffectivePerformance = effective;
+    applyIframeMode(); updateBadge();
+  }
+
+  function startAutoMonitor() {
+    if (monitor) { clearInterval(monitor); monitor = null; }
+    lowSamples = 0; highSamples = 0;
+    if (preference !== 'auto') return;
+    monitor = setInterval(async () => {
+      if (document.visibilityState !== 'visible' || (modal && !modal.hidden)) return;
+      const fps = await fpsSample(700);
+      if (fps < 30) { lowSamples++; highSamples = 0; }
+      else if (fps > 54) { highSamples++; lowSamples = 0; }
+      else { lowSamples = 0; highSamples = 0; }
+      if (lowSamples >= 2) { downgrade(); lowSamples = 0; }
+      else if (highSamples >= 4) { upgrade(); highSamples = 0; }
+    }, 25000);
+  }
+
+  function saveAndApplyCurrentSelection() { saveAndApply(selected); }
+  function openSettings() {
+    startScan().then(r => showModal(r, true));
+  }
+
+  function onAuthenticated(uid) {
+    if (!uid) return;
+    startScan().then(r => {
+      const stored = readPreference();
+      if (stored && MODES.includes(stored)) { applyMode(stored); return; }
+      applyMode('auto');
+      if (lastPromptUid === uid) return;
+      lastPromptUid = uid;
+      setTimeout(() => showModal(r, false), 360);
+    });
+  }
+
+  function maybeStartScan() {
+    const auth = document.getElementById('view-auth');
+    const overlay = document.getElementById('hxWelcomeOverlay');
+    if (!auth?.classList.contains('active')) return;
+    if (overlay && getComputedStyle(overlay).display !== 'none') return;
+    startScan();
+  }
+
+  function init() {
+    const auth = document.getElementById('view-auth');
+    const overlay = document.getElementById('hxWelcomeOverlay');
+    const observer = new MutationObserver(() => {
+      maybeStartScan();
+      updateBadge();
+    });
+    document.querySelectorAll('.view-section').forEach(section => {
+      observer.observe(section, { attributes: true, attributeFilter: ['class'] });
+    });
+    if (overlay) observer.observe(overlay, { attributes: true, attributeFilter: ['style'] });
+    document.getElementById('hxWelcomeFrame')?.addEventListener('load', applyIframeMode);
+    maybeStartScan();
+    updateBadge();
+  }
+
+  window.HamidoPerformance = {
+    startScan,
+    onAuthenticated,
+    openSettings,
+    getReport: () => report,
+    getPreference: () => preference,
+    getEffectiveMode: () => effective
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})();
+</script>
+
 </body>
 </html>
