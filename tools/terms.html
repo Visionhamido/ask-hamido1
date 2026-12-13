@@ -1,0 +1,80 @@
+<section class="view-section" id="view-terms">
+<div class="glass-card rounded-3xl p-6 sm:p-10 max-w-5xl mx-auto">
+<div class="text-center max-w-2xl mx-auto mb-7">
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-extrabold mb-3">
+<i class="fa-solid fa-language text-blue-600"></i>
+<span>قاموس ثنائي الاتجاه للطلاب</span>
+</div>
+<h1 class="text-2xl sm:text-4xl font-black text-slate-900 mb-2">ترجمة المصطلح المعماري</h1>
+<p class="text-slate-600 text-sm">
+            اكتب المصطلح بالعربي لتحصل على مقابله بالإنجليزي، أو اكتبه بالإنجليزي لتحصل على مقابله بالعربي — يتعرّف القاموس على لغة الكتابة تلقائياً.
+          </p>
+</div>
+<div class="max-w-3xl mx-auto">
+<!-- Search box -->
+<div class="flex items-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-3 sm:px-4 py-2.5 shadow-sm focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100 transition">
+<i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+<input autocapitalize="off" autocomplete="off" class="flex-1 min-w-0 bg-transparent text-base sm:text-lg font-bold text-slate-900 py-1.5" dir="auto" id="tr-input" placeholder="اكتب المصطلح…  مثال: جسر   |   Cantilever" spellcheck="false" type="text"/>
+<span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-extrabold whitespace-nowrap" id="tr-dir">
+<i class="fa-solid fa-arrows-left-right"></i> تلقائي
+            </span>
+<button aria-label="مسح" class="hidden w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 items-center justify-center cursor-pointer" id="tr-clear" type="button">
+<i class="fa-solid fa-xmark"></i>
+</button>
+<button class="px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-800 text-white text-sm font-extrabold shadow-md hover:shadow-lg hover:scale-[1.02] transition cursor-pointer" id="tr-go" type="button">
+              ترجم
+            </button>
+</div>
+<!-- Recent + quick examples -->
+<div class="hidden mt-3 flex-wrap items-center gap-2" id="tr-recent"></div>
+<div class="mt-3 flex flex-wrap items-center gap-2">
+<span class="text-xs font-extrabold text-slate-500">جرّب:</span>
+<div class="flex flex-wrap gap-2" id="tr-examples"></div>
+</div>
+</div>
+<!-- Results -->
+<div aria-live="polite" class="max-w-3xl mx-auto mt-6" id="tr-results"></div>
+<div class="max-w-3xl mx-auto mt-4 text-center">
+<p class="text-xs font-bold text-slate-500 mb-2">لم تجد المصطلح؟ اقترحه وسيُراجَع من المشرف</p>
+<button class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md cursor-pointer" id="tr-add-btn" type="button">
+<i class="fa-solid fa-plus ml-1.5"></i> إضافة مصطلح
+          </button>
+</div>
+<div class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md" id="tr-add-modal">
+<div class="glass-card rounded-3xl max-w-lg w-full p-6 relative">
+<button class="absolute top-4 left-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 flex items-center justify-center cursor-pointer" id="tr-add-close" type="button"><i class="fa-solid fa-xmark"></i></button>
+<h3 class="text-lg font-black text-slate-900 mb-4">اقتراح مصطلح جديد</h3>
+<div class="space-y-3">
+<label class="block"><span class="text-xs font-extrabold text-slate-600">المصطلح بالعربي</span>
+<input class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" id="tr-add-ar" type="text"/></label>
+<label class="block"><span class="text-xs font-extrabold text-slate-600">المصطلح بالإنجليزي</span>
+<input class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" dir="ltr" id="tr-add-en" type="text"/></label>
+<label class="block"><span class="text-xs font-extrabold text-slate-600">التصنيف</span>
+<select class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" id="tr-add-cat"></select></label>
+<label class="block"><span class="text-xs font-extrabold text-slate-600">ملاحظة (اختياري)</span>
+<input class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm" id="tr-add-note" type="text"/></label>
+</div>
+<div class="flex justify-end gap-2 mt-5">
+<button class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-extrabold cursor-pointer" id="tr-add-cancel" type="button">إلغاء</button>
+<button class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold cursor-pointer" id="tr-add-submit" type="button">إرسال الاقتراح</button>
+</div>
+</div>
+</div>
+<!-- Browse dictionary -->
+<div class="mt-10 pt-8 border-t border-slate-200">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+<h2 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
+<i class="fa-solid fa-book-bookmark text-blue-600"></i> تصفّح القاموس
+            </h2>
+<span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-extrabold" id="tr-count"></span>
+</div>
+<div class="flex flex-wrap gap-2 mb-4" id="tr-cats"></div>
+<div class="grid sm:grid-cols-2 gap-2.5" id="tr-list"></div>
+<div class="text-center mt-5">
+<button class="hidden px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-sm font-extrabold transition cursor-pointer" id="tr-more" type="button">
+              عرض المزيد
+            </button>
+</div>
+</div>
+</div>
+</section>

@@ -1,0 +1,213 @@
+<section class="view-section" id="view-designlab">
+<div class="dl-app" id="dl-app">
+<header class="dl-topbar">
+<div class="dl-brand">
+<div class="dl-brand-icon"><i class="fa-solid fa-cubes-stacked"></i></div>
+<div><h1>HAMEDO <span style="color:#67d3ff">DESIGN LAB</span></h1><p>مختبر البرمجة المعمارية والتحليل المكاني • من البرنامج إلى لوحة التقديم</p></div>
+</div>
+<div class="dl-top-actions">
+<button class="dl-action" id="dl-undo" title="تراجع" type="button"><i class="fa-solid fa-rotate-left"></i> تراجع</button>
+<button class="dl-action" id="dl-redo" title="إعادة" type="button"><i class="fa-solid fa-rotate-right"></i> إعادة</button>
+<button class="dl-action" id="dl-save" type="button"><i class="fa-solid fa-floppy-disk"></i> حفظ المشروع</button>
+<button class="dl-action" id="dl-load" type="button"><i class="fa-solid fa-folder-open"></i> فتح المحفوظ</button>
+<button class="dl-action" id="dl-export-json" type="button"><i class="fa-solid fa-code"></i> JSON</button>
+<button class="dl-action" id="dl-export-svg" type="button"><i class="fa-solid fa-bezier-curve"></i> SVG</button>
+<button class="dl-action primary" id="dl-export-png" type="button"><i class="fa-solid fa-image"></i> PNG</button>
+<button class="dl-action" id="dl-export-pdf" type="button"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+<button class="dl-action" id="dl-fullscreen" title="ملء الشاشة" type="button"><i class="fa-solid fa-expand"></i></button>
+</div>
+</header>
+<div class="dl-workspace">
+<!-- LEFT: compact spatial layout and visibility controls -->
+<aside class="dl-panel dl-side-panel">
+<div class="dl-panel-head"><div><h2><i class="fa-solid fa-layer-group ml-1" style="color:#2563eb"></i> تنظيم وطبقات</h2><p>ارسم العناصر وطبّق نمط التجميع على المحددات.</p></div><span class="dl-pill">WORKSPACE</span></div>
+<div class="dl-panel-body" id="dl-workspace-controls">
+<div class="dl-section-title"><span>طريقة التنظيم المكاني</span></div>
+<button class="dl-preset active" data-layout="balanced" type="button"><span><i class="fa-solid fa-grip ml-1"></i> متوازن</span><span>A</span></button>
+<button class="dl-preset" data-layout="grouped" type="button"><span><i class="fa-solid fa-object-group ml-1"></i> مجمّع</span><span>B</span></button>
+<button class="dl-preset" data-layout="linear" type="button"><span><i class="fa-solid fa-bars-staggered ml-1"></i> خطي</span><span>C</span></button>
+<button class="dl-preset" data-layout="sequential" type="button"><span><i class="fa-solid fa-arrow-down-wide-short ml-1"></i> متتابع</span><span>D</span></button>
+<button class="dl-preset" data-layout="radial" type="button"><span><i class="fa-solid fa-sun ml-1"></i> شعاعي</span><span>E</span></button>
+<button class="dl-preset" data-layout="central" type="button"><span><i class="fa-solid fa-bullseye ml-1"></i> مركزي</span><span>F</span></button>
+<button class="dl-preset" data-layout="grid" type="button"><span><i class="fa-solid fa-table-cells-large ml-1"></i> شبكي</span><span>G</span></button>
+<button class="dl-action primary" id="dl-apply-layout" style="width:100%;margin:8px 0 13px" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> تطبيق التنظيم على العناصر</button>
+<div class="dl-section-title"><span>الطبقات</span><button class="dl-mini-btn" id="dl-show-all-layers" type="button">إظهار الكل</button></div>
+<label class="dl-layer-toggle"><input checked="" data-layer="graphics" type="checkbox"/> <span>الأشكال والفراغات</span></label>
+<label class="dl-layer-toggle"><input checked="" data-layer="annotation" type="checkbox"/> <span>الكتابة والأسهم والقياسات</span></label>
+<label class="dl-layer-toggle"><input checked="" data-layer="environment" type="checkbox"/> <span>الشمس والرياح والضوضاء</span></label>
+<label class="dl-layer-toggle"><input checked="" data-layer="analysis" type="checkbox"/> <span>تحليلات وملاحظات</span></label>
+<label class="dl-layer-toggle"><input checked="" data-layer="zoning" type="checkbox"/> <span>مناطق التنظيم</span></label>
+<div class="dl-insight" style="margin-top:13px">لا توجد فراغات مفروضة أو إعدادات مشروع مسبقة. أضف الأشكال وسمّها بنفسك، ثم رتّبها بالطريقة المناسبة.</div>
+<button class="dl-preset" data-dl-action="fit" type="button"><span><i class="fa-solid fa-expand ml-1"></i> ملاءمة اللوحة</span><span>FIT</span></button>
+<button class="dl-preset" data-dl-action="clear-selection" type="button"><span><i class="fa-solid fa-arrow-pointer ml-1"></i> إلغاء التحديد</span><span>ESC</span></button>
+</div>
+<div aria-hidden="true" class="dl-legacy-compat" style="display:none!important"> <!-- LEFT: project and workflow controls -->
+<div class="dl-panel-head"><div><h2><i class="fa-solid fa-sliders ml-1" style="color:#2563eb"></i> إعداد المشروع</h2><p>ابدأ بالبرنامج، ثم الموقع، ثم ولّد التوزيع.</p></div><span class="dl-pill" id="dl-step-label">01 / 03</span></div>
+<div class="dl-tabs">
+<button class="dl-tab active" data-dl-panel="program">01 البرنامج</button>
+<button class="dl-tab" data-dl-panel="site">02 الموقع</button>
+<button class="dl-tab" data-dl-panel="layers">03 الطبقات</button>
+</div>
+<div class="dl-panel-body" id="dl-panel-program">
+<div class="dl-field"><label>اسم المشروع</label><input id="dl-project-title" maxlength="70" value="مشروع معماري جديد"/></div>
+<div class="dl-field"><label>نوع المشروع</label><select id="dl-project-type">
+<option value="residential">سكني</option><option value="commercial">تجاري ومحلات</option><option value="cultural">ثقافي</option><option value="community">اجتماعي ومجتمعي</option><option value="mixed">مختلط الاستخدامات</option><option value="admin">إداري ومكاتب</option><option value="museum">متحف</option><option value="exhibition">معارض</option><option value="education">تعليمي</option><option value="hospitality">فندقي وضيافة</option>
+</select></div>
+<div class="dl-grid2"><div class="dl-field"><label>عدد الطوابق</label><input id="dl-floors" max="80" min="1" type="number" value="2"/></div><div class="dl-field"><label>نسبة البناء المستهدفة %</label><input id="dl-coverage" max="100" min="1" type="number" value="45"/></div></div>
+<div class="dl-section-title"><span>الفراغات المقترحة</span><button class="dl-mini-btn" id="dl-select-all" type="button">تحديد الكل</button></div>
+<div class="dl-rooms" id="dl-space-list"></div>
+<div class="dl-section-title"><span>إضافة فراغ خاص</span><span class="dl-pill">CUSTOM</span></div>
+<div class="dl-field"><input id="dl-new-space-name" placeholder="مثال: استوديو تصوير"/></div>
+<div class="dl-grid2"><div class="dl-field"><label>المساحة م²</label><input id="dl-new-space-area" max="10000" min="1" type="number" value="24"/></div><div class="dl-field"><label>التصنيف الوظيفي</label><select id="dl-new-space-zone"><option value="public">عام</option><option value="private">خاص</option><option value="service">خدمي</option><option value="staff">موظفون</option><option value="circulation">حركة</option><option value="outdoor">خارجي</option></select></div></div>
+<button class="dl-mini-btn" id="dl-add-space" style="width:100%;padding:9px" type="button"> <i class="fa-solid fa-plus ml-1"></i> إضافة إلى البرنامج</button>
+<div class="dl-section-title"><span>طريقة التنظيم المكاني</span></div>
+<button class="dl-preset active" data-legacy-layout="balanced" type="button"><span><i class="fa-solid fa-grip ml-1"></i> متوازن / مجمّع</span><span>OPTION A</span></button>
+<button class="dl-preset" data-legacy-layout="linear" type="button"><span><i class="fa-solid fa-bars-staggered ml-1"></i> خطي / متتابع</span><span>OPTION B</span></button>
+<button class="dl-preset" data-legacy-layout="courtyard" type="button"><span><i class="fa-regular fa-square ml-1"></i> حول فناء مركزي</span><span>OPTION C</span></button>
+<button class="dl-action primary" id="dl-generate-zoning" style="width:100%;margin-top:8px" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> توليد مخطط Zoning</button>
+<button class="dl-action" id="dl-generate-alternatives" style="width:100%;margin-top:7px" type="button"><i class="fa-solid fa-code-branch"></i> إنشاء 3 بدائل للمقارنة</button>
+</div>
+<div class="dl-panel-body dl-hidden" id="dl-panel-site">
+<div class="dl-insight">أدخل بيانات الموقع المتاحة لديك. الأسهم والتحليلات هنا توضيحية مبنية على اختياراتك وليست بيانات مناخية حيّة أو مسحاً مساحياً.</div>
+<div class="dl-field"><label>شكل قطعة الأرض</label><select id="dl-site-shape"><option value="rect">مستطيلة</option><option value="square">مربعة</option></select></div>
+<div class="dl-grid2"><div class="dl-field"><label>عرض الأرض (م)</label><input id="dl-site-width" max="300" min="8" type="number" value="55"/></div><div class="dl-field"><label>عمق الأرض (م)</label><input id="dl-site-depth" max="300" min="8" type="number" value="36"/></div></div>
+<div class="dl-field"><label>جهة الشارع الرئيسي</label><select id="dl-road-side"><option value="south">جنوب</option><option value="north">شمال</option><option value="east">شرق</option><option value="west">غرب</option></select></div>
+<div class="dl-field"><label>جهة الشمال على اللوحة</label><select id="dl-north-side"><option value="north">أعلى اللوحة</option><option value="east">يمين اللوحة</option><option value="south">أسفل اللوحة</option><option value="west">يسار اللوحة</option></select></div>
+<div class="dl-field"><label>اتجاه التعرّض الشمسي الأهم</label><select id="dl-sun-side"><option value="south">جنوب</option><option value="west">غرب</option><option value="east">شرق</option><option value="north">شمال</option></select></div>
+<div class="dl-field"><label>اتجاه الرياح المرغوب دراسته</label><select id="dl-wind-side"><option value="west">غرب</option><option value="north">شمال</option><option value="south">جنوب</option><option value="east">شرق</option></select></div>
+<div class="dl-grid2"><div class="dl-field"><label>مصدر الضوضاء</label><select id="dl-noise-side"><option value="south">جنوب</option><option value="north">شمال</option><option value="east">شرق</option><option value="west">غرب</option><option value="none">لا يوجد / غير معروف</option></select></div><div class="dl-field"><label>أفضل إطلالة</label><select id="dl-view-side"><option value="north">شمال</option><option value="south">جنوب</option><option value="east">شرق</option><option value="west">غرب</option><option value="none">لا يوجد / غير معروف</option></select></div></div>
+<div class="dl-section-title">طبقات التحليل</div>
+<label class="dl-layer-toggle"><input checked="" id="dl-layer-access" type="checkbox"/> <span>الوصول والحركة</span></label>
+<label class="dl-layer-toggle"><input checked="" id="dl-layer-sun" type="checkbox"/> <span>الشمس والظل (اتجاه توضيحي)</span></label>
+<label class="dl-layer-toggle"><input checked="" id="dl-layer-wind" type="checkbox"/> <span>الرياح (اتجاه مدخل)</span></label>
+<label class="dl-layer-toggle"><input checked="" id="dl-layer-noise" type="checkbox"/> <span>الضوضاء</span></label>
+<label class="dl-layer-toggle"><input checked="" id="dl-layer-view" type="checkbox"/> <span>الإطلالات</span></label>
+<button class="dl-action primary" id="dl-apply-site" style="width:100%;margin-top:9px" type="button"><i class="fa-solid fa-compass-drafting"></i> تحديث تحليل الموقع</button>
+<div class="dl-section-title">فرص وقيود أولية</div><div id="dl-site-insights"></div>
+</div>
+<div class="dl-panel-body dl-hidden" id="dl-panel-layers">
+<div class="dl-section-title">إظهار وإخفاء الطبقات</div>
+<label class="dl-layer-toggle"><input checked="" data-layer="site" type="checkbox"/> <span>حدود الموقع والخلفية</span></label>
+<label class="dl-layer-toggle"><input checked="" data-layer="zoning" type="checkbox"/> <span>مناطق Zoning والفراغات</span></label>
+<label class="dl-layer-toggle"><input checked="" data-layer="analysis" type="checkbox"/> <span>تحليل الموقع والأسهم</span></label>
+<label class="dl-layer-toggle"><input checked="" data-layer="annotation" type="checkbox"/> <span>الأسهم والملاحظات</span></label>
+<label class="dl-layer-toggle"><input checked="" data-layer="graphics" type="checkbox"/> <span>الأشكال والرسومات المضافة</span></label>
+<div class="dl-section-title">الأدوات السريعة</div>
+<button class="dl-preset" data-dl-action="fit" type="button"><span><i class="fa-solid fa-expand ml-1"></i> ملاءمة اللوحة</span><span>FIT</span></button>
+<button class="dl-preset" data-dl-action="clear-selection" type="button"><span><i class="fa-solid fa-arrow-pointer ml-1"></i> إلغاء التحديد</span><span>ESC</span></button>
+<button class="dl-preset" data-dl-action="delete" type="button"><span><i class="fa-regular fa-trash-can ml-1"></i> حذف المحدد</span><span>DEL</span></button>
+<div class="dl-footer-note">يمكنك اختيار أي عنصر في اللوحة ثم تعديل لونه وشفافيته وأبعاده من لوحة الخصائص على اليمين. استخدم Ctrl + النقر لتحديد عدة عناصر وتحريكها كمجموعة، وShift مع السحب للمحافظة على النسب التقريبية.</div>
+</div>
+</div>
+</aside>
+<!-- CENTER: editor canvas -->
+<section class="dl-center">
+<div class="dl-toolrow">
+<div class="dl-toolgroup" id="dl-toolgroup">
+<button class="dl-tool active" data-tool="select" title="تحديد وتحريك (V)" type="button"><i class="fa-solid fa-arrow-pointer"></i><span>تحديد</span></button>
+<button class="dl-tool" data-tool="rect" title="مستطيل (R)" type="button"><i class="fa-regular fa-square"></i><span>مستطيل</span></button>
+<button class="dl-tool" data-tool="circle" title="دائرة (C)" type="button"><i class="fa-regular fa-circle"></i><span>دائرة</span></button>
+<button class="dl-tool" data-tool="ellipse" title="إهليلج" type="button"><i class="fa-solid fa-ellipsis"></i><span>إهليلج</span></button>
+<button class="dl-tool" data-tool="triangle" title="مثلث" type="button"><i class="fa-solid fa-play" style="transform:rotate(-90deg)"></i><span>مثلث</span></button>
+<button class="dl-tool" data-tool="free" title="قلم مضلع: انقر لإضافة الزوايا، اسحب لإنشاء منحنى، واضغط مرتين لإغلاق الشكل" type="button"><i class="fa-solid fa-draw-polygon"></i><span>شكل حر</span></button>
+<button class="dl-tool" data-tool="pen" title="Pen: انقر لإضافة نقاط مستقيمة، اسحب أثناء النقطة لإنشاء منحنى، واضغط مرتين لإنهاء السهم" type="button"><i class="fa-solid fa-pen-nib"></i><span>Pen / سهم</span></button><button class="dl-tool" disabled="" id="dl-finish-path" title="إنهاء مسار القلم أو إغلاق الشكل (Enter)" type="button"><i class="fa-solid fa-check"></i><span>إنهاء</span></button>
+<button class="dl-tool" data-tool="text" title="نص" type="button"><i class="fa-solid fa-font"></i><span>نص</span></button>
+<button class="dl-tool" data-tool="tree" title="شجرة — مسقط أفقي" type="button"><i class="fa-solid fa-tree"></i><span>شجرة</span></button>
+<button class="dl-tool" data-tool="treeCluster" title="مجموعة أشجار — مسقط أفقي" type="button"><i class="fa-solid fa-leaf"></i><span>مجموعة أشجار</span></button>
+<button class="dl-tool" data-tool="treeLayered" title="شجرة حلقية — مسقط أفقي" type="button"><i class="fa-solid fa-bullseye"></i><span>شجرة حلقية</span></button>
+<button class="dl-tool" data-tool="treeBrush" title="فرشاة أشجار: اسحب لرسم صف أو مجموعة أشجار من الأعلى" type="button"><i class="fa-solid fa-paintbrush"></i><span>فرشاة أشجار</span></button>
+<button class="dl-tool" data-tool="road" title="ارسم شارعاً بالسحب ثم عدّل عرضه واتجاهه" type="button"><i class="fa-solid fa-road"></i><span>شارع</span></button>
+<button class="dl-tool" data-tool="view" title="منطقة إطلالة بمنظور كاميرا وبتدرج متلاشٍ" type="button"><i class="fa-solid fa-camera-retro"></i><span>إطلالة</span></button>
+<button class="dl-tool" data-tool="dimension" title="خط قياس بالسحب" type="button"><i class="fa-solid fa-ruler-horizontal"></i><span>قياس</span></button>
+<span class="dl-tool-sep"></span>
+<button class="dl-tool" id="dl-add-sun" title="إضافة مسار الشمس" type="button"><i class="fa-solid fa-sun" style="color:#fbbf24"></i><span>الشمس</span></button>
+<button class="dl-tool" id="dl-add-wind" title="إضافة مسارات رياح انسيابية" type="button"><i class="fa-solid fa-wind" style="color:#67e8f9"></i><span>الرياح</span></button>
+<button class="dl-tool" id="dl-add-noise" title="إضافة مصدر ضوضاء متلاشٍ" type="button"><i class="fa-solid fa-volume-high" style="color:#fb7185"></i><span>الضوضاء</span></button>
+<button class="dl-tool dl-symbol-tool" id="dl-add-person" title="إضافة رمز شخص من الأعلى" type="button"><i class="fa-solid fa-person"></i><span>شخص</span></button>
+<button class="dl-tool dl-symbol-tool" id="dl-add-car" title="إضافة رمز سيارة من الأعلى" type="button"><i class="fa-solid fa-car-side"></i><span>سيارة</span></button>
+<button class="dl-tool dl-symbol-tool" id="dl-add-bike" title="إضافة رمز دراجة من الأعلى" type="button"><i class="fa-solid fa-bicycle"></i><span>دراجة</span></button>
+<button class="dl-tool dl-symbol-tool" id="dl-add-building" title="إضافة كتلة مبنى رمزية" type="button"><i class="fa-solid fa-building"></i><span>مبنى</span></button>
+<button class="dl-tool" id="dl-insert-image" title="إدراج صورة مرجعية" type="button"><i class="fa-regular fa-image"></i><span>إدراج صورة</span></button>
+<button class="dl-tool" id="dl-open-camera" title="التقاط صورة بالكاميرا" type="button"><i class="fa-solid fa-camera"></i><span>كاميرا</span></button>
+<input accept="image/png,image/jpeg,image/webp,image/gif" hidden="" id="dl-image-file" type="file"/>
+</div>
+<div class="dl-toolgroup">
+<label class="dl-scale-control"><i class="fa-solid fa-ruler-combined"></i><span>مقياس الرسم</span><select id="dl-scale-select"><option value="18">1:50</option><option selected="" value="9">1:100</option><option value="4.5">1:200</option><option value="1.8">1:500</option></select></label>
+<button class="dl-tool" id="dl-bring-front" title="إحضار للأمام" type="button"><i class="fa-solid fa-layer-group"></i></button>
+<button class="dl-tool" id="dl-delete" title="حذف المحدد" type="button"><i class="fa-solid fa-trash-can"></i></button>
+<span class="dl-tool-hint">Pen: انقر أو اسحب لرسم المسار • انقر قرب نهاية سهم لربط فرع • Alt + Scroll لتغيير العرض محلياً • Scroll لتغيير حجم العنصر</span>
+</div>
+</div>
+<div class="dl-canvas-card">
+<div class="dl-canvas-head"><div><strong id="dl-board-title">لوحة المشروع — مخطط الموقع والتنظيم الوظيفي</strong><br/><small id="dl-board-subtitle">ارسم مباشرة على اللوحة، ثم اسحب العناصر وحرّرها ونسّقها كما تريد.</small></div><div class="dl-canvas-buttons"><button class="dl-canvas-button" id="dl-zoom-out" type="button">−</button><button class="dl-canvas-button" id="dl-zoom-fit" type="button">احتواء</button><button class="dl-canvas-button" id="dl-zoom-in" type="button">+</button><span class="dl-pill" id="dl-zoom-label">100%</span></div></div>
+<div class="dl-canvas-wrap" id="dl-canvas-wrap">
+<svg aria-label="لوحة تحليل الموقع المعماري" id="dl-svg" role="img" viewbox="0 0 1200 780">
+<defs>
+<lineargradient id="dl-site-glass-gradient" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#e8f6ff" stop-opacity=".48"></stop><stop offset=".48" stop-color="#d9ecff" stop-opacity=".20"></stop><stop offset="1" stop-color="#93c5fd" stop-opacity=".30"></stop></lineargradient>
+<lineargradient id="dl-room-gradient" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".46"></stop><stop offset="1" stop-color="#93c5fd" stop-opacity=".16"></stop></lineargradient>
+<filter height="130%" id="dl-site-glass-shadow" width="130%" x="-15%" y="-15%"><fegaussianblur in="SourceAlpha" result="blur" stddeviation="8"></fegaussianblur><feoffset dy="5" result="offset"></feoffset><fecomponenttransfer><fefunca slope=".23" type="linear"></fefunca></fecomponenttransfer><femerge><femergenode></femergenode><femergenode in="SourceGraphic"></femergenode></femerge></filter>
+<filter color-interpolation-filters="sRGB" height="210%" id="dl-metaball-filter" width="210%" x="-55%" y="-55%"><fegaussianblur in="SourceGraphic" result="soft" stddeviation="18"></fegaussianblur><fecolormatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 25 -7.8"></fecolormatrix></filter><radialgradient id="dl-noise-gradient"><stop offset="0" stop-color="#fb7185" stop-opacity=".76"></stop><stop offset=".38" stop-color="#fb7185" stop-opacity=".42"></stop><stop offset=".72" stop-color="#fb7185" stop-opacity=".13"></stop><stop offset="1" stop-color="#fb7185" stop-opacity="0"></stop></radialgradient><lineargradient id="dl-wind-gradient" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#67e8f9" stop-opacity=".05"></stop><stop offset=".5" stop-color="#22d3ee" stop-opacity=".9"></stop><stop offset="1" stop-color="#bae6fd" stop-opacity=".25"></stop></lineargradient>
+<lineargradient id="dl-view-gradient" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#0f172a" stop-opacity=".48"></stop><stop offset=".24" stop-color="#334155" stop-opacity=".30"></stop><stop offset=".62" stop-color="#64748b" stop-opacity=".13"></stop><stop offset="1" stop-color="#94a3b8" stop-opacity="0"></stop></lineargradient>
+<radialgradient id="dl-sun-glow"><stop offset="0" stop-color="#f59e0b" stop-opacity=".28"></stop><stop offset=".65" stop-color="#fbbf24" stop-opacity=".12"></stop><stop offset="1" stop-color="#fbbf24" stop-opacity="0"></stop></radialgradient>
+<marker id="dl-arrow-blue" markerheight="10" markerwidth="10" orient="auto" refx="8" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#2563eb"></path></marker>
+<marker id="dl-arrow-teal" markerheight="10" markerwidth="10" orient="auto" refx="8" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#0891b2"></path></marker>
+<marker id="dl-arrow-orange" markerheight="10" markerwidth="10" orient="auto" refx="8" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#ea580c"></path></marker>
+<marker id="dl-arrow-gray" markerheight="9" markerwidth="9" orient="auto" refx="7" refy="3"><path d="M0,0 L0,6 L8,3 z" fill="#475569"></path></marker>
+<marker id="dl-arrow-start" markerheight="9" markerwidth="9" orient="auto-start-reverse" refx="1" refy="3"><path d="M8,0 L8,6 L0,3 z" fill="#64748b"></path></marker>
+</defs>
+<rect fill="transparent" height="780" pointer-events="none" width="1200" x="0" y="0"></rect>
+<g filter="url(#dl-metaball-filter)" id="dl-metaball-layer" opacity="1"></g><g id="dl-object-layer"></g><g id="dl-selection-layer"></g><g id="dl-overlay-layer" pointer-events="none"></g>
+</svg>
+<div class="dl-canvas-empty" id="dl-canvas-empty"><div><i class="fa-solid fa-compass-drafting" style="font-size:30px;color:#3b82f6;margin-bottom:10px"></i><strong>أهلاً بك في تحليل الموقع</strong><p>ابدأ بإضافة مستطيل أو دائرة أو استخدم أداة Pen. سمِّ العناصر وارسم المخطط بحرية، ثم أضف الشمس والرياح والضوضاء عند الحاجة.</p><span class="dl-pill" style="display:inline-flex;margin-top:8px">DRAG • DRAW • EDIT • EXPORT</span></div></div>
+</div>
+<div class="dl-status"><span id="dl-status-text">جاهز — اختر أداة أو ولّد التوزيع المكاني.</span><span id="dl-coordinate">X: — • Y: —</span><span id="dl-selection-status">لا يوجد عنصر محدد</span></div>
+</div>
+<div class="dl-toolrow" style="padding:8px 11px">
+<div class="dl-toolgroup"><span style="font-size:9px;color:#bfdbfe;font-weight:900"><i class="fa-solid fa-lightbulb ml-1" style="color:#fbbf24"></i> نصيحة:</span><span style="font-size:9px;color:#dbeafe">Pen: انقر لإضافة نقاط، واسحب لإنشاء منحنى. انقر قرب نهاية سهم سابق لتوصيل فرع. Shift + سحب يحدد عدة عناصر بإطار تحديد، وCtrl + نقر يضيف أو يزيل عنصراً من التحديد. Alt + سحب ينسخ العنصر ويحرك النسخة، وAlt + Scroll يغيّر عرض قلم Pen عند موضع المؤشر؛ Scroll العادي يغيّر حجم العنصر. جميع الرموز والأشجار والطرق مساقط أفقية 2D.</span></div>
+<div class="dl-toolgroup"><span class="dl-pill">VECTOR + IMAGE BOARD</span><span class="dl-pill">LOCAL SAVE</span></div>
+</div>
+</section>
+<div aria-labelledby="dl-camera-title" aria-modal="true" class="dl-modal dl-hidden" id="dl-camera-modal" role="dialog">
+<div class="dl-modal-card">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><div><strong id="dl-camera-title" style="font-size:14px;color:#10213f">التقاط صورة مرجعية</strong><div style="font-size:10px;color:#64748b;margin-top:3px">ستُدرج الصورة على اللوحة كعنصر قابل للتحريك والتكبير والتصغير.</div></div><button class="dl-mini-btn" id="dl-camera-close" type="button">إغلاق</button></div>
+<video autoplay="" class="dl-camera-video" id="dl-camera-video" muted="" playsinline=""></video>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="dl-action" id="dl-camera-cancel" type="button">إلغاء</button><button class="dl-action primary" id="dl-camera-capture" type="button"><i class="fa-solid fa-camera"></i> التقاط وإدراج</button></div>
+<p id="dl-camera-note" style="font-size:9px;color:#64748b;line-height:1.7;margin:8px 2px 0">يتطلب استخدام الكاميرا موافقتك، ويعمل عبر HTTPS أو localhost. يمكنك دائماً إدراج صورة من الجهاز دون استخدام الكاميرا.</p>
+</div>
+</div>
+<!-- RIGHT: inspector, project metrics and charts -->
+<aside class="dl-panel dl-inspector-panel">
+<div class="dl-panel-head"><div><h2><i class="fa-solid fa-wand-magic-sparkles ml-1" style="color:#2563eb"></i> الخصائص والتحليل</h2><p>خصائص العنصر المحدد وتحليل المساحات.</p></div><span class="dl-pill">LIVE</span></div>
+<div class="dl-panel-body">
+<div id="dl-inspector-content">
+<div class="dl-property-group" id="dl-selected-inspector">
+<h3>العنصر المحدد</h3>
+<div class="dl-inspector-empty" id="dl-no-selection">حدد أي شكل أو غرفة على اللوحة لتعديل اللون، الشفافية، الأبعاد، الدوران، ونمط الخط.</div>
+<div class="dl-hidden" id="dl-selected-fields">
+<div class="dl-field"><label>اسم / تسمية العنصر</label><input data-prop="label" id="dl-prop-label"/></div>
+<div class="dl-grid2"><div class="dl-field"><label>العرض (م)</label><input data-prop="widthM" max="250" min="0.2" step="0.1" type="number"/></div><div class="dl-field"><label>الارتفاع (م)</label><input data-prop="heightM" max="250" min="0.2" step="0.1" type="number"/></div></div>
+<div class="dl-grid2"><div class="dl-field"><label>المساحة المحسوبة م²</label><input data-prop="areaM2" readonly="" type="number"/></div><div class="dl-field"><label>الدوران °</label><input data-prop="rotation" max="360" min="-360" step="1" type="number"/></div></div>
+<div class="dl-grid2"><div class="dl-field"><label>لون التعبئة</label><input data-prop="fill" type="color"/></div><div class="dl-field"><label>لون الحدود</label><input data-prop="stroke" type="color"/></div></div>
+<div class="dl-field"><label>شفافية التعبئة <b id="dl-opacity-value">100%</b></label><input data-prop="opacity" max="1" min="0.05" step="0.05" type="range"/></div>
+<div class="dl-grid2"><div class="dl-field"><label>سماكة الحد</label><input data-prop="strokeWidth" max="24" min="0" step="0.5" type="number"/></div><div class="dl-field"><label>نمط الخط</label><select data-prop="dash"><option value="solid">متصل</option><option value="dash">متقطع</option><option value="dot">منقط</option></select></div></div>
+<div class="dl-field"><label>إظهار الاسم والمساحة داخل الشكل</label><select data-prop="showArea"><option value="true">إظهار</option><option value="false">إخفاء</option></select></div>
+<div class="dl-line-inspector dl-hidden" id="dl-line-options"><div class="dl-grid2"><div class="dl-field"><label>رأس نهاية الخط</label><select data-prop="arrow"><option value="true">سهم</option><option value="false">بدون رأس</option></select></div><div class="dl-field"><label>نمط رأس السهم</label><select data-prop="marker"><option value="dl-arrow-blue">أزرق</option><option value="dl-arrow-gray">رمادي</option><option value="dl-arrow-teal">فيروزي</option><option value="dl-arrow-orange">برتقالي</option></select></div></div><div class="dl-grid2"><div class="dl-field"><label>رأس عند البداية</label><select data-prop="doubleArrow"><option value="false">بدون</option><option value="true">سهم مزدوج</option></select></div><div class="dl-field"><label>حجم رأس السهم</label><input data-prop="arrowSize" max="52" min="4" step="1" type="number"/></div></div><div class="dl-field"><label>طول الخط الفعلي (م)</label><input data-prop="lineLength" readonly="" type="number"/></div><div class="dl-tool-hint" style="color:#64748b">السماكة وحجم رأس السهم مستقلان. Alt + Scroll فوق مسار Pen يغيّر سماكة الجزء القريب من المؤشر.</div></div>
+<div class="dl-line-inspector dl-hidden" id="dl-road-options"><div class="dl-grid2"><div class="dl-field"><label>عرض الشارع (م)</label><input data-prop="roadWidth" max="80" min="2" step="0.5" type="number"/></div><div class="dl-field"><label>حركة السير</label><select data-prop="roadDirection"><option value="two">اتجاهان</option><option value="one">اتجاه واحد</option></select></div></div></div>
+<div class="dl-line-inspector dl-hidden" id="dl-image-options"><div class="dl-field"><label>احتواء الصورة داخل الإطار</label><select data-prop="fit"><option value="xMidYMid meet">احتواء كامل</option><option value="xMidYMid slice">ملء الإطار</option><option value="none">حجم حر</option></select></div></div>
+<div class="dl-line-inspector dl-hidden" id="dl-env-options"><div class="dl-field"><label>شدة / وضوح العنصر <b id="dl-env-intensity-value">70%</b></label><input data-prop="intensity" max="1" min="0.1" step="0.05" type="range"/></div><div class="dl-field"><label>لون العنصر</label><input data-prop="fill" type="color"/></div></div>
+<div class="dl-grid2"><div class="dl-field"><label>إحداثي X</label><input data-prop="xM" step="0.1" type="number"/></div><div class="dl-field"><label>إحداثي Y</label><input data-prop="yM" step="0.1" type="number"/></div></div>
+<button class="dl-action" id="dl-duplicate-object" style="width:100%;color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe" type="button"><i class="fa-regular fa-copy"></i> تكرار العنصر</button>
+<button class="dl-action" id="dl-delete-object" style="width:100%;margin-top:6px;color:#be123c;background:#fff1f2;border-color:#fecdd3" type="button"><i class="fa-regular fa-trash-can"></i> حذف العنصر</button>
+</div>
+</div>
+<div class="dl-property-group"><h3>تحليل مساحة العناصر</h3>
+<div class="dl-grid2"><div class="dl-stat-card"><span>العناصر المساحية</span><strong id="dl-stat-rooms">0</strong></div><div class="dl-stat-card"><span>إجمالي المساحة</span><strong id="dl-stat-area">0 m²</strong></div></div>
+<div class="dl-section-title">النسب والمساحات</div><div class="dl-area-donut-list" id="dl-area-chart"></div><div id="dl-area-legend"></div>
+</div>
+<div class="dl-property-group"><h3>ملاحظات تصميمية أولية</h3><div id="dl-design-insights"><div class="dl-insight">ستظهر هنا ملاحظات عن العناصر المرسومة وتوزيع المساحات عند إضافتها.</div></div></div>
+</div>
+</div>
+</aside>
+</div>
+</div>
+</section>
