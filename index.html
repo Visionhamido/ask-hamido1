@@ -7980,6 +7980,7 @@ root.addEventListener('click', e => {
   const applyAff = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
 
   const TILE_PX = 512;
+  const VERT = 5; // تضخيم ارتفاع المباني ليظهر بوضوح في الدراسة
   const GREEN_KINDS = ['park', 'grass', 'forest', 'wood', 'meadow', 'cemetery', 'garden', 'recreation_ground', 'nature_reserve', 'orchard', 'vineyard', 'scrub', 'farmland'];
   let plannerFn = null;
 
@@ -8140,7 +8141,7 @@ root.addEventListener('click', e => {
     const dx = -Math.sin(az), dy = Math.cos(az);
     ctx.fillStyle = 'rgba(15,23,42,0.32)';
     P.feat.buildings.forEach(b => {
-      const len = (b.h * P.ppm) / tanA;
+      const len = (b.h * P.ppm * VERT) / tanA;
       const vx = dx * len, vy = dy * len;
       const r = b.ring, n = r.length;
       for (let i = 0; i < n - 1; i++) {
@@ -8209,7 +8210,7 @@ root.addEventListener('click', e => {
     const { alt, az } = sunPos(sunHour);
     const sunV = [Math.sin(az), -Math.cos(az)];
     const light = Math.max(0, Math.sin(alt));
-    const vz = L.S * P.ppm;
+    const vz = L.S * P.ppm * VERT;
     const items = P.feat.buildings.map(b => {
       const base = b.ring.map(p => applyAff(m, p[0], p[1]));
       const top = base.map(p => [p[0], p[1] - b.h * vz]);
@@ -8366,7 +8367,7 @@ root.addEventListener('click', e => {
     let e = L.offX - a * L.cx - cc * L.cy;
     let f = L.offY - b * L.cx - d * L.cy;
     if (studyMode === 'stack') f -= rank * L.gap;
-    else { e += rank * L.gap * 1.2; f -= rank * L.gap * 0.6; }
+    else { e += rank * L.gap * 0.25; f -= rank * L.gap; }
     return [a, b, cc, d, e, f];
   }
 
