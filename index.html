@@ -305,36 +305,6 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
 .hx-lib{display:inline-flex;align-items:center;gap:8px;margin:0;padding:12px 24px;border:0;border-radius:14px;background:#0b1f4d;color:#fff;font-size:14px;font-weight:800;cursor:pointer;transition:transform .3s,box-shadow .3s}
 .hx-lib:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(11,31,77,.35)}
 </style>
-
-<style id="hamido-voice-dictation-styles">
-  /* Voice dictation is intentionally limited to the main "Ask Hamedo" search field. */
-  #homeVoiceMic {
-    flex: 0 0 38px; width: 38px; height: 38px; margin-inline: 2px;
-    display: inline-flex; align-items: center; justify-content: center;
-    border: 1px solid rgba(37,99,235,.18); border-radius: 12px;
-    color: #fff; background: linear-gradient(135deg,#2563eb,#0891b2);
-    box-shadow: 0 3px 12px rgba(14,165,233,.22);
-    cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
-  }
-  #homeVoiceMic:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(14,165,233,.30); }
-  #homeVoiceMic.hv-listening { background: linear-gradient(135deg,#dc2626,#f97316); animation: hvMicPulse 1.15s ease-in-out infinite; }
-  #homeVoiceMic:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
-  #homeVoiceStatus {
-    position: fixed; z-index: 10051; left: 50%; bottom: 18px; transform: translate(-50%, 10px);
-    max-width: min(92vw, 520px); padding: 9px 15px; border: 1px solid rgba(125,211,252,.28);
-    border-radius: 999px; background: rgba(5,17,39,.94); color: #eff8ff;
-    box-shadow: 0 8px 26px rgba(0,0,0,.24); font: 700 11px 'Cairo','Tajawal',sans-serif;
-    text-align: center; opacity: 0; visibility: hidden; pointer-events: none;
-    transition: opacity .18s ease, transform .18s ease, visibility .18s;
-  }
-  #homeVoiceStatus.hv-show { opacity: 1; visibility: visible; transform: translate(-50%,0); }
-  @keyframes hvMicPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(248,113,113,.38); } 50% { box-shadow: 0 0 0 7px rgba(248,113,113,0); } }
-  @media (prefers-reduced-motion: reduce) {
-    #homeVoiceMic, #homeVoiceStatus { transition: none; }
-    #homeVoiceMic.hv-listening { animation: none; }
-  }
-</style>
-
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white"><div id="hxWelcomeOverlay" style="position:fixed;inset:0;z-index:9999;background:#060910"><iframe id="hxWelcomeFrame" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;
@@ -1919,37 +1889,47 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mb-7">
             ابحث في الأبعاد التصميمية (نويفرت)، الكودات الإنشائية (ACI 318 / الكود السوري)، التهوية والإضاءة، تأسيسات MEP، عزل الصوت، وحلول التنفيذ في الموقع.
           </p>
-<!-- Search Input + Side Library -->
-<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_220px] gap-3 max-w-4xl mx-auto items-start text-right">
-  <div class="min-w-0">
-    <form class="relative w-full mb-0" onsubmit="handleHomeSearch(event)">
-      <div class="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl bg-white border-2 border-blue-200 focus-within:border-blue-600 shadow-lg transition-all">
-        <div class="relative flex-1 flex items-center gap-1 min-w-0">
-          <i class="fa-solid fa-magnifying-glass text-blue-600 pr-3.5 text-lg" aria-hidden="true"></i>
-          <button id="homeVoiceMic" type="button" title="إملاء السؤال صوتياً" aria-label="إملاء السؤال صوتياً">
-            <i class="fa-solid fa-microphone" aria-hidden="true"></i>
-          </button>
-          <input class="w-full min-w-0 px-3 py-3 text-slate-900 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none bg-transparent" id="homeSearchInput" placeholder="اكتب سؤالك هنا... مثلاً: ما هو أقل عرض لدرج سكني؟ أو تسليح الأساسات المنفردة..." type="text"/>
-          <button class="hidden px-2.5 text-slate-400 hover:text-slate-700 cursor-pointer" id="clearSearchBtn" onclick="clearHomeSearch()" title="مسح البحث" type="button">
-            <i class="fa-solid fa-circle-xmark"></i>
-          </button>
-        </div>
-        <button class="btn-royal px-7 py-3.5 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shrink-0 cursor-pointer" type="submit">
-          <i class="fa-solid fa-paper-plane"></i>
-          <span>اسأل الآن</span>
-        </button>
-      </div>
-    </form>
-    <div id="homeInlineAnswer" class="hidden mt-4" aria-live="polite"></div>
-  </div>
-  <aside class="flex flex-col items-stretch gap-2">
-    <button class="hx-lib w-full justify-center" onclick="switchView('library')" type="button">
-      <i class="fa-solid fa-book"></i> المكتبة الشاملة <span id="navLibBadge">—</span>
-    </button>
-  </aside>
+<!-- Search Input Bar -->
+<form class="relative max-w-3xl mx-auto mb-5" onsubmit="handleHomeSearch(event)">
+<div class="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl bg-white border-2 border-blue-200 focus-within:border-blue-600 shadow-lg transition-all">
+<div class="relative flex-1 flex items-center">
+<i class="fa-solid fa-magnifying-glass text-blue-600 pr-3.5 text-lg"></i>
+<input class="w-full px-3 py-3 text-slate-900 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none bg-transparent" id="homeSearchInput" oninput="showSuggestions(this.value)" placeholder="اكتب سؤالك هنا... مثلاً: ما هو أقل عرض لدرج سكني؟ أو تسليح الأساسات المنفردة..." type="text"/>
+<button class="hidden px-2.5 text-slate-400 hover:text-slate-700 cursor-pointer" id="clearSearchBtn" onclick="clearHomeSearch()" title="مسح البحث" type="button">
+<i class="fa-solid fa-circle-xmark"></i>
+</button>
 </div>
-<!-- Category filters remain available to the existing search logic but stay visually hidden. -->
-<div class="hidden" id="homeCategoryChips"></div>
+<button class="btn-royal px-7 py-3.5 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shrink-0 cursor-pointer" type="submit">
+<i class="fa-solid fa-paper-plane"></i>
+<span>اسأل الآن</span>
+</button>
+</div>
+</form>
+<div class="max-w-3xl mx-auto mb-5" style="text-align:right"><button class="hx-lib" onclick="switchView('library')" type="button"><i class="fa-solid fa-book"></i> المكتبة الشاملة <span id="navLibBadge">—</span></button></div>
+<div class="max-w-3xl mx-auto -mt-3 mb-4 text-right" id="searchSuggestions"></div>
+<!-- Category Filter Pills -->
+<div class="flex flex-wrap items-center justify-center gap-2 mb-5" id="homeCategoryChips" style="display:none">
+<!-- Populated dynamically via JS -->
+</div>
+<!-- Suggested Quick Queries -->
+<div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+<span class="font-extrabold text-slate-500 ml-1"><i class="fa-solid fa-bolt text-amber-500"></i> أسئلة مقترحة:</span>
+<button class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold transition cursor-pointer" onclick="quickAsk('أبعاد الدرج السكني المريح القائمة والنائمة')" type="button">
+              أبعاد الدرج السكني المريح
+            </button>
+<button class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold transition cursor-pointer" onclick="quickAsk('نسبة التسليح الدنيا في الأعمدة الخرسانية')" type="button">
+              تسليح الأعمدة الخرسانية
+            </button>
+<button class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold transition cursor-pointer" onclick="quickAsk('توجيه واجهات المباني الشمالية والجنوبية')" type="button">
+              التوجيه الشمسي للواجهات
+            </button>
+<button class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold transition cursor-pointer" onclick="quickAsk('منحدر ذوي الاحتياجات الخاصة ADA')" type="button">
+              ميل منحدرات ذوي الهمم
+            </button>
+<button class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold transition cursor-pointer" onclick="quickAsk('معالجة الرطوبة والصعود الشعري في الجدران')" type="button">
+              معالجة رطوبة الجدران
+            </button>
+</div>
 </div>
 </div>
 <!-- Search Results & Instant Answer Display -->
@@ -3185,76 +3165,12 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       return scored.map(s => s.item);
     }
 
-    function renderHomeInlineAnswer(query = '') {
-      const panel = document.getElementById('homeInlineAnswer');
-      if (!panel) return;
-
-      const cleanQuery = (query || '').trim();
-      if (!cleanQuery) {
-        panel.innerHTML = '';
-        panel.classList.add('hidden');
-        return;
-      }
-
-      panel.classList.remove('hidden');
-      if (!HAMIDO_DB_LOADED) {
-        panel.innerHTML = `
-          <div class="glass-card rounded-2xl p-5 text-right border border-blue-200">
-            <div class="flex items-center gap-2 text-blue-800 font-extrabold">
-              <i class="fa-solid fa-book-open"></i>
-              <span>جارٍ تجهيز الإجابة من المكتبة الهندسية...</span>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      const matches = searchEntries(cleanQuery, AppState.selectedHomeCategory);
-      if (!matches.length) {
-        panel.innerHTML = `
-          <div class="glass-card rounded-2xl p-5 sm:p-6 text-right border border-amber-200">
-            <div class="flex items-center gap-2 text-amber-800 font-black mb-2">
-              <i class="fa-solid fa-circle-question"></i>
-              <span>ما لقينا جواباً مطابقاً في قاعدة المعرفة</span>
-            </div>
-            <p class="text-sm text-slate-700 leading-relaxed">جرّب صياغة السؤال بكلمات أوضح، أو استخدم كلمات مفتاحية مثل: درج، أساس، تسليح، تهوية، إضاءة.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const item = matches[0];
-      panel.innerHTML = `
-        <article class="glass-card rounded-2xl p-5 sm:p-6 text-right border border-blue-200 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold">
-              <i class="fa-solid fa-circle-check"></i> الإجابة الهندسية
-            </span>
-            <span class="text-xs font-bold text-slate-500">${escapeHTML(item.category)} · #${String(item.id).padStart(4, '0')}</span>
-          </div>
-          <h2 class="text-lg sm:text-xl font-black text-slate-900 leading-relaxed mb-3">${escapeHTML(item.question)}</h2>
-          <div class="rounded-xl bg-blue-50/90 border border-blue-100 p-4 sm:p-5 text-slate-800 text-sm sm:text-base font-semibold leading-8 whitespace-pre-line">${escapeHTML(item.answer)}</div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-200">
-            <span class="text-[11px] text-slate-500 font-bold">المصدر: موسوعة اسأل حاميدو الهندسية</span>
-            <button type="button" onclick="openEntryModal(${Number(item.id)})" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold flex items-center gap-2 transition">
-              <i class="fa-solid fa-expand"></i> عرض التفاصيل
-            </button>
-          </div>
-          ${matches.length > 1 ? `<p class="mt-3 text-[11px] text-slate-500">تم العثور على ${matches.length} مراجع قريبة؛ تظهر هنا الإجابة الأقرب لسؤالك.</p>` : ''}
-        </article>
-      `;
-    }
-
     function renderHomeResults(query = '') {
       const grid = document.getElementById('homeResultsGrid');
       const heading = document.getElementById('homeResultsHeading');
       const badge = document.getElementById('homeResultsCountBadge');
       const clearBtn = document.getElementById('clearSearchBtn');
-      const resultsWrapper = document.getElementById('homeResultsWrapper');
-      const cleanQuery = (query || '').trim();
 
-      renderHomeInlineAnswer(cleanQuery);
-      if (resultsWrapper) resultsWrapper.classList.toggle('hidden', Boolean(cleanQuery));
       if (!grid) return;
       if (!HAMIDO_DB_LOADED) {
         if (heading) heading.textContent = 'الأسئلة والاستشارات المعمارية';
@@ -3990,6 +3906,20 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       parent.appendChild(b);
     }
 
+    function showSuggestions(q) {
+      const box = document.getElementById('searchSuggestions');
+      if (!box) return;
+      box.innerHTML = '';
+      const query = (q || '').trim();
+      if (query.length < 2) return;
+      const matches = searchEntries(query, 'ALL').slice(0, 5);
+      if (matches.length === 0) {
+        const fix = didYouMean(query);
+        if (fix) addChip(box, `هل قصدت: «${fix}»؟`, () => quickAsk(fix));
+        return;
+      }
+      matches.forEach(item => addChip(box, item.question, () => openEntryModal(item.id)));
+    }
 
     /* ---------- Similar questions ---------- */
     function findSimilar(item, n) {
@@ -4422,10 +4352,6 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           && history.state.hamedoAppView === 'welcome' ? 'push' : 'replace';
         window.switchView(targetView, { historyMode: routeHistoryMode, silent: true });
       }
-      // Only after Firebase confirms a verified account and restores its route.
-      if (window.HamidoPerformance && typeof window.HamidoPerformance.onAuthenticated === 'function') {
-        window.HamidoPerformance.onAuthenticated(user.uid);
-      }
     } else {
       // No verified Firebase session: remove stale UI cache and show login.
       if (!window.HX_PREVIEW) {
@@ -4593,565 +4519,5 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   if(location.hash==='#signup') hideWelcome();
 })();
 </script>
-
-<script id="hamido-adaptive-performance">
-(function () {
-  'use strict';
-  const STORAGE_KEY = 'hamedo_performance_preference_v1';
-  const MODES = ['auto', 'ultra', 'high', 'balanced', 'saving'];
-  const ORDER = ['saving', 'balanced', 'high', 'ultra'];
-  const INFO = {
-    auto: { name: 'Auto', ar: 'تلقائي' },
-    ultra: { name: 'Ultra Performance', ar: 'أعلى أداء' },
-    high: { name: 'High Performance', ar: 'أداء عالٍ' },
-    balanced: { name: 'Balanced', ar: 'متوازن' },
-    saving: { name: 'Power Saving', ar: 'توفير الطاقة' }
-  };
-  let scanPromise = null, report = null, modal = null;
-  let preference = null, effective = null, selected = 'auto';
-  let lastPromptUid = null, monitor = null, lowSamples = 0, highSamples = 0;
-
-  const readPreference = () => { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } };
-  const savePreference = value => { try { localStorage.setItem(STORAGE_KEY, value); } catch (e) {} };
-
-  function fpsSample(ms) {
-    return new Promise(resolve => {
-      let start = 0, frames = 0;
-      const tick = now => {
-        if (!start) start = now;
-        frames++;
-        if (now - start >= ms) resolve(Math.max(1, Math.round((frames - 1) * 1000 / (now - start))));
-        else requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
-  }
-
-  async function graphicsSupport() {
-    const info = { webgpu: false, webgl2: false, maxTextureSize: null };
-    try {
-      if (navigator.gpu && navigator.gpu.requestAdapter) {
-        const adapter = await Promise.race([
-          navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }),
-          new Promise(resolve => setTimeout(() => resolve(null), 1200))
-        ]);
-        if (adapter) {
-          info.webgpu = true;
-          info.maxTextureSize = adapter.limits?.maxTextureDimension2D || null;
-        }
-      }
-    } catch (e) {}
-    try {
-      const canvas = document.createElement('canvas');
-      const gl = canvas.getContext('webgl2');
-      if (gl) {
-        info.webgl2 = true;
-        info.maxTextureSize = info.maxTextureSize || gl.getParameter(gl.MAX_TEXTURE_SIZE);
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-      }
-    } catch (e) {}
-    return info;
-  }
-
-  async function scanDevice() {
-    const cpu = Number(navigator.hardwareConcurrency) || null;
-    const ram = Number(navigator.deviceMemory) || null; // Approximate browser-provided bucket, not exact RAM.
-    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
-    const saveData = !!conn?.saveData;
-    const networkType = conn?.effectiveType || 'غير متاح';
-    const mobile = !!((matchMedia && matchMedia('(pointer: coarse)').matches) ||
-      Math.min(innerWidth || 1200, screen?.width || 1200) < 700);
-    const graphics = await graphicsSupport();
-    const fps = await fpsSample(420);
-    let score = 0;
-    if (cpu !== null) score += cpu >= 12 ? 2 : cpu >= 8 ? 1 : cpu <= 4 ? -1 : 0;
-    if (ram !== null) score += ram >= 16 ? 2 : ram >= 8 ? 1 : ram <= 4 ? -1 : 0;
-    score += graphics.webgpu ? 2 : graphics.webgl2 ? 1 : 0;
-    score += mobile ? -1 : 1;
-    if (saveData || /^(slow-2g|2g)$/i.test(networkType)) score--;
-    score += fps >= 55 ? 1 : fps <= 28 ? -1 : 0;
-    let recommended = score >= 6 && !mobile && !saveData ? 'ultra'
-      : score >= 4 ? 'high'
-      : score <= 0 || (mobile && ram !== null && ram <= 4) ? 'saving'
-      : 'balanced';
-    return { cpu, ram, graphics, fps, mobile, saveData, networkType, score, recommended };
-  }
-
-  function startScan() {
-    if (!scanPromise) {
-      scanPromise = scanDevice().then(result => {
-        report = result;
-        document.documentElement.dataset.hamidoDeviceScan = 'complete';
-        return result;
-      }).catch(error => {
-        console.warn('[Hamido Performance] Device check failed:', error);
-        report = { cpu: Number(navigator.hardwareConcurrency) || null,
-          ram: Number(navigator.deviceMemory) || null,
-          graphics: { webgpu: false, webgl2: false }, fps: null,
-          mobile: innerWidth < 700, saveData: false, networkType: 'غير متاح',
-          score: 0, recommended: 'balanced', scanLimited: true };
-        return report;
-      });
-    }
-    return scanPromise;
-  }
-
-  function iframeCss() {
-    return `
-      body.hx-perf-high #ambient .scene { animation-duration:30s!important; }
-      body.hx-perf-high .grain { opacity:.07!important; }
-      body.hx-perf-balanced #ambient .scene { animation:none!important; transform:none!important; }
-      body.hx-perf-balanced .grain { display:none!important; }
-      body.hx-perf-balanced .topbar,body.hx-perf-balanced .bio-card,
-      body.hx-perf-balanced .service-card,body.hx-perf-balanced .ask-panel,
-      body.hx-perf-balanced .quick-panel,body.hx-perf-balanced .login-card {
-        backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important;
-      }
-      body.hx-perf-saving #ambient .scene { animation:none!important; transform:none!important; }
-      body.hx-perf-saving .grain,body.hx-perf-saving #ambient::after { display:none!important; }
-      body.hx-perf-saving .topbar,body.hx-perf-saving .bio-card,
-      body.hx-perf-saving .service-card,body.hx-perf-saving .ask-panel,
-      body.hx-perf-saving .quick-panel,body.hx-perf-saving .login-card {
-        backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;
-      }
-      body.hx-perf-saving *,body.hx-perf-saving *::before,body.hx-perf-saving *::after {
-        animation:none!important;transition-duration:.08s!important;
-      }`;
-  }
-
-  function applyIframeMode() {
-    const frame = document.getElementById('hxWelcomeFrame');
-    try {
-      const doc = frame?.contentDocument;
-      if (!doc?.head || !doc?.body) return;
-      let style = doc.getElementById('hamidoPerfIframeStyles');
-      if (!style) { style = doc.createElement('style'); style.id = 'hamidoPerfIframeStyles'; doc.head.appendChild(style); }
-      style.textContent = iframeCss();
-      doc.body.classList.remove('hx-perf-ultra','hx-perf-high','hx-perf-balanced','hx-perf-saving');
-      if (effective) doc.body.classList.add('hx-perf-' + effective);
-    } catch (e) {}
-  }
-
-  function addStyles() {
-    if (document.getElementById('hamidoPerformanceDialogStyles')) return;
-    const style = document.createElement('style');
-    style.id = 'hamidoPerformanceDialogStyles';
-    style.textContent = `
-      #hamidoPerfBadge{position:fixed;right:16px;bottom:16px;z-index:8500;display:none;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(125,190,255,.28);border-radius:999px;background:rgba(7,19,43,.9);color:#eaf5ff;font:800 11px Cairo,Tajawal,sans-serif;box-shadow:0 8px 26px #0003;backdrop-filter:blur(12px);cursor:pointer}
-      #hamidoPerfBadge i{color:#7dd3fc}
-      #hamidoPerfOverlay{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:rgba(2,8,22,.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-      #hamidoPerfOverlay[hidden]{display:none}
-      #hamidoPerfDialog{width:min(670px,100%);max-height:90vh;overflow:auto;direction:rtl;border:1px solid #94beff48;border-radius:26px;background:linear-gradient(145deg,#10264a,#08152c 72%);color:#edf6ff;box-shadow:0 30px 100px #0008;padding:clamp(20px,4vw,32px);font-family:Cairo,Tajawal,sans-serif}
-      #hamidoPerfDialog *{box-sizing:border-box}
-      #hamidoPerfDialog .hp-kicker{font:800 10px Manrope,Cairo,sans-serif;letter-spacing:2px;color:#8bdcf7;direction:ltr}
-      #hamidoPerfDialog h2{margin:8px 0;font-size:clamp(21px,4vw,29px);font-weight:900}
-      #hamidoPerfDialog .hp-sub{color:#b9c9df;font-size:12px;line-height:1.9}
-      #hamidoPerfDialog .hp-report{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
-      #hamidoPerfDialog .hp-stat{min-width:0;padding:11px 9px;border:1px solid #97bbe629;border-radius:13px;background:#ffffff0e}
-      #hamidoPerfDialog .hp-stat b{display:block;color:#f3f8ff;font-size:13px;overflow-wrap:anywhere}
-      #hamidoPerfDialog .hp-stat small{display:block;color:#9fb4cf;font-size:9px;margin-top:3px}
-      #hamidoPerfDialog .hp-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 17px}
-      #hamidoPerfDialog .hp-mode{border:1px solid #96b9e633;border-radius:14px;padding:12px;text-align:right;background:#ffffff0b;color:#edf6ff;cursor:pointer}
-      #hamidoPerfDialog .hp-mode[aria-pressed=true]{border-color:#39c8ed;background:#1a99d333;box-shadow:inset 0 0 0 1px #39c8ed40}
-      #hamidoPerfDialog .hp-mode strong{display:block;font-size:12px;margin-bottom:3px}
-      #hamidoPerfDialog .hp-mode span{display:block;color:#a8bdd7;font-size:10px;line-height:1.7}
-      #hamidoPerfDialog .hp-recommended{display:inline-block;margin-top:6px;border-radius:99px;background:#22c55e24;color:#86efac;padding:3px 8px;font-size:9px;font-weight:800}
-      #hamidoPerfDialog .hp-actions{display:flex;gap:9px;flex-wrap:wrap}
-      #hamidoPerfDialog .hp-primary{flex:1;min-width:190px;border:0;border-radius:14px;background:linear-gradient(135deg,#29b9dc,#2563eb);color:#fff;padding:13px 18px;font:900 13px Cairo,Tajawal,sans-serif;cursor:pointer}
-      #hamidoPerfDialog .hp-secondary{border:1px solid #adceee4d;border-radius:14px;background:#ffffff0f;color:#e6f2ff;padding:13px 16px;font:800 12px Cairo,Tajawal,sans-serif;cursor:pointer}
-      #hamidoPerfDialog .hp-note{margin-top:13px;color:#8fa8c8;font-size:10px;line-height:1.8}
-      @media(max-width:520px){#hamidoPerfDialog .hp-report{grid-template-columns:repeat(2,minmax(0,1fr))}#hamidoPerfDialog .hp-mode-grid{grid-template-columns:1fr}}
-      body.hx-perf-high .luxury-aurora{opacity:.78}
-      body.hx-perf-balanced .luxury-aurora,body.hx-perf-balanced .blueprint-grid{opacity:.18}
-      body.hx-perf-balanced .glass-card,body.hx-perf-balanced .glass-card-soft,body.hx-perf-balanced .glass-header{backdrop-filter:blur(8px) saturate(120%)!important;-webkit-backdrop-filter:blur(8px) saturate(120%)!important}
-      body.hx-perf-saving .luxury-aurora,body.hx-perf-saving .blueprint-grid{display:none!important}
-      body.hx-perf-saving .luxury-canvas-bg{transition:none!important;background:radial-gradient(ellipse at 50% 35%,#103670b3,transparent 65%),#060e21!important}
-      body.hx-perf-saving .glass-card,body.hx-perf-saving .glass-card-soft,body.hx-perf-saving .glass-header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
-      body.hx-perf-saving .service-card,body.hx-perf-saving .btn-royal,body.hx-perf-saving .nav-pill{transition:background-color .12s,color .12s,border-color .12s!important}
-      body.hx-perf-saving .service-card:hover,body.hx-perf-saving .btn-royal:hover{transform:none!important;box-shadow:none!important}
-      body.hx-perf-saving .view-section{animation:none!important}
-    `;
-    document.head.appendChild(style);
-  }
-
-  function ensureModal() {
-    if (modal) return modal;
-    addStyles();
-    modal = document.createElement('div');
-    modal.id = 'hamidoPerfOverlay';
-    modal.hidden = true;
-    modal.innerHTML = `
-      <section id="hamidoPerfDialog" role="dialog" aria-modal="true" aria-labelledby="hamidoPerfTitle">
-        <div class="hp-kicker">HAMIDO ADAPTIVE PERFORMANCE</div>
-        <h2 id="hamidoPerfTitle">اكتمل فحص جهازك</h2>
-        <p class="hp-sub" id="hamidoPerfIntro"></p>
-        <div class="hp-report" id="hamidoPerfReport"></div>
-        <div style="font-size:12px;font-weight:900">اختر كيف تريد تشغيل اسأل حاميدو</div>
-        <div class="hp-mode-grid" id="hamidoPerfModes"></div>
-        <div class="hp-actions">
-          <button type="button" class="hp-primary" id="hamidoPerfApply">متابعة بالوضع المقترح</button>
-          <button type="button" class="hp-secondary" id="hamidoPerfCancel">ليس الآن</button>
-        </div>
-        <p class="hp-note">يمكنك تغيير اختيارك لاحقاً من زر الأداء أسفل الشاشة. الذاكرة وقدرات الرسوميات تقديرية بحسب ما يسمح به المتصفح.</p>
-      </section>`;
-    document.body.appendChild(modal);
-    modal.querySelector('#hamidoPerfApply').addEventListener('click', () => saveAndApply(selected));
-    modal.querySelector('#hamidoPerfCancel').addEventListener('click', () => saveAndApply('auto'));
-    modal.addEventListener('click', e => { if (e.target === modal) saveAndApply('auto'); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal && !modal.hidden) saveAndApply('auto'); });
-    return modal;
-  }
-
-  function reportMarkup(r) {
-    const stats = [
-      [r.cpu ? r.cpu + ' threads' : 'غير متاح', 'المعالج · خيوط منطقية'],
-      [r.ram ? '≈ ' + r.ram + ' GB' : 'غير متاح', 'الذاكرة · تقدير المتصفح'],
-      [r.graphics.webgpu ? 'WebGPU' : r.graphics.webgl2 ? 'WebGL 2' : 'أساسي', 'الرسوميات'],
-      [r.fps ? r.fps + ' FPS' : 'غير متاح', 'استجابة أولية تقريبية']
-    ];
-    return stats.map(([value, label]) => `<div class="hp-stat"><b>${value}</b><small>${label}</small></div>`).join('');
-  }
-
-  function refreshApplyLabel(r) {
-    const button = modal?.querySelector('#hamidoPerfApply');
-    if (!button) return;
-    button.textContent = selected === 'auto'
-      ? `متابعة بـ Auto · ${INFO[r.recommended || 'balanced'].name} مقترح`
-      : `متابعة بوضع ${INFO[selected].name}`;
-  }
-
-  function showModal(r, settingsOnly) {
-    ensureModal();
-    selected = settingsOnly ? (preference || 'auto') : 'auto';
-    modal.querySelector('#hamidoPerfTitle').textContent = settingsOnly ? 'إعدادات أداء الموقع' : 'اكتمل فحص جهازك';
-    modal.querySelector('#hamidoPerfIntro').textContent = settingsOnly
-      ? 'يمكنك تغيير مستوى الأداء في أي وقت.'
-      : `فحصنا الإمكانيات المتاحة، والمستوى المقترح لجهازك هو ${INFO[r.recommended || 'balanced'].name}. يمكنك المتابعة به أو اختيار مستوى آخر.`;
-    modal.querySelector('#hamidoPerfReport').innerHTML = reportMarkup(r);
-    const root = modal.querySelector('#hamidoPerfModes');
-    root.innerHTML = '';
-    const options = [
-      ['auto','Auto','اختيار تلقائي والتكيف مع أداء الجهاز.'],
-      ['ultra','Ultra Performance','جميع المؤثرات بأعلى مستوى بصري.'],
-      ['high','High Performance','جودة عالية مع تخفيف محدود.'],
-      ['balanced','Balanced','توازن بين الجودة والسلاسة.'],
-      ['saving','Power Saving','تقليل الحركة والضبابية واستهلاك الموارد.']
-    ];
-    options.forEach(([mode,label,description]) => {
-      const button = document.createElement('button');
-      button.type = 'button'; button.className = 'hp-mode'; button.dataset.mode = mode;
-      button.setAttribute('aria-pressed', mode === selected ? 'true' : 'false');
-      const tag = mode === 'auto' ? `<em class="hp-recommended">يقترح: ${INFO[r.recommended || 'balanced'].name}</em>`
-        : mode === r.recommended ? '<em class="hp-recommended">المستوى المقترح</em>' : '';
-      button.innerHTML = `<strong>${label}</strong><span>${description}</span>${tag}`;
-      button.addEventListener('click', () => {
-        selected = mode;
-        root.querySelectorAll('.hp-mode').forEach(el => el.setAttribute('aria-pressed', el.dataset.mode === mode ? 'true' : 'false'));
-        refreshApplyLabel(r);
-      });
-      root.appendChild(button);
-    });
-    refreshApplyLabel(r);
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    setTimeout(() => modal?.querySelector('[aria-pressed=true]')?.focus(), 40);
-  }
-
-  function updateBadge() {
-    let badge = document.getElementById('hamidoPerfBadge');
-    if (!badge) {
-      badge = document.createElement('button');
-      badge.id = 'hamidoPerfBadge'; badge.type = 'button';
-      badge.title = 'إعدادات أداء الموقع'; badge.setAttribute('aria-label', 'تغيير إعدادات أداء الموقع');
-      badge.innerHTML = '<i class="fa-solid fa-gauge-high"></i><span></span>';
-      badge.addEventListener('click', openSettings);
-      document.body.appendChild(badge);
-    }
-    const label = badge.querySelector('span');
-    if (label) label.textContent = (preference === 'auto' ? 'Auto · ' : '') + INFO[effective || 'balanced'].name;
-    let signedIn = !!window.auth?.currentUser;
-    try {
-      if (typeof AppState !== 'undefined') signedIn = !!AppState.currentUser;
-    } catch (e) {}
-    badge.style.display = signedIn && !document.getElementById('view-auth')?.classList.contains('active')
-      ? 'inline-flex' : 'none';
-  }
-
-  function applyMode(mode) {
-    preference = MODES.includes(mode) ? mode : 'auto';
-    effective = preference === 'auto' ? (report?.recommended || 'balanced') : preference;
-    document.body.classList.remove('hx-perf-ultra','hx-perf-high','hx-perf-balanced','hx-perf-saving');
-    document.body.classList.add('hx-perf-' + effective);
-    document.documentElement.dataset.hamidoPerformanceMode = preference;
-    document.documentElement.dataset.hamidoEffectivePerformance = effective;
-    applyIframeMode();
-    startAutoMonitor();
-    updateBadge();
-  }
-
-  function saveAndApply(mode) {
-    const value = MODES.includes(mode) ? mode : 'auto';
-    savePreference(value);
-    if (modal) { modal.hidden = true; document.body.style.overflow = ''; }
-    applyMode(value);
-  }
-
-  function downgrade() {
-    const index = ORDER.indexOf(effective || 'balanced');
-    if (index > 0) { effective = ORDER[index - 1]; applyEffectiveOnly(); }
-  }
-  function upgrade() {
-    const index = ORDER.indexOf(effective || 'balanced');
-    if (index >= 0 && index < ORDER.length - 1) { effective = ORDER[index + 1]; applyEffectiveOnly(); }
-  }
-  function applyEffectiveOnly() {
-    document.body.classList.remove('hx-perf-ultra','hx-perf-high','hx-perf-balanced','hx-perf-saving');
-    document.body.classList.add('hx-perf-' + effective);
-    document.documentElement.dataset.hamidoEffectivePerformance = effective;
-    applyIframeMode(); updateBadge();
-  }
-
-  function startAutoMonitor() {
-    if (monitor) { clearInterval(monitor); monitor = null; }
-    lowSamples = 0; highSamples = 0;
-    if (preference !== 'auto') return;
-    monitor = setInterval(async () => {
-      if (document.visibilityState !== 'visible' || (modal && !modal.hidden)) return;
-      const fps = await fpsSample(700);
-      if (fps < 30) { lowSamples++; highSamples = 0; }
-      else if (fps > 54) { highSamples++; lowSamples = 0; }
-      else { lowSamples = 0; highSamples = 0; }
-      if (lowSamples >= 2) { downgrade(); lowSamples = 0; }
-      else if (highSamples >= 4) { upgrade(); highSamples = 0; }
-    }, 25000);
-  }
-
-  function saveAndApplyCurrentSelection() { saveAndApply(selected); }
-  function openSettings() {
-    startScan().then(r => showModal(r, true));
-  }
-
-  function onAuthenticated(uid) {
-    if (!uid) return;
-    startScan().then(r => {
-      const stored = readPreference();
-      if (stored && MODES.includes(stored)) { applyMode(stored); return; }
-      applyMode('auto');
-      if (lastPromptUid === uid) return;
-      lastPromptUid = uid;
-      setTimeout(() => showModal(r, false), 360);
-    });
-  }
-
-  function maybeStartScan() {
-    const auth = document.getElementById('view-auth');
-    const overlay = document.getElementById('hxWelcomeOverlay');
-    if (!auth?.classList.contains('active')) return;
-    if (overlay && getComputedStyle(overlay).display !== 'none') return;
-    startScan();
-  }
-
-  function init() {
-    const auth = document.getElementById('view-auth');
-    const overlay = document.getElementById('hxWelcomeOverlay');
-    const observer = new MutationObserver(() => {
-      maybeStartScan();
-      updateBadge();
-    });
-    document.querySelectorAll('.view-section').forEach(section => {
-      observer.observe(section, { attributes: true, attributeFilter: ['class'] });
-    });
-    if (overlay) observer.observe(overlay, { attributes: true, attributeFilter: ['style'] });
-    document.getElementById('hxWelcomeFrame')?.addEventListener('load', applyIframeMode);
-    maybeStartScan();
-    updateBadge();
-  }
-
-  window.HamidoPerformance = {
-    startScan,
-    onAuthenticated,
-    openSettings,
-    getReport: () => report,
-    getPreference: () => preference,
-    getEffectiveMode: () => effective
-  };
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-  else init();
-})();
-</script>
-
-
-<script id="hamido-voice-dictation">
-(function () {
-  'use strict';
-
-  // The microphone is attached ONLY to #homeSearchInput (اسأل حاميدو).
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const input = document.getElementById('homeSearchInput');
-  const mic = document.getElementById('homeVoiceMic');
-  if (!input || !mic) return;
-
-  let recognition = null;
-  let listening = false;
-  let stopRequested = false;
-  let baseValue = '';
-  let selectionStart = 0;
-  let selectionEnd = 0;
-  let finalTranscript = '';
-  let interimTranscript = '';
-  let statusTimer = null;
-
-  // This is an Arabic-first website. Always ask the browser speech service
-  // to recognize Arabic, regardless of the browser/UI language.
-  // Web Speech Recognition accepts one language per session; it does not
-  // reliably auto-detect Arabic vs English before transcription.
-  const recognitionLocale = 'ar-LB';
-
-  // Remove a stale English preference saved by the earlier, browser-locale
-  // based implementation so it cannot force Arabic speech through en-US.
-  try { localStorage.removeItem('hamidoVoiceAutoLocale'); } catch (_) {}
-
-  function status(message, persistent) {
-    let box = document.getElementById('homeVoiceStatus');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'homeVoiceStatus';
-      box.setAttribute('role', 'status');
-      box.setAttribute('aria-live', 'polite');
-      document.body.appendChild(box);
-    }
-    box.textContent = message;
-    box.classList.add('hv-show');
-    clearTimeout(statusTimer);
-    if (!persistent) statusTimer = setTimeout(() => box.classList.remove('hv-show'), 3600);
-  }
-
-  function updateButton(active) {
-    listening = !!active;
-    mic.classList.toggle('hv-listening', listening);
-    mic.innerHTML = listening
-      ? '<i class="fa-solid fa-stop" aria-hidden="true"></i>'
-      : '<i class="fa-solid fa-microphone" aria-hidden="true"></i>';
-    mic.title = listening ? 'إيقاف الإملاء الصوتي' : 'إملاء السؤال صوتياً';
-    mic.setAttribute('aria-label', mic.title);
-  }
-
-  function stripWakePhrase(text) {
-    return String(text || '').replace(/^\s*يا\s*(?:قراءة|قراءه|قراية)[\s،,:؛-]*/i, '');
-  }
-
-  function writeTranscript(text, dispatchChange = false) {
-    const insert = stripWakePhrase(text);
-    const prefix = baseValue.slice(0, selectionStart);
-    const suffix = baseValue.slice(selectionEnd);
-    const needsBefore = !!prefix && !!insert && !/\s$/.test(prefix) && !/^[،.!؟؛,:]/.test(insert);
-    const needsAfter = !!suffix && !!insert && !/^\s/.test(suffix) && !/[\s،.!؟؛,:]$/.test(insert);
-    const inserted = (needsBefore ? ' ' : '') + insert + (needsAfter ? ' ' : '');
-    const value = prefix + inserted + suffix;
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
-    if (setter) setter.call(input, value); else input.value = value;
-    const caret = (prefix + inserted).length;
-    try { input.setSelectionRange(caret, caret); } catch (_) {}
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    if (dispatchChange) input.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-
-  function startListening() {
-    if (!Recognition) {
-      status('الإملاء الصوتي غير مدعوم في هذا المتصفح. جرّب Chrome أو Edge بأحدث إصدار.');
-      return;
-    }
-    try {
-      input.focus({ preventScroll: true });
-      baseValue = input.value || '';
-      selectionStart = typeof input.selectionStart === 'number' ? input.selectionStart : baseValue.length;
-      selectionEnd = typeof input.selectionEnd === 'number' ? input.selectionEnd : baseValue.length;
-      finalTranscript = '';
-      interimTranscript = '';
-      stopRequested = false;
-
-      recognition = new Recognition();
-      recognition.lang = recognitionLocale;
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => {
-        updateButton(true);
-        status('أستمع الآن باللغة العربية… تفضل بالحكي.', true);
-      };
-
-      recognition.onresult = event => {
-        interimTranscript = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0]?.transcript || '';
-          if (event.results[i].isFinal) finalTranscript += transcript;
-          else interimTranscript += transcript;
-        }
-        writeTranscript(finalTranscript + interimTranscript);
-      };
-
-      recognition.onerror = event => {
-        const messages = {
-          'not-allowed': 'لم يتم السماح باستخدام الميكروفون. فعّل إذن الميكروفون للموقع من إعدادات المتصفح.',
-          'service-not-allowed': 'خدمة التعرف على الكلام غير متاحة من المتصفح حالياً.',
-          'no-speech': 'لم ألتقط كلاماً. حاول التحدث بوضوح ثم أعد المحاولة.',
-          'audio-capture': 'لم يتم العثور على ميكروفون متاح.',
-          'network': 'تعذّر الاتصال بخدمة التعرف على الكلام. تحقق من الإنترنت.',
-          'language-not-supported': 'لغة التعرف الصوتي غير مدعومة في هذا المتصفح.'
-        };
-        status(messages[event.error] || ('تعذّر الإملاء الصوتي: ' + event.error));
-      };
-
-      recognition.onend = () => {
-        updateButton(false);
-        if (finalTranscript) {
-          writeTranscript(finalTranscript, true);
-          status('تم إدراج كلامك في خانة اسأل حاميدو.');
-        } else if (!stopRequested) {
-          status('انتهى الاستماع. اضغط الميكروفون للمحاولة مجدداً.');
-        } else {
-          status('تم إيقاف الإملاء الصوتي.');
-        }
-        recognition = null;
-        stopRequested = false;
-      };
-
-      recognition.start();
-    } catch (error) {
-      console.error('[Hamido Voice]', error);
-      updateButton(false);
-      recognition = null;
-      status('لم أتمكن من تشغيل الميكروفون. تحقق من إذن الموقع وحاول مجدداً.');
-    }
-  }
-
-  function stopListening() {
-    if (!recognition) return;
-    stopRequested = true;
-    status('جارٍ إنهاء الإملاء…', true);
-    try { recognition.stop(); } catch (_) {}
-  }
-
-  mic.addEventListener('pointerdown', event => event.preventDefault());
-  mic.addEventListener('click', () => {
-    if (listening) stopListening();
-    else startListening();
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && listening) stopListening();
-  });
-
-  window.HamidoVoice = {
-    isSupported: !!Recognition,
-    getTarget: () => 'homeSearchInput',
-    getLanguage: () => recognitionLocale,
-    stop: stopListening
-  };
-})();
-</script>
-
 </body>
 </html>
