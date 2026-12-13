@@ -280,14 +280,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 .glass-header{background:rgba(9,16,32,.62)!important;backdrop-filter:blur(24px) saturate(150%);border-bottom:1px solid rgba(130,170,255,.22)!important}
 #hxAuthBg{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 body:has(#view-auth.active) #hxAuthBg{display:block}
-#view-auth .glass-card{background:rgba(255,255,255,.9)!important;border:1px solid #fff!important;backdrop-filter:blur(24px);box-shadow:0 30px 80px rgba(0,8,40,.4);animation:hxUp 1.1s cubic-bezier(.22,1,.36,1) both}
-#view-auth .glass-card.hx-about{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.3)!important;animation-delay:.2s}
+#view-auth.active{animation-duration:.22s!important}
+#view-auth .glass-card{background:rgba(255,255,255,.92)!important;border:1px solid #fff!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 24px 64px rgba(0,8,40,.34);animation:hxUp .38s cubic-bezier(.22,1,.36,1) both}
+#view-auth .glass-card.hx-about{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.3)!important;animation-delay:.05s}
 #view-auth .hx-about *{color:#fff!important;border-color:rgba(255,255,255,.25)!important}
 #view-auth .hx-about div{background:transparent!important}
 .hx-why{font-size:17px;font-weight:700;line-height:2;margin-bottom:12px}
 #view-auth .hx-about a{background:#fff!important;border-radius:99px!important}
 #view-auth .hx-about a *{color:#08152e!important}
-#view-auth h1,#view-auth .hx-about h2{animation:hxTitle 1.6s cubic-bezier(.22,1,.36,1) both}
+#view-auth h1,#view-auth .hx-about h2{animation:hxTitle .42s cubic-bezier(.22,1,.36,1) both}
 #view-auth input,#view-auth select{border-radius:14px}
 #loginForm button[type=submit],#signupForm button[type=submit]{background:#08152e!important;border-radius:99px;color:#fff}
 .hx-dd{position:relative}
@@ -2709,7 +2710,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener('animationend',()
         refreshAdminAnalytics();
       }
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: targetView === 'auth' ? 'auto' : 'smooth' });
     }
 
     function handleBrandClick() {
@@ -4241,7 +4242,7 @@ window.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#signup')try
 function hxScene(cv,o){
  if(!cv||!window.THREE)return;
  let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){return}
- r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.autoClear=false;
+ r.setPixelRatio(Math.min(devicePixelRatio,1.0));r.autoClear=false;
  const u={t:{value:0},L:{value:o.light()},m:{value:0},ma:{value:0},mb:{value:1},x:{value:0},res:{value:new THREE.Vector2(1,1)}};
  const B=`uniform float t,L;vec3 B(vec2 v){vec2 p=v*2.2;for(int i=1;i<4;i++){float k=float(i);p+=.55/k*vec2(sin(p.y*k+t*.21),cos(p.x*k-t*.17));}
  float a=smoothstep(-.3,1.,sin(p.x+p.y*.7)),b=smoothstep(.15,1.,cos(p.y*1.3-p.x*.5));
@@ -4250,6 +4251,35 @@ function hxScene(cv,o){
  const bg=new THREE.Scene(),flat=new THREE.Camera(),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,50);cam.position.z=9;
  bg.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:u,depthWrite:false,
   vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:B+'varying vec2 v;void main(){gl_FragColor=vec4(B(v),1.);}'})));
+ // The auth canvas is configured as a background-only scene (show() === false).
+ // Avoid building the unused high-detail 3D meshes and animate only while the auth
+ // section is visible. This removes needless CPU/GPU work during normal browsing.
+ if(typeof o.show==='function' && !o.show()){
+  const authSection=document.getElementById('view-auth');
+  let frameId=0,last=0,t=0,W=0,H=0;
+  const isActive=()=>!!authSection && authSection.classList.contains('active') && !document.hidden;
+  const stop=()=>{if(frameId){cancelAnimationFrame(frameId);frameId=0;}};
+  function draw(ms=0){
+   frameId=0;
+   if(!isActive())return;
+   frameId=requestAnimationFrame(draw);
+   const w=cv.clientWidth,h=cv.clientHeight;
+   if(!w||!h)return;
+   if(w!==W||h!==H){W=w;H=h;r.setSize(w,h,false);r.getDrawingBufferSize(u.res.value);}
+   const dt=Math.min(.1,(ms-last)/1000);last=ms;
+   if(!document.body.classList.contains('hx-still'))t+=dt;
+   u.t.value=t;u.L.value+=(o.light()-u.L.value)*Math.min(1,dt*.4);
+   r.clear();r.render(bg,flat);
+  }
+  const start=()=>{if(!frameId&&isActive()){last=0;frameId=requestAnimationFrame(draw);}};
+  if(authSection){
+   const observer=new MutationObserver(()=>{if(isActive())start();else stop();});
+   observer.observe(authSection,{attributes:true,attributeFilter:['class']});
+  }
+  document.addEventListener('visibilitychange',()=>{if(isActive())start();else stop();});
+  start();
+  return;
+ }
  const make=f=>{const g=new THREE.PlaneGeometry(1,1,420,80),p=g.attributes.position,q=g.attributes.uv;
   for(let i=0;i<p.count;i++)p.setXYZ(i,...f(q.getX(i)*Math.PI*2,q.getY(i)));g.computeVertexNormals();return g};
  /* folded paper-like bloom: the angle doubles back on itself, so the petals overlap */
