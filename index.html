@@ -1909,7 +1909,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="flex justify-between text-[11px] font-bold text-slate-600 mt-2 mb-1"><span>السرعة</span><span id="studyRotSpeedVal">10 °/ث</span></div>
     <input id="studyRotSpeed" type="range" min="2" max="40" step="1" value="10" class="w-full cursor-pointer" />
   </div>
-  <div class="grid grid-cols-2 gap-2">
+  <div class="grid grid-cols-3 gap-2">
+    <button id="studyReset" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"><i class="fa-solid fa-rotate-left ml-1"></i> إعادة</button>
     <button id="studyZoomOut" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"><i class="fa-solid fa-magnifying-glass-minus ml-1"></i> زوم أوت</button>
     <button id="studyZoomIn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"><i class="fa-solid fa-magnifying-glass-plus ml-1"></i> زوم إن</button>
   </div>
@@ -7359,7 +7360,7 @@ root.addEventListener('click', e => {
 
   // كل فئة تعرض طبقات الخريطة المسطحة (flat) وطبقات العرض المجسّم (iso)
   const CATEGORIES = [
-    { key: 'landcover',  label: 'الغطاء النباتي',       icon: 'fa-tree',           on: true,  flat: ['landcover'],     iso: ['landcover'] },
+    { key: 'landcover',  label: 'الغطاء النباتي',       icon: 'fa-tree',           on: true,  flat: ['landcover', 'greenfill'], iso: ['landcover', 'greenfill'] },
     { key: 'landuse',    label: 'استخدامات الأراضي',    icon: 'fa-draw-polygon',   on: true,  flat: ['landuse'],       iso: ['ext-landuse'] },
     { key: 'water',      label: 'المياه',               icon: 'fa-water',          on: true,  flat: ['water'],         iso: ['ext-water'] },
     { key: 'buildings',  label: 'المباني',              icon: 'fa-building',       on: true,  flat: ['buildings'],     iso: ['ext-buildings'] },
@@ -7428,6 +7429,7 @@ root.addEventListener('click', e => {
             'forest', '#bcd9ab', 'wood', '#bcd9ab', 'grassland', '#dbe9c6', 'farmland', '#eceed0', '#e4ebd6'],
             'fill-opacity': 0.9 } },
 
+        { id: 'greenfill', type: 'fill', source: src, 'source-layer': 'landuse', filter: ['in', ['get', 'kind'], ['literal', GREEN_KINDS]], paint: { 'fill-color': '#bcd9ab', 'fill-opacity': 0.85 } },
         { id: 'landuse', type: 'fill', source: src, 'source-layer': 'landuse',
           paint: { 'fill-color': ['match', ['get', 'kind'],
             'residential', '#f3ece2', 'commercial', '#f1e4d4', 'industrial', '#e5e0ea', 'cemetery', '#d9e5d0', '#eae4da'],
@@ -7488,7 +7490,7 @@ root.addEventListener('click', e => {
     map.setPaintProperty('ext-water', 'fill-extrusion-height', gap * 2 + 3);
     map.setPaintProperty('ext-buildings', 'fill-extrusion-base', gap * 3);
     map.setPaintProperty('ext-buildings', 'fill-extrusion-height',
-      ['+', gap * 3, ['coalesce', ['get', 'height'], 8]]);
+      ['+', gap * 3, ['coalesce', ['get', 'height'], 15]]);
   }
 
   function applyVisibility() {
@@ -7913,7 +7915,7 @@ root.addEventListener('click', e => {
     { id: 'green', label: 'Green areas', on: true },
     { id: 'streets', label: 'Streets', on: true },
     { id: 'rail', label: 'Railway', on: true },
-    { id: 'water', label: 'Hydrology', on: false },
+    { id: 'water', label: 'Hydrology', on: true },
     { id: 'urban', label: 'Urban zones', on: false }
   ];
   const ROAD_PX = { highway: 2.6, major_road: 2.1, medium_road: 1.6, minor_road: 1.1, path: 0.7 };
@@ -7936,6 +7938,8 @@ root.addEventListener('click', e => {
   let studyData = null;
   let studyHits = [];
   let studyBusy = false;
+  let studyPan = { x: 0, y: 0 };
+  let studyOff = {};
 
   const activeLayers = () => stack.filter(l => l.on);
   const colorOf = id => STYLES[currentStyle].plane[id];
@@ -7972,7 +7976,26 @@ root.addEventListener('click', e => {
     }
     return c;
   }
-  function projectPoints(coords) { return coords.map(c => { const p = map.project(c); return [p.x, p.y]; }); }
+
+
+
+  const outerRing = geom => (geom.type === 'Polygon' ? geom.coordinates[0] : geom.coordinates[0][0]);
+  const applyAff = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+
+  const TILE_PX = 512;
+  const GREEN_KINDS = ['park', 'grass', 'forest', 'wood', 'meadow', 'cemetery', 'garden', 'recreation_ground', 'nature_reserve', 'orchard', 'vineyard', 'scrub', 'farmland'];
+  let plannerFn = null;
+
+  // تحويل إحداثيات الخريطة (Web Mercator) إلى بكسل عند زوم معيّن
+  function mercPx(lng, lat, z) {
+    const s = TILE_PX * Math.pow(2, z);
+    const x = ((lng + 180) / 360) * s;
+    const sinL = Math.sin((lat * Math.PI) / 180);
+    const y = (0.5 - Math.log((1 + sinL) / (1 - sinL)) / (4 * Math.PI)) * s;
+    return [x, y];
+  }
+
+  function projectPoints(coords) { return coords.map(c => plannerFn(c)); }
   function projectPolys(geom) {
     const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
     return polys.map(rings => rings.map(projectPoints));
@@ -7981,8 +8004,17 @@ root.addEventListener('click', e => {
     const lines = geom.type === 'LineString' ? [geom.coordinates] : geom.coordinates;
     return lines.map(projectPoints);
   }
-  const outerRing = geom => (geom.type === 'Polygon' ? geom.coordinates[0] : geom.coordinates[0][0]);
-  const applyAff = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+
+  function waitTiles() {
+    return new Promise(resolve => {
+      const t = setTimeout(resolve, 6000);
+      const check = () => {
+        if (map.areTilesLoaded()) { clearTimeout(t); setTimeout(resolve, 150); }
+        else map.once('idle', check);
+      };
+      check();
+    });
+  }
 
   function gatherFeatures(bb) {
     const seen = new Set();
@@ -7998,16 +8030,114 @@ root.addEventListener('click', e => {
       }
       return list;
     };
-    const roads = pull('roads').filter(f => /LineString/.test(f.geometry.type));
-    const polyOnly = arr => arr.filter(f => /Polygon/.test(f.geometry.type));
+    const polys = arr => arr.filter(f => /Polygon/.test(f.geometry.type));
+    const lines = arr => arr.filter(f => /LineString/.test(f.geometry.type));
+    const roads = lines(pull('roads'));
+    const lc = polys(pull('landcover'));
+    const lu = polys(pull('landuse'));
+    const isGreen = f => GREEN_KINDS.includes(f.properties.kind);
     return {
-      buildings: polyOnly(pull('buildings')).slice(0, 4000),
-      landcover: polyOnly(pull('landcover')),
-      landuse: polyOnly(pull('landuse')),
-      water: polyOnly(pull('water')),
+      buildings: polys(pull('buildings')).slice(0, 4000),
+      green: [...lc, ...lu.filter(isGreen)],
+      urban: lu.filter(f => !isGreen(f)),
+      water: polys(pull('water')),
       streets: roads.filter(f => f.properties.kind !== 'rail'),
-      rail: roads.filter(f => f.properties.kind === 'rail')
+      rail: roads.filter(f => f.properties.kind === 'rail'),
+      roadsAll: roads,
+      boundaries: lines(pull('boundaries'))
     };
+  }
+
+  function hashU(x, y) { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); }
+
+  // الارتفاع: إذا الداتا فيها ارتفاع نستخدمه، وإلا نولّد ارتفاع نسبي متوسطه حوالي 15 م
+  function buildingHeight(f, geo) {
+    const h = Number(f.properties.height);
+    if (h > 0) return Math.min(120, h);
+    const c = geo[0];
+    return 5 + 26 * Math.pow(hashU(c[0], c[1]), 1.5);
+  }
+
+
+
+
+
+
+
+  function drawShadows(ctx, P) {
+    const { alt, az } = sunPos(sunHour);
+    if (alt <= 0.03) return;
+    const tanA = Math.tan(alt);
+    const dx = -Math.sin(az), dy = Math.cos(az);
+    ctx.fillStyle = 'rgba(15,23,42,0.32)';
+    P.feat.buildings.forEach(b => {
+      const len = (b.h * P.ppm) / tanA;
+      const vx = dx * len, vy = dy * len;
+      const r = b.ring, n = r.length;
+      for (let i = 0; i < n - 1; i++) {
+        const p = r[i], q = r[i + 1];
+        ctx.beginPath();
+        ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+        ctx.lineTo(q[0] + vx, q[1] + vy); ctx.lineTo(p[0] + vx, p[1] + vy);
+        ctx.closePath(); ctx.fill();
+      }
+    });
+  }
+
+
+
+
+
+  function setupCanvasDrag() {
+    const cv = gid('studyCanvas');
+    let down = null, timer = null, moved = false, mode = 'pan', dragId = null, lx = 0, ly = 0;
+    cv.addEventListener('pointerdown', e => {
+      if (!studyActive) return;
+      const r = cv.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      let hit = null;
+      for (let i = studyHits.length - 1; i >= 0; i--) {
+        if (inPoly(x, y, studyHits[i].pts)) { hit = studyHits[i].id; break; }
+      }
+      down = { cx: e.clientX, cy: e.clientY, hit };
+      lx = e.clientX; ly = e.clientY;
+      moved = false; mode = 'pan'; dragId = null;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (down && !moved && down.hit) {
+          mode = 'layer';
+          dragId = down.hit;
+          studySel = dragId;
+          cv.style.cursor = 'grabbing';
+          renderPanel();
+          renderStudy();
+        }
+      }, 350);
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+      if (!moved && Math.hypot(e.clientX - down.cx, e.clientY - down.cy) > 5) { moved = true; clearTimeout(timer); }
+      if (mode === 'layer' && dragId) {
+        const o = studyOff[dragId] || { x: 0, y: 0 };
+        studyOff[dragId] = { x: o.x + dx, y: o.y + dy };
+        renderStudy();
+      } else if (moved) {
+        studyPan.x += dx; studyPan.y += dy;
+        renderStudy();
+      }
+    });
+    const end = () => {
+      clearTimeout(timer);
+      if (down && !moved && mode === 'pan' && down.hit) { studySel = down.hit; renderPanel(); }
+      down = null; mode = 'pan'; dragId = null;
+      cv.style.cursor = '';
+      renderStudy();
+    };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
   }
 
   // ---- الشمس: موقع الشمس حسب الوقت والتاريخ والمكان (توقيت سوريا UTC+3) ----
@@ -8233,6 +8363,8 @@ root.addEventListener('click', e => {
     ex = extents();
     L.offX = (cw - 260) / 2 - (ex.x0 + ex.x1) / 2;
     L.offY = (ch - 90) / 2 + 10 - (ex.y0 + ex.y1) / 2;
+    L.offX += studyPan.x;
+    L.offY += studyPan.y;
     return L;
   }
 
@@ -8286,6 +8418,9 @@ root.addEventListener('click', e => {
 
     act.forEach((def, rank) => {
       const m = affineFor(rank, L);
+      const off = studyOff[def.id] || { x: 0, y: 0 };
+      m[4] += off.x;
+      m[5] += off.y;
       const pts = P.outline.map(([x, y]) => applyAff(m, x, y));
       if (!organic) {
         if (studyMode !== 'unfold') {
@@ -8485,7 +8620,7 @@ root.addEventListener('click', e => {
     if (src !== 'map' && gid('mapSun')) gid('mapSun').value = h;
     if (src !== 'study' && gid('studySun')) gid('studySun').value = h;
     updateMapLight();
-    if (studyActive && studyData && threeDOn()) paintOne('buildings');
+    if (studyActive && studyData) paintOne('buildings');
     renderStudy();
   }
 
@@ -8493,8 +8628,9 @@ root.addEventListener('click', e => {
     map3dOn = on;
     if (map && map.getLayer('ext-buildings')) {
       map.setPaintProperty('ext-buildings', 'fill-extrusion-base', 0);
-      map.setPaintProperty('ext-buildings', 'fill-extrusion-height', ['coalesce', ['get', 'height'], 8]);
-      map.easeTo({ pitch: on ? 45 : 0, duration: 500 });
+      map.setPaintProperty('ext-buildings', 'fill-extrusion-height', ['coalesce', ['get', 'height'], 15]);
+      if (on && map.getZoom() < 13) map.easeTo({ zoom: 13.5, pitch: 45, duration: 600 });
+      else map.easeTo({ pitch: on ? 45 : 0, duration: 500 });
     }
     applyVisibility();
   }
@@ -8504,6 +8640,7 @@ root.addEventListener('click', e => {
     const t = STYLES[currentStyle].map;
     map.setPaintProperty('bg', 'background-color', t.bg);
     map.setPaintProperty('landcover', 'fill-color', t.landcover);
+    map.setPaintProperty('greenfill', 'fill-color', t.landcover);
     map.setPaintProperty('landuse', 'fill-color', t.landuse);
     map.setPaintProperty('water', 'fill-color', t.water);
     map.setPaintProperty('buildings', 'fill-color', t.buildings);
@@ -8640,8 +8777,9 @@ root.addEventListener('click', e => {
     gid('studyZoomOut').addEventListener('click', () => { studyZoom = Math.max(0.3, studyZoom / 1.2); renderStudy(); });
     gid('studySun').addEventListener('input', e => setSun(Number(e.target.value), 'study'));
     gid('studyBack').addEventListener('click', stopStudy);
+    gid('studyReset').addEventListener('click', () => { studyPan = { x: 0, y: 0 }; studyOff = {}; studyZoom = 1; renderStudy(); });
     gid('studyExport').addEventListener('click', exportStudy);
-    gid('studyCanvas').addEventListener('click', onStudyClick);
+    setupCanvasDrag();
     window.addEventListener('resize', () => { if (studyActive) { sizeStage(); renderStudy(); } });
   }
 
