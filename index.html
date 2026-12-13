@@ -8614,7 +8614,16 @@ root.addEventListener('click', e => {
       ctx.drawImage(P.layers[def.id], 0, 0, P.W, P.H);
       ctx.restore();
 
-      if (def.id === 'buildings' && def.threeD && studyMode !== 'unfold') drawPrisms(ctx, m, L, { buildings: STYLES[currentStyle].map.buildings });
+      // قصّ مجسّمات المباني على نفس حدود اللوح بعد تطبيق التحويل والإزاحة.
+      // يجب أن يطابق هذا القناع حدود البليت المختار (مربع/دائرة/رسم حر)،
+      // لأن رسم الـ3D يأتي بعد رسم صورة الطبقة المقصوصة ولا يرث قناعها تلقائياً.
+      if (def.id === 'buildings' && def.threeD && studyMode !== 'unfold') {
+        ctx.save();
+        pathPts(ctx, pts);
+        ctx.clip();
+        drawPrisms(ctx, m, L, { buildings: STYLES[currentStyle].map.buildings });
+        ctx.restore();
+      }
 
       if (!organic) {
         pathPts(ctx, pts);
