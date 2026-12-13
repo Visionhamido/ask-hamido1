@@ -1865,18 +1865,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100" style="height:68vh;min-height:440px">
         <div id="mapCanvas" style="position:absolute;top:0;right:0;bottom:0;left:0;"></div>
         <div id="mapStatus" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-10 px-4 py-2 rounded-xl bg-white/95 border border-amber-300 text-amber-800 text-xs font-bold shadow"></div>
-      <div id="studyOverlay" class="hidden absolute inset-0 z-10 pointer-events-none">
-        <div id="studyLegend" class="absolute right-4 top-1/2 -translate-y-1/2 space-y-3"></div>
-        <button id="studyExit" type="button" class="pointer-events-auto absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-white/95 border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer shadow"><i class="fa-solid fa-xmark ml-1"></i> خروج من الدراسة</button>
-        <div class="absolute bottom-4 inset-x-0 text-center">
-          <div id="studyTitle" class="text-lg font-black tracking-wider text-slate-800"></div>
-          <div id="studySub" class="text-[10px] font-mono text-slate-500 mt-0.5"></div>
-        </div>
-      </div>
+        <canvas id="studyCanvas" class="hidden absolute inset-0 w-full h-full cursor-pointer"></canvas>
       </div>
 
       <aside class="space-y-4">
-        <div class="rounded-2xl bg-white/80 border border-slate-200 p-4">
+  <div id="studyPanel" class="hidden rounded-2xl bg-white/80 border border-slate-200 p-4 space-y-3">
+    <h2 class="text-sm font-black text-slate-900"><i class="fa-solid fa-layer-group text-blue-600 ml-1"></i> طبقات الدراسة</h2>
+    <p class="text-[11px] text-slate-500 leading-5">اضغط على الطبقة لتحديدها. الأسهم تبدّلها مع الطبقة اللي فوقها أو تحتها، والمربع يُظهر الطبقة أو يخفيها.</p>
+    <div id="studyList" class="space-y-1.5"></div>
+    <div>
+      <label for="studyGap" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>المسافة بين الطبقات</span><span id="studyGapVal">40 px</span></label>
+      <input id="studyGap" type="range" min="14" max="120" step="2" value="40" class="w-full cursor-pointer" />
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <button id="studyBack" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"><i class="fa-solid fa-arrow-right-from-bracket ml-1"></i> رجوع للخريطة</button>
+      <button id="studyExport" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-image ml-1"></i> تصدير PNG</button>
+    </div>
+  </div>
+
+        <div class="hidden rounded-2xl bg-white/80 border border-slate-200 p-4">
           <h2 class="text-sm font-black text-slate-900 mb-3"><i class="fa-solid fa-eye text-blue-600 ml-1"></i> وضع العرض</h2>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="mapModeFlat" class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white cursor-pointer"><i class="fa-solid fa-map ml-1"></i> خريطة</button>
@@ -1884,9 +1891,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div>
           <div id="mapGapBox" class="mt-3 hidden">
             <label for="mapGap" class="flex justify-between text-xs font-bold text-slate-700 mb-1">
-              <span>المسافة بين الطبقات</span><span id="mapGapVal">30 م</span>
+              <span>المسافة بين الطبقات</span><span id="mapGapVal">120 م</span>
             </label>
-            <input id="mapGap" type="range" min="0" max="400" step="10" value="30" class="w-full cursor-pointer" />
+            <input id="mapGap" type="range" min="0" max="400" step="10" value="120" class="w-full cursor-pointer" />
           </div>
         </div>
 
@@ -7311,7 +7318,7 @@ root.addEventListener('click', e => {
   let map = null;
   let libsPromise = null;
   let errorShown = false;
-  const state = { iso: false, gap: 30, checked: {} };
+  const state = { iso: false, gap: 120, checked: {} };
   CATEGORIES.forEach(c => { state.checked[c.key] = c.on; });
 
   function showStatus(msg) {
@@ -7420,7 +7427,6 @@ root.addEventListener('click', e => {
 
   // المسافة بين الطبقات: الأرضية تبقى عند 0، ثم تطفو كل طبقة فوق السابقة
   function applyExplode(gap) {
-    if (studyActive) { applyStudyGap(gap); return; }
     if (!map || !map.getLayer('ext-landuse')) return;
     map.setPaintProperty('ext-landuse', 'fill-extrusion-base', gap * 1);
     map.setPaintProperty('ext-landuse', 'fill-extrusion-height', gap * 1 + 6);
@@ -7433,11 +7439,6 @@ root.addEventListener('click', e => {
 
   function applyVisibility() {
     if (!map || !map.isStyleLoaded()) return;
-    if (studyActive) {
-      ['landcover','landuse','water','buildings','roads','boundaries','pois','places-labels','ext-landuse','ext-water','ext-buildings']
-        .forEach(id => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); });
-      return;
-    }
     const visible = new Set();
     const known = new Set();
     CATEGORIES.forEach(c => {
@@ -7784,170 +7785,6 @@ root.addEventListener('click', e => {
     hint.textContent = drawing ? HINTS[shape] : 'اختر شكل المنطقة، ثم اضغط ابدأ الرسم وحدد المنطقة على الخريطة.';
   }
 
-  // ---- الدراسة: تقسيم المنطقة المحددة إلى طبقات ----
-  function buildStudyData(T) {
-    const bb = geomBbox(studyPoly.geometry);
-    const out = { water: [], green: [], urban: [], built: [], roads: [] };
-    const seen = new Set();
-    const pick = (layer, fn) => {
-      for (const f of map.querySourceFeatures('syria', { sourceLayer: layer })) {
-        if (!f.geometry) continue;
-        const key = layer + '|' + JSON.stringify(f.properties) + '|' + firstPos(f.geometry.coordinates).join(',');
-        if (seen.has(key)) continue;
-        seen.add(key);
-        if (!intersectsBox(geomBbox(f.geometry), bb)) continue;
-        fn(f);
-      }
-    };
-    const clip = geometry => {
-      try {
-        const r = T.intersect(studyPoly, { type: 'Feature', properties: {}, geometry });
-        return r ? r.geometry : null;
-      } catch (e) { return null; }
-    };
-    const addPoly = (arr, geometry, h) => { const g = clip(geometry); if (g) arr.push({ geometry: g, h }); };
-
-    pick('water', f => addPoly(out.water, f.geometry, 1.5));
-    pick('landcover', f => addPoly(out.green, f.geometry, 1.5));
-    pick('landuse', f => addPoly(out.urban, f.geometry, 1.5));
-    pick('buildings', f => addPoly(out.built, f.geometry, Math.min(12, Math.max(3, Number(f.properties.height) || 8))));
-    pick('roads', f => {
-      if (!/LineString/.test(f.geometry.type)) return;
-      try {
-        const w = ROAD_WIDTH[f.properties.kind] || 4;
-        const poly = T.buffer(f, w / 2, { units: 'meters' });
-        addPoly(out.roads, poly.geometry, 1.5);
-      } catch (e) { /* تجاهل الطريق إذا كانت هندسته غير صالحة */ }
-    });
-    return out;
-  }
-
-  function clearStudy() {
-    if (!map) return;
-    LEVELS.forEach((_, i) => {
-      ['st-feat-' + i, 'st-sheet-' + i].forEach(id => {
-        if (map.getLayer(id)) map.removeLayer(id);
-        if (map.getSource(id)) map.removeSource(id);
-      });
-    });
-  }
-
-  function drawStudy(data) {
-    clearStudy();
-    const gap = state.gap;
-    LEVELS.forEach((lv, i) => {
-      const base = i * gap;
-      const sid = 'st-sheet-' + i;
-      map.addSource(sid, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: studyPoly.geometry } });
-      map.addLayer({ id: sid, type: 'fill-extrusion', source: sid, paint: {
-        'fill-extrusion-color': i === 0 ? '#e2e8f0' : '#f8fafc',
-        'fill-extrusion-opacity': 0.92,
-        'fill-extrusion-base': base,
-        'fill-extrusion-height': base + 2
-      } });
-      const list = lv.src ? (data[lv.src] || []) : [];
-      if (!list.length) return;
-      const fid = 'st-feat-' + i;
-      map.addSource(fid, { type: 'geojson', data: { type: 'FeatureCollection',
-        features: list.map(x => ({ type: 'Feature', properties: { h: x.h }, geometry: x.geometry })) } });
-      map.addLayer({ id: fid, type: 'fill-extrusion', source: fid, paint: {
-        'fill-extrusion-color': lv.color,
-        'fill-extrusion-opacity': 0.95,
-        'fill-extrusion-base': base + 2,
-        'fill-extrusion-height': ['+', base + 2, ['get', 'h']]
-      } });
-    });
-  }
-
-  function applyStudyGap(gap) {
-    LEVELS.forEach((_, i) => {
-      const base = i * gap;
-      const s = 'st-sheet-' + i, f = 'st-feat-' + i;
-      if (map.getLayer(s)) {
-        map.setPaintProperty(s, 'fill-extrusion-base', base);
-        map.setPaintProperty(s, 'fill-extrusion-height', base + 2);
-      }
-      if (map.getLayer(f)) {
-        map.setPaintProperty(f, 'fill-extrusion-base', base + 2);
-        map.setPaintProperty(f, 'fill-extrusion-height', ['+', base + 2, ['get', 'h']]);
-      }
-    });
-  }
-
-  function updateOverlay() {
-    const ring = studyPoly.geometry.coordinates[0];
-    const n = ring.length - 1;
-    const lon = ring.slice(0, n).reduce((s, p) => s + p[0], 0) / n;
-    const lat = ring.slice(0, n).reduce((s, p) => s + p[1], 0) / n;
-    document.getElementById('studyLegend').innerHTML = LEVELS.slice().reverse().map(lv => `
-      <div class="flex items-center justify-end gap-2 text-[11px]">
-        <span class="font-mono font-bold" style="color:${lv.color}">${lv.no}</span>
-        <span class="font-bold text-slate-800 tracking-wide">${lv.label}</span>
-        <span class="w-10 h-px" style="background:${lv.color}"></span>
-        <span class="w-2 h-2 rounded-full" style="background:${lv.color}"></span>
-      </div>`).join('');
-    document.getElementById('studyTitle').textContent = studyName.toUpperCase();
-    document.getElementById('studySub').textContent =
-      `${LEVELS.length}-LAYER URBAN ANATOMY · ${lat.toFixed(4)}°, ${lon.toFixed(4)}°`;
-  }
-
-  function setStudyUI(on) {
-    document.getElementById('studyOverlay').classList.toggle('hidden', !on);
-    document.getElementById('mapGapBox').classList.toggle('hidden', !on && !state.iso);
-    document.getElementById('studyBtn').innerHTML = on
-      ? '<i class="fa-solid fa-layer-group ml-1"></i> الدراسة قيد العرض'
-      : '<i class="fa-solid fa-layer-group ml-1"></i> ابدأ الدراسة';
-    updateToolUI();
-  }
-
-  function waitIdle() {
-    return new Promise(resolve => {
-      const t = setTimeout(resolve, 6000);
-      map.once('idle', () => { clearTimeout(t); resolve(); });
-    });
-  }
-
-  async function startStudy() {
-    if (!map || !studyPoly) { flash('ارسم شكل المنطقة أولاً.'); return; }
-    if (drawing) cancelDraw();
-    studyActive = true;
-    setStudyUI(true);
-    setShapeVisible(false);
-    map.setPaintProperty('bg', 'background-color', '#f4f6fa');
-    applyVisibility();
-
-    const b = geomBbox(studyPoly.geometry);
-    map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 80, pitch: 60, bearing: -30, duration: 900 });
-    flash('جاري تجهيز الطبقات…', 60000);
-    await waitIdle();
-
-    try {
-      const T = await loadTurf();
-      const data = buildStudyData(T);
-      drawStudy(data);
-      applyStudyGap(state.gap);
-      updateOverlay();
-      flash('تم تجهيز الطبقات.');
-    } catch (err) {
-      console.error('[study]', err);
-      flash('تعذّر تجهيز الطبقات. تأكد من اتصال الإنترنت وحاول مرة ثانية.', 6000);
-      stopStudy();
-    }
-  }
-
-  function stopStudy() {
-    if (!studyActive) return;
-    studyActive = false;
-    clearStudy();
-    setStudyUI(false);
-    setShapeVisible(true);
-    if (map) {
-      map.setPaintProperty('bg', 'background-color', '#eef2f7');
-      applyVisibility();
-      map.easeTo({ pitch: state.iso ? 60 : 0, bearing: state.iso ? -25 : 0, duration: 700 });
-    }
-  }
-
   function setupTools() {
     const input = document.getElementById('mapSearch');
     const run = () => { const q = input.value.trim(); if (q.length >= 2) searchPlaces(q); };
@@ -7959,12 +7796,11 @@ root.addEventListener('click', e => {
     document.getElementById('drawFinish').addEventListener('click', finishDraw);
     document.getElementById('drawClear').addEventListener('click', clearShape);
     document.getElementById('studyBtn').addEventListener('click', startStudy);
-    document.getElementById('studyExit').addEventListener('click', stopStudy);
 
     const nameInput = document.getElementById('studyName');
     nameInput.addEventListener('input', () => {
       studyName = nameInput.value.trim() || 'منطقة الدراسة';
-      if (studyActive) document.getElementById('studyTitle').textContent = studyName.toUpperCase();
+      if (studyActive) renderStudy();
     });
 
     document.addEventListener('keydown', e => {
@@ -7976,6 +7812,434 @@ root.addEventListener('click', e => {
     setShape('poly');
   }
 
+  // ====== الدراسة: طبقات الأرض بمنظور ايزومتري ======
+  const STACK_DEFAULT = [
+    { id: 'base', label: 'Base map', color: '#475569', on: true },
+    { id: 'buildings', label: 'Buildings', color: '#1f2937', on: true },
+    { id: 'green', label: 'Green areas', color: '#2f9e6a', on: true },
+    { id: 'streets', label: 'Streets', color: '#b91c1c', on: true },
+    { id: 'rail', label: 'Railway', color: '#7c3aed', on: true },
+    { id: 'water', label: 'Hydrology', color: '#2563eb', on: false },
+    { id: 'urban', label: 'Urban zones', color: '#e8a24b', on: false }
+  ];
+  const ROAD_PX = { highway: 2.6, major_road: 2.1, medium_road: 1.6, minor_road: 1.1, path: 0.7 };
+  const C30 = Math.cos(Math.PI / 6);
+  const S30 = 0.5;
+
+  let stack = STACK_DEFAULT.map(d => ({ ...d })); // من الأسفل للأعلى
+  let studyGap = 40;
+  let studySel = null;
+  let studyData = null;
+  let studyHits = [];
+  let studyBusy = false;
+
+  const activeLayers = () => stack.filter(l => l.on);
+
+  function pathPts(ctx, pts) {
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.closePath();
+  }
+
+  function fillPts(ctx, pts, color) {
+    pathPts(ctx, pts);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function pathPolys(ctx, polys) {
+    ctx.beginPath();
+    polys.forEach(rings => rings.forEach(ring => {
+      ring.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+      ctx.closePath();
+    }));
+  }
+
+  function pathLine(ctx, pts) {
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+  }
+
+  function inPoly(x, y, pts) {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+
+  function projectPoints(coords) {
+    return coords.map(c => { const p = map.project(c); return [p.x, p.y]; });
+  }
+
+  function projectPolys(geom) {
+    const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
+    return polys.map(rings => rings.map(projectPoints));
+  }
+
+  function projectLines(geom) {
+    const lines = geom.type === 'LineString' ? [geom.coordinates] : geom.coordinates;
+    return lines.map(projectPoints);
+  }
+
+  function gatherFeatures(bb) {
+    const seen = new Set();
+    const pull = layer => {
+      const list = [];
+      for (const f of map.querySourceFeatures('syria', { sourceLayer: layer })) {
+        if (!f.geometry) continue;
+        const key = layer + '|' + JSON.stringify(f.properties) + '|' + firstPos(f.geometry.coordinates).join(',');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (!intersectsBox(geomBbox(f.geometry), bb)) continue;
+        list.push(f);
+      }
+      return list;
+    };
+    const roads = pull('roads').filter(f => /LineString/.test(f.geometry.type));
+    return {
+      buildings: pull('buildings').filter(f => /Polygon/.test(f.geometry.type)),
+      landcover: pull('landcover').filter(f => /Polygon/.test(f.geometry.type)),
+      landuse: pull('landuse').filter(f => /Polygon/.test(f.geometry.type)),
+      water: pull('water').filter(f => /Polygon/.test(f.geometry.type)),
+      streets: roads.filter(f => f.properties.kind !== 'rail'),
+      rail: roads.filter(f => f.properties.kind === 'rail')
+    };
+  }
+
+  function paintLayer(ctx, id, F, snap, W, H) {
+    if (id === 'base') { ctx.drawImage(snap, 0, 0, W, H); return; }
+    if (id === 'buildings' || id === 'green' || id === 'urban' || id === 'water') {
+      const src = { buildings: F.buildings, green: F.landcover, urban: F.landuse, water: F.water }[id];
+      const color = { buildings: '#1f2937', green: '#2f9e6a', urban: '#e8a24b', water: '#2563eb' }[id];
+      ctx.globalAlpha = id === 'buildings' ? 0.92 : 0.8;
+      ctx.fillStyle = color;
+      pathPolys(ctx, src.map(f => projectPolys(f.geometry)).flat());
+      ctx.fill('evenodd');
+      ctx.globalAlpha = 1;
+      return;
+    }
+    if (id === 'streets' || id === 'rail') {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = id === 'streets' ? '#b91c1c' : '#7c3aed';
+      ctx.setLineDash(id === 'rail' ? [4, 3] : []);
+      (id === 'streets' ? F.streets : F.rail).forEach(f => {
+        ctx.lineWidth = id === 'rail' ? 1.3 : (ROAD_PX[f.properties.kind] || 1);
+        projectLines(f.geometry).forEach(line => { pathLine(ctx, line); ctx.stroke(); });
+      });
+      ctx.setLineDash([]);
+    }
+  }
+
+  async function buildPlanes() {
+    const cont = map.getContainer();
+    const W = cont.clientWidth, H = cont.clientHeight;
+    const dpr = Math.max(2, window.devicePixelRatio || 1);
+    const b = geomBbox(studyPoly.geometry);
+
+    setShapeVisible(false);
+    map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 40, duration: 0, pitch: 0, bearing: 0 });
+    await waitIdle();
+
+    // إظهار كل طبقات الخريطة لأخذ صورة كاملة للطبقة السفلية
+    ['landcover', 'landuse', 'water', 'buildings', 'roads', 'boundaries', 'pois', 'places-labels'].forEach(id => {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'visible');
+    });
+    map.triggerRepaint();
+    await waitIdle();
+
+    const mc = map.getCanvas();
+    const snap = document.createElement('canvas');
+    snap.width = mc.width;
+    snap.height = mc.height;
+    snap.getContext('2d').drawImage(mc, 0, 0);
+    applyVisibility();
+
+    const ringPts = projectPoints(studyPoly.geometry.coordinates[0]);
+    const F = gatherFeatures(b);
+    const layers = {};
+    stack.forEach(def => {
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.save();
+      pathLine(ctx, ringPts);
+      ctx.closePath();
+      ctx.clip();
+      paintLayer(ctx, def.id, F, snap, W, H);
+      ctx.restore();
+      layers[def.id] = cv;
+    });
+
+    const ring = studyPoly.geometry.coordinates[0].slice(0, -1);
+    studyData = {
+      W, H, ringPts, layers,
+      lon: ring.reduce((s, p) => s + p[0], 0) / ring.length,
+      lat: ring.reduce((s, p) => s + p[1], 0) / ring.length
+    };
+  }
+
+  function computeLayout(act, cw, ch) {
+    const P = studyData;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    P.ringPts.forEach(([x, y]) => {
+      const ux = C30 * (x - y), uy = S30 * (x + y);
+      minX = Math.min(minX, ux); maxX = Math.max(maxX, ux);
+      minY = Math.min(minY, uy); maxY = Math.max(maxY, uy);
+    });
+    const maxZ = Math.max(0, (act.length - 1) * studyGap);
+    const availW = Math.max(200, cw - 300);
+    const availH = Math.max(200, ch - 140);
+    const S = Math.max(0.05, Math.min(availW / Math.max(1, maxX - minX), (availH - maxZ) / Math.max(1, maxY - minY)));
+    const cx = (S * (minX + maxX)) / 2;
+    const cy = (S * (minY + maxY)) / 2 - maxZ / 2;
+    const targetX = (cw - 260) / 2;
+    const targetY = (ch - 90) / 2 + 10;
+    return { S, offX: targetX - cx, offY: targetY - cy };
+  }
+
+  function renderStudy() {
+    if (!studyActive || !studyData) return;
+    const cv = document.getElementById('studyCanvas');
+    const cw = cv.clientWidth, ch = cv.clientHeight;
+    if (!cw || !ch) return;
+    const dpr = cv.width / cw;
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#f4f6fa';
+    ctx.fillRect(0, 0, cw, ch);
+
+    const act = activeLayers();
+    const L = computeLayout(act, cw, ch);
+    const P = studyData;
+    studyHits = [];
+    const anchors = [];
+
+    act.forEach((def, rank) => {
+      const z = rank * studyGap;
+      const pts = P.ringPts.map(([x, y]) => [L.offX + L.S * C30 * (x - y), L.offY + L.S * S30 * (x + y) - z]);
+
+      // ظل خفيف تحت كل طبقة
+      ctx.save();
+      ctx.shadowColor = 'rgba(15,23,42,0.22)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetX = 10;
+      ctx.shadowOffsetY = 14;
+      fillPts(ctx, pts, '#ffffff');
+      ctx.restore();
+
+      // سماكة الطبقة
+      fillPts(ctx, pts.map(p => [p[0], p[1] + 5]), '#cbd5e1');
+      // الوجه العلوي
+      fillPts(ctx, pts, '#ffffff');
+
+      // محتوى الطبقة مرسوم على المستوى ومعروض بنفس الميل
+      ctx.save();
+      pathPts(ctx, pts);
+      ctx.clip();
+      ctx.setTransform(dpr * L.S * C30, dpr * L.S * S30, -dpr * L.S * C30, dpr * L.S * S30, dpr * L.offX, dpr * (L.offY - z));
+      ctx.drawImage(P.layers[def.id], 0, 0, P.W, P.H);
+      ctx.restore();
+
+      const sel = def.id === studySel;
+      pathPts(ctx, pts);
+      ctx.lineWidth = sel ? 2.5 : 1;
+      ctx.strokeStyle = sel ? def.color : 'rgba(71,85,105,0.55)';
+      ctx.stroke();
+
+      let ax = pts[0];
+      pts.forEach(p => { if (p[0] > ax[0]) ax = p; });
+      anchors.push({ def, ax });
+      studyHits.push({ id: def.id, pts });
+    });
+
+    // الأسماء مرتبطة بأماكن الطبقات، فتتحرك معها
+    const labelX = cw - 210;
+    anchors.forEach((a, i) => {
+      const { def, ax } = a;
+      ctx.strokeStyle = def.color;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(ax[0] + 4, ax[1]);
+      ctx.lineTo(labelX - 14, ax[1]);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = def.color;
+      ctx.beginPath(); ctx.arc(ax[0], ax[1], 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(labelX - 14, ax[1], 3, 0, Math.PI * 2); ctx.fill();
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.font = '700 12px monospace';
+      ctx.fillText(String(i + 1).padStart(2, '0'), labelX, ax[1]);
+      ctx.font = '600 12px Cairo, Tajawal, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText(def.label, labelX + 28, ax[1]);
+    });
+
+    // العنوان وإحداثيات المنطقة
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 20px Cairo, Tajawal, sans-serif';
+    ctx.fillText((studyName || 'منطقة الدراسة').toUpperCase(), (cw - 260) / 2, ch - 42);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 10px monospace';
+    ctx.fillText(`${act.length}-LAYER URBAN ANATOMY · ${P.lat.toFixed(4)}°, ${P.lon.toFixed(4)}°`, (cw - 260) / 2, ch - 22);
+  }
+
+  function sizeStage() {
+    const cv = document.getElementById('studyCanvas');
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(cv.clientWidth * dpr);
+    cv.height = Math.round(cv.clientHeight * dpr);
+  }
+
+  function renderPanel() {
+    const list = document.getElementById('studyList');
+    if (!list) return;
+    list.innerHTML = stack.map((_, i) => i).reverse().map(i => {
+      const l = stack[i];
+      const sel = l.id === studySel;
+      return `
+        <div data-row="${i}" class="flex items-center gap-2 px-2.5 py-2 rounded-xl border cursor-pointer ${sel ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-white'}">
+          <input type="checkbox" data-toggle="${i}" ${l.on ? 'checked' : ''} class="w-4 h-4 accent-blue-600 cursor-pointer" />
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${l.color}"></span>
+          <span class="flex-1 text-xs font-bold text-slate-800">${l.label}</span>
+          <button type="button" data-up="${i}" ${i === stack.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 cursor-pointer"><i class="fa-solid fa-arrow-up text-[11px]"></i></button>
+          <button type="button" data-down="${i}" ${i === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 cursor-pointer"><i class="fa-solid fa-arrow-down text-[11px]"></i></button>
+        </div>`;
+    }).join('');
+  }
+
+  function moveLayer(i, dir) {
+    const j = i + dir;
+    if (j < 0 || j >= stack.length) return;
+    [stack[i], stack[j]] = [stack[j], stack[i]];
+    renderStudy();
+    renderPanel();
+  }
+
+  function onStudyClick(e) {
+    if (!studyActive) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    let hit = null;
+    for (let i = studyHits.length - 1; i >= 0; i--) {
+      if (inPoly(x, y, studyHits[i].pts)) { hit = studyHits[i].id; break; }
+    }
+    studySel = hit;
+    renderStudy();
+    renderPanel();
+  }
+
+  function exportStudy() {
+    if (!studyActive) return;
+    const cv = document.getElementById('studyCanvas');
+    cv.width = cv.clientWidth * 2;
+    cv.height = cv.clientHeight * 2;
+    renderStudy();
+    cv.toBlob(blob => {
+      if (blob) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'urban-anatomy.png';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+      sizeStage();
+      renderStudy();
+    }, 'image/png');
+  }
+
+  function waitIdle() {
+    return new Promise(resolve => {
+      const t = setTimeout(resolve, 6000);
+      map.once('idle', () => { clearTimeout(t); resolve(); });
+    });
+  }
+
+  async function startStudy() {
+    if (!map || !studyPoly) { flash('ارسم شكل المنطقة أولاً.'); return; }
+    if (studyActive || studyBusy) return;
+    if (drawing) cancelDraw();
+    studyBusy = true;
+    const btn = document.getElementById('studyBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin ml-1"></i> جاري تجهيز الطبقات…';
+    try {
+      await buildPlanes();
+      studyActive = true;
+      studySel = null;
+      document.getElementById('mapCanvas').classList.add('hidden');
+      document.getElementById('studyCanvas').classList.remove('hidden');
+      document.getElementById('studyPanel').classList.remove('hidden');
+      sizeStage();
+      renderPanel();
+      renderStudy();
+    } catch (err) {
+      console.error('[study]', err);
+      flash('تعذّر تجهيز الطبقات. تأكد من اتصال الإنترنت وحاول مرة ثانية.', 6000);
+    } finally {
+      studyBusy = false;
+      btn.innerHTML = '<i class="fa-solid fa-layer-group ml-1"></i> ابدأ الدراسة';
+      updateToolUI();
+    }
+  }
+
+  function stopStudy() {
+    if (!studyActive) return;
+    studyActive = false;
+    studyData = null;
+    document.getElementById('studyCanvas').classList.add('hidden');
+    document.getElementById('studyPanel').classList.add('hidden');
+    document.getElementById('mapCanvas').classList.remove('hidden');
+    setShapeVisible(true);
+    if (map) {
+      map.resize();
+      applyVisibility();
+    }
+    updateToolUI();
+  }
+
+  function setupStudyPanel() {
+    const list = document.getElementById('studyList');
+    list.addEventListener('click', e => {
+      const up = e.target.closest('[data-up]');
+      const dn = e.target.closest('[data-down]');
+      if (up) { moveLayer(Number(up.dataset.up), 1); return; }
+      if (dn) { moveLayer(Number(dn.dataset.down), -1); return; }
+      if (e.target.closest('input[type="checkbox"]')) return;
+      const row = e.target.closest('[data-row]');
+      if (row) {
+        studySel = stack[Number(row.dataset.row)].id;
+        renderStudy();
+        renderPanel();
+      }
+    });
+    list.addEventListener('change', e => {
+      if (e.target.dataset.toggle !== undefined) {
+        stack[Number(e.target.dataset.toggle)].on = e.target.checked;
+        renderStudy();
+        renderPanel();
+      }
+    });
+    const gap = document.getElementById('studyGap');
+    gap.addEventListener('input', () => {
+      studyGap = Number(gap.value);
+      document.getElementById('studyGapVal').textContent = studyGap + ' px';
+      renderStudy();
+    });
+    document.getElementById('studyBack').addEventListener('click', stopStudy);
+    document.getElementById('studyExport').addEventListener('click', exportStudy);
+    document.getElementById('studyCanvas').addEventListener('click', onStudyClick);
+    window.addEventListener('resize', () => { if (studyActive) { sizeStage(); renderStudy(); } });
+  }
+
   async function initMap() {
     if (map) return;
     if (CONFIG.tilesUrl.includes('YOUR-SUBDOMAIN')) {
@@ -7984,6 +8248,7 @@ root.addEventListener('click', e => {
     }
     buildUI();
     setupTools();
+    setupStudyPanel();
     try {
       await loadLibs();
     } catch (err) {
