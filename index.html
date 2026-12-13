@@ -4489,22 +4489,44 @@ requestAnimationFrame(loop);
       'bubble', 'aeroflow', 'map', 'designlab'
     ]);
     const HAMEDO_CURRENT_VIEW_KEY = 'hamedo_current_view';
+    const HAMEDO_ACTIVE_USER_KEY = 'hamedo_active_user';
+
+    // sessionStorage keeps each tab's route; localStorage is a durable fallback
+    // for the signed-in snapshot and the last route after a reload/new tab.
+    function readHamidoStorage(key) {
+      try {
+        const tabValue = sessionStorage.getItem(key);
+        if (tabValue !== null) return tabValue;
+      } catch (e) {}
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function readSavedHamidoUser() {
+      const raw = readHamidoStorage(HAMEDO_ACTIVE_USER_KEY);
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed.email === 'string' && parsed.email.trim() ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
 
     function getSavedHamidoView() {
       const historyView = history.state && history.state.hamedoAppRoute === true
         ? history.state.hamedoAppView : null;
-      let sessionView = null;
-      try { sessionView = sessionStorage.getItem(HAMEDO_CURRENT_VIEW_KEY); } catch (e) {}
+      const storedView = readHamidoStorage(HAMEDO_CURRENT_VIEW_KEY);
       const candidate = HAMEDO_VALID_VIEWS.has(historyView) ? historyView
-        : (HAMEDO_VALID_VIEWS.has(sessionView) ? sessionView : null);
-      // Do not restore protected sections unless the cached application session exists.
-      if (!sessionStorage.getItem('hamedo_active_user')) return 'auth';
-      return candidate || 'home';
+        : (HAMEDO_VALID_VIEWS.has(storedView) ? storedView : null);
+      // Firebase Auth verifies the account separately. Keep the saved route
+      // available even if the UI cache was cleared between visits.
+      return candidate && candidate !== 'auth' ? candidate : 'home';
     }
 
     function saveHamidoNavigation(targetView, mode = 'push') {
       try {
-        sessionStorage.setItem(HAMEDO_CURRENT_VIEW_KEY, targetView);
+        try { sessionStorage.setItem(HAMEDO_CURRENT_VIEW_KEY, targetView); } catch (e) {}
+        try { localStorage.setItem(HAMEDO_CURRENT_VIEW_KEY, targetView); } catch (e) {}
         const priorState = history.state && typeof history.state === 'object' && !Array.isArray(history.state)
           ? history.state : {};
         const nextState = { ...priorState, hamedoAppRoute: true, hamedoAppView: targetView };
@@ -4550,9 +4572,8 @@ requestAnimationFrame(loop);
       // Keep the current section after refresh and make browser Back/Forward
       // move between the application's internal sections like normal pages.
       const historyMode = navigationOptions.historyMode || 'push';
-      if (historyMode === 'none' && !(targetView === 'auth' && !AppState.currentUser)) {
-        try { sessionStorage.setItem(HAMEDO_CURRENT_VIEW_KEY, targetView); } catch (e) {}
-      } else if (historyMode === 'replace' || historyMode === 'none' || previousView === targetView) {
+      if (historyMode === 'replace' || historyMode === 'none' || previousView === targetView) {
+        // On Back/Forward, update this entry without creating another entry.
         saveHamidoNavigation(targetView, 'replace');
       } else {
         saveHamidoNavigation(targetView, 'push');
@@ -4644,9 +4665,12 @@ requestAnimationFrame(loop);
     function applyUserSession(userObj, navigateHome = true) {
       AppState.currentUser = userObj;
       if (userObj) {
-        sessionStorage.setItem('hamedo_active_user', JSON.stringify(userObj));
+        const cachedUser = JSON.stringify(userObj);
+        try { sessionStorage.setItem(HAMEDO_ACTIVE_USER_KEY, cachedUser); } catch (e) {}
+        try { localStorage.setItem(HAMEDO_ACTIVE_USER_KEY, cachedUser); } catch (e) {}
       } else {
-        sessionStorage.removeItem('hamedo_active_user');
+        try { sessionStorage.removeItem(HAMEDO_ACTIVE_USER_KEY); } catch (e) {}
+        try { localStorage.removeItem(HAMEDO_ACTIVE_USER_KEY); } catch (e) {}
       }
       if (typeof window.setHamidoPresence === 'function') {
         window.setHamidoPresence(!!userObj);
@@ -4785,6 +4809,7 @@ requestAnimationFrame(loop);
     function handleLogout() {
       soundEngine.playClick();
       try { sessionStorage.removeItem(HAMEDO_CURRENT_VIEW_KEY); } catch (e) {}
+      try { localStorage.removeItem(HAMEDO_CURRENT_VIEW_KEY); } catch (e) {}
       applyUserSession(null, false);
       switchView('auth', { historyMode: 'replace' });
       showToast('تم تسجيل الخروج بنجاح', 'info');
@@ -5837,35 +5862,28 @@ requestAnimationFrame(loop);
       recordVisitSession();
       calculateArchitecturalScale();
 
-      // Restore the authenticated session and the exact internal section that
-      // was open before refresh, instead of always redirecting to the home page.
-      const savedSessionUser = sessionStorage.getItem('hamedo_active_user');
-      if (savedSessionUser) {
-        try {
-          const parsedUser = JSON.parse(savedSessionUser);
-          if (parsedUser && parsedUser.email) {
-            applyUserSession(parsedUser, false);
-            const restoredView = getSavedHamidoView();
-            if (restoredView === 'admin' && window.hamidoIsAdmin !== true) {
-              // Firebase resolves the administrator custom claim asynchronously.
-              // Show the home view briefly, then restore the admin page once verified.
-              window.hamidoPendingRestoreView = 'admin';
-              switchView('home', { historyMode: 'replace', silent: true });
-            } else {
-              switchView(restoredView, { historyMode: 'replace', silent: true });
-            }
-            return;
-          }
-        } catch (e) {
-          try { sessionStorage.removeItem('hamedo_active_user'); } catch (storageError) {}
+      // Restore the exact internal section when a cached account exists.
+      // If the cache is missing, do NOT overwrite the saved route with 'auth':
+      // Firebase may still restore its persisted login asynchronously below.
+      const parsedUser = readSavedHamidoUser();
+      if (parsedUser) {
+        applyUserSession(parsedUser, false);
+        const restoredView = getSavedHamidoView();
+        if (restoredView === 'admin' && window.hamidoIsAdmin !== true) {
+          // Wait for Firebase to verify the admin custom claim before opening Admin.
+          window.hamidoPendingRestoreView = 'admin';
+          switchView('home', { historyMode: 'replace', silent: true });
+        } else {
+          switchView(restoredView, { historyMode: 'replace', silent: true });
         }
+      } else {
+        // Keep the default login screen visible while Firebase Auth initializes.
+        // The onAuthStateChanged callback decides whether to restore the user
+        // and route or to finalize the signed-out screen.
+        AppState.currentView = 'auth';
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('view-auth').classList.add('active');
       }
-
-      // Default Landing View for signed-out visitors is the Login / Signup page.
-      AppState.currentView = 'auth';
-      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-      document.getElementById('view-auth').classList.add('active');
-      saveHamidoNavigation('auth', 'replace');
     });
   </script>
 <!-- ===== إضافة: منطق قاموس ترجمة المصطلحات المعمارية ===== -->
@@ -9353,29 +9371,66 @@ root.addEventListener('click', e => {
   window.dispatchEvent(new Event('hamedo-firebase-ready'));
   onAuthStateChanged(window.auth, async (user) => {
     window.hamidoIsAdmin = false;
-    if (user) {
+    let firebaseUserIsValid = !!(user && user.emailVerified);
+
+    if (firebaseUserIsValid) {
       try {
-        const t = await user.getIdTokenResult();
-        window.hamidoIsAdmin = t.claims.admin === true;
-      } catch (e) { window.hamidoIsAdmin = false; }
+        const tokenInfo = await user.getIdTokenResult();
+        window.hamidoIsAdmin = tokenInfo.claims.admin === true;
+      } catch (e) {
+        window.hamidoIsAdmin = false;
+      }
     }
+
     const navBtn = document.getElementById('navAdminBtn');
     if (navBtn) navBtn.classList.toggle('hidden', !window.hamidoIsAdmin);
 
-    // Finish restoring the admin section only after Firebase has resolved claims.
-    if (window.hamidoPendingRestoreView) {
-      const pendingView = window.hamidoPendingRestoreView;
+    if (firebaseUserIsValid) {
+      // Firebase Auth is the source of truth. This also restores the app when
+      // sessionStorage was cleared but Firebase's persistent login still exists.
+      const cachedUser = readSavedHamidoUser() || {};
+      let profile = {};
+      try {
+        const profileSnap = await getDoc(doc(window.db, 'users', user.uid));
+        if (profileSnap.exists()) profile = profileSnap.data() || {};
+      } catch (profileError) {
+        console.warn('تعذّر تحميل ملف المستخدم عند استعادة الجلسة:', profileError);
+      }
+
+      const email = String(user.email || profile.email || cachedUser.email || '').trim().toLowerCase();
+      const userObj = {
+        name: window.hamidoIsAdmin
+          ? 'م. محمد عمار حجيج'
+          : (user.displayName || profile.name || cachedUser.name || (email.split('@')[0] || 'مستخدم')),
+        email,
+        specialty: window.hamidoIsAdmin
+          ? 'المؤسس والمشرف العام'
+          : (profile.specialty || cachedUser.specialty || 'مهندس / طالب')
+      };
+
+      // Read the intended route before refreshing the cached profile.
+      let targetView = window.hamidoPendingRestoreView || getSavedHamidoView();
+      if (!HAMEDO_VALID_VIEWS.has(targetView) || targetView === 'auth') targetView = 'home';
+      if (targetView === 'admin' && !window.hamidoIsAdmin) targetView = 'home';
+
+      applyUserSession(userObj, false);
       window.hamidoPendingRestoreView = null;
-      if (pendingView !== 'admin' || window.hamidoIsAdmin) {
+      if (typeof window.switchView === 'function') {
+        window.switchView(targetView, { historyMode: 'replace', silent: true });
+      }
+    } else {
+      // No verified Firebase session: remove stale UI cache and show login.
+      if (!window.HX_PREVIEW) {
+        applyUserSession(null, false);
+        window.hamidoPendingRestoreView = null;
         if (typeof window.switchView === 'function') {
-          window.switchView(pendingView, { historyMode: 'replace', silent: true });
+          window.switchView('auth', { historyMode: 'replace', silent: true });
         }
       }
     }
 
-    const hasAppSession = !!sessionStorage.getItem('hamedo_active_user');
-    setHamidoPresence(!!(user && user.emailVerified && hasAppSession));
-    if (typeof loadFavorites === 'function') loadFavorites();
+    setHamidoPresence(!!(firebaseUserIsValid && !window.hamidoIsAdmin));
+    if (typeof loadFavorites === 'function' && firebaseUserIsValid) loadFavorites();
   });
 </script>
 <script>
