@@ -1919,50 +1919,37 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mb-7">
             ابحث في الأبعاد التصميمية (نويفرت)، الكودات الإنشائية (ACI 318 / الكود السوري)، التهوية والإضاءة، تأسيسات MEP، عزل الصوت، وحلول التنفيذ في الموقع.
           </p>
-<!-- Search Input Bar -->
-<form class="relative max-w-3xl mx-auto mb-5" onsubmit="handleHomeSearch(event)">
-<div class="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl bg-white border-2 border-blue-200 focus-within:border-blue-600 shadow-lg transition-all">
-<div class="relative flex-1 flex items-center gap-1 min-w-0">
-<i class="fa-solid fa-magnifying-glass text-blue-600 pr-3.5 text-lg" aria-hidden="true"></i>
-<button id="homeVoiceMic" type="button" title="إملاء السؤال صوتياً" aria-label="إملاء السؤال صوتياً">
-  <i class="fa-solid fa-microphone" aria-hidden="true"></i>
-</button>
-<input class="w-full min-w-0 px-3 py-3 text-slate-900 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none bg-transparent" id="homeSearchInput" oninput="showSuggestions(this.value)" placeholder="اكتب سؤالك هنا... مثلاً: ما هو أقل عرض لدرج سكني؟ أو تسليح الأساسات المنفردة..." type="text"/>
-<button class="hidden px-2.5 text-slate-400 hover:text-slate-700 cursor-pointer" id="clearSearchBtn" onclick="clearHomeSearch()" title="مسح البحث" type="button">
-<i class="fa-solid fa-circle-xmark"></i>
-</button>
+<!-- Search Input + Side Library -->
+<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_220px] gap-3 max-w-4xl mx-auto items-start text-right">
+  <div class="min-w-0">
+    <form class="relative w-full mb-0" onsubmit="handleHomeSearch(event)">
+      <div class="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl bg-white border-2 border-blue-200 focus-within:border-blue-600 shadow-lg transition-all">
+        <div class="relative flex-1 flex items-center gap-1 min-w-0">
+          <i class="fa-solid fa-magnifying-glass text-blue-600 pr-3.5 text-lg" aria-hidden="true"></i>
+          <button id="homeVoiceMic" type="button" title="إملاء السؤال صوتياً" aria-label="إملاء السؤال صوتياً">
+            <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+          </button>
+          <input class="w-full min-w-0 px-3 py-3 text-slate-900 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none bg-transparent" id="homeSearchInput" placeholder="اكتب سؤالك هنا... مثلاً: ما هو أقل عرض لدرج سكني؟ أو تسليح الأساسات المنفردة..." type="text"/>
+          <button class="hidden px-2.5 text-slate-400 hover:text-slate-700 cursor-pointer" id="clearSearchBtn" onclick="clearHomeSearch()" title="مسح البحث" type="button">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </button>
+        </div>
+        <button class="btn-royal px-7 py-3.5 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shrink-0 cursor-pointer" type="submit">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>اسأل الآن</span>
+        </button>
+      </div>
+    </form>
+    <div id="homeInlineAnswer" class="hidden mt-4" aria-live="polite"></div>
+  </div>
+  <aside class="flex flex-col items-stretch gap-2">
+    <button class="hx-lib w-full justify-center" onclick="switchView('library')" type="button">
+      <i class="fa-solid fa-book"></i> المكتبة الشاملة <span id="navLibBadge">—</span>
+    </button>
+  </aside>
 </div>
-<button class="btn-royal px-7 py-3.5 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shrink-0 cursor-pointer" type="submit">
-<i class="fa-solid fa-paper-plane"></i>
-<span>اسأل الآن</span>
-</button>
-</div>
-</form>
-<div class="max-w-3xl mx-auto mb-5" style="text-align:right"><button class="hx-lib" onclick="switchView('library')" type="button"><i class="fa-solid fa-book"></i> المكتبة الشاملة <span id="navLibBadge">—</span></button></div>
-<div class="max-w-3xl mx-auto -mt-3 mb-4 text-right" id="searchSuggestions"></div>
-<!-- Category Filter Pills -->
-<div class="flex flex-wrap items-center justify-center gap-2 mb-5" id="homeCategoryChips" style="display:none">
-<!-- Populated dynamically via JS -->
-</div>
-<!-- Suggested Quick Queries -->
-<div class="flex flex-wrap items-center justify-center gap-2 text-xs">
-<span class="font-extrabold text-slate-500 ml-1"><i class="fa-solid fa-bolt text-amber-500"></i> أسئلة مقترحة:</span>
-<button class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold transition cursor-pointer" onclick="quickAsk('أبعاد الدرج السكني المريح القائمة والنائمة')" type="button">
-              أبعاد الدرج السكني المريح
-            </button>
-<button class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold transition cursor-pointer" onclick="quickAsk('نسبة التسليح الدنيا في الأعمدة الخرسانية')" type="button">
-              تسليح الأعمدة الخرسانية
-            </button>
-<button class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold transition cursor-pointer" onclick="quickAsk('توجيه واجهات المباني الشمالية والجنوبية')" type="button">
-              التوجيه الشمسي للواجهات
-            </button>
-<button class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold transition cursor-pointer" onclick="quickAsk('منحدر ذوي الاحتياجات الخاصة ADA')" type="button">
-              ميل منحدرات ذوي الهمم
-            </button>
-<button class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold transition cursor-pointer" onclick="quickAsk('معالجة الرطوبة والصعود الشعري في الجدران')" type="button">
-              معالجة رطوبة الجدران
-            </button>
-</div>
+<!-- Category filters remain available to the existing search logic but stay visually hidden. -->
+<div class="hidden" id="homeCategoryChips"></div>
 </div>
 </div>
 <!-- Search Results & Instant Answer Display -->
@@ -3198,12 +3185,76 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       return scored.map(s => s.item);
     }
 
+    function renderHomeInlineAnswer(query = '') {
+      const panel = document.getElementById('homeInlineAnswer');
+      if (!panel) return;
+
+      const cleanQuery = (query || '').trim();
+      if (!cleanQuery) {
+        panel.innerHTML = '';
+        panel.classList.add('hidden');
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      if (!HAMIDO_DB_LOADED) {
+        panel.innerHTML = `
+          <div class="glass-card rounded-2xl p-5 text-right border border-blue-200">
+            <div class="flex items-center gap-2 text-blue-800 font-extrabold">
+              <i class="fa-solid fa-book-open"></i>
+              <span>جارٍ تجهيز الإجابة من المكتبة الهندسية...</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const matches = searchEntries(cleanQuery, AppState.selectedHomeCategory);
+      if (!matches.length) {
+        panel.innerHTML = `
+          <div class="glass-card rounded-2xl p-5 sm:p-6 text-right border border-amber-200">
+            <div class="flex items-center gap-2 text-amber-800 font-black mb-2">
+              <i class="fa-solid fa-circle-question"></i>
+              <span>ما لقينا جواباً مطابقاً في قاعدة المعرفة</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">جرّب صياغة السؤال بكلمات أوضح، أو استخدم كلمات مفتاحية مثل: درج، أساس، تسليح، تهوية، إضاءة.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const item = matches[0];
+      panel.innerHTML = `
+        <article class="glass-card rounded-2xl p-5 sm:p-6 text-right border border-blue-200 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold">
+              <i class="fa-solid fa-circle-check"></i> الإجابة الهندسية
+            </span>
+            <span class="text-xs font-bold text-slate-500">${escapeHTML(item.category)} · #${String(item.id).padStart(4, '0')}</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 leading-relaxed mb-3">${escapeHTML(item.question)}</h2>
+          <div class="rounded-xl bg-blue-50/90 border border-blue-100 p-4 sm:p-5 text-slate-800 text-sm sm:text-base font-semibold leading-8 whitespace-pre-line">${escapeHTML(item.answer)}</div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-200">
+            <span class="text-[11px] text-slate-500 font-bold">المصدر: موسوعة اسأل حاميدو الهندسية</span>
+            <button type="button" onclick="openEntryModal(${Number(item.id)})" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold flex items-center gap-2 transition">
+              <i class="fa-solid fa-expand"></i> عرض التفاصيل
+            </button>
+          </div>
+          ${matches.length > 1 ? `<p class="mt-3 text-[11px] text-slate-500">تم العثور على ${matches.length} مراجع قريبة؛ تظهر هنا الإجابة الأقرب لسؤالك.</p>` : ''}
+        </article>
+      `;
+    }
+
     function renderHomeResults(query = '') {
       const grid = document.getElementById('homeResultsGrid');
       const heading = document.getElementById('homeResultsHeading');
       const badge = document.getElementById('homeResultsCountBadge');
       const clearBtn = document.getElementById('clearSearchBtn');
+      const resultsWrapper = document.getElementById('homeResultsWrapper');
+      const cleanQuery = (query || '').trim();
 
+      renderHomeInlineAnswer(cleanQuery);
+      if (resultsWrapper) resultsWrapper.classList.toggle('hidden', Boolean(cleanQuery));
       if (!grid) return;
       if (!HAMIDO_DB_LOADED) {
         if (heading) heading.textContent = 'الأسئلة والاستشارات المعمارية';
@@ -3939,20 +3990,6 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       parent.appendChild(b);
     }
 
-    function showSuggestions(q) {
-      const box = document.getElementById('searchSuggestions');
-      if (!box) return;
-      box.innerHTML = '';
-      const query = (q || '').trim();
-      if (query.length < 2) return;
-      const matches = searchEntries(query, 'ALL').slice(0, 5);
-      if (matches.length === 0) {
-        const fix = didYouMean(query);
-        if (fix) addChip(box, `هل قصدت: «${fix}»؟`, () => quickAsk(fix));
-        return;
-      }
-      matches.forEach(item => addChip(box, item.question, () => openEntryModal(item.id)));
-    }
 
     /* ---------- Similar questions ---------- */
     function findSimilar(item, n) {
