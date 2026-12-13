@@ -4516,8 +4516,10 @@ requestAnimationFrame(loop);
       const historyView = history.state && history.state.hamedoAppRoute === true
         ? history.state.hamedoAppView : null;
       const storedView = readHamidoStorage(HAMEDO_CURRENT_VIEW_KEY);
-      const candidate = HAMEDO_VALID_VIEWS.has(historyView) ? historyView
-        : (HAMEDO_VALID_VIEWS.has(storedView) ? storedView : null);
+      const candidate = historyView && historyView !== 'auth' && HAMEDO_VALID_VIEWS.has(historyView)
+        ? historyView
+        : (HAMEDO_VALID_VIEWS.has(storedView) ? storedView
+          : (HAMEDO_VALID_VIEWS.has(historyView) ? historyView : null));
       // Firebase Auth verifies the account separately. Keep the saved route
       // available even if the UI cache was cleared between visits.
       return candidate && candidate !== 'auth' ? candidate : 'home';
@@ -4740,6 +4742,8 @@ requestAnimationFrame(loop);
       if (!email || !password) return;
 
       try {
+        // Explicitly persist every successful login across page refreshes.
+        await window.fb.setPersistence(window.auth, window.fb.browserLocalPersistence);
         const cred = await window.fb.signInWithEmailAndPassword(window.auth, email, password);
         if (!cred.user.emailVerified) {
           showToast('لازم تتحقق من إيميلك أولاً. افتح الرسالة واضغط الرابط.', 'error');
@@ -4761,7 +4765,12 @@ requestAnimationFrame(loop);
         showToast(`مرحباً بك ${userObj.name} في منصة اسأل حاميدو!`, 'success');
         applyUserSession(userObj, true);
       } catch (err) {
-        showToast('الإيميل أو كلمة المرور غير صحيحة.', 'error');
+        console.error('تعذّر تسجيل الدخول أو حفظ الجلسة:', err);
+        if (err && (err.code === 'auth/unsupported-persistence-type' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          showToast('هذا المتصفح لا يسمح بحفظ جلسة الدخول. جرّب نافذة عادية وتأكد من عدم حظر بيانات الموقع.', 'error');
+        } else {
+          showToast('تعذّر تسجيل الدخول. تحقق من الإيميل وكلمة المرور واتصال الإنترنت.', 'error');
+        }
       }
     }
 
@@ -9216,7 +9225,7 @@ root.addEventListener('click', e => {
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -9234,7 +9243,8 @@ root.addEventListener('click', e => {
   window.db = getFirestore(app);
   window.fb = {
     createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile,
-    doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp, runTransaction
+    doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp, runTransaction,
+    setPersistence, browserLocalPersistence
   };
 
   // ---------- Minimal weekly activity log: at most one write per account per week ----------
@@ -9368,10 +9378,38 @@ root.addEventListener('click', e => {
     }
   });
 
+  // Keep the Firebase login persisted across refreshes and browser restarts.
+  // Firebase's browser default is LOCAL, but setting it explicitly also migrates
+  // any existing SESSION persistence to LOCAL for this application.
+  try {
+    await setPersistence(window.auth, browserLocalPersistence);
+  } catch (persistenceError) {
+    console.warn('تعذّر ضبط حفظ جلسة Firebase على هذا المتصفح:', persistenceError);
+  }
+
+  // Do not let the app decide that the visitor is signed out until Firebase
+  // has finished restoring its persisted authentication state.
+  try {
+    if (typeof window.auth.authStateReady === 'function') {
+      await window.auth.authStateReady();
+    }
+  } catch (authReadyError) {
+    console.warn('تعذّر انتظار استعادة جلسة Firebase:', authReadyError);
+  }
+
   window.dispatchEvent(new Event('hamedo-firebase-ready'));
   onAuthStateChanged(window.auth, async (user) => {
     window.hamidoIsAdmin = false;
-    let firebaseUserIsValid = !!(user && user.emailVerified);
+    let firebaseUserIsValid = false;
+
+    // Refresh the persisted Firebase user so emailVerified is not decided from
+    // an outdated cached user object after a page reload.
+    if (user) {
+      try { await user.reload(); } catch (reloadError) {
+        console.warn('تعذّر تحديث بيانات جلسة Firebase:', reloadError);
+      }
+      firebaseUserIsValid = !!user.emailVerified;
+    }
 
     if (firebaseUserIsValid) {
       try {
