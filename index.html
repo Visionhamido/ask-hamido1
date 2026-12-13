@@ -7977,7 +7977,11 @@ root.addEventListener('click', e => {
     }
     return c;
   }
-  const outerRing = geom => (geom.type === 'Polygon' ? geom.coordinates[0] : geom.coordinates[0][0]);
+  // Preserve every outer polygon ring, including multipart building footprints.
+  // The map renderer displays all parts; the plate must do the same.
+  const outerRings = geom => geom.type === 'Polygon'
+    ? [geom.coordinates[0]]
+    : (geom.type === 'MultiPolygon' ? geom.coordinates.map(poly => poly[0]) : []);
   const applyAff = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
 
   const TILE_PX = 512;
@@ -8005,15 +8009,67 @@ root.addEventListener('click', e => {
     return lines.map(projectPoints);
   }
 
+  // Wait for a fresh idle frame after each camera jump. Checking
+  // areTilesLoaded() immediately after jumpTo() can still report the PREVIOUS
+  // viewport as loaded, which made the plate sample only a few buildings.
   function waitTiles() {
     return new Promise(resolve => {
-      const t = setTimeout(resolve, 6000);
+      let settled = false;
+      let timeoutId = null;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeoutId);
+        map.off('idle', check);
+        // A short quiet period lets the source/query cache settle after idle.
+        setTimeout(resolve, 120);
+      };
       const check = () => {
-        if (map.areTilesLoaded()) { clearTimeout(t); setTimeout(resolve, 150); }
+        if (!map.isMoving() && map.areTilesLoaded()) finish();
         else map.once('idle', check);
       };
-      check();
+      timeoutId = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        map.off('idle', check);
+        console.warn('[study] Timed out waiting for map tiles; collecting available features.');
+        resolve();
+      }, 15000);
+      map.once('idle', check);
+      map.triggerRepaint();
     });
+  }
+
+  // A feature's properties + first vertex are NOT a unique identity:
+  // many neighboring buildings share the same tags and tile-clipped start point.
+  // Fingerprint the complete geometry so distinct footprints are never discarded.
+  function geometryFingerprint(geometry) {
+    let hashA = 2166136261;
+    let hashB = 2246822519;
+    const feed = value => {
+      const str = String(value);
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        hashA = Math.imul(hashA ^ code, 16777619);
+        hashB = Math.imul(hashB ^ (code + i), 3266489917);
+      }
+    };
+    const walk = value => {
+      if (typeof value === 'number') {
+        // Quantize floating point noise without merging neighboring footprints.
+        feed(Math.round(value * 1e7));
+      } else if (Array.isArray(value)) {
+        feed('[');
+        value.forEach((item, index) => {
+          if (index) feed(',');
+          walk(item);
+        });
+        feed(']');
+      }
+    };
+    feed(geometry.type);
+    walk(geometry.coordinates);
+    return (hashA >>> 0).toString(36) + '-' + (hashB >>> 0).toString(36);
   }
 
   // seen: Set مشتركة لمنع تكرار نفس العنصر عند تجميع عدة مربعات بيانات (tiles)
@@ -8024,10 +8080,10 @@ root.addEventListener('click', e => {
       const list = [];
       for (const f of map.querySourceFeatures('syria', { sourceLayer: layer })) {
         if (!f.geometry) continue;
-        const key = layer + '|' + JSON.stringify(f.properties) + '|' + firstPos(f.geometry.coordinates).join(',');
+        if (!intersectsBox(geomBbox(f.geometry), bb)) continue;
+        const key = layer + '|' + geometryFingerprint(f.geometry);
         if (seen.has(key)) continue;
         seen.add(key);
-        if (!intersectsBox(geomBbox(f.geometry), bb)) continue;
         list.push(f);
       }
       return list;
@@ -8094,9 +8150,11 @@ root.addEventListener('click', e => {
 
   function buildFeat(F) {
     return {
-      buildings: F.buildings.map(f => {
-        const geo = outerRing(f.geometry);
-        return { ring: projectPoints(geo), h: buildingHeight(f, geo) };
+      buildings: F.buildings.flatMap(f => {
+        const rings = outerRings(f.geometry).filter(ring => ring && ring.length >= 4);
+        if (!rings.length) return [];
+        const h = buildingHeight(f, rings[0]);
+        return rings.map(geo => ({ ring: projectPoints(geo), h }));
       }),
       green: F.green.flatMap(f => projectPolys(f.geometry)),
       urban: F.urban.flatMap(f => projectPolys(f.geometry)),
