@@ -2440,76 +2440,149 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener('animationend',()
       designlab: { html: 'designlab.html', css: 'designlab.css', js: 'designlab.js' }
     };
     const hamidoLazyPromises = new Map();
+    const hamidoLazyAssetTextPromises = new Map();
     const hamidoLazyCssLoaded = new Set();
     const hamidoLazyScriptsLoaded = new Set();
+    const hamidoPrefetchStarted = new Set();
     let hamidoNavigationRequestId = 0;
 
-    function loadHamidoToolCss(filename) {
-      if (!filename || hamidoLazyCssLoaded.has(filename)) return Promise.resolve();
-      const existing = document.querySelector(`link[data-hamido-tool-css="${filename}"]`);
-      if (existing) { hamidoLazyCssLoaded.add(filename); return Promise.resolve(); }
-      return new Promise((resolve, reject) => {
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = hamidoToolAssetUrl(filename);
-        link.dataset.hamidoToolCss = filename;
-        link.onload = () => { hamidoLazyCssLoaded.add(filename); resolve(); };
-        link.onerror = () => { link.remove(); reject(new Error(`تعذر تحميل تنسيق ${filename}`)); };
-        document.head.appendChild(link);
+    // Download tool assets independently so HTML, CSS and JavaScript start together.
+    // The returned text is cached in memory and reused when the user opens the tool.
+    function fetchHamidoToolAssetText(filename) {
+      if (!filename) return Promise.resolve('');
+      if (hamidoLazyAssetTextPromises.has(filename)) {
+        return hamidoLazyAssetTextPromises.get(filename);
+      }
+
+      const url = hamidoToolAssetUrl(filename);
+      const task = fetch(url, { cache: 'default', credentials: 'same-origin' })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`تعذر تحميل ${filename} من ${url} (HTTP ${response.status})`);
+          }
+          return response.text();
+        })
+        .catch(error => {
+          hamidoLazyAssetTextPromises.delete(filename);
+          throw error;
+        });
+
+      hamidoLazyAssetTextPromises.set(filename, task);
+      return task;
+    }
+
+    function installHamidoToolCss(filename, cssText) {
+      if (!filename || hamidoLazyCssLoaded.has(filename)) return;
+      const existing = document.querySelector(`[data-hamido-tool-css="${filename}"]`);
+      if (existing) {
+        hamidoLazyCssLoaded.add(filename);
+        return;
+      }
+
+      const style = document.createElement('style');
+      style.dataset.hamidoToolCss = filename;
+      style.textContent = cssText || '';
+      document.head.appendChild(style);
+      hamidoLazyCssLoaded.add(filename);
+    }
+
+    function executeHamidoToolScript(filename, sourceText) {
+      if (!filename || hamidoLazyScriptsLoaded.has(filename)) return;
+
+      const script = document.createElement('script');
+      script.dataset.hamidoToolScript = filename;
+      // Files are fetched from this site's own /tools directory, then executed only
+      // after the matching tool HTML has been inserted into the document.
+      script.textContent = `${sourceText || ''}\n//# sourceURL=${hamidoToolAssetUrl(filename)}`;
+      document.body.appendChild(script);
+      script.remove();
+      hamidoLazyScriptsLoaded.add(filename);
+    }
+
+    function prefetchHamidoTool(viewName) {
+      const config = HAMIDO_LAZY_TOOL_ASSETS[viewName];
+      if (!config || hamidoPrefetchStarted.has(viewName)) return;
+      if (viewName === 'admin' && window.hamidoIsAdmin !== true) return;
+
+      const section = document.getElementById(`view-${viewName}`);
+      if (section && section.dataset.lazyToolLoaded === 'true') return;
+
+      hamidoPrefetchStarted.add(viewName);
+      [config.html, config.css, config.js].filter(Boolean).forEach(filename => {
+        // Begin all requests without executing scripts or applying tool styles.
+        void fetchHamidoToolAssetText(filename).catch(error => {
+          hamidoPrefetchStarted.delete(viewName);
+          console.debug('[Hamido tool prefetch]', viewName, error.message);
+        });
       });
     }
 
-    function loadHamidoToolScript(filename) {
-      if (!filename || hamidoLazyScriptsLoaded.has(filename)) return Promise.resolve();
-      return new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = hamidoToolAssetUrl(filename);
-        script.async = false;
-        script.dataset.hamidoToolScript = filename;
-        script.onload = () => { hamidoLazyScriptsLoaded.add(filename); resolve(); };
-        script.onerror = () => { script.remove(); reject(new Error(`تعذر تحميل كود ${filename}`)); };
-        document.body.appendChild(script);
-      });
+    // Warm up an individual tool shortly before a likely click. This is deliberately
+    // event-driven; the site does not download every tool on initial page load.
+    function findHamidoToolViewFromTarget(target) {
+      if (!target || !target.closest) return null;
+      const nav = target.closest('[data-nav]');
+      const navView = nav && nav.getAttribute('data-nav');
+      if (navView && HAMIDO_LAZY_TOOL_ASSETS[navView]) return navView;
+
+      const clickable = target.closest('button, a, [role="button"], [onclick]');
+      const inlineHandler = clickable && clickable.getAttribute('onclick');
+      if (!inlineHandler) return null;
+      const match = inlineHandler.match(/\bswitchView\s*\(\s*['"]([^'"]+)['"]/);
+      return match && HAMIDO_LAZY_TOOL_ASSETS[match[1]] ? match[1] : null;
     }
+
+    function warmHamidoToolFromEvent(event) {
+      const viewName = findHamidoToolViewFromTarget(event.target);
+      if (viewName) prefetchHamidoTool(viewName);
+    }
+
+    document.addEventListener('pointerover', event => {
+      // Hover prefetch is most useful for a mouse/trackpad and avoids work while
+      // a finger is merely scrolling on touch screens.
+      if (!event.pointerType || event.pointerType === 'mouse' || event.pointerType === 'pen') {
+        warmHamidoToolFromEvent(event);
+      }
+    }, { capture: true, passive: true });
+    document.addEventListener('pointerdown', warmHamidoToolFromEvent, { capture: true, passive: true });
+    document.addEventListener('focusin', warmHamidoToolFromEvent, true);
 
     function ensureHamidoToolLoaded(viewName) {
       const config = HAMIDO_LAZY_TOOL_ASSETS[viewName];
       if (!config) return Promise.resolve();
+
       const currentSection = document.getElementById(`view-${viewName}`);
       if (currentSection && currentSection.dataset.lazyToolLoaded === 'true' &&
           (!config.js || hamidoLazyScriptsLoaded.has(config.js))) return Promise.resolve();
       if (hamidoLazyPromises.has(viewName)) return hamidoLazyPromises.get(viewName);
 
-      const task = (async () => {
-        let cssPromise = Promise.resolve();
-        if (config.css) {
-          cssPromise = loadHamidoToolCss(config.css).catch(error => {
-            console.warn('[Hamido lazy tool CSS]', error);
-          });
-        }
+      // Promise creation starts all network requests immediately and in parallel.
+      const htmlPromise = fetchHamidoToolAssetText(config.html);
+      const cssPromise = config.css ? fetchHamidoToolAssetText(config.css) : Promise.resolve('');
+      const jsPromise = config.js ? fetchHamidoToolAssetText(config.js) : Promise.resolve('');
 
+      const task = Promise.all([htmlPromise, cssPromise, jsPromise]).then(([markup, cssText, jsText]) => {
         let section = document.getElementById(`view-${viewName}`);
         if (!section || section.dataset.lazyToolLoaded !== 'true') {
-          const response = await fetch(hamidoToolAssetUrl(config.html), { cache: 'force-cache' });
-          if (!response.ok) throw new Error(`تعذر تحميل ${config.html} من ${hamidoToolAssetUrl(config.html)} (HTTP ${response.status})`);
-          const markup = await response.text();
           const template = document.createElement('template');
           template.innerHTML = markup.trim();
           const loadedSection = template.content.querySelector(`#view-${viewName}`);
-          if (!loadedSection) throw new Error(`ملف الأداة لا يحتوي على view-${viewName}`);
-          section = document.getElementById(`view-${viewName}`);
+          if (!loadedSection) throw new Error(`ملف ${config.html} لا يحتوي على view-${viewName}`);
           if (!section) throw new Error(`لم يتم العثور على مكان عرض الأداة: ${viewName}`);
           loadedSection.dataset.lazyToolLoaded = 'true';
           section.replaceWith(loadedSection);
         }
 
-        await cssPromise;
-        if (config.js) await loadHamidoToolScript(config.js);
-      })().catch(error => {
+        // The markup now exists, so it is safe to apply styles and initialise JS.
+        installHamidoToolCss(config.css, cssText);
+        executeHamidoToolScript(config.js, jsText);
+      }).catch(error => {
         hamidoLazyPromises.delete(viewName);
+        hamidoPrefetchStarted.delete(viewName);
         console.error('[Hamido lazy tool]', viewName, error);
         throw error;
       });
+
       hamidoLazyPromises.set(viewName, task);
       return task;
     }
