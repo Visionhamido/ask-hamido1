@@ -8053,25 +8053,21 @@ root.addEventListener('click', e => {
     return acc;
   }
 
-  // نجمع المباني/المساحات الخضراء... من عدة "تيلات" بيانات بزوم عالٍ (مفصّل) بدل الاعتماد
-  // على زوم التأطير المنخفض فقط، لأن طبقة المباني (وتفاصيل الغطاء النباتي) لا تظهر كاملة
-  // في بيانات الخرائط المتجهة إلا على زوم مرتفع كفاية (عادة 14+). هيك بتطلع مطابقة 100%
-  // لما هو ظاهر على الخريطة الحقيقية، سواء كانت منطقة الدراسة صغيرة أو كبيرة.
+  // نجمع المباني/المساحات الخضراء... من عدة "تيلات" بيانات بزوم عالٍ وثابت (DATA_ZOOM)
+  // تغطي كامل منطقة الدراسة بدون أي تخفيض بالزوم أو قصّ للعدد — لأن المطلوب هو نفس
+  // كثافة المباني بالضبط متل ما تبين عالخريطة الحقيقية وقت التكبير، بغض النظر عن حجم
+  // المنطقة أو مستوى الزوم بلوحة الطبقات لاحقاً. ما منلمس عرض الخريطة وقت هالعملية
+  // (visibility: hidden فقط) حتى ما يحس المستخدم بأي وميض/تعليق أثناء القفز بين المربعات.
   async function gatherFeaturesTiled(bb) {
     const latC = (bb[1] + bb[3]) / 2;
     const W = map.getContainer().clientWidth, H = map.getContainer().clientHeight;
-    const MAX_CELLS = 36;
-    let dataZoom = DATA_ZOOM;
-    let cols = 1, rows = 1, cellLon = 1, cellLat = 1;
-    for (;;) {
-      const mpp = 156543.03392 * Math.cos(latC * Math.PI / 180) / Math.pow(2, dataZoom);
-      cellLon = (W * mpp * 0.78) / (111320 * Math.cos(latC * Math.PI / 180));
-      cellLat = (H * mpp * 0.78) / 110540;
-      cols = Math.max(1, Math.ceil((bb[2] - bb[0]) / cellLon));
-      rows = Math.max(1, Math.ceil((bb[3] - bb[1]) / cellLat));
-      if (cols * rows <= MAX_CELLS || dataZoom <= 12) break;
-      dataZoom -= 1;
-    }
+    const dataZoom = DATA_ZOOM;
+    const mpp = 156543.03392 * Math.cos(latC * Math.PI / 180) / Math.pow(2, dataZoom);
+    // تراكب خفيف بين المربعات (0.92) لضمان عدم ضياع مبنى عند حواف المربع
+    const cellLon = (W * mpp * 0.92) / (111320 * Math.cos(latC * Math.PI / 180));
+    const cellLat = (H * mpp * 0.92) / 110540;
+    const cols = Math.max(1, Math.ceil((bb[2] - bb[0]) / cellLon));
+    const rows = Math.max(1, Math.ceil((bb[3] - bb[1]) / cellLat));
     const seen = new Set();
     const acc = { buildings: [], green: [], urban: [], water: [], streets: [], rail: [], roadsAll: [], boundaries: [] };
     for (let r = 0; r < rows; r++) {
@@ -8083,8 +8079,7 @@ root.addEventListener('click', e => {
         gatherFeatures(bb, seen, acc);
       }
     }
-    acc.buildings = acc.buildings.slice(0, 6000);
-    return acc;
+    return acc; // بدون أي قصّ لعدد المباني — كلها بتنضم
   }
 
   function hashU(x, y) { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); }
@@ -8161,6 +8156,12 @@ root.addEventListener('click', e => {
     setShapeVisible(false);
     const centerPt = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
 
+    // نخفي عرض الخريطة بصرياً (visibility، مو display) طول فترة التجهيز، حتى ما يحس
+    // المستخدم بوميض/تعليق من القفزات المتتالية بين مربعات جمع البيانات — بينما تبقى
+    // الخريطة شغالة بالخلفية بنفس القياس تماماً (علشان الإسقاط يطلع مضبوط).
+    const prevVisibility = mapBox.style.visibility;
+    mapBox.style.visibility = 'hidden';
+
     // أولاً: نجمع البيانات (مباني، مساحات خضراء...) على زوم عالٍ ومفصّل عبر كامل منطقة
     // الدراسة، بعدين نرجع الكاميرا لزوم التأطير Z لالتقاط لقطات الشاشة وإسقاط الإحداثيات.
     const rawFeat = await gatherFeaturesTiled(b);
@@ -8178,6 +8179,7 @@ root.addEventListener('click', e => {
     cap.streets = await captureMap(['roads'], { roads: NOT_RAIL });
     cap.rail = await captureMap(['roads'], { roads: IS_RAIL });
     resetCaptureState();
+    mapBox.style.visibility = prevVisibility;
 
     const ring = studyPoly.geometry.coordinates[0].slice(0, -1);
     const lon = ring.reduce((s, p) => s + p[0], 0) / ring.length;
