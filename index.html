@@ -1555,6 +1555,7 @@ window.addEventListener(&#x27;message&#x27;,e=&gt;{
  if(!e.data)return;
  if(e.data.type===&#x27;hx-pause-scene&#x27;){welcomeSceneAllowed=false;window.hxWelcomeSceneControl?.stop();}
  if(e.data.type===&#x27;hx-resume-scene&#x27;){welcomeSceneAllowed=true;window.hxWelcomeSceneControl?.start();}
+ if(e.data.type===&#x27;hx-show-welcome&#x27;)showView(&#x27;welcome&#x27;);
 });
 function startWelcomeScene(){
  if(!welcomeSceneAllowed||window.__hxWelcomeSceneLoaded)return;
@@ -1634,6 +1635,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 </button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="designlab" onclick="switchView('designlab')" type="button">
 <i class="fa-solid fa-cubes-stacked text-sky-300"></i>
 <span>تحليل الموقع</span>
+</button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="concept" onclick="switchView('concept')" type="button">
+<i class="fa-solid fa-cube text-sky-300"></i>
+<span>الكونسبت ثلاثي الأبعاد</span>
 </button></div></div><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="aeroflow" onclick="switchView('aeroflow')" type="button">
 <i class="fa-solid fa-wind text-sky-300"></i>
 <span>AEROFLOW</span>
@@ -2065,6 +2069,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="aeroflow" id="view-aeroflow"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="map" id="view-map"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="designlab" id="view-designlab"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
+<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="concept" id="view-concept"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">مختبر الكونسبت جاهز للتحميل عند فتحه</h2><p class="text-sm text-slate-600 mt-2">سيتم تجهيز الأداة ومكتبة الأشجار والأشخاص عند اختيارها.</p></div></section>
 <div id="dl-print-area"></div>
 </main>
 <!-- ======================================================================
@@ -2393,10 +2398,24 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
        ======================================================================== */
     const HAMEDO_VALID_VIEWS = new Set([
       'auth', 'home', 'library', 'scale', 'terms', 'calc', 'admin',
-      'bubble', 'aeroflow', 'map', 'designlab'
+      'bubble', 'aeroflow', 'map', 'designlab', 'concept'
     ]);
     const HAMEDO_CURRENT_VIEW_KEY = 'hamedo_current_view';
     const HAMEDO_ACTIVE_USER_KEY = 'hamedo_active_user';
+
+    // The Welcome overlay is the first in-app browser-history entry.
+    // The actual application view is pushed after this entry is restored.
+    try {
+      const initialState = history.state && typeof history.state === 'object' && !Array.isArray(history.state)
+        ? history.state : {};
+      history.replaceState(
+        { ...initialState, hamedoAppRoute: true, hamedoAppView: 'welcome' },
+        '',
+        window.location.href
+      );
+    } catch (error) {
+      console.warn('تعذّر تهيئة سجل صفحة الترحيب:', error);
+    }
 
     // sessionStorage keeps each tab's route; localStorage is a durable fallback
     // for the signed-in snapshot and the last route after a reload/new tab.
@@ -2452,7 +2471,15 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     window.addEventListener('popstate', (event) => {
       const viewFromHistory = event.state && event.state.hamedoAppRoute === true
         ? event.state.hamedoAppView : null;
+
+      // Browser Back from the main application returns to the Welcome overlay.
+      if (viewFromHistory === 'welcome') {
+        if (typeof window.hxShowWelcome === 'function') window.hxShowWelcome();
+        return;
+      }
+
       const target = HAMEDO_VALID_VIEWS.has(viewFromHistory) ? viewFromHistory : getSavedHamidoView();
+      if (typeof window.hxHideWelcome === 'function') window.hxHideWelcome();
       switchView(target, { historyMode: 'none', silent: true });
     });
 
@@ -2480,13 +2507,16 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       bubble:    { html: 'bubble.html', css: 'bubble.css', js: 'bubble.js' },
       aeroflow:  { html: 'aeroflow.html', js: 'aeroflow.js' },
       map:       { html: 'map.html', js: 'map.js' },
-      designlab: { html: 'designlab.html', css: 'designlab.css', js: 'designlab.js' }
+      designlab: { html: 'designlab.html', css: 'designlab.css', js: 'designlab.js' },
+      concept:   { html: 'concept-view.html', frame: 'concept.html', libraryManifest: 'tree_people_library/manifest.json' }
     };
     const hamidoLazyPromises = new Map();
     const hamidoLazyAssetTextPromises = new Map();
     const hamidoLazyCssLoaded = new Set();
     const hamidoLazyScriptsLoaded = new Set();
     const hamidoPrefetchStarted = new Set();
+    const hamidoLazyBinaryPromises = new Map();
+    const hamidoLibraryPrefetchPromises = new Map();
     let hamidoNavigationRequestId = 0;
 
     // Download tool assets independently so HTML, CSS and JavaScript start together.
@@ -2542,6 +2572,48 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       hamidoLazyScriptsLoaded.add(filename);
     }
 
+    function prefetchHamidoBinaryAsset(filename) {
+      if (!filename) return Promise.resolve();
+      if (hamidoLazyBinaryPromises.has(filename)) return hamidoLazyBinaryPromises.get(filename);
+      const url = hamidoToolAssetUrl(filename);
+      const task = fetch(url, { cache: 'default', credentials: 'same-origin' })
+        .then(response => {
+          if (!response.ok) throw new Error(`تعذر تجهيز ${filename} (HTTP ${response.status})`);
+          return response.arrayBuffer();
+        })
+        .then(() => true)
+        .catch(error => {
+          hamidoLazyBinaryPromises.delete(filename);
+          throw error;
+        });
+      hamidoLazyBinaryPromises.set(filename, task);
+      return task;
+    }
+
+    function prefetchHamidoTreePeopleLibrary(manifestFile) {
+      if (!manifestFile) return Promise.resolve();
+      if (hamidoLibraryPrefetchPromises.has(manifestFile)) return hamidoLibraryPrefetchPromises.get(manifestFile);
+      const task = fetchHamidoToolAssetText(manifestFile).then(raw => {
+        const manifest = JSON.parse(raw);
+        const assets = Array.isArray(manifest.assets) ? manifest.assets : [];
+        const files = assets.map(asset => asset && asset.file).filter(Boolean);
+        let next = 0;
+        const workers = Array.from({ length: 8 }, async () => {
+          while (next < files.length) {
+            const filename = `tree_people_library/${files[next++]}`;
+            try { await prefetchHamidoBinaryAsset(filename); }
+            catch (error) { console.debug('[Hamido library prefetch]', filename, error.message); }
+          }
+        });
+        return Promise.all(workers);
+      }).catch(error => {
+        hamidoLibraryPrefetchPromises.delete(manifestFile);
+        console.debug('[Hamido library manifest prefetch]', error.message);
+      });
+      hamidoLibraryPrefetchPromises.set(manifestFile, task);
+      return task;
+    }
+
     function prefetchHamidoTool(viewName) {
       const config = HAMIDO_LAZY_TOOL_ASSETS[viewName];
       if (!config || hamidoPrefetchStarted.has(viewName)) return;
@@ -2551,13 +2623,17 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       if (section && section.dataset.lazyToolLoaded === 'true') return;
 
       hamidoPrefetchStarted.add(viewName);
-      [config.html, config.css, config.js].filter(Boolean).forEach(filename => {
-        // Begin all requests without executing scripts or applying tool styles.
+      [config.html, config.css, config.js, config.frame, ...(config.prefetch || [])].filter(Boolean).forEach(filename => {
+        // Warm the tool files without inserting markup, executing code or applying styles.
         void fetchHamidoToolAssetText(filename).catch(error => {
           hamidoPrefetchStarted.delete(viewName);
           console.debug('[Hamido tool prefetch]', viewName, error.message);
         });
       });
+      if (config.libraryManifest) {
+        // Fetch the manifest first, then warm the SVG files with bounded concurrency.
+        void prefetchHamidoTreePeopleLibrary(config.libraryManifest);
+      }
     }
 
     // Warm up an individual tool shortly before a likely click. This is deliberately
@@ -2614,11 +2690,16 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           if (!section) throw new Error(`لم يتم العثور على مكان عرض الأداة: ${viewName}`);
           loadedSection.dataset.lazyToolLoaded = 'true';
           section.replaceWith(loadedSection);
+          section = loadedSection;
         }
 
         // The markup now exists, so it is safe to apply styles and initialise JS.
         installHamidoToolCss(config.css, cssText);
         executeHamidoToolScript(config.js, jsText);
+        if (config.frame) {
+          const frame = section.querySelector('[data-hamido-tool-frame]');
+          if (frame && !frame.getAttribute('src')) frame.src = hamidoToolAssetUrl(config.frame);
+        }
       }).catch(error => {
         hamidoLazyPromises.delete(viewName);
         hamidoPrefetchStarted.delete(viewName);
@@ -2699,10 +2780,17 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       // Keep the current section after refresh and make browser Back/Forward
       // move between the application's internal sections like normal pages.
       const historyMode = navigationOptions.historyMode || 'push';
-      if (historyMode === 'replace' || historyMode === 'none' || previousView === targetView) {
+      const currentHistoryView = history.state && history.state.hamedoAppRoute === true
+        ? history.state.hamedoAppView : null;
+      if (historyMode === 'preserve') {
+        // Keep the initial Welcome entry intact while the hidden auth view initializes.
+      } else if (historyMode === 'replace' || historyMode === 'none'
+          || (previousView === targetView && currentHistoryView !== 'welcome')) {
         // On Back/Forward, update this entry without creating another entry.
         saveHamidoNavigation(targetView, 'replace');
       } else {
+        // Even when auth is already visible behind the overlay, entering it is
+        // a real navigation away from Welcome and must create its own entry.
         saveHamidoNavigation(targetView, 'push');
       }
 
@@ -4002,12 +4090,14 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       if (parsedUser) {
         applyUserSession(parsedUser, false);
         const restoredView = getSavedHamidoView();
+        const restoreHistoryMode = history.state && history.state.hamedoAppRoute === true
+          && history.state.hamedoAppView === 'welcome' ? 'push' : 'replace';
         if (restoredView === 'admin' && window.hamidoIsAdmin !== true) {
           // Wait for Firebase to verify the admin custom claim before opening Admin.
           window.hamidoPendingRestoreView = 'admin';
-          switchView('home', { historyMode: 'replace', silent: true });
+          switchView('home', { historyMode: restoreHistoryMode, silent: true });
         } else {
-          switchView(restoredView, { historyMode: 'replace', silent: true });
+          switchView(restoredView, { historyMode: restoreHistoryMode, silent: true });
         }
       } else {
         // Keep the default login screen visible while Firebase Auth initializes.
@@ -4086,7 +4176,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       'view-bubble': 'مخطط العلاقات',
       'view-aeroflow': 'تحليل التهوية',
       'view-map': 'الخريطة التفاعلية',
-      'view-designlab': 'مختبر التصميم'
+      'view-designlab': 'مختبر التصميم',
+      'view-concept': 'مختبر الكونسبت ثلاثي الأبعاد'
     };
     return (labels[active?.id] || 'داخل الموقع').slice(0, 80);
   }
@@ -4257,7 +4348,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       applyUserSession(userObj, false);
       window.hamidoPendingRestoreView = null;
       if (typeof window.switchView === 'function') {
-        window.switchView(targetView, { historyMode: 'replace', silent: true });
+        const routeHistoryMode = history.state && history.state.hamedoAppRoute === true
+          && history.state.hamedoAppView === 'welcome' ? 'push' : 'replace';
+        window.switchView(targetView, { historyMode: routeHistoryMode, silent: true });
       }
     } else {
       // No verified Firebase session: remove stale UI cache and show login.
@@ -4265,7 +4358,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         applyUserSession(null, false);
         window.hamidoPendingRestoreView = null;
         if (typeof window.switchView === 'function') {
-          window.switchView('auth', { historyMode: 'replace', silent: true });
+          const authHistoryMode = history.state && history.state.hamedoAppRoute === true
+            && history.state.hamedoAppView === 'welcome' ? 'preserve' : 'replace';
+          window.switchView('auth', { historyMode: authHistoryMode, silent: true });
         }
       }
     }
@@ -4406,7 +4501,14 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     try{if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:type},'*');}catch(err){}
   }
   function hideWelcome(){ if(ov){ov.style.display='none';notifyWelcomeFrame('hx-pause-scene');} }
-  window.hxShowWelcome=function(){ if(ov){ov.style.display='block';notifyWelcomeFrame('hx-resume-scene');} };
+  window.hxHideWelcome=hideWelcome;
+  window.hxShowWelcome=function(){
+    if(ov){
+      ov.style.display='block';
+      notifyWelcomeFrame('hx-show-welcome');
+      notifyWelcomeFrame('hx-resume-scene');
+    }
+  };
   window.addEventListener('message',function(e){
     var d=e.data; if(!d||d.type!=='hx-go') return;
     hideWelcome();
