@@ -1855,6 +1855,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <p id="drawHint" class="text-[11px] text-slate-500 leading-5"></p>
 
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="pinMode" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border bg-white text-slate-700 border-slate-300"><i class="fa-solid fa-thumbtack ml-1"></i> وضع الدبوس</button>
+        <button id="pinsToggle" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border bg-white text-slate-700 border-slate-300"><i class="fa-solid fa-eye ml-1"></i> إخفاء الدبابيس</button>
+        <select id="mapTheme" class="px-2 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">
+          <option value="minimal">نمط: كلاسيكي</option>
+          <option value="atlas">نمط: أطلس</option>
+          <option value="blueprint">نمط: مخطط أزرق</option>
+          <option value="night">نمط: ليلي</option>
+        </select>
+        <span id="pinCount" class="text-[11px] text-slate-500 w-full"></span>
+      </div>
       <div class="grid gap-2 sm:grid-cols-[1fr_auto]">
         <input id="studyName" type="text" value="منطقة الدراسة" placeholder="اسم المنطقة" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white" />
         <button id="studyBtn" type="button" disabled class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"><i class="fa-solid fa-layer-group ml-1"></i> ابدأ الدراسة</button>
@@ -8240,6 +8251,113 @@ root.addEventListener('click', e => {
     window.addEventListener('resize', () => { if (studyActive) { sizeStage(); renderStudy(); } });
   }
 
+  // ====== الدبابيس والأنماط ======
+  const PIN_KEY = 'hamido_map_pins';
+  const PIN_SVG = '<svg width="22" height="30" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12c0 8.4 12 20 12 20s12-11.6 12-20C24 5.4 18.6 0 12 0z" fill="#e11d48"/><circle cx="12" cy="12" r="4.5" fill="#ffffff"/></svg>';
+  const THEMES = {
+    minimal: { bg: '#eef2f7', landcover: '#bcd9ab', landuse: '#eae4da', water: '#9bd0f2', buildings: '#cdbfae', roads: '#f9c74f', boundaries: '#6b7280', text: '#1e293b', halo: '#ffffff' },
+    atlas: { bg: '#f3ead8', landcover: '#cfd6b0', landuse: '#eadfc9', water: '#a9c6cf', buildings: '#b9a58a', roads: '#b08d5b', boundaries: '#8a6d4b', text: '#4a3b28', halo: '#f3ead8' },
+    blueprint: { bg: '#12395c', landcover: '#1b4a73', landuse: '#174066', water: '#0c2a44', buildings: '#7fb3e0', roads: '#8fc1ee', boundaries: '#cfe6ff', text: '#e6f2ff', halo: '#12395c' },
+    night: { bg: '#0b1220', landcover: '#14201c', landuse: '#131c2b', water: '#0f2a3d', buildings: '#2a3750', roads: '#4b5b78', boundaries: '#64748b', text: '#e2e8f0', halo: '#0b1220' }
+  };
+  let pins = [];
+  let pinMarkers = [];
+  let pinMode = false;
+  let pinsVisible = true;
+
+  function savePinsStore() {
+    try { localStorage.setItem(PIN_KEY, JSON.stringify(pins)); } catch (e) { /* التخزين غير متاح */ }
+  }
+
+  function loadPinsStore() {
+    try { return JSON.parse(localStorage.getItem(PIN_KEY)) || []; } catch (e) { return []; }
+  }
+
+  function updatePinCount() {
+    const el = document.getElementById('pinCount');
+    if (el) el.textContent = pins.length ? `${pins.length} دبوس · زر يمين على الدبوس للحذف` : 'لا توجد دبابيس بعد';
+  }
+
+  function makePinMarker(p) {
+    const el = document.createElement('div');
+    el.title = p.name;
+    el.style.cssText = 'cursor:pointer;filter:drop-shadow(0 3px 4px rgba(15,23,42,.35));';
+    el.innerHTML = PIN_SVG;
+    el.style.display = pinsVisible ? '' : 'none';
+    el.addEventListener('click', e => e.stopPropagation());
+    el.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); removePin(p.id); });
+    const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lng, p.lat]).addTo(map);
+    return { id: p.id, marker, el };
+  }
+
+  function addPin(lngLat) {
+    const p = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: `منطقة مهمة ${pins.length + 1}`,
+      lng: lngLat.lng,
+      lat: lngLat.lat
+    };
+    pins.push(p);
+    pinMarkers.push(makePinMarker(p));
+    savePinsStore();
+    updatePinCount();
+  }
+
+  function removePin(id) {
+    pins = pins.filter(p => p.id !== id);
+    const hit = pinMarkers.find(m => m.id === id);
+    if (hit) hit.marker.remove();
+    pinMarkers = pinMarkers.filter(m => m.id !== id);
+    savePinsStore();
+    updatePinCount();
+  }
+
+  function setPinsVisible(v) {
+    pinsVisible = v;
+    pinMarkers.forEach(m => { m.el.style.display = v ? '' : 'none'; });
+    const btn = document.getElementById('pinsToggle');
+    if (btn) btn.innerHTML = v ? '<i class="fa-solid fa-eye ml-1"></i> إخفاء الدبابيس' : '<i class="fa-solid fa-eye-slash ml-1"></i> إظهار الدبابيس';
+  }
+
+  function setPinMode(on) {
+    if (on && drawing) cancelDraw();
+    pinMode = on;
+    const btn = document.getElementById('pinMode');
+    if (btn) btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border ' +
+      (on ? 'bg-red-600 text-white border-red-600' : 'bg-white text-slate-700 border-slate-300');
+    if (map) map.getCanvas().style.cursor = on ? 'copy' : '';
+  }
+
+  function applyTheme(name) {
+    const t = THEMES[name];
+    if (!map || !t || !map.getLayer('bg')) return;
+    map.setPaintProperty('bg', 'background-color', t.bg);
+    map.setPaintProperty('landcover', 'fill-color', t.landcover);
+    map.setPaintProperty('landuse', 'fill-color', t.landuse);
+    map.setPaintProperty('water', 'fill-color', t.water);
+    map.setPaintProperty('buildings', 'fill-color', t.buildings);
+    map.setPaintProperty('roads', 'line-color', t.roads);
+    map.setPaintProperty('boundaries', 'line-color', t.boundaries);
+    map.setPaintProperty('places-labels', 'text-color', t.text);
+    map.setPaintProperty('places-labels', 'text-halo-color', t.halo);
+  }
+
+  function setupPins() {
+    pins = loadPinsStore();
+    pinMarkers = pins.map(makePinMarker);
+    updatePinCount();
+    setPinsVisible(true);
+    setPinMode(false);
+
+    document.getElementById('pinMode').addEventListener('click', () => setPinMode(!pinMode));
+    document.getElementById('pinsToggle').addEventListener('click', () => setPinsVisible(!pinsVisible));
+    document.getElementById('mapTheme').addEventListener('change', e => applyTheme(e.target.value));
+    map.on('click', e => {
+      if (!pinMode || drawing || studyActive) return;
+      addPin(e.lngLat);
+    });
+  }
+
   async function initMap() {
     if (map) return;
     if (CONFIG.tilesUrl.includes('YOUR-SUBDOMAIN')) {
@@ -8265,6 +8383,7 @@ root.addEventListener('click', e => {
       attributionControl: { compact: true }
     });
     attachDrawEvents();
+    setupPins();
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
 
