@@ -314,14 +314,14 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
 &lt;meta name=&quot;theme-color&quot; content=&quot;#05070d&quot;&gt;
 &lt;title&gt;اسأل حاميدو | Welcome Experience&lt;/title&gt;
 &lt;style&gt;
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&amp;family=Manrope:wght@300;400;500;600;700;800&amp;display=swap');
+@import url(&#x27;https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&amp;family=Manrope:wght@300;400;500;600;700;800&amp;display=swap&#x27;);
 :root{
   --ink:#0a1020;--muted:#7c8798;--blue:#1977ff;--cyan:#2ce0ee;--line:rgba(255,255,255,.17);
   --ease:cubic-bezier(.22,1,.36,1);--page-pad:clamp(20px,5vw,76px);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:#060910;color:#fff;font-family:'Cairo','Manrope',sans-serif;overflow:hidden}
+body{margin:0;min-height:100vh;background:#060910;color:#fff;font-family:&#x27;Cairo&#x27;,&#x27;Manrope&#x27;,sans-serif;overflow:hidden}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
 a{color:inherit;text-decoration:none}
@@ -351,7 +351,7 @@ a{color:inherit;text-decoration:none}
 #ambient.morphed .scene-light{opacity:1}
 #ambient::after{content:&quot;&quot;;position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.24),transparent 35%,rgba(0,0,0,.08)),radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.23) 100%);mix-blend-mode:multiply;opacity:.7;transition:opacity 2s}
 #ambient.is-light::after{opacity:.08}
-.grain{position:absolute;inset:0;z-index:3;opacity:.12;pointer-events:none;background-image:url(&quot;data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E&quot;)}
+.grain{position:absolute;inset:0;z-index:3;opacity:.12;pointer-events:none;background-image:url(&quot;data:image/svg+xml,%3Csvg viewBox=&#x27;0 0 180 180&#x27; xmlns=&#x27;http://www.w3.org/2000/svg&#x27;%3E%3Cfilter id=&#x27;n&#x27;%3E%3CfeTurbulence type=&#x27;fractalNoise&#x27; baseFrequency=&#x27;.9&#x27; numOctaves=&#x27;3&#x27; stitchTiles=&#x27;stitch&#x27;/%3E%3C/filter%3E%3Crect width=&#x27;100%25&#x27; height=&#x27;100%25&#x27; filter=&#x27;url(%23n)&#x27; opacity=&#x27;.22&#x27;/%3E%3C/svg%3E&quot;)}
 @keyframes darkToLight{0%{opacity:1}36%,100%{opacity:0}}
 @keyframes lightToDark{0%{opacity:0}36%,100%{opacity:1}}
 @keyframes darkDrift{0%{transform:translate(-1.5%,-1%) scale(1)}100%{transform:translate(2%,1.5%) scale(1.09)}}
@@ -363,7 +363,7 @@ a{color:inherit;text-decoration:none}
 .brand-name{font-size:15px;font-weight:900;line-height:1.1;letter-spacing:.1px}
 .brand-sub{display:block;font-family:Manrope,sans-serif;font-size:8px;letter-spacing:2.4px;font-weight:600;opacity:.62;margin-top:5px;direction:ltr;text-align:right}
 .nav{display:flex;align-items:center;gap:clamp(18px,3.2vw,48px)}
-.nav button{border:0;background:none;color:inherit;opacity:.72;font:700 10px Manrope,'Cairo',sans-serif;letter-spacing:1.4px;padding:12px 0;position:relative;transition:.3s}
+.nav button{border:0;background:none;color:inherit;opacity:.72;font:700 10px Manrope,&#x27;Cairo&#x27;,sans-serif;letter-spacing:1.4px;padding:12px 0;position:relative;transition:.3s}
 .nav button:after{content:&quot;&quot;;position:absolute;height:1px;bottom:4px;right:0;width:0;background:currentColor;transition:width .35s var(--ease)}
 .nav button:hover,.nav button.active{opacity:1}
 .nav button:hover:after,.nav button.active:after{width:100%}
@@ -380,7 +380,7 @@ main{flex:1;min-height:0;position:relative}
 .hero{width:min(900px,100%);position:relative;margin-top:-18px}
 .eyebrow{font:700 10px Manrope,sans-serif;letter-spacing:4px;text-transform:uppercase;opacity:.75;direction:ltr;display:flex;align-items:center;justify-content:center;gap:13px}
 .eyebrow:before,.eyebrow:after{content:&quot;&quot;;width:34px;height:1px;background:currentColor;opacity:.6}
-.hero h1{font-family:Manrope,'Cairo',sans-serif;direction:ltr;font-weight:300;letter-spacing:.18em;font-size:clamp(44px,8.8vw,104px);line-height:1.06;margin:25px 0 16px;text-shadow:0 5px 50px rgba(17,192,255,.28)}
+.hero h1{font-family:Manrope,&#x27;Cairo&#x27;,sans-serif;direction:ltr;font-weight:300;letter-spacing:.18em;font-size:clamp(44px,8.8vw,104px);line-height:1.06;margin:25px 0 16px;text-shadow:0 5px 50px rgba(17,192,255,.28)}
 .hero h1 span{font-weight:800;letter-spacing:.08em}
 .hero-ar{font-size:clamp(13px,1.5vw,18px);font-weight:700;letter-spacing:.7px;margin:0 0 12px}
 .hero-copy{font-size:12px;line-height:2.1;max-width:520px;margin:0 auto;color:rgba(255,255,255,.74);font-weight:400}
@@ -406,7 +406,7 @@ main{flex:1;min-height:0;position:relative}
 .about-wrap{max-width:1320px;margin:0 auto;padding:clamp(36px,6vh,72px) var(--page-pad) 56px}
 .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:clamp(26px,5vh,54px)}
 .kicker{font:800 9px Manrope,sans-serif;letter-spacing:3px;direction:ltr;text-transform:uppercase;color:#a8efff}
-.section-head h2{font-family:Manrope,'Cairo',sans-serif;direction:ltr;font-weight:300;font-size:clamp(38px,6vw,72px);letter-spacing:.06em;line-height:1;margin:12px 0 0}
+.section-head h2{font-family:Manrope,&#x27;Cairo&#x27;,sans-serif;direction:ltr;font-weight:300;font-size:clamp(38px,6vw,72px);letter-spacing:.06em;line-height:1;margin:12px 0 0}
 .section-head h2 strong{font-weight:800}
 .section-description{max-width:430px;font-size:12px;line-height:2;color:rgba(255,255,255,.72);margin:0}
 .about-grid{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.5fr);gap:clamp(24px,4vw,58px);align-items:stretch}
@@ -1034,7 +1034,7 @@ body.theme-light #cursorGlow{
 
 
 
-#hxCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#hxCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:0;transition:opacity .7s ease}
 .topbar{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
 .nav a.signin{font:700 11px Manrope,sans-serif;letter-spacing:1px}
 .wx{min-height:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:24px var(--page-pad) 40px;color:#fff;transition:color 8.4s var(--ease)}
@@ -1113,17 +1113,17 @@ body.theme-light .wx{color:#08152e}
 &lt;div id=&quot;cursorGlow&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
 &lt;div id=&quot;app&quot;&gt;
   &lt;header class=&quot;topbar&quot; id=&quot;topbar&quot;&gt;
-    &lt;a class=&quot;brand&quot; href=&quot;#&quot; aria-label=&quot;Ask Hamedo home&quot; onclick=&quot;showView('welcome');return false&quot;&gt;
+    &lt;a class=&quot;brand&quot; href=&quot;#&quot; aria-label=&quot;Ask Hamedo home&quot; onclick=&quot;showView(&#x27;welcome&#x27;);return false&quot;&gt;
       &lt;span class=&quot;brand-mark&quot;&gt;AH&lt;/span&gt;
       &lt;span&gt;&lt;span class=&quot;brand-name&quot;&gt;اسأل حاميدو&lt;/span&gt;&lt;span class=&quot;brand-sub&quot;&gt;ARCHITECTURE • ENGINEERING&lt;/span&gt;&lt;/span&gt;
     &lt;/a&gt;
     &lt;nav class=&quot;nav&quot; aria-label=&quot;Main navigation&quot;&gt;
-      &lt;button class=&quot;active&quot; data-view=&quot;welcome&quot; onclick=&quot;showView('welcome')&quot;&gt;WELCOME&lt;/button&gt;
-      &lt;button data-view=&quot;home&quot; onclick=&quot;showView('home')&quot;&gt;PORTFOLIO&lt;/button&gt;
-      &lt;button data-view=&quot;about&quot; onclick=&quot;showView('about')&quot;&gt;ABOUT US&lt;/button&gt;
-      &lt;a class=&quot;signin&quot; href=&quot;#&quot; onclick=&quot;hxGo('auth','signup');return false&quot;&gt;SIGN UP&lt;/a&gt;
+      &lt;button class=&quot;active&quot; data-view=&quot;welcome&quot; onclick=&quot;showView(&#x27;welcome&#x27;)&quot;&gt;WELCOME&lt;/button&gt;
+      &lt;button data-view=&quot;home&quot; onclick=&quot;showView(&#x27;home&#x27;)&quot;&gt;PORTFOLIO&lt;/button&gt;
+      &lt;button data-view=&quot;about&quot; onclick=&quot;showView(&#x27;about&#x27;)&quot;&gt;ABOUT US&lt;/button&gt;
+      &lt;a class=&quot;signin&quot; href=&quot;#&quot; onclick=&quot;hxGo(&#x27;auth&#x27;,&#x27;signup&#x27;);return false&quot;&gt;SIGN UP&lt;/a&gt;
     &lt;/nav&gt;
-    &lt;button class=&quot;menu-toggle&quot; aria-label=&quot;Open menu&quot; onclick=&quot;document.querySelector('.nav').classList.toggle('mobile-open')&quot;&gt;☰&lt;/button&gt;
+    &lt;button class=&quot;menu-toggle&quot; aria-label=&quot;Open menu&quot; onclick=&quot;document.querySelector(&#x27;.nav&#x27;).classList.toggle(&#x27;mobile-open&#x27;)&quot;&gt;☰&lt;/button&gt;
   &lt;/header&gt;
 
   &lt;main&gt;
@@ -1133,7 +1133,7 @@ body.theme-light .wx{color:#08152e}
 &lt;p class=&quot;wx-hello&quot;&gt;أهلاً بك في اسأل حاميدو&lt;/p&gt;
 &lt;div class=&quot;wx-slides&quot;&gt;&lt;div class=&quot;wx-slide on&quot;&gt;&lt;h2&gt;دليلك المعماري المتكامل&lt;/h2&gt;&lt;p&gt;أبعاد ومعايير معمارية وإنشائية تصل إليها في ثوانٍ.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;wx-slide&quot;&gt;&lt;h2&gt;خرائط ثلاثية الأبعاد&lt;/h2&gt;&lt;p&gt;استكشف المباني والطبقات من زاوية جديدة.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;wx-slide&quot;&gt;&lt;h2&gt;أدوات للتصميم والدراسة&lt;/h2&gt;&lt;p&gt;مخططات الفقاعات والسكيل والحاسبات الهندسية.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;wx-dots&quot;&gt;&lt;button aria-label=&quot;دليلك المعماري المتكامل&quot; class=&quot;on&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/button&gt;&lt;button aria-label=&quot;خرائط ثلاثية الأبعاد&quot; class=&quot;&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/button&gt;&lt;button aria-label=&quot;أدوات للتصميم والدراسة&quot; class=&quot;&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/button&gt;&lt;/div&gt;
-&lt;div class=&quot;wx-actions&quot;&gt;&lt;a class=&quot;wx-btn&quot; href=&quot;#&quot; onclick=&quot;hxGo('auth','signup');return false&quot;&gt;SIGN UP&lt;/a&gt;&lt;button class=&quot;wx-more&quot; onclick=&quot;showView('about')&quot;&gt;تعرّف على المنصة&lt;/button&gt;&lt;/div&gt;
+&lt;div class=&quot;wx-actions&quot;&gt;&lt;a class=&quot;wx-btn&quot; href=&quot;#&quot; onclick=&quot;hxGo(&#x27;auth&#x27;,&#x27;signup&#x27;);return false&quot;&gt;SIGN UP&lt;/a&gt;&lt;button class=&quot;wx-more&quot; onclick=&quot;showView(&#x27;about&#x27;)&quot;&gt;تعرّف على المنصة&lt;/button&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;div class=&quot;wx-orbit&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;&lt;/section&gt;
@@ -1155,35 +1155,35 @@ body.theme-light .wx{color:#08152e}
           &lt;div class=&quot;offer-area&quot;&gt;
             &lt;div class=&quot;offer-top&quot;&gt;&lt;strong&gt;استكشف أدوات المنصة&lt;/strong&gt;&lt;span&gt;TOOLS • KNOWLEDGE • DESIGN ↙&lt;/span&gt;&lt;/div&gt;
             &lt;div class=&quot;cards-marquee-viewport&quot; id=&quot;cardsViewport&quot;&gt;&lt;div class=&quot;cards-track&quot; id=&quot;cardsTrack&quot; aria-label=&quot;Platform features&quot;&gt;
-              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail('الأسئلة الذكية','اسأل عن التفاصيل المعمارية والإنشائية، واستكشف إجابات منظمة تساعدك على فهم المعلومة وتطبيقها.')&quot;&gt;
+              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail(&#x27;الأسئلة الذكية&#x27;,&#x27;اسأل عن التفاصيل المعمارية والإنشائية، واستكشف إجابات منظمة تساعدك على فهم المعلومة وتطبيقها.&#x27;)&quot;&gt;
                 &lt;span class=&quot;service-no&quot;&gt;01 / ASK&lt;/span&gt;&lt;div class=&quot;service-art art-ask&quot;&gt;&lt;div class=&quot;ask-orb&quot;&gt;؟&lt;/div&gt;&lt;i class=&quot;ask-orbit&quot;&gt;&lt;/i&gt;&lt;b class=&quot;ask-chip&quot;&gt;ANSWER&lt;/b&gt;&lt;span class=&quot;art-glint&quot;&gt;&lt;/span&gt;&lt;/div&gt;
                 &lt;h4&gt;الأسئلة الذكية&lt;/h4&gt;&lt;p&gt;اسأل وتعلّم من إجابات هندسية.&lt;/p&gt;&lt;span class=&quot;card-open&quot;&gt;EXPLORE ↗&lt;/span&gt;
               &lt;/article&gt;
-              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail('المكتبة الشاملة','مراجع منظمة للأبعاد والمعايير والمعلومات المعمارية والإنشائية، لتصل إلى المرجع المناسب بسرعة.')&quot;&gt;
+              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail(&#x27;المكتبة الشاملة&#x27;,&#x27;مراجع منظمة للأبعاد والمعايير والمعلومات المعمارية والإنشائية، لتصل إلى المرجع المناسب بسرعة.&#x27;)&quot;&gt;
                 &lt;span class=&quot;service-no&quot;&gt;02 / LIBRARY&lt;/span&gt;&lt;div class=&quot;service-art art-library&quot;&gt;&lt;div class=&quot;book-sheet sheet-back&quot;&gt;&lt;/div&gt;&lt;div class=&quot;book-sheet sheet-mid&quot;&gt;&lt;/div&gt;&lt;div class=&quot;book-sheet sheet-front&quot;&gt;&lt;b&gt;ARCH&lt;/b&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&lt;span class=&quot;art-glint&quot;&gt;&lt;/span&gt;&lt;/div&gt;
                 &lt;h4&gt;المكتبة الشاملة&lt;/h4&gt;&lt;p&gt;مراجع وأبعاد ومعايير موثوقة.&lt;/p&gt;&lt;span class=&quot;card-open&quot;&gt;EXPLORE ↗&lt;/span&gt;
               &lt;/article&gt;
-              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail('الخريطة التفاعلية','استكشف طبقات الخريطة والمباني والبيانات المكانية، وانتقل بين العرض المسطح والمنظور ثلاثي الأبعاد.')&quot;&gt;
+              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail(&#x27;الخريطة التفاعلية&#x27;,&#x27;استكشف طبقات الخريطة والمباني والبيانات المكانية، وانتقل بين العرض المسطح والمنظور ثلاثي الأبعاد.&#x27;)&quot;&gt;
                 &lt;span class=&quot;service-no&quot;&gt;03 / MAP&lt;/span&gt;&lt;div class=&quot;service-art art-map&quot;&gt;&lt;div class=&quot;map-grid&quot;&gt;&lt;/div&gt;&lt;div class=&quot;map-road road-one&quot;&gt;&lt;/div&gt;&lt;div class=&quot;map-road road-two&quot;&gt;&lt;/div&gt;&lt;div class=&quot;map-pin&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&lt;span class=&quot;art-glint&quot;&gt;&lt;/span&gt;&lt;/div&gt;
                 &lt;h4&gt;الخريطة التفاعلية&lt;/h4&gt;&lt;p&gt;طبقات مكانية ومبانٍ ثلاثية الأبعاد.&lt;/p&gt;&lt;span class=&quot;card-open&quot;&gt;EXPLORE ↗&lt;/span&gt;
               &lt;/article&gt;
-              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail('Bubble Diagram','أنشئ مخططات العلاقات الوظيفية، وحرّك الفقاعات ونظّم الترابط بين الفراغات بطريقة بصرية.')&quot;&gt;
+              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail(&#x27;Bubble Diagram&#x27;,&#x27;أنشئ مخططات العلاقات الوظيفية، وحرّك الفقاعات ونظّم الترابط بين الفراغات بطريقة بصرية.&#x27;)&quot;&gt;
                 &lt;span class=&quot;service-no&quot;&gt;04 / BUBBLE&lt;/span&gt;&lt;div class=&quot;service-art art-bubble&quot;&gt;&lt;i class=&quot;bubble b1&quot;&gt;&lt;/i&gt;&lt;i class=&quot;bubble b2&quot;&gt;&lt;/i&gt;&lt;i class=&quot;bubble b3&quot;&gt;&lt;/i&gt;&lt;i class=&quot;bubble b4&quot;&gt;&lt;/i&gt;&lt;i class=&quot;bubble-link l1&quot;&gt;&lt;/i&gt;&lt;i class=&quot;bubble-link l2&quot;&gt;&lt;/i&gt;&lt;i class=&quot;bubble-link l3&quot;&gt;&lt;/i&gt;&lt;span class=&quot;art-glint&quot;&gt;&lt;/span&gt;&lt;/div&gt;
                 &lt;h4&gt;Bubble Diagram&lt;/h4&gt;&lt;p&gt;نظّم العلاقات بين الفراغات.&lt;/p&gt;&lt;span class=&quot;card-open&quot;&gt;EXPLORE ↗&lt;/span&gt;
               &lt;/article&gt;
-              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail('تحليل الموقع','مساحة تفاعلية للرسم والتشكيل والتجريب البصري، مع عناصر قابلة للتحريك والتعديل.')&quot;&gt;
+              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail(&#x27;تحليل الموقع&#x27;,&#x27;مساحة تفاعلية للرسم والتشكيل والتجريب البصري، مع عناصر قابلة للتحريك والتعديل.&#x27;)&quot;&gt;
                 &lt;span class=&quot;service-no&quot;&gt;05 / DESIGN&lt;/span&gt;&lt;div class=&quot;service-art art-design&quot;&gt;&lt;div class=&quot;design-canvas&quot;&gt;&lt;i class=&quot;design-block d1&quot;&gt;&lt;/i&gt;&lt;i class=&quot;design-block d2&quot;&gt;&lt;/i&gt;&lt;i class=&quot;design-block d3&quot;&gt;&lt;/i&gt;&lt;span class=&quot;design-axis&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;design-palette&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&lt;span class=&quot;art-glint&quot;&gt;&lt;/span&gt;&lt;/div&gt;
                 &lt;h4&gt;تحليل الموقع&lt;/h4&gt;&lt;p&gt;ارسم، رتّب، وجرّب أفكارك.&lt;/p&gt;&lt;span class=&quot;card-open&quot;&gt;EXPLORE ↗&lt;/span&gt;
               &lt;/article&gt;
-              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail('الحاسبات الهندسية','استخدم أدوات حسابية مساعدة في مسائل هندسية مثل الدرج والكميات وتحويل الوحدات.')&quot;&gt;
+              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail(&#x27;الحاسبات الهندسية&#x27;,&#x27;استخدم أدوات حسابية مساعدة في مسائل هندسية مثل الدرج والكميات وتحويل الوحدات.&#x27;)&quot;&gt;
                 &lt;span class=&quot;service-no&quot;&gt;06 / CALC&lt;/span&gt;&lt;div class=&quot;service-art art-calc&quot;&gt;&lt;div class=&quot;calc-screen&quot;&gt;12.50 &lt;small&gt;m²&lt;/small&gt;&lt;/div&gt;&lt;div class=&quot;calc-keys&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&lt;span class=&quot;art-glint&quot;&gt;&lt;/span&gt;&lt;/div&gt;
                 &lt;h4&gt;الحاسبات الهندسية&lt;/h4&gt;&lt;p&gt;حسابات عملية للمسائل المتكررة.&lt;/p&gt;&lt;span class=&quot;card-open&quot;&gt;EXPLORE ↗&lt;/span&gt;
               &lt;/article&gt;
-              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail('محوّل السكيل','حوّل المقاييس الهندسية بين الرسم والواقع، وتحقق من الأبعاد على مقياس الرسم المطلوب.')&quot;&gt;
+              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail(&#x27;محوّل السكيل&#x27;,&#x27;حوّل المقاييس الهندسية بين الرسم والواقع، وتحقق من الأبعاد على مقياس الرسم المطلوب.&#x27;)&quot;&gt;
                 &lt;span class=&quot;service-no&quot;&gt;07 / SCALE&lt;/span&gt;&lt;div class=&quot;service-art art-scale&quot;&gt;&lt;div class=&quot;scale-rule&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&lt;b&gt;1 : 100&lt;/b&gt;&lt;div class=&quot;scale-line&quot;&gt;&lt;/div&gt;&lt;span class=&quot;art-glint&quot;&gt;&lt;/span&gt;&lt;/div&gt;
                 &lt;h4&gt;محوّل السكيل&lt;/h4&gt;&lt;p&gt;تحويلات دقيقة لمقاييس الرسم.&lt;/p&gt;&lt;span class=&quot;card-open&quot;&gt;EXPLORE ↗&lt;/span&gt;
               &lt;/article&gt;
-              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail('ترجمة المصطلحات','افهم المصطلحات المعمارية والهندسية بالعربية والإنجليزية ضمن قاموس متخصص.')&quot;&gt;
+              &lt;article class=&quot;service-card&quot; tabindex=&quot;0&quot; role=&quot;button&quot; onclick=&quot;openDetail(&#x27;ترجمة المصطلحات&#x27;,&#x27;افهم المصطلحات المعمارية والهندسية بالعربية والإنجليزية ضمن قاموس متخصص.&#x27;)&quot;&gt;
                 &lt;span class=&quot;service-no&quot;&gt;08 / TERMS&lt;/span&gt;&lt;div class=&quot;service-art art-terms&quot;&gt;&lt;div class=&quot;term-ar&quot;&gt;عمارة&lt;/div&gt;&lt;div class=&quot;term-divider&quot;&gt;&lt;/div&gt;&lt;div class=&quot;term-en&quot;&gt;ARCH&lt;br&gt;&lt;small&gt;TECTURE&lt;/small&gt;&lt;/div&gt;&lt;span class=&quot;term-spark&quot;&gt;✳&lt;/span&gt;&lt;span class=&quot;art-glint&quot;&gt;&lt;/span&gt;&lt;/div&gt;
                 &lt;h4&gt;ترجمة المصطلحات&lt;/h4&gt;&lt;p&gt;مصطلحات هندسية بلغتين.&lt;/p&gt;&lt;span class=&quot;card-open&quot;&gt;EXPLORE ↗&lt;/span&gt;
               &lt;/article&gt;
@@ -1193,7 +1193,7 @@ body.theme-light .wx{color:#08152e}
         &lt;/div&gt;
         &lt;div class=&quot;about-statement&quot;&gt;
           &lt;p&gt;&lt;strong&gt;لماذا أنشأنا اسأل حاميدو؟&lt;/strong&gt; لأننا نؤمن أن الوصول إلى المعلومة والأداة المناسبة يجب أن يكون أسهل. هدف المنصة مساعدة الطلاب على الدراسة، تنظيم المعرفة، وتحويل الأفكار إلى تجارب تصميمية قابلة للاستكشاف.&lt;/p&gt;
-          &lt;button class=&quot;text-link&quot; onclick=&quot;showView('home')&quot;&gt;EXPLORE HOME ↗&lt;/button&gt;
+          &lt;button class=&quot;text-link&quot; onclick=&quot;showView(&#x27;home&#x27;)&quot;&gt;EXPLORE HOME ↗&lt;/button&gt;
         &lt;/div&gt;
       &lt;/div&gt;
       &lt;div class=&quot;page-count&quot;&gt;02 — 03&lt;/div&gt;
@@ -1209,81 +1209,81 @@ body.theme-light .wx{color:#08152e}
 &lt;/div&gt;
 
 &lt;script&gt;
-const views=['welcome','about','home'];
-let activeView='welcome';
+const views=[&#x27;welcome&#x27;,&#x27;about&#x27;,&#x27;home&#x27;];
+let activeView=&#x27;welcome&#x27;;
 let wheelLock=false;
 function showView(name){
   if(!views.includes(name))return;
   activeView=name;
-  document.querySelectorAll('.view').forEach(v=&gt;v.classList.toggle('active',v.id==='view-'+name));
-  document.querySelectorAll('.nav button[data-view]').forEach(b=&gt;b.classList.toggle('active',b.dataset.view===name));
-  const light=document.body.classList.contains('theme-light');
-  document.getElementById('topbar').classList.toggle('light-mode',light);
-  document.getElementById('app').classList.toggle('light-mode',light);
-  window.setTimeout(()=&gt;{document.querySelectorAll('.view.active').forEach(v=&gt;v.scrollTop=0)},50);
-  document.querySelector('.nav').classList.remove('mobile-open');
+  document.querySelectorAll(&#x27;.view&#x27;).forEach(v=&gt;v.classList.toggle(&#x27;active&#x27;,v.id===&#x27;view-&#x27;+name));
+  document.querySelectorAll(&#x27;.nav button[data-view]&#x27;).forEach(b=&gt;b.classList.toggle(&#x27;active&#x27;,b.dataset.view===name));
+  const light=document.body.classList.contains(&#x27;theme-light&#x27;);
+  document.getElementById(&#x27;topbar&#x27;).classList.toggle(&#x27;light-mode&#x27;,light);
+  document.getElementById(&#x27;app&#x27;).classList.toggle(&#x27;light-mode&#x27;,light);
+  window.setTimeout(()=&gt;{document.querySelectorAll(&#x27;.view.active&#x27;).forEach(v=&gt;v.scrollTop=0)},50);
+  document.querySelector(&#x27;.nav&#x27;).classList.remove(&#x27;mobile-open&#x27;);
 }
 function openDetail(title,description){
-  document.getElementById('detailTitle').textContent=title;
-  document.getElementById('detailText').textContent=description;
-  document.getElementById('detailPop').classList.add('open');
+  document.getElementById(&#x27;detailTitle&#x27;).textContent=title;
+  document.getElementById(&#x27;detailText&#x27;).textContent=description;
+  document.getElementById(&#x27;detailPop&#x27;).classList.add(&#x27;open&#x27;);
 }
-function closeDetail(){document.getElementById('detailPop').classList.remove('open')}
-document.addEventListener('keydown',e=&gt;{
-  if(e.key==='Escape')closeDetail();
-  if(e.key==='ArrowRight' &amp;&amp; !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) stepView(-1);
-  if(e.key==='ArrowLeft' &amp;&amp; !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) stepView(1);
+function closeDetail(){document.getElementById(&#x27;detailPop&#x27;).classList.remove(&#x27;open&#x27;)}
+document.addEventListener(&#x27;keydown&#x27;,e=&gt;{
+  if(e.key===&#x27;Escape&#x27;)closeDetail();
+  if(e.key===&#x27;ArrowRight&#x27; &amp;&amp; ![&#x27;INPUT&#x27;,&#x27;TEXTAREA&#x27;].includes(document.activeElement.tagName)) stepView(-1);
+  if(e.key===&#x27;ArrowLeft&#x27; &amp;&amp; ![&#x27;INPUT&#x27;,&#x27;TEXTAREA&#x27;].includes(document.activeElement.tagName)) stepView(1);
 });
 function stepView(dir){
   const i=views.indexOf(activeView);
   showView(views[Math.max(0,Math.min(views.length-1,i+dir))]);
 }
 let touchStart=null;
-document.addEventListener('touchstart',e=&gt;{touchStart={x:e.changedTouches[0].clientX,y:e.changedTouches[0].clientY}},{passive:true});
-document.addEventListener('touchend',e=&gt;{
+document.addEventListener(&#x27;touchstart&#x27;,e=&gt;{touchStart={x:e.changedTouches[0].clientX,y:e.changedTouches[0].clientY}},{passive:true});
+document.addEventListener(&#x27;touchend&#x27;,e=&gt;{
   if(!touchStart)return;
   const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;
   if(Math.abs(dx)&gt;75 &amp;&amp; Math.abs(dx)&gt;Math.abs(dy)*1.25) stepView(dx&lt;0?1:-1);
   touchStart=null;
 },{passive:true});
 let wheelTimer;
-document.addEventListener('wheel',e=&gt;{
-  if(activeView==='about' &amp;&amp; e.target.closest('#cardsTrack'))return;
+document.addEventListener(&#x27;wheel&#x27;,e=&gt;{
+  if(activeView===&#x27;about&#x27; &amp;&amp; e.target.closest(&#x27;#cardsTrack&#x27;))return;
   if(Math.abs(e.deltaY)&lt;28)return;
   clearTimeout(wheelTimer);
   wheelTimer=setTimeout(()=&gt;{},120);
 },{passive:true});
 
 /* Global cursor-following light: works across Welcome, About Us, Home and Sign In. */
-const cursorGlow=document.getElementById('cursorGlow');
-if(cursorGlow &amp;&amp; window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+const cursorGlow=document.getElementById(&#x27;cursorGlow&#x27;);
+if(cursorGlow &amp;&amp; window.matchMedia(&#x27;(hover:hover) and (pointer:fine)&#x27;).matches){
   let cursorRaf=0,cursorPoint=null;
-  document.addEventListener('pointermove',event=&gt;{
+  document.addEventListener(&#x27;pointermove&#x27;,event=&gt;{
     cursorPoint={x:event.clientX,y:event.clientY};
     if(cursorRaf)return;
     cursorRaf=requestAnimationFrame(()=&gt;{
       if(cursorPoint){
-        cursorGlow.style.left=cursorPoint.x+'px';
-        cursorGlow.style.top=cursorPoint.y+'px';
-        document.body.classList.add('pointer-active');
+        cursorGlow.style.left=cursorPoint.x+&#x27;px&#x27;;
+        cursorGlow.style.top=cursorPoint.y+&#x27;px&#x27;;
+        document.body.classList.add(&#x27;pointer-active&#x27;);
       }
       cursorRaf=0;
     });
   },{passive:true});
-  document.addEventListener('pointerleave',()=&gt;document.body.classList.remove('pointer-active'));
-  document.addEventListener('pointerdown',()=&gt;{
+  document.addEventListener(&#x27;pointerleave&#x27;,()=&gt;document.body.classList.remove(&#x27;pointer-active&#x27;));
+  document.addEventListener(&#x27;pointerdown&#x27;,()=&gt;{
     cursorGlow.animate(
-      [{opacity:.95,transform:'translate(-50%,-50%) scale(.94)'},{opacity:.65,transform:'translate(-50%,-50%) scale(1.08)'},{opacity:.9,transform:'translate(-50%,-50%) scale(1)'}],
-      {duration:420,easing:'cubic-bezier(.22,1,.36,1)'}
+      [{opacity:.95,transform:&#x27;translate(-50%,-50%) scale(.94)&#x27;},{opacity:.65,transform:&#x27;translate(-50%,-50%) scale(1.08)&#x27;},{opacity:.9,transform:&#x27;translate(-50%,-50%) scale(1)&#x27;}],
+      {duration:420,easing:&#x27;cubic-bezier(.22,1,.36,1)&#x27;}
     );
   },{passive:true});
 }
 
 /* Pointer-reactive glass spotlight and restrained 3D tilt. */
-const welcomePanel=document.getElementById('welcomePanel');
-if(welcomePanel &amp;&amp; window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+const welcomePanel=document.getElementById(&#x27;welcomePanel&#x27;);
+if(welcomePanel &amp;&amp; window.matchMedia(&#x27;(hover:hover) and (pointer:fine)&#x27;).matches){
   let pointerFrame=0,lastPointer=null;
-  welcomePanel.addEventListener('pointermove',event=&gt;{
+  welcomePanel.addEventListener(&#x27;pointermove&#x27;,event=&gt;{
     const rect=welcomePanel.getBoundingClientRect();
     lastPointer={x:event.clientX-rect.left,y:event.clientY-rect.top,
       nx:(event.clientX-rect.left)/rect.width,ny:(event.clientY-rect.top)/rect.height};
@@ -1291,17 +1291,17 @@ if(welcomePanel &amp;&amp; window.matchMedia('(hover:hover) and (pointer:fine)')
     pointerFrame=requestAnimationFrame(()=&gt;{
       if(!lastPointer){pointerFrame=0;return}
       const {x,y,nx,ny}=lastPointer;
-      welcomePanel.style.setProperty('--mx',`${x}px`);
-      welcomePanel.style.setProperty('--my',`${y}px`);
-      welcomePanel.style.setProperty('--tilt-x',`${(nx-.5)*2.2}deg`);
-      welcomePanel.style.setProperty('--tilt-y',`${(.5-ny)*1.8}deg`);
+      welcomePanel.style.setProperty(&#x27;--mx&#x27;,`${x}px`);
+      welcomePanel.style.setProperty(&#x27;--my&#x27;,`${y}px`);
+      welcomePanel.style.setProperty(&#x27;--tilt-x&#x27;,`${(nx-.5)*2.2}deg`);
+      welcomePanel.style.setProperty(&#x27;--tilt-y&#x27;,`${(.5-ny)*1.8}deg`);
       pointerFrame=0;
     });
   });
-  welcomePanel.addEventListener('pointerleave',()=&gt;{
+  welcomePanel.addEventListener(&#x27;pointerleave&#x27;,()=&gt;{
     lastPointer=null;
-    welcomePanel.style.setProperty('--tilt-x','0deg');
-    welcomePanel.style.setProperty('--tilt-y','0deg');
+    welcomePanel.style.setProperty(&#x27;--tilt-x&#x27;,&#x27;0deg&#x27;);
+    welcomePanel.style.setProperty(&#x27;--tilt-y&#x27;,&#x27;0deg&#x27;);
   });
 }
 
@@ -1310,69 +1310,69 @@ const THEME_MORPH_MS=8400;
 const DARK_HOLD_MS=20000;
 const LIGHT_HOLD_MS=16000;
 function setExperienceTheme(mode){
-  const isLight=mode==='light';
-  const ambient=document.getElementById('ambient');
-  document.body.classList.add('morphing');
-  document.body.classList.toggle('theme-light',isLight);
-  document.getElementById('app').classList.toggle('light-mode',isLight);
-  document.getElementById('topbar').classList.toggle('light-mode',isLight);
-  ambient.classList.toggle('is-light',isLight);
+  const isLight=mode===&#x27;light&#x27;;
+  const ambient=document.getElementById(&#x27;ambient&#x27;);
+  document.body.classList.add(&#x27;morphing&#x27;);
+  document.body.classList.toggle(&#x27;theme-light&#x27;,isLight);
+  document.getElementById(&#x27;app&#x27;).classList.toggle(&#x27;light-mode&#x27;,isLight);
+  document.getElementById(&#x27;topbar&#x27;).classList.toggle(&#x27;light-mode&#x27;,isLight);
+  ambient.classList.toggle(&#x27;is-light&#x27;,isLight);
   const hold=isLight?LIGHT_HOLD_MS:DARK_HOLD_MS;
-  window.setTimeout(()=&gt;setExperienceTheme(isLight?'dark':'light'),THEME_MORPH_MS+hold);
+  window.setTimeout(()=&gt;setExperienceTheme(isLight?&#x27;dark&#x27;:&#x27;light&#x27;),THEME_MORPH_MS+hold);
 }
 /* Give the visitor time to take in the initial night-blue welcome screen. */
-window.setTimeout(()=&gt;setExperienceTheme('light'),18000);
+window.setTimeout(()=&gt;setExperienceTheme(&#x27;light&#x27;),18000);
 
 /* Animated mini-feature stack inspired by the uploaded floating UI-card references. */
-const miniCards=[...document.querySelectorAll('.motion-stack-card')];
+const miniCards=[...document.querySelectorAll(&#x27;.motion-stack-card&#x27;)];
 let miniCardIndex=0;
 function rotateMiniCards(){
   if(!miniCards.length)return;
   miniCards.forEach((card,index)=&gt;{
-    card.classList.remove('is-front','is-mid','is-back');
+    card.classList.remove(&#x27;is-front&#x27;,&#x27;is-mid&#x27;,&#x27;is-back&#x27;);
     const position=(index-miniCardIndex+miniCards.length)%miniCards.length;
-    card.classList.add(position===0?'is-front':position===1?'is-mid':'is-back');
+    card.classList.add(position===0?&#x27;is-front&#x27;:position===1?&#x27;is-mid&#x27;:&#x27;is-back&#x27;);
   });
   miniCardIndex=(miniCardIndex+1)%miniCards.length;
 }
 if(miniCards.length&gt;1)window.setInterval(rotateMiniCards,3400);
-const motionWords=['CREATE','EXPLORE','DESIGN','LEARN'];
-const motionWord=document.getElementById('motionWord');
+const motionWords=[&#x27;CREATE&#x27;,&#x27;EXPLORE&#x27;,&#x27;DESIGN&#x27;,&#x27;LEARN&#x27;];
+const motionWord=document.getElementById(&#x27;motionWord&#x27;);
 let motionWordIndex=0;
 if(motionWord)window.setInterval(()=&gt;{
-  motionWord.classList.add('word-out');
+  motionWord.classList.add(&#x27;word-out&#x27;);
   window.setTimeout(()=&gt;{
     motionWordIndex=(motionWordIndex+1)%motionWords.length;
     motionWord.textContent=motionWords[motionWordIndex];
-    motionWord.classList.remove('word-out');
+    motionWord.classList.remove(&#x27;word-out&#x27;);
   },360);
 },3200);
 
 /* Seamless About Us feature loop: after the last card, the first returns again. */
-const track=document.getElementById('cardsTrack');
-const viewport=document.getElementById('cardsViewport');
+const track=document.getElementById(&#x27;cardsTrack&#x27;);
+const viewport=document.getElementById(&#x27;cardsViewport&#x27;);
 if(track &amp;&amp; viewport &amp;&amp; !track.dataset.loopReady){
-  const originalCards=[...track.querySelectorAll(':scope &gt; .service-card')];
-  const firstSet=document.createElement('div');
-  firstSet.className='cards-marquee-group';
+  const originalCards=[...track.querySelectorAll(&#x27;:scope &gt; .service-card&#x27;)];
+  const firstSet=document.createElement(&#x27;div&#x27;);
+  firstSet.className=&#x27;cards-marquee-group&#x27;;
   originalCards.forEach(card=&gt;firstSet.appendChild(card));
   const secondSet=firstSet.cloneNode(true);
-  secondSet.classList.add('is-clone');
-  secondSet.setAttribute('aria-hidden','true');
-  secondSet.querySelectorAll('.service-card').forEach(card=&gt;{
+  secondSet.classList.add(&#x27;is-clone&#x27;);
+  secondSet.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);
+  secondSet.querySelectorAll(&#x27;.service-card&#x27;).forEach(card=&gt;{
     card.tabIndex=-1;
-    card.removeAttribute('onclick');
-    card.setAttribute('aria-hidden','true');
+    card.removeAttribute(&#x27;onclick&#x27;);
+    card.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);
   });
   track.replaceChildren(firstSet,secondSet);
-  track.classList.add('cards-marquee-track');
-  track.dataset.loopReady='true';
-  viewport.addEventListener('pointerenter',()=&gt;track.classList.add('is-paused'));
-  viewport.addEventListener('pointerleave',()=&gt;track.classList.remove('is-paused'));
-  viewport.addEventListener('focusin',()=&gt;track.classList.add('is-paused'));
-  viewport.addEventListener('focusout',()=&gt;track.classList.remove('is-paused'));
-  track.addEventListener('keydown',e=&gt;{
-    if((e.key==='Enter'||e.key===' ') &amp;&amp; e.target.classList.contains('service-card')){
+  track.classList.add(&#x27;cards-marquee-track&#x27;);
+  track.dataset.loopReady=&#x27;true&#x27;;
+  viewport.addEventListener(&#x27;pointerenter&#x27;,()=&gt;track.classList.add(&#x27;is-paused&#x27;));
+  viewport.addEventListener(&#x27;pointerleave&#x27;,()=&gt;track.classList.remove(&#x27;is-paused&#x27;));
+  viewport.addEventListener(&#x27;focusin&#x27;,()=&gt;track.classList.add(&#x27;is-paused&#x27;));
+  viewport.addEventListener(&#x27;focusout&#x27;,()=&gt;track.classList.remove(&#x27;is-paused&#x27;));
+  track.addEventListener(&#x27;keydown&#x27;,e=&gt;{
+    if((e.key===&#x27;Enter&#x27;||e.key===&#x27; &#x27;) &amp;&amp; e.target.classList.contains(&#x27;service-card&#x27;)){
       e.preventDefault();e.target.click();
     }
   });
@@ -1380,9 +1380,12 @@ if(track &amp;&amp; viewport &amp;&amp; !track.dataset.loopReady){
 &lt;/script&gt;
 &lt;script id=&quot;hx-scene&quot;&gt;
 function hxScene(cv,o){
- const gl=cv&amp;&amp;cv.getContext('webgl');if(!gl)return;
- const P=gl.createProgram(),sh=(k,src)=&gt;{const s=gl.createShader(k);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(s));gl.attachShader(P,s)};
- sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
+ const gl=cv&amp;&amp;cv.getContext(&#x27;webgl&#x27;,{alpha:true,antialias:false,powerPreference:&#x27;low-power&#x27;});if(!gl)return;
+ // Compile/link in parallel when the browser supports it, so the welcome UI can paint first.
+ const parallelCompile=gl.getExtension(&#x27;KHR_parallel_shader_compile&#x27;);
+ const P=gl.createProgram(),shaders=[];
+ const sh=(k,src)=&gt;{const s=gl.createShader(k);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(P,s);shaders.push(s)};
+ sh(gl.VERTEX_SHADER,&#x27;attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}&#x27;);
  sh(gl.FRAGMENT_SHADER,`precision highp float;
 uniform float t,L,m,gw,ww,ow;uniform vec2 res;uniform vec3 pos,ang;
 vec3 B(vec2 v){vec2 p=v*2.2;for(int i=1;i&lt;4;i++){float k=float(i);p+=.55/k*vec2(sin(p.y*k+t*.21),cos(p.x*k-t*.17));}
@@ -1497,42 +1500,81 @@ void main(){
  }
  gl_FragColor=vec4(col,1.);
 }`);
- gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))return;gl.useProgram(P);
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
- gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
- const U={};'t L m gw ww ow res pos ang'.split(' ').forEach(n=&gt;U[n]=gl.getUniformLocation(P,n));
- let mx=0,my=0,last=0,t=0,L=o.light(),q=1,slow=0;
- const S=(x,a,b)=&gt;{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
- addEventListener('pointermove',e=&gt;{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
- (function frame(ms=0){
-  requestAnimationFrame(frame);
-  const w=cv.clientWidth,h=cv.clientHeight,raw=ms-last,dt=Math.min(.1,raw/1000);last=ms;
-  if(!w||!h)return;
-  slow=raw&gt;40?slow+1:Math.max(0,slow-1);if(slow&gt;25&amp;&amp;q&gt;.5){q-=.15;slow=0}
-  const W=Math.round(w*q),H=Math.round(h*q);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H)}
-  if(!document.body.classList.contains('hx-still'))t+=dt;
-  L+=(o.light()-L)*Math.min(1,dt*.4);
-  const k=Math.floor(t/8),x=S(t%8,6,8),wt=i=&gt;(k%3===i?1-x:0)+((k+1)%3===i?x:0),c=t%18;
-  const vh=5.675,[px,py,s]=o.place(vh*w/h,vh,w);
-  gl.uniform1f(U.t,t);gl.uniform1f(U.L,L);gl.uniform1f(U.m,S(c,6.5,9)-S(c,15.5,18));
-  gl.uniform1f(U.gw,wt(0));gl.uniform1f(U.ww,wt(1));gl.uniform1f(U.ow,wt(2));
-  gl.uniform2f(U.res,W,H);gl.uniform3f(U.pos,px,py+Math.sin(t*.8)*.08,o.show()?s:0);
-  gl.uniform3f(U.ang,-.55+Math.sin(t*.31)*.3+my*.6,Math.sin(t*.23)*.6+mx*.8,t*.12);
-  gl.drawArrays(gl.TRIANGLES,0,3);
- })();
+ gl.linkProgram(P);
+ let sceneActive=true,frameId=0,requestStart=()=&gt;{};
+ window.hxWelcomeSceneControl={
+  stop(){sceneActive=false;if(frameId){cancelAnimationFrame(frameId);frameId=0;}},
+  start(){sceneActive=true;requestStart();}
+ };
+ function finishSetup(){
+  if(parallelCompile&amp;&amp;!gl.getProgramParameter(P,parallelCompile.COMPLETION_STATUS_KHR)){
+   window.setTimeout(finishSetup,24);return;
+  }
+  if(shaders.some(s=&gt;!gl.getShaderParameter(s,gl.COMPILE_STATUS))||!gl.getProgramParameter(P,gl.LINK_STATUS)){
+   console.warn(&#x27;[welcome scene] WebGL shader compilation failed; keeping the CSS background.&#x27;);return;
+  }
+  gl.useProgram(P);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(P,&#x27;a&#x27;);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  const U={};&#x27;t L m gw ww ow res pos ang&#x27;.split(&#x27; &#x27;).forEach(n=&gt;U[n]=gl.getUniformLocation(P,n));
+  let mx=0,my=0,last=0,lastDraw=0,t=0,L=o.light();
+  // Start at a deliberately lighter render scale; the welcome background is decorative.
+  let q=window.matchMedia(&#x27;(max-width:700px)&#x27;).matches?.56:.70,slow=0;
+  const S=(x,a,b)=&gt;{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
+  window.addEventListener(&#x27;pointermove&#x27;,e=&gt;{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+  function frame(ms=0){
+   frameId=0;if(!sceneActive)return;
+   frameId=requestAnimationFrame(frame);
+   // Cap this full-screen shader at ~30fps to protect input responsiveness.
+   if(ms-lastDraw&lt;32)return;lastDraw=ms;
+   const w=cv.clientWidth,h=cv.clientHeight,raw=ms-last,dt=Math.min(.1,raw/1000);last=ms;
+   if(!w||!h)return;
+   slow=raw&gt;42?slow+1:Math.max(0,slow-1);if(slow&gt;18&amp;&amp;q&gt;.44){q=Math.max(.44,q-.07);slow=0}
+   const W=Math.max(1,Math.round(w*q)),H=Math.max(1,Math.round(h*q));
+   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H)}
+   if(!document.body.classList.contains(&#x27;hx-still&#x27;))t+=dt;
+   L+=(o.light()-L)*Math.min(1,dt*.4);
+   const k=Math.floor(t/8),x=S(t%8,6,8),wt=i=&gt;(k%3===i?1-x:0)+((k+1)%3===i?x:0),c=t%18;
+   const vh=5.675,[px,py,s]=o.place(vh*w/h,vh,w);
+   gl.uniform1f(U.t,t);gl.uniform1f(U.L,L);gl.uniform1f(U.m,S(c,6.5,9)-S(c,15.5,18));
+   gl.uniform1f(U.gw,wt(0));gl.uniform1f(U.ww,wt(1));gl.uniform1f(U.ow,wt(2));
+   gl.uniform2f(U.res,W,H);gl.uniform3f(U.pos,px,py+Math.sin(t*.8)*.08,o.show()?s:0);
+   gl.uniform3f(U.ang,-.55+Math.sin(t*.31)*.3+my*.6,Math.sin(t*.23)*.6+mx*.8,t*.12);
+   gl.drawArrays(gl.TRIANGLES,0,3);
+   if(cv.style.opacity!==&#x27;1&#x27;)cv.style.opacity=&#x27;1&#x27;;
+  }
+  requestStart=()=&gt;{if(sceneActive&amp;&amp;!frameId){last=0;lastDraw=0;frameId=requestAnimationFrame(frame)}};
+  requestStart();
+ }
+ if(parallelCompile)window.setTimeout(finishSetup,0);else finishSetup();
 }
 &lt;/script&gt;
 &lt;script&gt;
-hxScene(document.getElementById('hxCanvas'),{
- light:()=&gt;document.body.classList.contains('theme-light')?1:0,
- show:()=&gt;activeView==='welcome',
- place:(vw,vh,w)=&gt;w&gt;850?[-vw*.23,-.15,Math.min(1.15,vw*.11)]:[0,vh*.2,Math.min(.65,vw*.2)]
+let welcomeSceneAllowed=true;
+window.addEventListener(&#x27;message&#x27;,e=&gt;{
+ if(!e.data)return;
+ if(e.data.type===&#x27;hx-pause-scene&#x27;){welcomeSceneAllowed=false;window.hxWelcomeSceneControl?.stop();}
+ if(e.data.type===&#x27;hx-resume-scene&#x27;){welcomeSceneAllowed=true;window.hxWelcomeSceneControl?.start();}
 });
-(()=&gt;{const s=[...document.querySelectorAll('.wx-slide')],d=[...document.querySelectorAll('.wx-dots button')];let n=0;
-const go=i=&gt;{n=i%s.length;s.forEach((e,k)=&gt;e.classList.toggle('on',k===n));d.forEach((e,k)=&gt;e.classList.toggle('on',k===n))};
-d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener('animationend',()=&gt;go(i+1))});})();
+function startWelcomeScene(){
+ if(!welcomeSceneAllowed||window.__hxWelcomeSceneLoaded)return;
+ window.__hxWelcomeSceneLoaded=true;
+ hxScene(document.getElementById(&#x27;hxCanvas&#x27;),{
+  light:()=&gt;document.body.classList.contains(&#x27;theme-light&#x27;)?1:0,
+  show:()=&gt;activeView===&#x27;welcome&#x27;,
+  place:(vw,vh,w)=&gt;w&gt;850?[-vw*.23,-.15,Math.min(1.15,vw*.11)]:[0,vh*.2,Math.min(.65,vw*.2)]
+ });
+}
+// Let the static welcome composition paint immediately; initialize the expensive shader in idle time.
+requestAnimationFrame(()=&gt;requestAnimationFrame(()=&gt;{
+ if(&#x27;requestIdleCallback&#x27; in window)requestIdleCallback(startWelcomeScene,{timeout:1800});
+ else window.setTimeout(startWelcomeScene,650);
+}));
+(()=&gt;{const s=[...document.querySelectorAll(&#x27;.wx-slide&#x27;)],d=[...document.querySelectorAll(&#x27;.wx-dots button&#x27;)];let n=0;
+const go=i=&gt;{n=i%s.length;s.forEach((e,k)=&gt;e.classList.toggle(&#x27;on&#x27;,k===n));d.forEach((e,k)=&gt;e.classList.toggle(&#x27;on&#x27;,k===n))};
+d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationend&#x27;,()=&gt;go(i+1))});})();
 &lt;/script&gt;
-&lt;button id=&quot;hxStill&quot; onclick=&quot;this.textContent=document.body.classList.toggle('hx-still')?'تشغيل الحركة':'إيقاف الحركة'&quot;&gt;إيقاف الحركة&lt;/button&gt;
+&lt;button id=&quot;hxStill&quot; onclick=&quot;this.textContent=document.body.classList.toggle(&#x27;hx-still&#x27;)?&#x27;تشغيل الحركة&#x27;:&#x27;إيقاف الحركة&#x27;&quot;&gt;إيقاف الحركة&lt;/button&gt;
 &lt;script&gt;function hxGo(t,tab){parent.postMessage({type:&quot;hx-go&quot;,target:t,tab:tab},&quot;*&quot;)}&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
@@ -4359,8 +4401,12 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
 <script id="hx-welcome-bridge">
 (function(){
   var ov=document.getElementById('hxWelcomeOverlay');
-  function hideWelcome(){ if(ov) ov.style.display='none'; }
-  window.hxShowWelcome=function(){ if(ov) ov.style.display='block'; };
+  function notifyWelcomeFrame(type){
+    var frame=document.getElementById('hxWelcomeFrame');
+    try{if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:type},'*');}catch(err){}
+  }
+  function hideWelcome(){ if(ov){ov.style.display='none';notifyWelcomeFrame('hx-pause-scene');} }
+  window.hxShowWelcome=function(){ if(ov){ov.style.display='block';notifyWelcomeFrame('hx-resume-scene');} };
   window.addEventListener('message',function(e){
     var d=e.data; if(!d||d.type!=='hx-go') return;
     hideWelcome();
