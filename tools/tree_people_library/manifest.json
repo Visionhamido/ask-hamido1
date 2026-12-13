@@ -1,0 +1,2082 @@
+{
+  "library": "trees & people, original 2D, watercolor + ink",
+  "usage": "Each asset is a standalone SVG with transparent background. Place it so that anchor_px sits on the ground point of the 3D scene. Scale by (target_height / height_px) for people and (target_canopy / canopy_diameter_px) for top-view trees. People 12-37 were added later: 'kind' is adult_male / adult_female / elder / child / family / group, 'group_size' is the number of people in the asset, and canvas sizes differ per asset, so always read canvas_px and anchor_px from this manifest.",
+  "assets": [
+    {
+      "id": "top_cloud_green",
+      "file": "trees/top/top_cloud_green.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "cloud",
+      "style_ar": "\u0643\u062a\u0644\u0629 \u0633\u062d\u0627\u0628\u064a\u0629",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_cloud_olive",
+      "file": "trees/top/top_cloud_olive.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "cloud",
+      "style_ar": "\u0643\u062a\u0644\u0629 \u0633\u062d\u0627\u0628\u064a\u0629",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_cloud_autumn",
+      "file": "trees/top/top_cloud_autumn.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "cloud",
+      "style_ar": "\u0643\u062a\u0644\u0629 \u0633\u062d\u0627\u0628\u064a\u0629",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_cloud_teal",
+      "file": "trees/top/top_cloud_teal.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "cloud",
+      "style_ar": "\u0643\u062a\u0644\u0629 \u0633\u062d\u0627\u0628\u064a\u0629",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_cloud_grey",
+      "file": "trees/top/top_cloud_grey.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "cloud",
+      "style_ar": "\u0643\u062a\u0644\u0629 \u0633\u062d\u0627\u0628\u064a\u0629",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_branches_green",
+      "file": "trees/top/top_branches_green.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "branches",
+      "style_ar": "\u0623\u063a\u0635\u0627\u0646 \u062d\u0628\u0631",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_branches_olive",
+      "file": "trees/top/top_branches_olive.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "branches",
+      "style_ar": "\u0623\u063a\u0635\u0627\u0646 \u062d\u0628\u0631",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_branches_autumn",
+      "file": "trees/top/top_branches_autumn.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "branches",
+      "style_ar": "\u0623\u063a\u0635\u0627\u0646 \u062d\u0628\u0631",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_branches_teal",
+      "file": "trees/top/top_branches_teal.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "branches",
+      "style_ar": "\u0623\u063a\u0635\u0627\u0646 \u062d\u0628\u0631",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_branches_grey",
+      "file": "trees/top/top_branches_grey.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "branches",
+      "style_ar": "\u0623\u063a\u0635\u0627\u0646 \u062d\u0628\u0631",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_dapple_green",
+      "file": "trees/top/top_dapple_green.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "dapple",
+      "style_ar": "\u0628\u0642\u0639 \u0623\u0648\u0631\u0627\u0642",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_dapple_olive",
+      "file": "trees/top/top_dapple_olive.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "dapple",
+      "style_ar": "\u0628\u0642\u0639 \u0623\u0648\u0631\u0627\u0642",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_dapple_autumn",
+      "file": "trees/top/top_dapple_autumn.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "dapple",
+      "style_ar": "\u0628\u0642\u0639 \u0623\u0648\u0631\u0627\u0642",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_dapple_teal",
+      "file": "trees/top/top_dapple_teal.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "dapple",
+      "style_ar": "\u0628\u0642\u0639 \u0623\u0648\u0631\u0627\u0642",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_dapple_grey",
+      "file": "trees/top/top_dapple_grey.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "dapple",
+      "style_ar": "\u0628\u0642\u0639 \u0623\u0648\u0631\u0627\u0642",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_sphere_green",
+      "file": "trees/top/top_sphere_green.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "sphere",
+      "style_ar": "\u0643\u0631\u0629 \u0645\u0638\u0644\u0644\u0629",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_sphere_olive",
+      "file": "trees/top/top_sphere_olive.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "sphere",
+      "style_ar": "\u0643\u0631\u0629 \u0645\u0638\u0644\u0644\u0629",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_sphere_autumn",
+      "file": "trees/top/top_sphere_autumn.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "sphere",
+      "style_ar": "\u0643\u0631\u0629 \u0645\u0638\u0644\u0644\u0629",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_sphere_teal",
+      "file": "trees/top/top_sphere_teal.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "sphere",
+      "style_ar": "\u0643\u0631\u0629 \u0645\u0638\u0644\u0644\u0629",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_sphere_grey",
+      "file": "trees/top/top_sphere_grey.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "sphere",
+      "style_ar": "\u0643\u0631\u0629 \u0645\u0638\u0644\u0644\u0629",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_sparse_green",
+      "file": "trees/top/top_sparse_green.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "sparse",
+      "style_ar": "\u0628\u0642\u0639 \u0645\u062a\u0641\u0631\u0642\u0629",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_sparse_olive",
+      "file": "trees/top/top_sparse_olive.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "sparse",
+      "style_ar": "\u0628\u0642\u0639 \u0645\u062a\u0641\u0631\u0642\u0629",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_sparse_autumn",
+      "file": "trees/top/top_sparse_autumn.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "sparse",
+      "style_ar": "\u0628\u0642\u0639 \u0645\u062a\u0641\u0631\u0642\u0629",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_sparse_teal",
+      "file": "trees/top/top_sparse_teal.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "sparse",
+      "style_ar": "\u0628\u0642\u0639 \u0645\u062a\u0641\u0631\u0642\u0629",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "top_sparse_grey",
+      "file": "trees/top/top_sparse_grey.svg",
+      "category": "tree",
+      "view": "top",
+      "style": "sparse",
+      "style_ar": "\u0628\u0642\u0639 \u0645\u062a\u0641\u0631\u0642\u0629",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        220,
+        220
+      ],
+      "anchor_px": [
+        110,
+        110
+      ],
+      "canopy_diameter_px": 172,
+      "notes": "watercolor, no outline, no baked shadow (the tool casts its own)"
+    },
+    {
+      "id": "front_oval_green",
+      "file": "trees/front/front_oval_green.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "oval",
+      "style_ar": "\u0628\u064a\u0636\u0648\u064a \u0637\u0648\u064a\u0644",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_oval_olive",
+      "file": "trees/front/front_oval_olive.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "oval",
+      "style_ar": "\u0628\u064a\u0636\u0648\u064a \u0637\u0648\u064a\u0644",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_oval_autumn",
+      "file": "trees/front/front_oval_autumn.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "oval",
+      "style_ar": "\u0628\u064a\u0636\u0648\u064a \u0637\u0648\u064a\u0644",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_oval_teal",
+      "file": "trees/front/front_oval_teal.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "oval",
+      "style_ar": "\u0628\u064a\u0636\u0648\u064a \u0637\u0648\u064a\u0644",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_oval_grey",
+      "file": "trees/front/front_oval_grey.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "oval",
+      "style_ar": "\u0628\u064a\u0636\u0648\u064a \u0637\u0648\u064a\u0644",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_twin_green",
+      "file": "trees/front/front_twin_green.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "twin",
+      "style_ar": "\u0639\u0645\u0648\u062f\u0627\u0646",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_twin_olive",
+      "file": "trees/front/front_twin_olive.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "twin",
+      "style_ar": "\u0639\u0645\u0648\u062f\u0627\u0646",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_twin_autumn",
+      "file": "trees/front/front_twin_autumn.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "twin",
+      "style_ar": "\u0639\u0645\u0648\u062f\u0627\u0646",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_twin_teal",
+      "file": "trees/front/front_twin_teal.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "twin",
+      "style_ar": "\u0639\u0645\u0648\u062f\u0627\u0646",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_twin_grey",
+      "file": "trees/front/front_twin_grey.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "twin",
+      "style_ar": "\u0639\u0645\u0648\u062f\u0627\u0646",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_trio_green",
+      "file": "trees/front/front_trio_green.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "trio",
+      "style_ar": "\u062b\u0644\u0627\u062b \u0643\u0631\u0627\u062a",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_trio_olive",
+      "file": "trees/front/front_trio_olive.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "trio",
+      "style_ar": "\u062b\u0644\u0627\u062b \u0643\u0631\u0627\u062a",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_trio_autumn",
+      "file": "trees/front/front_trio_autumn.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "trio",
+      "style_ar": "\u062b\u0644\u0627\u062b \u0643\u0631\u0627\u062a",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_trio_teal",
+      "file": "trees/front/front_trio_teal.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "trio",
+      "style_ar": "\u062b\u0644\u0627\u062b \u0643\u0631\u0627\u062a",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_trio_grey",
+      "file": "trees/front/front_trio_grey.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "trio",
+      "style_ar": "\u062b\u0644\u0627\u062b \u0643\u0631\u0627\u062a",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_shrub_green",
+      "file": "trees/front/front_shrub_green.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "shrub",
+      "style_ar": "\u0634\u062c\u064a\u0631\u0629 \u0645\u062a\u0639\u062f\u062f\u0629 \u0627\u0644\u0633\u064a\u0642\u0627\u0646",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_shrub_olive",
+      "file": "trees/front/front_shrub_olive.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "shrub",
+      "style_ar": "\u0634\u062c\u064a\u0631\u0629 \u0645\u062a\u0639\u062f\u062f\u0629 \u0627\u0644\u0633\u064a\u0642\u0627\u0646",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_shrub_autumn",
+      "file": "trees/front/front_shrub_autumn.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "shrub",
+      "style_ar": "\u0634\u062c\u064a\u0631\u0629 \u0645\u062a\u0639\u062f\u062f\u0629 \u0627\u0644\u0633\u064a\u0642\u0627\u0646",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_shrub_teal",
+      "file": "trees/front/front_shrub_teal.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "shrub",
+      "style_ar": "\u0634\u062c\u064a\u0631\u0629 \u0645\u062a\u0639\u062f\u062f\u0629 \u0627\u0644\u0633\u064a\u0642\u0627\u0646",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_shrub_grey",
+      "file": "trees/front/front_shrub_grey.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "shrub",
+      "style_ar": "\u0634\u062c\u064a\u0631\u0629 \u0645\u062a\u0639\u062f\u062f\u0629 \u0627\u0644\u0633\u064a\u0642\u0627\u0646",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_tall_green",
+      "file": "trees/front/front_tall_green.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "tall",
+      "style_ar": "\u0639\u0645\u0648\u062f\u064a \u063a\u064a\u0631 \u0645\u0646\u062a\u0638\u0645",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_tall_olive",
+      "file": "trees/front/front_tall_olive.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "tall",
+      "style_ar": "\u0639\u0645\u0648\u062f\u064a \u063a\u064a\u0631 \u0645\u0646\u062a\u0638\u0645",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_tall_autumn",
+      "file": "trees/front/front_tall_autumn.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "tall",
+      "style_ar": "\u0639\u0645\u0648\u062f\u064a \u063a\u064a\u0631 \u0645\u0646\u062a\u0638\u0645",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_tall_teal",
+      "file": "trees/front/front_tall_teal.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "tall",
+      "style_ar": "\u0639\u0645\u0648\u062f\u064a \u063a\u064a\u0631 \u0645\u0646\u062a\u0638\u0645",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_tall_grey",
+      "file": "trees/front/front_tall_grey.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "tall",
+      "style_ar": "\u0639\u0645\u0648\u062f\u064a \u063a\u064a\u0631 \u0645\u0646\u062a\u0638\u0645",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_spread_green",
+      "file": "trees/front/front_spread_green.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "spread",
+      "style_ar": "\u0638\u0644\u064a\u0644 \u0645\u0646\u062a\u0634\u0631",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_spread_olive",
+      "file": "trees/front/front_spread_olive.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "spread",
+      "style_ar": "\u0638\u0644\u064a\u0644 \u0645\u0646\u062a\u0634\u0631",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_spread_autumn",
+      "file": "trees/front/front_spread_autumn.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "spread",
+      "style_ar": "\u0638\u0644\u064a\u0644 \u0645\u0646\u062a\u0634\u0631",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_spread_teal",
+      "file": "trees/front/front_spread_teal.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "spread",
+      "style_ar": "\u0638\u0644\u064a\u0644 \u0645\u0646\u062a\u0634\u0631",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_spread_grey",
+      "file": "trees/front/front_spread_grey.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "spread",
+      "style_ar": "\u0638\u0644\u064a\u0644 \u0645\u0646\u062a\u0634\u0631",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_tiered_green",
+      "file": "trees/front/front_tiered_green.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "tiered",
+      "style_ar": "\u0637\u0628\u0642\u0627\u062a \u0639\u0636\u0648\u064a\u0629",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_tiered_olive",
+      "file": "trees/front/front_tiered_olive.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "tiered",
+      "style_ar": "\u0637\u0628\u0642\u0627\u062a \u0639\u0636\u0648\u064a\u0629",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_tiered_autumn",
+      "file": "trees/front/front_tiered_autumn.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "tiered",
+      "style_ar": "\u0637\u0628\u0642\u0627\u062a \u0639\u0636\u0648\u064a\u0629",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_tiered_teal",
+      "file": "trees/front/front_tiered_teal.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "tiered",
+      "style_ar": "\u0637\u0628\u0642\u0627\u062a \u0639\u0636\u0648\u064a\u0629",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_tiered_grey",
+      "file": "trees/front/front_tiered_grey.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "tiered",
+      "style_ar": "\u0637\u0628\u0642\u0627\u062a \u0639\u0636\u0648\u064a\u0629",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_round_green",
+      "file": "trees/front/front_round_green.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "round",
+      "style_ar": "\u0643\u0631\u0648\u064a",
+      "palette": "green",
+      "palette_ar": "\u0623\u062e\u0636\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_round_olive",
+      "file": "trees/front/front_round_olive.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "round",
+      "style_ar": "\u0643\u0631\u0648\u064a",
+      "palette": "olive",
+      "palette_ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0645\u0635\u0641\u0631",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_round_autumn",
+      "file": "trees/front/front_round_autumn.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "round",
+      "style_ar": "\u0643\u0631\u0648\u064a",
+      "palette": "autumn",
+      "palette_ar": "\u062e\u0631\u064a\u0641\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_round_teal",
+      "file": "trees/front/front_round_teal.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "round",
+      "style_ar": "\u0643\u0631\u0648\u064a",
+      "palette": "teal",
+      "palette_ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "front_round_grey",
+      "file": "trees/front/front_round_grey.svg",
+      "category": "tree",
+      "view": "front",
+      "style": "round",
+      "style_ar": "\u0643\u0631\u0648\u064a",
+      "palette": "grey",
+      "palette_ar": "\u0631\u0645\u0627\u062f\u064a",
+      "canvas_px": [
+        240,
+        300
+      ],
+      "anchor_px": [
+        120,
+        288
+      ],
+      "anchor_note": "ground contact point = bottom center of trunk",
+      "notes": "watercolor canopy, ink branches, no baked shadow"
+    },
+    {
+      "id": "person_gesture_00",
+      "file": "people/person_gesture_00.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_01",
+      "file": "people/person_gesture_01.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_02",
+      "file": "people/person_gesture_02.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_03",
+      "file": "people/person_gesture_03.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_04",
+      "file": "people/person_gesture_04.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_05",
+      "file": "people/person_gesture_05.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_06",
+      "file": "people/person_gesture_06.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_07",
+      "file": "people/person_gesture_07.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_08",
+      "file": "people/person_gesture_08.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_09",
+      "file": "people/person_gesture_09.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_10",
+      "file": "people/person_gesture_10.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_11",
+      "file": "people/person_gesture_11.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        300
+      ],
+      "anchor_px": [
+        75,
+        292
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280
+    },
+    {
+      "id": "person_gesture_12",
+      "file": "people/person_gesture_12.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        299
+      ],
+      "anchor_px": [
+        75,
+        291
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280,
+      "kind": "adult_male",
+      "group_size": 1,
+      "desc_ar": "\u0631\u062c\u0644 \u0628\u062c\u0627\u0643\u064a\u062a \u0648\u0628\u0646\u0637\u0644\u0648\u0646",
+      "desc_en": "man in jacket and trousers"
+    },
+    {
+      "id": "person_gesture_13",
+      "file": "people/person_gesture_13.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        299
+      ],
+      "anchor_px": [
+        75,
+        291
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280,
+      "kind": "adult_male",
+      "group_size": 1,
+      "desc_ar": "\u0631\u062c\u0644 \u0628\u062b\u0648\u0628 \u0648\u063a\u062a\u0631\u0629",
+      "desc_en": "man in thobe and ghutra"
+    },
+    {
+      "id": "person_gesture_14",
+      "file": "people/person_gesture_14.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        299
+      ],
+      "anchor_px": [
+        75,
+        291
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280,
+      "kind": "adult_female",
+      "group_size": 1,
+      "desc_ar": "\u0633\u064a\u062f\u0629 \u0628\u062d\u062c\u0627\u0628 \u0648\u062b\u0648\u0628 \u0637\u0648\u064a\u0644",
+      "desc_en": "woman in hijab and long dress"
+    },
+    {
+      "id": "person_gesture_15",
+      "file": "people/person_gesture_15.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        299
+      ],
+      "anchor_px": [
+        75,
+        291
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280,
+      "kind": "adult_female",
+      "group_size": 1,
+      "desc_ar": "\u0633\u064a\u062f\u0629 \u0628\u0641\u0633\u062a\u0627\u0646 \u0648\u0643\u0639\u0643\u0629 \u0634\u0639\u0631",
+      "desc_en": "woman in dress with hair bun"
+    },
+    {
+      "id": "person_gesture_16",
+      "file": "people/person_gesture_16.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        299
+      ],
+      "anchor_px": [
+        75,
+        291
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280,
+      "kind": "adult_female",
+      "group_size": 1,
+      "desc_ar": "\u0633\u064a\u062f\u0629 \u0628\u0634\u0639\u0631 \u0637\u0648\u064a\u0644 \u0639\u0645 \u062a\u0645\u0634\u064a",
+      "desc_en": "walking woman with long hair"
+    },
+    {
+      "id": "person_gesture_17",
+      "file": "people/person_gesture_17.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        299
+      ],
+      "anchor_px": [
+        75,
+        291
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280,
+      "kind": "adult_female",
+      "group_size": 1,
+      "desc_ar": "\u0633\u064a\u062f\u0629 \u0628\u0634\u0646\u0637\u0629 \u064a\u062f",
+      "desc_en": "woman with handbag"
+    },
+    {
+      "id": "person_gesture_18",
+      "file": "people/person_gesture_18.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        299
+      ],
+      "anchor_px": [
+        75,
+        291
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280,
+      "kind": "adult_male",
+      "group_size": 1,
+      "desc_ar": "\u0631\u062c\u0644 \u0645\u0627\u0634\u064a \u0648\u064a\u062f\u0627\u0647 \u0628\u062c\u064a\u0628\u0647",
+      "desc_en": "man walking, hand in pocket"
+    },
+    {
+      "id": "person_gesture_19",
+      "file": "people/person_gesture_19.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        284
+      ],
+      "anchor_px": [
+        72,
+        276
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 265,
+      "kind": "elder",
+      "group_size": 1,
+      "desc_ar": "\u0645\u0633\u0646\u0651 \u0628\u0639\u0643\u0627\u0632",
+      "desc_en": "elderly man with cane"
+    },
+    {
+      "id": "person_gesture_20",
+      "file": "people/person_gesture_20.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        170,
+        299
+      ],
+      "anchor_px": [
+        88,
+        291
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280,
+      "kind": "adult_male",
+      "group_size": 1,
+      "desc_ar": "\u0637\u0627\u0644\u0628 \u0628\u0634\u0646\u0637\u0629 \u0638\u0647\u0631",
+      "desc_en": "student with backpack"
+    },
+    {
+      "id": "person_gesture_21",
+      "file": "people/person_gesture_21.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        170,
+        299
+      ],
+      "anchor_px": [
+        88,
+        291
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 280,
+      "kind": "adult_female",
+      "group_size": 1,
+      "desc_ar": "\u0645\u0647\u0646\u062f\u0633\u0629 \u0645\u0639\u0645\u0627\u0631\u064a\u0629 \u0628\u0623\u0646\u0628\u0648\u0628 \u0645\u062e\u0637\u0637\u0627\u062a",
+      "desc_en": "architect with drawing tube"
+    },
+    {
+      "id": "person_gesture_22",
+      "file": "people/person_gesture_22.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        127
+      ],
+      "anchor_px": [
+        75,
+        119
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 108,
+      "kind": "child",
+      "group_size": 1,
+      "desc_ar": "\u0637\u0641\u0644 \u0635\u063a\u064a\u0631 (\u0633\u0646\u062a\u064a\u0646)",
+      "desc_en": "toddler"
+    },
+    {
+      "id": "person_gesture_23",
+      "file": "people/person_gesture_23.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        187
+      ],
+      "anchor_px": [
+        75,
+        179
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 168,
+      "kind": "child",
+      "group_size": 1,
+      "desc_ar": "\u0648\u0644\u062f \u0628\u062a\u064a\u0634\u0631\u062a \u0648\u0634\u0648\u0631\u062a",
+      "desc_en": "boy in tee and shorts"
+    },
+    {
+      "id": "person_gesture_24",
+      "file": "people/person_gesture_24.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        187
+      ],
+      "anchor_px": [
+        75,
+        179
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 168,
+      "kind": "child",
+      "group_size": 1,
+      "desc_ar": "\u0628\u0646\u062a \u0628\u0641\u0633\u062a\u0627\u0646 \u0648\u0636\u0641\u064a\u0631\u062a\u064a\u0646",
+      "desc_en": "girl in dress with pigtails"
+    },
+    {
+      "id": "person_gesture_25",
+      "file": "people/person_gesture_25.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        227
+      ],
+      "anchor_px": [
+        75,
+        219
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 208,
+      "kind": "child",
+      "group_size": 1,
+      "desc_ar": "\u062a\u0644\u0645\u064a\u0630 \u0628\u0634\u0646\u0637\u0629 \u0645\u062f\u0631\u0633\u0629",
+      "desc_en": "schoolkid with backpack"
+    },
+    {
+      "id": "person_gesture_26",
+      "file": "people/person_gesture_26.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        150,
+        251
+      ],
+      "anchor_px": [
+        62,
+        243
+      ],
+      "anchor_note": "between the feet",
+      "height_px": 128,
+      "kind": "child",
+      "group_size": 1,
+      "desc_ar": "\u0628\u0646\u062a \u0635\u063a\u064a\u0631\u0629 \u0645\u0627\u0633\u0643\u0629 \u0628\u0627\u0644\u0648\u0646",
+      "desc_en": "little girl holding a balloon"
+    },
+    {
+      "id": "person_gesture_27",
+      "file": "people/person_gesture_27.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        200,
+        299
+      ],
+      "anchor_px": [
+        100,
+        291
+      ],
+      "anchor_note": "ground line, centre of the group",
+      "height_px": 280,
+      "kind": "family",
+      "group_size": 2,
+      "desc_ar": "\u0623\u0645\u0651 \u0645\u0627\u0633\u0643\u0629 \u0625\u064a\u062f \u0628\u0646\u062a\u0647\u0627",
+      "desc_en": "mother holding her daughter's hand",
+      "height_note": "height_px = tallest standing adult; the children are drawn to scale beside them"
+    },
+    {
+      "id": "person_gesture_28",
+      "file": "people/person_gesture_28.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        200,
+        299
+      ],
+      "anchor_px": [
+        100,
+        291
+      ],
+      "anchor_note": "ground line, centre of the group",
+      "height_px": 280,
+      "kind": "family",
+      "group_size": 2,
+      "desc_ar": "\u0623\u0628 \u0645\u0627\u0633\u0643 \u0625\u064a\u062f \u0627\u0628\u0646\u0647",
+      "desc_en": "father holding his son's hand",
+      "height_note": "height_px = tallest standing adult; the children are drawn to scale beside them"
+    },
+    {
+      "id": "person_gesture_29",
+      "file": "people/person_gesture_29.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        290,
+        299
+      ],
+      "anchor_px": [
+        145,
+        291
+      ],
+      "anchor_note": "ground line, centre of the group",
+      "height_px": 280,
+      "kind": "family",
+      "group_size": 3,
+      "desc_ar": "\u0623\u0645\u0651 \u0648\u0623\u0628 \u0648\u0637\u0641\u0644 \u0628\u0627\u0644\u0646\u0635 \u0645\u0627\u0633\u0643 \u0625\u064a\u062f\u064a\u0647\u0645",
+      "desc_en": "mother and father with child in the middle holding both hands",
+      "height_note": "height_px = tallest standing adult; the children are drawn to scale beside them"
+    },
+    {
+      "id": "person_gesture_30",
+      "file": "people/person_gesture_30.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        290,
+        299
+      ],
+      "anchor_px": [
+        145,
+        291
+      ],
+      "anchor_note": "ground line, centre of the group",
+      "height_px": 280,
+      "kind": "family",
+      "group_size": 3,
+      "desc_ar": "\u0623\u0645\u0651 \u0645\u062d\u062c\u0651\u0628\u0629 \u0648\u0648\u0644\u062f\u064a\u0646\u060c \u0643\u0644 \u0648\u0627\u062d\u062f \u0645\u0627\u0633\u0643 \u0625\u064a\u062f",
+      "desc_en": "mother with two children, one on each hand",
+      "height_note": "height_px = tallest standing adult; the children are drawn to scale beside them"
+    },
+    {
+      "id": "person_gesture_32",
+      "file": "people/person_gesture_32.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        170,
+        299
+      ],
+      "anchor_px": [
+        74,
+        291
+      ],
+      "anchor_note": "ground line, under the lead adult's feet",
+      "height_px": 280,
+      "kind": "family",
+      "group_size": 2,
+      "desc_ar": "\u0623\u0645\u0651 \u0634\u0627\u064a\u0644\u0629 \u0631\u0636\u064a\u0639",
+      "desc_en": "mother carrying a baby",
+      "height_note": "height_px = tallest standing adult; the children are drawn to scale beside them"
+    },
+    {
+      "id": "person_gesture_33",
+      "file": "people/person_gesture_33.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        240,
+        299
+      ],
+      "anchor_px": [
+        58,
+        291
+      ],
+      "anchor_note": "ground line, under the lead adult's feet",
+      "height_px": 280,
+      "kind": "family",
+      "group_size": 2,
+      "desc_ar": "\u0623\u0645\u0651 \u0628\u062a\u062f\u0641\u0651 \u0639\u0631\u0628\u064a\u0629 \u0623\u0637\u0641\u0627\u0644",
+      "desc_en": "mother pushing a stroller",
+      "height_note": "height_px = tallest standing adult; the children are drawn to scale beside them"
+    },
+    {
+      "id": "person_gesture_34",
+      "file": "people/person_gesture_34.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        240,
+        299
+      ],
+      "anchor_px": [
+        120,
+        291
+      ],
+      "anchor_note": "ground line, centre of the group",
+      "height_px": 280,
+      "kind": "group",
+      "group_size": 2,
+      "desc_ar": "\u0632\u0648\u062c\u064a\u0646 \u0645\u0627\u0634\u064a\u064a\u0646 \u0645\u0627\u0633\u0643\u064a\u0646 \u0625\u064a\u062f \u0628\u0639\u0636",
+      "desc_en": "couple walking hand in hand",
+      "height_note": "height_px = tallest standing adult; the children are drawn to scale beside them"
+    },
+    {
+      "id": "person_gesture_35",
+      "file": "people/person_gesture_35.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        220,
+        299
+      ],
+      "anchor_px": [
+        110,
+        291
+      ],
+      "anchor_note": "ground line, centre of the group",
+      "height_px": 280,
+      "kind": "group",
+      "group_size": 2,
+      "desc_ar": "\u0627\u062b\u0646\u064a\u0646 \u0639\u0645 \u064a\u062d\u0643\u0648\u0627 \u0645\u0639 \u0628\u0639\u0636",
+      "desc_en": "two people talking",
+      "height_note": "height_px = tallest standing adult; the children are drawn to scale beside them"
+    },
+    {
+      "id": "person_gesture_36",
+      "file": "people/person_gesture_36.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        370,
+        299
+      ],
+      "anchor_px": [
+        185,
+        291
+      ],
+      "anchor_note": "ground line, centre of the group",
+      "height_px": 280,
+      "kind": "family",
+      "group_size": 4,
+      "desc_ar": "\u0639\u064a\u0644\u0629 \u0645\u0646 \u0623\u0631\u0628\u0639\u0629 \u0645\u0627\u0633\u0643\u064a\u0646 \u0625\u064a\u062f \u0628\u0639\u0636",
+      "desc_en": "family of four holding hands",
+      "height_note": "height_px = tallest standing adult; the children are drawn to scale beside them"
+    },
+    {
+      "id": "person_gesture_37",
+      "file": "people/person_gesture_37.svg",
+      "category": "person",
+      "view": "person",
+      "style": "gesture",
+      "style_ar": "\u062e\u0637\u0648\u0637 \u0633\u0631\u064a\u0639\u0629",
+      "canvas_px": [
+        200,
+        284
+      ],
+      "anchor_px": [
+        100,
+        276
+      ],
+      "anchor_note": "ground line, centre of the group",
+      "height_px": 265,
+      "kind": "family",
+      "group_size": 2,
+      "desc_ar": "\u062c\u062f\u0651 \u0628\u0639\u0643\u0627\u0632 \u0645\u0627\u0633\u0643 \u0625\u064a\u062f \u062d\u0641\u064a\u062f\u0647",
+      "desc_en": "grandfather with cane holding grandchild's hand",
+      "height_note": "height_px = tallest standing adult; the children are drawn to scale beside them"
+    }
+  ]
+}
