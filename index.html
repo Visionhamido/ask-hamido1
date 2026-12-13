@@ -20,7 +20,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta content="منصة معمارية وإنشائية عربية: مصطلحات، معرفة معتمدة، وأدوات هندسية." property="og:description"/>
 <meta content="ar_AR" property="og:locale"/>
 <link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🏛️&lt;/text&gt;&lt;/svg&gt;" rel="icon"/>
-<title>اسأل حاميدو | معاينة الإملاء الصوتي</title>
+<title>اسأل حاميدو | المنصة المعمارية والإنشائية الشاملة — م. محمد عمار حجيج</title>
 <!-- Tailwind CSS -->
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- Google Fonts: Cairo & Tajawal & JetBrains Mono -->
@@ -307,29 +307,19 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
 </style>
 
 <style id="hamido-voice-dictation-styles">
-  #hamidoVoiceDock {
-    position: fixed; z-index: 10050; display: none; align-items: center; gap: 5px;
-    padding: 5px; border: 1px solid rgba(148, 202, 255, .36); border-radius: 14px;
-    background: rgba(5, 17, 39, .94); color: #fff;
-    box-shadow: 0 10px 28px rgba(2, 8, 23, .28), inset 0 1px 0 rgba(255,255,255,.12);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    direction: ltr; transition: opacity .16s ease, transform .16s ease;
-  }
-  #hamidoVoiceDock.hv-visible { display: flex; }
-  #hamidoVoiceDock button {
-    height: 34px; min-width: 34px; border: 0; border-radius: 10px;
+  /* Voice dictation is intentionally limited to the main "Ask Hamedo" search field. */
+  #homeVoiceMic {
+    flex: 0 0 38px; width: 38px; height: 38px; margin-inline: 2px;
     display: inline-flex; align-items: center; justify-content: center;
-    cursor: pointer; font-family: inherit; font-weight: 900;
+    border: 1px solid rgba(37,99,235,.18); border-radius: 12px;
+    color: #fff; background: linear-gradient(135deg,#2563eb,#0891b2);
+    box-shadow: 0 3px 12px rgba(14,165,233,.22);
+    cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
   }
-  #hamidoVoiceMic {
-    width: 36px; color: #fff; background: linear-gradient(135deg,#2563eb,#0891b2);
-    box-shadow: 0 3px 12px rgba(14,165,233,.28);
-  }
-  #hamidoVoiceMic.hv-listening { background: linear-gradient(135deg,#dc2626,#f97316); animation: hvMicPulse 1.15s ease-in-out infinite; }
-  #hamidoVoiceLang { padding: 0 8px; color: #dbeafe; background: rgba(255,255,255,.11); font: 800 10px 'Cairo',sans-serif; }
-  #hamidoVoiceDock button:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
-  .hv-voice-target { padding-left: 88px !important; }
-  #hamidoVoiceStatus {
+  #homeVoiceMic:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(14,165,233,.30); }
+  #homeVoiceMic.hv-listening { background: linear-gradient(135deg,#dc2626,#f97316); animation: hvMicPulse 1.15s ease-in-out infinite; }
+  #homeVoiceMic:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+  #homeVoiceStatus {
     position: fixed; z-index: 10051; left: 50%; bottom: 18px; transform: translate(-50%, 10px);
     max-width: min(92vw, 520px); padding: 9px 15px; border: 1px solid rgba(125,211,252,.28);
     border-radius: 999px; background: rgba(5,17,39,.94); color: #eff8ff;
@@ -337,19 +327,12 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
     text-align: center; opacity: 0; visibility: hidden; pointer-events: none;
     transition: opacity .18s ease, transform .18s ease, visibility .18s;
   }
-  #hamidoVoiceStatus.hv-show { opacity: 1; visibility: visible; transform: translate(-50%,0); }
+  #homeVoiceStatus.hv-show { opacity: 1; visibility: visible; transform: translate(-50%,0); }
   @keyframes hvMicPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(248,113,113,.38); } 50% { box-shadow: 0 0 0 7px rgba(248,113,113,0); } }
   @media (prefers-reduced-motion: reduce) {
-    #hamidoVoiceDock, #hamidoVoiceStatus { transition: none; }
-    #hamidoVoiceMic.hv-listening { animation: none; }
+    #homeVoiceMic, #homeVoiceStatus { transition: none; }
+    #homeVoiceMic.hv-listening { animation: none; }
   }
-</style>
-
-
-<style id="hamido-voice-preview-style">
-#hamidoVoicePreviewNotice{position:fixed;right:14px;bottom:14px;z-index:9997;display:flex;align-items:center;gap:12px;padding:9px 13px;border:1px solid rgba(125,211,252,.35);border-radius:999px;background:rgba(7,20,43,.92);color:#eaf7ff;font:700 11px 'Cairo',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.24);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#hamidoVoicePreviewNotice button{width:22px;height:22px;border:0;border-radius:50%;background:rgba(255,255,255,.13);color:#fff;font-size:17px;line-height:1;cursor:pointer}
-@media(max-width:600px){#hamidoVoicePreviewNotice{right:8px;bottom:8px;left:8px;justify-content:space-between;font-size:10px}}
 </style>
 
 </head>
@@ -1939,9 +1922,12 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <!-- Search Input Bar -->
 <form class="relative max-w-3xl mx-auto mb-5" onsubmit="handleHomeSearch(event)">
 <div class="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl bg-white border-2 border-blue-200 focus-within:border-blue-600 shadow-lg transition-all">
-<div class="relative flex-1 flex items-center">
-<i class="fa-solid fa-magnifying-glass text-blue-600 pr-3.5 text-lg"></i>
-<input class="w-full px-3 py-3 text-slate-900 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none bg-transparent" id="homeSearchInput" oninput="showSuggestions(this.value)" placeholder="اكتب سؤالك هنا... مثلاً: ما هو أقل عرض لدرج سكني؟ أو تسليح الأساسات المنفردة..." type="text"/>
+<div class="relative flex-1 flex items-center gap-1 min-w-0">
+<i class="fa-solid fa-magnifying-glass text-blue-600 pr-3.5 text-lg" aria-hidden="true"></i>
+<button id="homeVoiceMic" type="button" title="إملاء السؤال صوتياً" aria-label="إملاء السؤال صوتياً">
+  <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+</button>
+<input class="w-full min-w-0 px-3 py-3 text-slate-900 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none bg-transparent" id="homeSearchInput" oninput="showSuggestions(this.value)" placeholder="اكتب سؤالك هنا... مثلاً: ما هو أقل عرض لدرج سكني؟ أو تسليح الأساسات المنفردة..." type="text"/>
 <button class="hidden px-2.5 text-slate-400 hover:text-slate-700 cursor-pointer" id="clearSearchBtn" onclick="clearHomeSearch()" title="مسح البحث" type="button">
 <i class="fa-solid fa-circle-xmark"></i>
 </button>
@@ -4537,7 +4523,7 @@ function hxScene(cv,o){
 </script>
 <button id="hxStill" onclick="this.textContent=document.body.classList.toggle('hx-still')?'تشغيل الحركة':'إيقاف الحركة'">إيقاف الحركة</button>
 <script>
-window.HX_PREVIEW=true; // Preview-only: bypass authentication in this separate test copy.
+window.HX_PREVIEW=false;
 addEventListener('DOMContentLoaded',()=>{if(HX_PREVIEW)switchView(location.hash==='#signup'?'auth':'home')});
 </script>
 <script>
@@ -4963,293 +4949,190 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
 (function () {
   'use strict';
 
-  const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let activeField = null;
-  let recognitionField = null;
+  // The microphone is attached ONLY to #homeSearchInput (اسأل حاميدو).
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = document.getElementById('homeSearchInput');
+  const mic = document.getElementById('homeVoiceMic');
+  if (!input || !mic) return;
+
   let recognition = null;
   let listening = false;
-  let requestedStop = false;
-  let language = 'ar';
+  let stopRequested = false;
   let baseValue = '';
   let selectionStart = 0;
   let selectionEnd = 0;
-  let committedText = '';
-  let interimText = '';
+  let finalTranscript = '';
+  let interimTranscript = '';
   let statusTimer = null;
 
-  function isEligibleField(el) {
-    if (!el || !el.isConnected || el.disabled || el.readOnly) return false;
-    if (el.matches('textarea')) return true;
-    if (!el.matches('input')) return false;
-    const type = (el.getAttribute('type') || 'text').toLowerCase();
-    return ['text', 'search', 'url', 'tel'].includes(type);
+  // Web Speech Recognition requires one locale per recognition session.
+  // Start with the browser's locale (Arabic is the safe default for this Arabic site),
+  // then infer Arabic/English from the recognized script for the next session.
+  function localeFromBrowser() {
+    const primary = String((navigator.languages && navigator.languages[0]) || navigator.language || 'ar').toLowerCase();
+    return primary.startsWith('en') ? 'en-US' : 'ar-SA';
+  }
+  function loadSavedLocale() {
+    try {
+      const saved = localStorage.getItem('hamidoVoiceAutoLocale');
+      if (saved === 'ar-SA' || saved === 'en-US') return saved;
+    } catch (_) {}
+    return localeFromBrowser();
+  }
+  let recognitionLocale = loadSavedLocale();
+
+  function detectLocaleFromText(text) {
+    const value = String(text || '');
+    const arabicCount = (value.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g) || []).length;
+    const latinCount = (value.match(/[A-Za-z]/g) || []).length;
+    if (arabicCount >= 2 && arabicCount >= latinCount) return 'ar-SA';
+    if (latinCount >= 3 && latinCount > arabicCount) return 'en-US';
+    return null;
   }
 
-  function setStatus(message, persistent = false) {
-    const box = document.getElementById('hamidoVoiceStatus');
-    if (!box) return;
+  function status(message, persistent) {
+    let box = document.getElementById('homeVoiceStatus');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'homeVoiceStatus';
+      box.setAttribute('role', 'status');
+      box.setAttribute('aria-live', 'polite');
+      document.body.appendChild(box);
+    }
     box.textContent = message;
     box.classList.add('hv-show');
     clearTimeout(statusTimer);
     if (!persistent) statusTimer = setTimeout(() => box.classList.remove('hv-show'), 3600);
   }
 
-  function createDock() {
-    if (document.getElementById('hamidoVoiceDock')) return;
-    const dock = document.createElement('div');
-    dock.id = 'hamidoVoiceDock';
-    dock.setAttribute('role', 'group');
-    dock.setAttribute('aria-label', 'الإملاء الصوتي');
-    dock.innerHTML = `
-      <button id="hamidoVoiceMic" type="button" title="ابدأ الإملاء الصوتي" aria-label="ابدأ الإملاء الصوتي">
-        <i class="fa-solid fa-microphone" aria-hidden="true"></i>
-      </button>
-      <button id="hamidoVoiceLang" type="button" title="تغيير لغة الإملاء" aria-label="لغة الإملاء: العربية">AR</button>
-    `;
-    const status = document.createElement('div');
-    status.id = 'hamidoVoiceStatus';
-    status.setAttribute('role', 'status');
-    status.setAttribute('aria-live', 'polite');
-    document.body.append(dock, status);
-
-    // Keep focus in the text field when the user presses the floating controls.
-    dock.addEventListener('pointerdown', e => e.preventDefault());
-    dock.querySelector('#hamidoVoiceMic').addEventListener('click', toggleListening);
-    dock.querySelector('#hamidoVoiceLang').addEventListener('click', toggleLanguage);
-  }
-
-  function positionDock() {
-    const dock = document.getElementById('hamidoVoiceDock');
-    if (!dock || !activeField || !activeField.isConnected) return;
-    const rect = activeField.getBoundingClientRect();
-    if (rect.width < 100 || rect.height < 22 || rect.bottom < 0 || rect.top > innerHeight) {
-      dock.classList.remove('hv-visible');
-      return;
-    }
-    const isRTL = getComputedStyle(activeField).direction === 'rtl';
-    // In RTL fields, reserve the left edge for the voice controls.
-    const left = isRTL ? rect.left + 5 : rect.right - 82;
-    const top = activeField.matches('textarea') ? rect.top + 5 : rect.top + (rect.height - 34) / 2;
-    dock.style.left = Math.max(6, Math.min(innerWidth - 94, left)) + 'px';
-    dock.style.top = Math.max(6, Math.min(innerHeight - 46, top)) + 'px';
-    activeField.classList.add('hv-voice-target');
-    dock.classList.add('hv-visible');
-  }
-
-  function hideDock() {
-    const dock = document.getElementById('hamidoVoiceDock');
-    if (dock) dock.classList.remove('hv-visible');
-    if (activeField) activeField.classList.remove('hv-voice-target');
-    activeField = null;
-  }
-
-  function updateMicUI(active) {
-    const mic = document.getElementById('hamidoVoiceMic');
-    if (!mic) return;
-    mic.classList.toggle('hv-listening', !!active);
-    mic.innerHTML = active
+  function updateButton(active) {
+    listening = !!active;
+    mic.classList.toggle('hv-listening', listening);
+    mic.innerHTML = listening
       ? '<i class="fa-solid fa-stop" aria-hidden="true"></i>'
       : '<i class="fa-solid fa-microphone" aria-hidden="true"></i>';
-    mic.title = active ? 'إيقاف الإملاء' : 'ابدأ الإملاء الصوتي';
+    mic.title = listening ? 'إيقاف الإملاء الصوتي' : 'إملاء السؤال صوتياً';
     mic.setAttribute('aria-label', mic.title);
-    const lang = document.getElementById('hamidoVoiceLang');
-    if (lang) lang.textContent = language === 'ar' ? 'AR' : 'EN';
   }
 
-  function toggleLanguage() {
-    if (listening && recognition) {
-      requestedStop = true;
-      try { recognition.stop(); } catch (_) {}
-    }
-    language = language === 'ar' ? 'en' : 'ar';
-    updateMicUI(false);
-    const lang = document.getElementById('hamidoVoiceLang');
-    if (lang) lang.setAttribute('aria-label', 'لغة الإملاء: ' + (language === 'ar' ? 'العربية' : 'الإنجليزية'));
-    setStatus(language === 'ar' ? 'لغة الإملاء: العربية' : 'Dictation language: English');
-  }
-
-  function cleanWakePhrase(text) {
-    // Remove the optional spoken prefix when the mic is already active.
+  function stripWakePhrase(text) {
     return String(text || '').replace(/^\s*يا\s*(?:قراءة|قراءه|قراية)[\s،,:؛-]*/i, '');
   }
 
-  function setFieldValue(text, dispatchChange = false, targetField = activeField) {
-    if (!targetField || !targetField.isConnected) return;
-    const el = targetField;
+  function writeTranscript(text, dispatchChange = false) {
+    const insert = stripWakePhrase(text);
     const prefix = baseValue.slice(0, selectionStart);
     const suffix = baseValue.slice(selectionEnd);
-    const insert = cleanWakePhrase(text);
     const needsBefore = !!prefix && !!insert && !/\s$/.test(prefix) && !/^[،.!؟؛,:]/.test(insert);
     const needsAfter = !!suffix && !!insert && !/^\s/.test(suffix) && !/[\s،.!؟؛,:]$/.test(insert);
     const inserted = (needsBefore ? ' ' : '') + insert + (needsAfter ? ' ' : '');
     const value = prefix + inserted + suffix;
-    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-    const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-    if (setter) setter.call(el, value); else el.value = value;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    if (setter) setter.call(input, value); else input.value = value;
     const caret = (prefix + inserted).length;
-    try { el.setSelectionRange(caret, caret); } catch (_) {}
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-    if (dispatchChange) el.dispatchEvent(new Event('change', { bubbles: true }));
+    try { input.setSelectionRange(caret, caret); } catch (_) {}
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    if (dispatchChange) input.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   function startListening() {
-    if (!SpeechRecognitionCtor) {
-      setStatus('الإملاء الصوتي غير مدعوم في هذا المتصفح. جرّب Chrome أو Edge بأحدث إصدار.');
-      return;
-    }
-    if (!activeField || !isEligibleField(activeField)) {
-      setStatus('اضغط أولاً داخل خانة الكتابة التي تريد الإملاء فيها.');
+    if (!Recognition) {
+      status('الإملاء الصوتي غير مدعوم في هذا المتصفح. جرّب Chrome أو Edge بأحدث إصدار.');
       return;
     }
     try {
-      recognitionField = activeField;
-      baseValue = recognitionField.value || '';
-      selectionStart = typeof recognitionField.selectionStart === 'number' ? recognitionField.selectionStart : baseValue.length;
-      selectionEnd = typeof recognitionField.selectionEnd === 'number' ? recognitionField.selectionEnd : baseValue.length;
-      committedText = '';
-      interimText = '';
-      requestedStop = false;
-      recognition = new SpeechRecognitionCtor();
-      recognition.lang = language === 'ar' ? 'ar-SA' : 'en-US';
+      input.focus({ preventScroll: true });
+      baseValue = input.value || '';
+      selectionStart = typeof input.selectionStart === 'number' ? input.selectionStart : baseValue.length;
+      selectionEnd = typeof input.selectionEnd === 'number' ? input.selectionEnd : baseValue.length;
+      finalTranscript = '';
+      interimTranscript = '';
+      stopRequested = false;
+
+      recognition = new Recognition();
+      recognition.lang = recognitionLocale;
       recognition.continuous = true;
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
-        listening = true;
-        updateMicUI(true);
-        setStatus(language === 'ar' ? 'أستمع الآن… تحدث، واضغط زر الإيقاف عند الانتهاء.' : 'Listening… Speak, then press stop when finished.', true);
+        updateButton(true);
+        status('أستمع الآن… تحدث بالعربية أو الإنجليزية، وسأحاول تحديد اللغة تلقائياً.', true);
       };
+
       recognition.onresult = event => {
-        interimText = '';
+        interimTranscript = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const transcript = event.results[i][0]?.transcript || '';
-          if (event.results[i].isFinal) committedText += transcript;
-          else interimText += transcript;
+          if (event.results[i].isFinal) finalTranscript += transcript;
+          else interimTranscript += transcript;
         }
-        setFieldValue(committedText + interimText, false, recognitionField);
-        positionDock();
+        const detected = detectLocaleFromText(finalTranscript + ' ' + interimTranscript);
+        if (detected && detected !== recognitionLocale) {
+          recognitionLocale = detected;
+          try { localStorage.setItem('hamidoVoiceAutoLocale', recognitionLocale); } catch (_) {}
+        }
+        writeTranscript(finalTranscript + interimTranscript);
       };
+
       recognition.onerror = event => {
         const messages = {
           'not-allowed': 'لم يتم السماح باستخدام الميكروفون. فعّل إذن الميكروفون للموقع من إعدادات المتصفح.',
           'service-not-allowed': 'خدمة التعرف على الكلام غير متاحة من المتصفح حالياً.',
-          'no-speech': 'لم ألتقط كلاماً. حاول الاقتراب من الميكروفون والتحدث بوضوح.',
+          'no-speech': 'لم ألتقط كلاماً. حاول التحدث بوضوح ثم أعد المحاولة.',
           'audio-capture': 'لم يتم العثور على ميكروفون متاح.',
           'network': 'تعذّر الاتصال بخدمة التعرف على الكلام. تحقق من الإنترنت.',
-          'language-not-supported': 'لغة الإملاء المختارة غير مدعومة حالياً.'
+          'language-not-supported': 'لغة التعرف الصوتي غير مدعومة في هذا المتصفح.'
         };
-        setStatus(messages[event.error] || ('تعذّر الإملاء الصوتي: ' + event.error));
+        status(messages[event.error] || ('تعذّر الإملاء الصوتي: ' + event.error));
       };
+
       recognition.onend = () => {
-        listening = false;
-        updateMicUI(false);
-        if (committedText) setFieldValue(committedText, true);
+        updateButton(false);
+        if (finalTranscript) {
+          writeTranscript(finalTranscript, true);
+          status('تم إدراج كلامك في خانة اسأل حاميدو.');
+        } else if (!stopRequested) {
+          status('انتهى الاستماع. اضغط الميكروفون للمحاولة مجدداً.');
+        } else {
+          status('تم إيقاف الإملاء الصوتي.');
+        }
         recognition = null;
-        if (!requestedStop) setStatus('توقف الاستماع. يمكنك الضغط على الميكروفون للمتابعة.');
-        else setStatus('تم إدراج الكلام في الخانة.');
-        requestedStop = false;
+        stopRequested = false;
       };
+
       recognition.start();
     } catch (error) {
-      listening = false;
-      updateMicUI(false);
-      recognition = null;
-      recognitionField = null;
       console.error('[Hamido Voice]', error);
-      setStatus('لم أتمكن من تشغيل الميكروفون. تحقق من إذن الموقع وحاول مجدداً.');
+      updateButton(false);
+      recognition = null;
+      status('لم أتمكن من تشغيل الميكروفون. تحقق من إذن الموقع وحاول مجدداً.');
     }
   }
 
   function stopListening() {
     if (!recognition) return;
-    requestedStop = true;
-    setStatus('جارٍ إنهاء الإملاء…', true);
+    stopRequested = true;
+    status('جارٍ إنهاء الإملاء…', true);
     try { recognition.stop(); } catch (_) {}
   }
 
-  function toggleListening() {
+  mic.addEventListener('pointerdown', event => event.preventDefault());
+  mic.addEventListener('click', () => {
     if (listening) stopListening();
     else startListening();
-  }
+  });
 
-  function handleFocusIn(event) {
-    const field = event.target;
-    if (!isEligibleField(field)) return;
-    if (activeField && activeField !== field) {
-      if (listening) stopListening();
-      activeField.classList.remove('hv-voice-target');
-    }
-    activeField = field;
-    positionDock();
-  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && listening) stopListening();
+  });
 
-  function handleFocusOut(event) {
-    const old = event.target;
-    if (old !== activeField) return;
-    setTimeout(() => {
-      if (activeField === old && document.activeElement !== old) {
-        if (listening) stopListening();
-        hideDock();
-      }
-    }, 0);
-  }
-
-  function init() {
-    createDock();
-    document.addEventListener('focusin', handleFocusIn, true);
-    document.addEventListener('focusout', handleFocusOut, true);
-    window.addEventListener('resize', positionDock, { passive: true });
-    window.addEventListener('scroll', positionDock, true);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && listening) stopListening();
-    });
-    // Useful console status without requesting microphone permission at page load.
-    window.HamidoVoice = {
-      isSupported: !!SpeechRecognitionCtor,
-      getLanguage: () => language,
-      stop: stopListening
-    };
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-  else init();
-})();
-</script>
-
-
-<script id="hamido-voice-preview-mode">
-(function () {
-  'use strict';
-  // This file is a separate preview copy. Production authentication is unchanged.
-  window.HX_PREVIEW = true;
-  function enterPreview() {
-    try {
-      if (typeof window.hxHideWelcome === 'function') window.hxHideWelcome();
-      var auth = document.getElementById('view-auth');
-      var home = document.getElementById('view-home');
-      if (auth) auth.classList.remove('active');
-      if (home && !home.classList.contains('active') && typeof window.switchView === 'function') {
-        window.switchView('home', { historyMode: 'replace', silent: true });
-      }
-      var notice = document.getElementById('hamidoVoicePreviewNotice');
-      if (!notice) {
-        notice = document.createElement('div');
-        notice.id = 'hamidoVoicePreviewNotice';
-        notice.setAttribute('role', 'status');
-        notice.innerHTML = '<span>وضع معاينة الإملاء الصوتي — تسجيل الدخول متجاوز</span><button type="button" aria-label="إخفاء" title="إخفاء">×</button>';
-        document.body.appendChild(notice);
-        notice.querySelector('button').addEventListener('click', function () { notice.remove(); });
-      }
-    } catch (error) {
-      console.error('[Hamido Voice Preview]', error);
-    }
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(enterPreview, 80); }, { once: true });
-  } else {
-    setTimeout(enterPreview, 80);
-  }
+  window.HamidoVoice = {
+    isSupported: !!Recognition,
+    getTarget: () => 'homeSearchInput',
+    getLanguage: () => recognitionLocale,
+    stop: stopListening
+  };
 })();
 </script>
 
