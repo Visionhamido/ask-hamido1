@@ -7976,9 +7976,6 @@ root.addEventListener('click', e => {
     }
     return c;
   }
-
-
-
   const outerRing = geom => (geom.type === 'Polygon' ? geom.coordinates[0] : geom.coordinates[0][0]);
   const applyAff = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
 
@@ -8058,11 +8055,83 @@ root.addEventListener('click', e => {
     return 5 + 26 * Math.pow(hashU(c[0], c[1]), 1.5);
   }
 
+  function buildFeat(F) {
+    return {
+      buildings: F.buildings.map(f => {
+        const geo = outerRing(f.geometry);
+        return { ring: projectPoints(geo), h: buildingHeight(f, geo) };
+      }),
+      green: F.green.flatMap(f => projectPolys(f.geometry)),
+      urban: F.urban.flatMap(f => projectPolys(f.geometry)),
+      water: F.water.flatMap(f => projectPolys(f.geometry)),
+      boundaries: F.boundaries.flatMap(f => projectLines(f.geometry)),
+      roadsAll: F.roadsAll.map(f => ({ kind: f.properties.kind, lines: projectLines(f.geometry) })),
+      streets: F.streets.map(f => ({ kind: f.properties.kind, lines: projectLines(f.geometry) })),
+      rail: F.rail.map(f => ({ kind: f.properties.kind, lines: projectLines(f.geometry) }))
+    };
+  }
 
+  async function buildPlanes() {
+    const b = geomBbox(studyPoly.geometry);
+    const mapBox = gid('mapCanvas');
+    const wasHidden = mapBox.classList.contains('hidden');
+    if (wasHidden) mapBox.classList.remove('hidden');
+    map.resize();
+    const W0 = map.getContainer().clientWidth, H0 = map.getContainer().clientHeight;
+    const fits = z => {
+      const a = mercPx(b[0], b[1], z), c = mercPx(b[2], b[3], z);
+      return (c[0] - a[0]) <= W0 * 0.92 && (a[1] - c[1]) <= H0 * 0.92;
+    };
+    let Z = 14;
+    while (Z > 8 && !fits(Z)) Z -= 0.25;
+    setShapeVisible(false);
+    map.jumpTo({ center: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], zoom: Z, pitch: 0, bearing: 0 });
+    await waitTiles();
 
+    const pa = mercPx(b[0], b[1], Z), pb = mercPx(b[2], b[3], Z);
+    const ox = pa[0], oy = pb[1];
+    const pw = pb[0] - pa[0], ph = pa[1] - pb[1];
+    plannerFn = c => { const p = mercPx(c[0], c[1], Z); return [p[0] - ox, p[1] - oy]; };
 
+    const feat = buildFeat(gatherFeatures(b));
+    const ring = studyPoly.geometry.coordinates[0].slice(0, -1);
+    const lon = ring.reduce((s, p) => s + p[0], 0) / ring.length;
+    const lat = ring.reduce((s, p) => s + p[1], 0) / ring.length;
+    const tex = Math.min(1, 2200 / Math.max(pw, ph)) * Math.max(1.5, window.devicePixelRatio || 1);
+    studyData = {
+      W: pw, H: ph, tex, lat, lon, Z, pw,
+      ppm: (TILE_PX * Math.pow(2, Z)) / (40075016.686 * Math.cos((lat * Math.PI) / 180)),
+      ringPlate: projectPoints(studyPoly.geometry.coordinates[0]),
+      feat, layers: {}, outline: null, cx: 0, cy: 0
+    };
+    if (wasHidden) mapBox.classList.add('hidden');
+    paintPlanes();
+  }
 
-
+  function paintOne(id) {
+    const P = studyData;
+    if (!P) return;
+    const T = P.tex;
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(P.W * T));
+    cv.height = Math.max(1, Math.round(P.H * T));
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(T, 0, 0, T, 0, 0);
+    paintLayer(ctx, id, P);
+    const mk = document.createElement('canvas');
+    mk.width = cv.width; mk.height = cv.height;
+    const mctx = mk.getContext('2d');
+    mctx.setTransform(T, 0, 0, T, 0, 0);
+    mctx.filter = studyShape === 'organic' ? `blur(${Math.round(Math.min(P.W, P.H) * 0.035)}px)` : 'none';
+    mctx.fillStyle = '#ffffff';
+    pathPts(mctx, P.outline);
+    mctx.fill();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(mk, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    P.layers[id] = cv;
+  }
 
   function drawShadows(ctx, P) {
     const { alt, az } = sunPos(sunHour);
@@ -8084,9 +8153,98 @@ root.addEventListener('click', e => {
     });
   }
 
+  function paintLayer(ctx, id, P) {
+    const st = STYLES[currentStyle];
+    const col = st.plane, mp = st.map;
+    const F = P.feat;
+    const fillList = (list, color, alpha) => {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      pathPolys(ctx, list);
+      ctx.fill('evenodd');
+      ctx.globalAlpha = 1;
+    };
+    if (id === 'base') {
+      ctx.fillStyle = mp.bg;
+      ctx.fillRect(0, 0, P.W, P.H);
+      fillList(F.green, mp.landcover, 1);
+      fillList(F.urban, mp.landuse, 1);
+      fillList(F.water, mp.water, 1);
+      ctx.strokeStyle = mp.boundaries;
+      ctx.lineWidth = 0.8;
+      ctx.setLineDash([3, 2]);
+      F.boundaries.forEach(line => { pathLine(ctx, line); ctx.stroke(); });
+      ctx.setLineDash([]);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = mp.roads;
+      F.roadsAll.forEach(r => {
+        ctx.lineWidth = (ROAD_PX[r.kind] || 1) * 1.4;
+        r.lines.forEach(line => { pathLine(ctx, line); ctx.stroke(); });
+      });
+      fillList(F.buildings.map(b => [b.ring]), mp.buildings, 0.95);
+      return;
+    }
+    if (id === 'green') return fillList(F.green, col.green, 0.85);
+    if (id === 'urban') return fillList(F.urban, col.urban, 0.8);
+    if (id === 'water') return fillList(F.water, col.water, 0.85);
+    if (id === 'buildings') {
+      drawShadows(ctx, P);
+      return fillList(F.buildings.map(b => [b.ring]), col.buildings, 0.95);
+    }
+    if (id === 'streets' || id === 'rail') {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = col[id];
+      ctx.setLineDash(id === 'rail' ? [4, 3] : []);
+      (id === 'streets' ? F.streets : F.rail).forEach(r => {
+        ctx.lineWidth = id === 'rail' ? 1.3 : (ROAD_PX[r.kind] || 1);
+        r.lines.forEach(line => { pathLine(ctx, line); ctx.stroke(); });
+      });
+      ctx.setLineDash([]);
+    }
+  }
 
-
-
+  function drawPrisms(ctx, m, L, col) {
+    const P = studyData;
+    const { alt, az } = sunPos(sunHour);
+    const sunV = [Math.sin(az), -Math.cos(az)];
+    const light = Math.max(0, Math.sin(alt));
+    const vz = L.S * P.ppm;
+    const items = P.feat.buildings.map(b => {
+      const base = b.ring.map(p => applyAff(m, p[0], p[1]));
+      const top = base.map(p => [p[0], p[1] - b.h * vz]);
+      const cx = b.ring.reduce((s, p) => s + p[0], 0) / b.ring.length;
+      const cy = b.ring.reduce((s, p) => s + p[1], 0) / b.ring.length;
+      const depth = base.reduce((s, p) => s + p[1], 0) / base.length;
+      return { b, base, top, cx, cy, depth };
+    }).sort((a, c) => a.depth - c.depth);
+    ctx.save();
+    ctx.globalAlpha = studyAlpha;
+    items.forEach(it => {
+      const { b, base, top } = it;
+      const n = b.ring.length;
+      for (let i = 0; i < n - 1; i++) {
+        const p = b.ring[i], q = b.ring[i + 1];
+        let nx = q[1] - p[1], ny = -(q[0] - p[0]);
+        const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+        if ((mx - it.cx) * nx + (my - it.cy) * ny < 0) { nx = -nx; ny = -ny; }
+        const ln = Math.hypot(nx, ny) || 1;
+        nx /= ln; ny /= ln;
+        const lam = Math.max(0, nx * sunV[0] + ny * sunV[1]);
+        const ov = 0.15 + 0.5 * (1 - light * lam);
+        ctx.beginPath();
+        ctx.moveTo(base[i][0], base[i][1]); ctx.lineTo(base[i + 1][0], base[i + 1][1]);
+        ctx.lineTo(top[i + 1][0], top[i + 1][1]); ctx.lineTo(top[i][0], top[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = col.buildings; ctx.fill();
+        ctx.fillStyle = `rgba(0,0,0,${ov.toFixed(3)})`; ctx.fill();
+      }
+      fillPts(ctx, top, col.buildings);
+      ctx.fillStyle = `rgba(255,255,255,${(0.08 + 0.2 * light).toFixed(3)})`;
+      ctx.fill();
+    });
+    ctx.restore();
+  }
 
   function setupCanvasDrag() {
     const cv = gid('studyCanvas');
@@ -8170,74 +8328,8 @@ root.addEventListener('click', e => {
   }
 
   // ---- رسم الطبقات كألواح 2D على مستوى الأرض ----
-  function paintLayer(ctx, id, P) {
-    const col = STYLES[currentStyle].plane;
-    const F = P.feat;
-    if (id === 'base') { ctx.drawImage(P.snap, 0, 0, P.W, P.H); return; }
-    if (id === 'buildings') {
-      if (threeDOn() && sunPos(sunHour).alt > 0.03) {
-        const { alt, az } = sunPos(sunHour);
-        const tanA = Math.tan(alt);
-        const dx = -Math.sin(az), dy = Math.cos(az);
-        ctx.fillStyle = 'rgba(15,23,42,0.3)';
-        F.buildings.forEach(b => {
-          const len = (b.h * P.ppm) / tanA;
-          const vx = dx * len, vy = dy * len;
-          const r = b.ring, n = r.length;
-          for (let i = 0; i < n - 1; i++) {
-            const p = r[i], q = r[i + 1];
-            ctx.beginPath();
-            ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
-            ctx.lineTo(q[0] + vx, q[1] + vy); ctx.lineTo(p[0] + vx, p[1] + vy);
-            ctx.closePath(); ctx.fill();
-          }
-        });
-      }
-      ctx.fillStyle = col.buildings;
-      ctx.globalAlpha = 0.92;
-      ctx.beginPath();
-      F.buildings.forEach(b => b.ring.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))));
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      return;
-    }
-    if (id === 'green' || id === 'urban' || id === 'water') {
-      const list = { green: F.green, urban: F.urban, water: F.water }[id];
-      ctx.globalAlpha = id === 'water' ? 0.85 : 0.8;
-      ctx.fillStyle = col[id];
-      pathPolys(ctx, list);
-      ctx.fill('evenodd');
-      ctx.globalAlpha = 1;
-      return;
-    }
-    if (id === 'streets' || id === 'rail') {
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = col[id];
-      ctx.setLineDash(id === 'rail' ? [4, 3] : []);
-      (id === 'streets' ? F.streets : F.rail).forEach(f => {
-        ctx.lineWidth = id === 'rail' ? 1.3 : (ROAD_PX[f.properties.kind] || 1);
-        const lines = id === 'rail' ? f : f;
-        projectLinesFromFeat(lines).forEach(line => { pathLine(ctx, line); ctx.stroke(); });
-      });
-      ctx.setLineDash([]);
-    }
-  }
   const projectLinesFromFeat = f => f.__plan || [];
 
-  function buildFeat(F) {
-    return {
-      buildings: F.buildings.map(f => ({
-        ring: projectPoints(outerRing(f.geometry)),
-        h: Math.min(80, Math.max(3, Number(f.properties.height) || 8))
-      })),
-      green: F.landcover.map(f => projectPolys(f.geometry)),
-      urban: F.landuse.map(f => projectPolys(f.geometry)),
-      water: F.water.map(f => projectPolys(f.geometry)),
-      streets: F.streets.map(f => { f.__plan = projectLines(f.geometry); return f; }),
-      rail: F.rail.map(f => { f.__plan = projectLines(f.geometry); return f; })
-    };
-  }
 
   function computeOutline() {
     const P = studyData;
@@ -8256,74 +8348,12 @@ root.addEventListener('click', e => {
     }
   }
 
-  function paintOne(id) {
-    const P = studyData;
-    if (!P) return;
-    const cv = document.createElement('canvas');
-    cv.width = Math.round(P.W * P.dpr);
-    cv.height = Math.round(P.H * P.dpr);
-    const ctx = cv.getContext('2d');
-    ctx.setTransform(P.dpr, 0, 0, P.dpr, 0, 0);
-    paintLayer(ctx, id, P);
-    // القص حسب الشكل: بليت أو سيركل أو أورجانيك (حواف متلاشية)
-    const mk = document.createElement('canvas');
-    mk.width = cv.width; mk.height = cv.height;
-    const mctx = mk.getContext('2d');
-    mctx.setTransform(P.dpr, 0, 0, P.dpr, 0, 0);
-    mctx.filter = studyShape === 'organic' ? `blur(${Math.round(Math.min(P.W, P.H) * 0.035)}px)` : 'none';
-    mctx.fillStyle = '#ffffff';
-    pathPts(mctx, P.outline);
-    mctx.fill();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = 'destination-in';
-    ctx.drawImage(mk, 0, 0);
-    ctx.globalCompositeOperation = 'source-over';
-    P.layers[id] = cv;
-  }
 
   function paintPlanes() {
     computeOutline();
     stack.forEach(def => paintOne(def.id));
   }
 
-  async function buildPlanes() {
-    const cont = map.getContainer();
-    const mapBox = gid('mapCanvas');
-    const wasHidden = mapBox.classList.contains('hidden');
-    if (wasHidden) mapBox.classList.remove('hidden');
-    map.resize();
-    const W = cont.clientWidth, H = cont.clientHeight;
-    const dpr = Math.max(2, window.devicePixelRatio || 1);
-    const b = geomBbox(studyPoly.geometry);
-
-    setShapeVisible(false);
-    map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 40, duration: 0, pitch: 0, bearing: 0 });
-    await waitIdle();
-    ['landcover', 'landuse', 'water', 'buildings', 'roads', 'boundaries', 'pois', 'places-labels'].forEach(id => {
-      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'visible');
-    });
-    map.triggerRepaint();
-    await waitIdle();
-    const mc = map.getCanvas();
-    const snap = document.createElement('canvas');
-    snap.width = mc.width; snap.height = mc.height;
-    snap.getContext('2d').drawImage(mc, 0, 0);
-    applyVisibility();
-    if (wasHidden) mapBox.classList.add('hidden');
-
-    const ring = studyPoly.geometry.coordinates[0].slice(0, -1);
-    const lon = ring.reduce((s, p) => s + p[0], 0) / ring.length;
-    const lat = ring.reduce((s, p) => s + p[1], 0) / ring.length;
-    const z = map.getZoom();
-    studyData = {
-      W, H, dpr, snap, lat, lon,
-      ppm: (512 * Math.pow(2, z)) / (40075016.686 * Math.cos((lat * Math.PI) / 180)),
-      ringPlate: projectPoints(studyPoly.geometry.coordinates[0]),
-      feat: buildFeat(gatherFeatures(b)),
-      layers: {}, outline: null, cx: 0, cy: 0, pw: 1
-    };
-    paintPlanes();
-  }
 
   // ---- التحويل: كل طبقة تأخذ ميلاً وموقعاً حسب الوضع ----
   function affineFor(rank, L) {
@@ -8368,33 +8398,6 @@ root.addEventListener('click', e => {
     return L;
   }
 
-  function drawPrisms(ctx, m, L, col) {
-    const P = studyData;
-    const vz = L.S * P.ppm;
-    const items = P.feat.buildings.map(b => {
-      const base = b.ring.map(p => applyAff(m, p[0], p[1]));
-      const hpx = b.h * vz;
-      const top = base.map(p => [p[0], p[1] - hpx]);
-      const depth = base.reduce((s, p) => s + p[1], 0) / base.length;
-      return { base, top, depth };
-    }).sort((a, b) => a.depth - b.depth);
-    ctx.save();
-    ctx.globalAlpha = studyAlpha;
-    items.forEach(it => {
-      const { base, top } = it;
-      for (let i = 0; i < base.length - 1; i++) {
-        const p = base[i], q = base[i + 1], pt = top[i], qt = top[i + 1];
-        ctx.beginPath();
-        ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.lineTo(qt[0], qt[1]); ctx.lineTo(pt[0], pt[1]);
-        ctx.closePath();
-        ctx.fillStyle = col.buildings; ctx.fill();
-        ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fill();
-      }
-      fillPts(ctx, top, col.buildings);
-      ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fill();
-    });
-    ctx.restore();
-  }
 
   function renderStudy() {
     if (!studyActive || !studyData) return;
