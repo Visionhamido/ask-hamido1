@@ -4965,30 +4965,15 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   let interimTranscript = '';
   let statusTimer = null;
 
-  // Web Speech Recognition requires one locale per recognition session.
-  // Start with the browser's locale (Arabic is the safe default for this Arabic site),
-  // then infer Arabic/English from the recognized script for the next session.
-  function localeFromBrowser() {
-    const primary = String((navigator.languages && navigator.languages[0]) || navigator.language || 'ar').toLowerCase();
-    return primary.startsWith('en') ? 'en-US' : 'ar-SA';
-  }
-  function loadSavedLocale() {
-    try {
-      const saved = localStorage.getItem('hamidoVoiceAutoLocale');
-      if (saved === 'ar-SA' || saved === 'en-US') return saved;
-    } catch (_) {}
-    return localeFromBrowser();
-  }
-  let recognitionLocale = loadSavedLocale();
+  // This is an Arabic-first website. Always ask the browser speech service
+  // to recognize Arabic, regardless of the browser/UI language.
+  // Web Speech Recognition accepts one language per session; it does not
+  // reliably auto-detect Arabic vs English before transcription.
+  const recognitionLocale = 'ar-LB';
 
-  function detectLocaleFromText(text) {
-    const value = String(text || '');
-    const arabicCount = (value.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g) || []).length;
-    const latinCount = (value.match(/[A-Za-z]/g) || []).length;
-    if (arabicCount >= 2 && arabicCount >= latinCount) return 'ar-SA';
-    if (latinCount >= 3 && latinCount > arabicCount) return 'en-US';
-    return null;
-  }
+  // Remove a stale English preference saved by the earlier, browser-locale
+  // based implementation so it cannot force Arabic speech through en-US.
+  try { localStorage.removeItem('hamidoVoiceAutoLocale'); } catch (_) {}
 
   function status(message, persistent) {
     let box = document.getElementById('homeVoiceStatus');
@@ -5057,7 +5042,7 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
 
       recognition.onstart = () => {
         updateButton(true);
-        status('أستمع الآن… تحدث بالعربية أو الإنجليزية، وسأحاول تحديد اللغة تلقائياً.', true);
+        status('أستمع الآن باللغة العربية… تفضل بالحكي.', true);
       };
 
       recognition.onresult = event => {
@@ -5066,11 +5051,6 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
           const transcript = event.results[i][0]?.transcript || '';
           if (event.results[i].isFinal) finalTranscript += transcript;
           else interimTranscript += transcript;
-        }
-        const detected = detectLocaleFromText(finalTranscript + ' ' + interimTranscript);
-        if (detected && detected !== recognitionLocale) {
-          recognitionLocale = detected;
-          try { localStorage.setItem('hamidoVoiceAutoLocale', recognitionLocale); } catch (_) {}
         }
         writeTranscript(finalTranscript + interimTranscript);
       };
