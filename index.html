@@ -4757,7 +4757,7 @@ requestAnimationFrame(loop);
       // Strict Admin Guard
       if (targetView === 'admin') {
         const userEmail = (AppState.currentUser?.email || '').trim().toLowerCase();
-        if (userEmail !== ADMIN_EMAIL) {
+        if (window.hamidoIsAdmin !== true) {
           soundEngine.playClick();
           showToast('عذراً، لوحة الإدارة مخصصة حصرياً لحساب المشرف المعتمد.', 'error');
           return;
@@ -4847,7 +4847,7 @@ requestAnimationFrame(loop);
         sessionStorage.removeItem('hamedo_active_user');
       }
 
-      const isAdmin = userObj && (userObj.email || '').trim().toLowerCase() === ADMIN_EMAIL;
+      const isAdmin = !!(userObj && window.hamidoIsAdmin === true);
       const adminNavBtn = document.getElementById('navAdminBtn');
       const headerUserName = document.getElementById('headerUserName');
       const navAuthLabel = document.getElementById('navAuthLabel');
@@ -4915,7 +4915,9 @@ requestAnimationFrame(loop);
           await window.fb.signOut(window.auth);
           return;
         }
-        const isAdmin = email === ADMIN_EMAIL;
+        const tokenInfo = await cred.user.getIdTokenResult(true);
+        window.hamidoIsAdmin = tokenInfo.claims.admin === true;
+        const isAdmin = window.hamidoIsAdmin;
         const registeredUsers = getStorageJSON('hamedo_registered_users', {});
         const existing = registeredUsers[email];
         const userObj = {
@@ -5657,7 +5659,7 @@ requestAnimationFrame(loop);
     function refreshAdminAnalytics() {
       // Security Double-Check
       const userEmail = (AppState.currentUser?.email || '').trim().toLowerCase();
-      if (userEmail !== ADMIN_EMAIL) return;
+      if (window.hamidoIsAdmin !== true) return;
 
       const visits = Number(localStorage.getItem('hamedo_total_visits') || 1);
       const totalSearches = Number(localStorage.getItem('hamedo_total_searches') || 0);
@@ -7596,7 +7598,7 @@ root.addEventListener('click', e => {
   const ADMIN = 'visionhamido@gmail.com';
   const suggMap = new Map();
   const $ = id => document.getElementById(id);
-  const isAdmin = () => ((AppState.currentUser && AppState.currentUser.email) || '').toLowerCase() === ADMIN;
+  const isAdmin = () => window.hamidoIsAdmin === true;
   const fmtDate = ts => (ts && ts.toDate) ? ts.toDate().toLocaleDateString('ar-EG') : '';
 
   async function loadAdminFirebase() {
@@ -9249,7 +9251,18 @@ root.addEventListener('click', e => {
     doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp
   };
   window.dispatchEvent(new Event('hamedo-firebase-ready'));
-  onAuthStateChanged(window.auth, () => { if (typeof loadFavorites === 'function') loadFavorites(); });
+  onAuthStateChanged(window.auth, async (user) => {
+    window.hamidoIsAdmin = false;
+    if (user) {
+      try {
+        const t = await user.getIdTokenResult();
+        window.hamidoIsAdmin = t.claims.admin === true;
+      } catch (e) { window.hamidoIsAdmin = false; }
+    }
+    const navBtn = document.getElementById('navAdminBtn');
+    if (navBtn) navBtn.classList.toggle('hidden', !window.hamidoIsAdmin);
+    if (typeof loadFavorites === 'function') loadFavorites();
+  });
 </script>
 <script>
 (function () {
