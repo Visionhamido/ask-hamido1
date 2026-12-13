@@ -1858,12 +1858,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="flex flex-wrap items-center gap-2">
         <button id="pinMode" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border bg-white text-slate-700 border-slate-300"><i class="fa-solid fa-thumbtack ml-1"></i> وضع الدبوس</button>
         <button id="pinsToggle" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border bg-white text-slate-700 border-slate-300"><i class="fa-solid fa-eye ml-1"></i> إخفاء الدبابيس</button>
-        <select id="mapTheme" class="px-2 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer">
-          <option value="minimal">نمط: كلاسيكي</option>
-          <option value="atlas">نمط: أطلس</option>
-          <option value="blueprint">نمط: مخطط أزرق</option>
-          <option value="night">نمط: ليلي</option>
-        </select>
+        <select id="mapTheme" class="px-2 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer"><option value="classic">ستايل: كلاسيكي</option><option value="atlas">ستايل: أطلس</option><option value="blueprint">ستايل: مخطط أزرق</option><option value="night">ستايل: ليلي</option><option value="gold">ستايل: ذهبي ليلي</option><option value="paper">ستايل: ورق</option><option value="ink">ستايل: حبر</option><option value="watercolor">ستايل: ألوان مائية</option><option value="metro">ستايل: مترو</option><option value="desert">ستايل: صحراء</option></select>
         <span id="pinCount" class="text-[11px] text-slate-500 w-full"></span>
       </div>
       <div class="grid gap-2 sm:grid-cols-[1fr_auto]">
@@ -1881,20 +1876,59 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <aside class="space-y-4">
   <div id="studyPanel" class="hidden rounded-2xl bg-white/80 border border-slate-200 p-4 space-y-3">
-    <h2 class="text-sm font-black text-slate-900"><i class="fa-solid fa-layer-group text-blue-600 ml-1"></i> طبقات الدراسة</h2>
-    <p class="text-[11px] text-slate-500 leading-5">اضغط على الطبقة لتحديدها. الأسهم تبدّلها مع الطبقة اللي فوقها أو تحتها، والمربع يُظهر الطبقة أو يخفيها.</p>
-    <div id="studyList" class="space-y-1.5"></div>
-    <div>
-      <label for="studyGap" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>المسافة بين الطبقات</span><span id="studyGapVal">40 px</span></label>
-      <input id="studyGap" type="range" min="14" max="120" step="2" value="40" class="w-full cursor-pointer" />
-    </div>
-    <div class="grid grid-cols-2 gap-2">
-      <button id="studyBack" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"><i class="fa-solid fa-arrow-right-from-bracket ml-1"></i> رجوع للخريطة</button>
-      <button id="studyExport" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-image ml-1"></i> تصدير PNG</button>
+  <h2 class="text-sm font-black text-slate-900"><i class="fa-solid fa-layer-group text-blue-600 ml-1"></i> طبقات الدراسة</h2>
+  <div>
+    <p class="text-[11px] font-bold text-slate-600 mb-1">الوضع</p>
+    <div class="grid grid-cols-3 gap-1.5">
+      <button type="button" data-smode="stack" class="px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border bg-white text-slate-700 border-slate-300">3D Stack</button>
+      <button type="button" data-smode="cascade" class="px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border bg-white text-slate-700 border-slate-300">Cascade</button>
+      <button type="button" data-smode="unfold" class="px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border bg-white text-slate-700 border-slate-300">Unfold</button>
     </div>
   </div>
+  <div>
+    <p class="text-[11px] font-bold text-slate-600 mb-1">شكل اللوحات</p>
+    <div class="grid grid-cols-3 gap-1.5">
+      <button type="button" data-sshape="plate" class="px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border bg-white text-slate-700 border-slate-300">بليت</button>
+      <button type="button" data-sshape="organic" class="px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border bg-white text-slate-700 border-slate-300">أورجانيك</button>
+      <button type="button" data-sshape="circle" class="px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border bg-white text-slate-700 border-slate-300">سيركل</button>
+    </div>
+  </div>
+  <div>
+    <label for="studyAlpha" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>الشفافية</span></label>
+    <input id="studyAlpha" type="range" min="20" max="100" step="5" value="100" class="w-full cursor-pointer" />
+  </div>
+  <div>
+    <label for="studyGap" class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>المسافة بين الطبقات</span><span id="studyGapVal">40 px</span></label>
+    <input id="studyGap" type="range" min="14" max="120" step="2" value="40" class="w-full cursor-pointer" />
+  </div>
+  <div>
+    <p class="text-[11px] font-bold text-slate-600 mb-1">الدوران</p>
+    <div class="flex items-center gap-2">
+      <button id="studyRotBtn" type="button" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"><i class="fa-solid fa-rotate ml-1"></i> لفّ ببطء</button>
+    </div>
+    <div class="flex justify-between text-[11px] font-bold text-slate-600 mt-2 mb-1"><span>السرعة</span><span id="studyRotSpeedVal">10 °/ث</span></div>
+    <input id="studyRotSpeed" type="range" min="2" max="40" step="1" value="10" class="w-full cursor-pointer" />
+  </div>
+  <div class="grid grid-cols-2 gap-2">
+    <button id="studyZoomOut" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"><i class="fa-solid fa-magnifying-glass-minus ml-1"></i> زوم أوت</button>
+    <button id="studyZoomIn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"><i class="fa-solid fa-magnifying-glass-plus ml-1"></i> زوم إن</button>
+  </div>
+  <div>
+    <div class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>وقت النهار (الشمس)</span><span id="studySunVal">13:00</span></div>
+    <input id="studySun" type="range" min="5" max="19" step="0.25" value="13" class="w-full cursor-pointer" />
+    <p class="text-[11px] text-slate-500 mt-1">الظلال تظهر عند تفعيل 3D للمباني.</p>
+  </div>
+  <div>
+    <p class="text-[11px] font-bold text-slate-600 mb-1">الطبقات (من الأسفل للأعلى)</p>
+    <div id="studyList" class="space-y-1.5"></div>
+  </div>
+  <div class="grid grid-cols-2 gap-2">
+    <button id="studyBack" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"><i class="fa-solid fa-arrow-right-from-bracket ml-1"></i> رجوع للخريطة</button>
+    <button id="studyExport" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-image ml-1"></i> تصدير PNG</button>
+  </div>
+</div>
 
-        <div class="hidden rounded-2xl bg-white/80 border border-slate-200 p-4">
+<div class="hidden rounded-2xl bg-white/80 border border-slate-200 p-4">
           <h2 class="text-sm font-black text-slate-900 mb-3"><i class="fa-solid fa-eye text-blue-600 ml-1"></i> وضع العرض</h2>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="mapModeFlat" class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white cursor-pointer"><i class="fa-solid fa-map ml-1"></i> خريطة</button>
@@ -1908,12 +1942,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white/80 border border-slate-200 p-4">
+        <div id="mapLayersBox" class="rounded-2xl bg-white/80 border border-slate-200 p-4">
           <h2 class="text-sm font-black text-slate-900 mb-3"><i class="fa-solid fa-layer-group text-blue-600 ml-1"></i> الطبقات</h2>
           <div id="mapLayersList" class="space-y-1.5"></div>
+        <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-slate-100 cursor-pointer mt-2">
+          <span class="flex items-center gap-2 text-sm font-bold text-slate-800"><i class="fa-solid fa-cube text-blue-600 w-4 text-center"></i>المباني ثلاثية الأبعاد</span>
+          <input id="map3d" type="checkbox" class="w-4 h-4 accent-blue-600 cursor-pointer" />
+        </label>
+        <div class="px-3 pt-2">
+          <div class="flex justify-between text-xs font-bold text-slate-700 mb-1"><span>وقت النهار (الشمس)</span><span id="mapSunVal">13:00</span></div>
+          <input id="mapSun" type="range" min="5" max="19" step="0.25" value="13" class="w-full cursor-pointer" />
         </div>
 
-        <div class="rounded-2xl bg-white/80 border border-slate-200 p-4">
+        </div>
+
+        <div id="mapControlsBox" class="rounded-2xl bg-white/80 border border-slate-200 p-4">
           <h2 class="text-sm font-black text-slate-900 mb-3"><i class="fa-solid fa-compass text-blue-600 ml-1"></i> التحكم بالعرض</h2>
           <div class="grid grid-cols-3 gap-2">
             <button type="button" id="mapZoomIn" class="px-2 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer" title="تكبير"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
@@ -7455,7 +7498,7 @@ root.addEventListener('click', e => {
     CATEGORIES.forEach(c => {
       c.flat.concat(c.iso).forEach(id => known.add(id));
       if (state.checked[c.key]) {
-        (state.iso ? c.iso : c.flat).forEach(id => visible.add(id));
+        (state.iso || (map3dOn && c.key === 'buildings') ? c.iso : c.flat).forEach(id => visible.add(id));
       }
     });
     known.forEach(id => {
@@ -7823,41 +7866,93 @@ root.addEventListener('click', e => {
     setShape('poly');
   }
 
-  // ====== الدراسة: طبقات الأرض بمنظور ايزومتري ======
-  const STACK_DEFAULT = [
-    { id: 'base', label: 'Base map', color: '#475569', on: true },
-    { id: 'buildings', label: 'Buildings', color: '#1f2937', on: true },
-    { id: 'green', label: 'Green areas', color: '#2f9e6a', on: true },
-    { id: 'streets', label: 'Streets', color: '#b91c1c', on: true },
-    { id: 'rail', label: 'Railway', color: '#7c3aed', on: true },
-    { id: 'water', label: 'Hydrology', color: '#2563eb', on: false },
-    { id: 'urban', label: 'Urban zones', color: '#e8a24b', on: false }
-  ];
-  const ROAD_PX = { highway: 2.6, major_road: 2.1, medium_road: 1.6, minor_road: 1.1, path: 0.7 };
+  // ====== المحرك: دراسة الطبقات، الأنماط، الشمس، والدبابيس ======
   const C30 = Math.cos(Math.PI / 6);
   const S30 = 0.5;
+  const PIN_KEY = 'hamido_map_pins';
+  const PIN_SVG = '<svg width="22" height="30" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12c0 8.4 12 20 12 20s12-11.6 12-20C24 5.4 18.6 0 12 0z" fill="#e11d48"/><circle cx="12" cy="12" r="4.5" fill="#ffffff"/></svg>';
+  const gid = id => document.getElementById(id);
 
-  let stack = STACK_DEFAULT.map(d => ({ ...d })); // من الأسفل للأعلى
+  const STYLES = {
+    classic: { label: 'كلاسيكي',
+      map: { bg: '#eef2f7', landcover: '#bcd9ab', landuse: '#eae4da', water: '#9bd0f2', buildings: '#cdbfae', roads: '#f9c74f', boundaries: '#6b7280', text: '#1e293b', halo: '#ffffff' },
+      plane: { bg: '#f4f6fa', face: '#ffffff', edge: '#cbd5e1', base: '#475569', buildings: '#1f2937', green: '#2f9e6a', urban: '#e8a24b', water: '#2563eb', streets: '#b91c1c', rail: '#7c3aed' } },
+    atlas: { label: 'أطلس',
+      map: { bg: '#f3ead8', landcover: '#cfd6b0', landuse: '#eadfc9', water: '#a9c6cf', buildings: '#b9a58a', roads: '#b08d5b', boundaries: '#8a6d4b', text: '#4a3b28', halo: '#f3ead8' },
+      plane: { bg: '#efe4cf', face: '#fbf5e8', edge: '#d6c4a0', base: '#8a6d4b', buildings: '#4a3b28', green: '#7d8f55', urban: '#c9a46a', water: '#5f8f9c', streets: '#8a5a2b', rail: '#3d2b1f' } },
+    blueprint: { label: 'مخطط أزرق',
+      map: { bg: '#12395c', landcover: '#1b4a73', landuse: '#174066', water: '#0c2a44', buildings: '#7fb3e0', roads: '#8fc1ee', boundaries: '#cfe6ff', text: '#e6f2ff', halo: '#12395c' },
+      plane: { bg: '#0b2a47', face: '#0f3558', edge: '#0a2540', base: '#7fb3e0', buildings: '#9fd0ff', green: '#3fb6a8', urban: '#5ea0e0', water: '#2f80ed', streets: '#e6f2ff', rail: '#ffd166' } },
+    night: { label: 'ليلي',
+      map: { bg: '#0b1220', landcover: '#14201c', landuse: '#131c2b', water: '#0f2a3d', buildings: '#2a3750', roads: '#4b5b78', boundaries: '#64748b', text: '#e2e8f0', halo: '#0b1220' },
+      plane: { bg: '#060b14', face: '#1a2433', edge: '#0f1622', base: '#94a3b8', buildings: '#e2e8f0', green: '#22c55e', urban: '#f59e0b', water: '#38bdf8', streets: '#f8fafc', rail: '#c084fc' } },
+    gold: { label: 'ذهبي ليلي',
+      map: { bg: '#101010', landcover: '#1d1a12', landuse: '#17140e', water: '#20333a', buildings: '#3a3320', roads: '#d4af37', boundaries: '#8a7a4a', text: '#f5d676', halo: '#0b0b0b' },
+      plane: { bg: '#0b0b0b', face: '#141414', edge: '#0a0a0a', base: '#8a7a4a', buildings: '#d4af37', green: '#8a6d1d', urban: '#b8860b', water: '#6b5b20', streets: '#f5d676', rail: '#fff3c4' } },
+    paper: { label: 'ورق',
+      map: { bg: '#f1ebdd', landcover: '#d6dcc2', landuse: '#e9e1cc', water: '#b9cdd0', buildings: '#cfc4ab', roads: '#8b7d63', boundaries: '#7a6f5b', text: '#3d3528', halo: '#f1ebdd' },
+      plane: { bg: '#e9e1cc', face: '#fbf7ee', edge: '#d9d0bc', base: '#c8bda4', buildings: '#4b4438', green: '#8fa67a', urban: '#e6d3a3', water: '#a8c4cc', streets: '#6b5d48', rail: '#2f2a22' } },
+    ink: { label: 'حبر',
+      map: { bg: '#f5f5f5', landcover: '#e4e4e4', landuse: '#ededed', water: '#cfcfcf', buildings: '#333333', roads: '#111111', boundaries: '#000000', text: '#000000', halo: '#f5f5f5' },
+      plane: { bg: '#f5f5f5', face: '#ffffff', edge: '#111111', base: '#222222', buildings: '#111111', green: '#555555', urban: '#999999', water: '#333333', streets: '#000000', rail: '#000000' } },
+    watercolor: { label: 'ألوان مائية',
+      map: { bg: '#f7f2ea', landcover: '#cfe3c7', landuse: '#f3e6d6', water: '#bfd9ef', buildings: '#e4c3c0', roads: '#e6a88f', boundaries: '#a88f7d', text: '#5b4a3f', halo: '#f7f2ea' },
+      plane: { bg: '#f7f2ea', face: '#fdf9f3', edge: '#e6d7c3', base: '#d7cdbf', buildings: '#c58f8f', green: '#9fc5a0', urban: '#f2c79b', water: '#9ec5e8', streets: '#d98a7a', rail: '#a08bc7' } },
+    metro: { label: 'مترو',
+      map: { bg: '#eef1f5', landcover: '#d4eee0', landuse: '#e4e8ee', water: '#b6dff0', buildings: '#c3cad5', roads: '#ffffff', boundaries: '#94a3b8', text: '#1e293b', halo: '#eef1f5' },
+      plane: { bg: '#eef1f5', face: '#ffffff', edge: '#cfd6df', base: '#64748b', buildings: '#8a94a3', green: '#00a86b', urban: '#ffb400', water: '#0096c7', streets: '#e63946', rail: '#1d3557' } },
+    desert: { label: 'صحراء',
+      map: { bg: '#efdcb4', landcover: '#d8cc9a', landuse: '#e9d2a4', water: '#8fbcd0', buildings: '#c9a27a', roads: '#a0522d', boundaries: '#7a5230', text: '#4e3b28', halo: '#efdcb4' },
+      plane: { bg: '#efdcb4', face: '#f6e7c8', edge: '#d9b98a', base: '#b88b5a', buildings: '#7a4e2d', green: '#7d9b5a', urban: '#d89a4a', water: '#4b8fb3', streets: '#9c3d20', rail: '#4e3b2a' } }
+  };
+  let currentStyle = 'classic';
+
+  const STACK_DEFAULT = [
+    { id: 'base', label: 'Base map', on: true },
+    { id: 'buildings', label: 'Buildings', on: true },
+    { id: 'green', label: 'Green areas', on: true },
+    { id: 'streets', label: 'Streets', on: true },
+    { id: 'rail', label: 'Railway', on: true },
+    { id: 'water', label: 'Hydrology', on: false },
+    { id: 'urban', label: 'Urban zones', on: false }
+  ];
+  const ROAD_PX = { highway: 2.6, major_road: 2.1, medium_road: 1.6, minor_road: 1.1, path: 0.7 };
+  const MAP_LAYER_OF = { base: 'base', buildings: 'buildings', green: 'landcover', streets: 'roads', rail: 'roads', water: 'water', urban: 'landuse' };
+
+  let stack = STACK_DEFAULT.map(d => ({ ...d, threeD: false }));
+  let studyMode = 'stack';
+  let studyShape = 'plate';
+  let studyAlpha = 1;
   let studyGap = 40;
+  let studyZoom = 1;
+  let studyRot = 0;
+  let studyRotOn = false;
+  let studyRotSpeed = 10;
+  let studyRaf = null;
+  let lastFrame = 0;
+  let sunHour = 13;
+  let map3dOn = false;
   let studySel = null;
   let studyData = null;
   let studyHits = [];
   let studyBusy = false;
 
   const activeLayers = () => stack.filter(l => l.on);
+  const colorOf = id => STYLES[currentStyle].plane[id];
+  const threeDOn = () => !!stack.find(l => l.id === 'buildings' && l.threeD);
+
+  function isDarkHex(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
+  }
 
   function pathPts(ctx, pts) {
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
     ctx.closePath();
   }
-
-  function fillPts(ctx, pts, color) {
-    pathPts(ctx, pts);
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-
+  function fillPts(ctx, pts, color) { pathPts(ctx, pts); ctx.fillStyle = color; ctx.fill(); }
   function pathPolys(ctx, polys) {
     ctx.beginPath();
     polys.forEach(rings => rings.forEach(ring => {
@@ -7865,12 +7960,10 @@ root.addEventListener('click', e => {
       ctx.closePath();
     }));
   }
-
   function pathLine(ctx, pts) {
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
   }
-
   function inPoly(x, y, pts) {
     let c = false;
     for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -7879,20 +7972,17 @@ root.addEventListener('click', e => {
     }
     return c;
   }
-
-  function projectPoints(coords) {
-    return coords.map(c => { const p = map.project(c); return [p.x, p.y]; });
-  }
-
+  function projectPoints(coords) { return coords.map(c => { const p = map.project(c); return [p.x, p.y]; }); }
   function projectPolys(geom) {
     const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
     return polys.map(rings => rings.map(projectPoints));
   }
-
   function projectLines(geom) {
     const lines = geom.type === 'LineString' ? [geom.coordinates] : geom.coordinates;
     return lines.map(projectPoints);
   }
+  const outerRing = geom => (geom.type === 'Polygon' ? geom.coordinates[0] : geom.coordinates[0][0]);
+  const applyAff = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
 
   function gatherFeatures(bb) {
     const seen = new Set();
@@ -7909,24 +7999,83 @@ root.addEventListener('click', e => {
       return list;
     };
     const roads = pull('roads').filter(f => /LineString/.test(f.geometry.type));
+    const polyOnly = arr => arr.filter(f => /Polygon/.test(f.geometry.type));
     return {
-      buildings: pull('buildings').filter(f => /Polygon/.test(f.geometry.type)),
-      landcover: pull('landcover').filter(f => /Polygon/.test(f.geometry.type)),
-      landuse: pull('landuse').filter(f => /Polygon/.test(f.geometry.type)),
-      water: pull('water').filter(f => /Polygon/.test(f.geometry.type)),
+      buildings: polyOnly(pull('buildings')).slice(0, 4000),
+      landcover: polyOnly(pull('landcover')),
+      landuse: polyOnly(pull('landuse')),
+      water: polyOnly(pull('water')),
       streets: roads.filter(f => f.properties.kind !== 'rail'),
       rail: roads.filter(f => f.properties.kind === 'rail')
     };
   }
 
-  function paintLayer(ctx, id, F, snap, W, H) {
-    if (id === 'base') { ctx.drawImage(snap, 0, 0, W, H); return; }
-    if (id === 'buildings' || id === 'green' || id === 'urban' || id === 'water') {
-      const src = { buildings: F.buildings, green: F.landcover, urban: F.landuse, water: F.water }[id];
-      const color = { buildings: '#1f2937', green: '#2f9e6a', urban: '#e8a24b', water: '#2563eb' }[id];
-      ctx.globalAlpha = id === 'buildings' ? 0.92 : 0.8;
-      ctx.fillStyle = color;
-      pathPolys(ctx, src.map(f => projectPolys(f.geometry)).flat());
+  // ---- الشمس: موقع الشمس حسب الوقت والتاريخ والمكان (توقيت سوريا UTC+3) ----
+  function sunPos(hour) {
+    const lat = studyData ? studyData.lat : 33.5;
+    const lon = studyData ? studyData.lon : 36.3;
+    const d = new Date();
+    const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+    const decl = (23.44 * Math.PI / 180) * Math.sin((2 * Math.PI * (284 + doy)) / 365);
+    const solar = hour + (lon - 45) / 15;
+    const H = ((solar - 12) * Math.PI) / 12;
+    const phi = (lat * Math.PI) / 180;
+    const sinAlt = Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(H);
+    const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+    const azS = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(decl) * Math.cos(phi));
+    let az = azS + Math.PI;
+    az = ((az % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    return { alt, az };
+  }
+
+  function fmtTime(h) {
+    const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+    return String(hh).padStart(2, '0') + ':' + String(mm === 60 ? 0 : mm).padStart(2, '0');
+  }
+
+  function updateMapLight() {
+    if (!map || !map.isStyleLoaded()) return;
+    const { alt, az } = sunPos(sunHour);
+    map.setLight({ anchor: 'map', position: [1.15, (az * 180) / Math.PI, 90 - (alt * 180) / Math.PI], intensity: 0.45 });
+  }
+
+  // ---- رسم الطبقات كألواح 2D على مستوى الأرض ----
+  function paintLayer(ctx, id, P) {
+    const col = STYLES[currentStyle].plane;
+    const F = P.feat;
+    if (id === 'base') { ctx.drawImage(P.snap, 0, 0, P.W, P.H); return; }
+    if (id === 'buildings') {
+      if (threeDOn() && sunPos(sunHour).alt > 0.03) {
+        const { alt, az } = sunPos(sunHour);
+        const tanA = Math.tan(alt);
+        const dx = -Math.sin(az), dy = Math.cos(az);
+        ctx.fillStyle = 'rgba(15,23,42,0.3)';
+        F.buildings.forEach(b => {
+          const len = (b.h * P.ppm) / tanA;
+          const vx = dx * len, vy = dy * len;
+          const r = b.ring, n = r.length;
+          for (let i = 0; i < n - 1; i++) {
+            const p = r[i], q = r[i + 1];
+            ctx.beginPath();
+            ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+            ctx.lineTo(q[0] + vx, q[1] + vy); ctx.lineTo(p[0] + vx, p[1] + vy);
+            ctx.closePath(); ctx.fill();
+          }
+        });
+      }
+      ctx.fillStyle = col.buildings;
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath();
+      F.buildings.forEach(b => b.ring.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))));
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      return;
+    }
+    if (id === 'green' || id === 'urban' || id === 'water') {
+      const list = { green: F.green, urban: F.urban, water: F.water }[id];
+      ctx.globalAlpha = id === 'water' ? 0.85 : 0.8;
+      ctx.fillStyle = col[id];
+      pathPolys(ctx, list);
       ctx.fill('evenodd');
       ctx.globalAlpha = 1;
       return;
@@ -7934,18 +8083,85 @@ root.addEventListener('click', e => {
     if (id === 'streets' || id === 'rail') {
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = id === 'streets' ? '#b91c1c' : '#7c3aed';
+      ctx.strokeStyle = col[id];
       ctx.setLineDash(id === 'rail' ? [4, 3] : []);
       (id === 'streets' ? F.streets : F.rail).forEach(f => {
         ctx.lineWidth = id === 'rail' ? 1.3 : (ROAD_PX[f.properties.kind] || 1);
-        projectLines(f.geometry).forEach(line => { pathLine(ctx, line); ctx.stroke(); });
+        const lines = id === 'rail' ? f : f;
+        projectLinesFromFeat(lines).forEach(line => { pathLine(ctx, line); ctx.stroke(); });
       });
       ctx.setLineDash([]);
     }
   }
+  const projectLinesFromFeat = f => f.__plan || [];
+
+  function buildFeat(F) {
+    return {
+      buildings: F.buildings.map(f => ({
+        ring: projectPoints(outerRing(f.geometry)),
+        h: Math.min(80, Math.max(3, Number(f.properties.height) || 8))
+      })),
+      green: F.landcover.map(f => projectPolys(f.geometry)),
+      urban: F.landuse.map(f => projectPolys(f.geometry)),
+      water: F.water.map(f => projectPolys(f.geometry)),
+      streets: F.streets.map(f => { f.__plan = projectLines(f.geometry); return f; }),
+      rail: F.rail.map(f => { f.__plan = projectLines(f.geometry); return f; })
+    };
+  }
+
+  function computeOutline() {
+    const P = studyData;
+    const r = P.ringPlate;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    r.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+    P.cx = (x0 + x1) / 2; P.cy = (y0 + y1) / 2; P.pw = x1 - x0;
+    if (studyShape === 'circle') {
+      const rad = Math.min(x1 - x0, y1 - y0) / 2;
+      P.outline = Array.from({ length: 72 }, (_, k) => {
+        const t = (2 * Math.PI * k) / 72;
+        return [P.cx + rad * Math.cos(t), P.cy + rad * Math.sin(t)];
+      });
+    } else {
+      P.outline = r;
+    }
+  }
+
+  function paintOne(id) {
+    const P = studyData;
+    if (!P) return;
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(P.W * P.dpr);
+    cv.height = Math.round(P.H * P.dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(P.dpr, 0, 0, P.dpr, 0, 0);
+    paintLayer(ctx, id, P);
+    // القص حسب الشكل: بليت أو سيركل أو أورجانيك (حواف متلاشية)
+    const mk = document.createElement('canvas');
+    mk.width = cv.width; mk.height = cv.height;
+    const mctx = mk.getContext('2d');
+    mctx.setTransform(P.dpr, 0, 0, P.dpr, 0, 0);
+    mctx.filter = studyShape === 'organic' ? `blur(${Math.round(Math.min(P.W, P.H) * 0.035)}px)` : 'none';
+    mctx.fillStyle = '#ffffff';
+    pathPts(mctx, P.outline);
+    mctx.fill();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(mk, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    P.layers[id] = cv;
+  }
+
+  function paintPlanes() {
+    computeOutline();
+    stack.forEach(def => paintOne(def.id));
+  }
 
   async function buildPlanes() {
     const cont = map.getContainer();
+    const mapBox = gid('mapCanvas');
+    const wasHidden = mapBox.classList.contains('hidden');
+    if (wasHidden) mapBox.classList.remove('hidden');
+    map.resize();
     const W = cont.clientWidth, H = cont.clientHeight;
     const dpr = Math.max(2, window.devicePixelRatio || 1);
     const b = geomBbox(studyPoly.geometry);
@@ -7953,178 +8169,244 @@ root.addEventListener('click', e => {
     setShapeVisible(false);
     map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 40, duration: 0, pitch: 0, bearing: 0 });
     await waitIdle();
-
-    // إظهار كل طبقات الخريطة لأخذ صورة كاملة للطبقة السفلية
     ['landcover', 'landuse', 'water', 'buildings', 'roads', 'boundaries', 'pois', 'places-labels'].forEach(id => {
       if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'visible');
     });
     map.triggerRepaint();
     await waitIdle();
-
     const mc = map.getCanvas();
     const snap = document.createElement('canvas');
-    snap.width = mc.width;
-    snap.height = mc.height;
+    snap.width = mc.width; snap.height = mc.height;
     snap.getContext('2d').drawImage(mc, 0, 0);
     applyVisibility();
-
-    const ringPts = projectPoints(studyPoly.geometry.coordinates[0]);
-    const F = gatherFeatures(b);
-    const layers = {};
-    stack.forEach(def => {
-      const cv = document.createElement('canvas');
-      cv.width = Math.round(W * dpr);
-      cv.height = Math.round(H * dpr);
-      const ctx = cv.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.save();
-      pathLine(ctx, ringPts);
-      ctx.closePath();
-      ctx.clip();
-      paintLayer(ctx, def.id, F, snap, W, H);
-      ctx.restore();
-      layers[def.id] = cv;
-    });
+    if (wasHidden) mapBox.classList.add('hidden');
 
     const ring = studyPoly.geometry.coordinates[0].slice(0, -1);
+    const lon = ring.reduce((s, p) => s + p[0], 0) / ring.length;
+    const lat = ring.reduce((s, p) => s + p[1], 0) / ring.length;
+    const z = map.getZoom();
     studyData = {
-      W, H, ringPts, layers,
-      lon: ring.reduce((s, p) => s + p[0], 0) / ring.length,
-      lat: ring.reduce((s, p) => s + p[1], 0) / ring.length
+      W, H, dpr, snap, lat, lon,
+      ppm: (512 * Math.pow(2, z)) / (40075016.686 * Math.cos((lat * Math.PI) / 180)),
+      ringPlate: projectPoints(studyPoly.geometry.coordinates[0]),
+      feat: buildFeat(gatherFeatures(b)),
+      layers: {}, outline: null, cx: 0, cy: 0, pw: 1
     };
+    paintPlanes();
+  }
+
+  // ---- التحويل: كل طبقة تأخذ ميلاً وموقعاً حسب الوضع ----
+  function affineFor(rank, L) {
+    if (studyMode === 'unfold') {
+      return [L.S, 0, 0, L.S, L.offX + rank * (L.S * L.pw + 30) - L.S * L.cx, L.offY - L.S * L.cy];
+    }
+    const c = Math.cos(L.rot), s = Math.sin(L.rot);
+    const a = L.S * C30 * (c - s), cc = -L.S * C30 * (c + s);
+    const b = L.S * S30 * (c + s), d = L.S * S30 * (c - s);
+    let e = L.offX - a * L.cx - cc * L.cy;
+    let f = L.offY - b * L.cx - d * L.cy;
+    if (studyMode === 'stack') f -= rank * L.gap;
+    else { e += rank * L.gap * 1.2; f -= rank * L.gap * 0.6; }
+    return [a, b, cc, d, e, f];
   }
 
   function computeLayout(act, cw, ch) {
     const P = studyData;
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    P.ringPts.forEach(([x, y]) => {
-      const ux = C30 * (x - y), uy = S30 * (x + y);
-      minX = Math.min(minX, ux); maxX = Math.max(maxX, ux);
-      minY = Math.min(minY, uy); maxY = Math.max(maxY, uy);
+    const L = { rot: studyMode === 'unfold' ? 0 : studyRot, cx: P.cx, cy: P.cy, gap: studyGap, pw: P.pw, S: 1, offX: 0, offY: 0 };
+    const extents = () => {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      act.forEach((_, r) => {
+        const m = affineFor(r, L);
+        P.outline.forEach(([x, y]) => {
+          const [X, Y] = applyAff(m, x, y);
+          if (X < x0) x0 = X; if (X > x1) x1 = X;
+          if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
+        });
+      });
+      if (!isFinite(x0)) { x0 = 0; x1 = 1; y0 = 0; y1 = 1; }
+      return { x0, x1, y0, y1 };
+    };
+    const availW = Math.max(200, cw - 300), availH = Math.max(200, ch - 150);
+    let ex = extents();
+    const w = Math.max(1, ex.x1 - ex.x0), h = Math.max(1, ex.y1 - ex.y0);
+    L.S = Math.max(0.02, Math.min(availW / w, availH / h)) * studyZoom;
+    ex = extents();
+    L.offX = (cw - 260) / 2 - (ex.x0 + ex.x1) / 2;
+    L.offY = (ch - 90) / 2 + 10 - (ex.y0 + ex.y1) / 2;
+    return L;
+  }
+
+  function drawPrisms(ctx, m, L, col) {
+    const P = studyData;
+    const vz = L.S * P.ppm;
+    const items = P.feat.buildings.map(b => {
+      const base = b.ring.map(p => applyAff(m, p[0], p[1]));
+      const hpx = b.h * vz;
+      const top = base.map(p => [p[0], p[1] - hpx]);
+      const depth = base.reduce((s, p) => s + p[1], 0) / base.length;
+      return { base, top, depth };
+    }).sort((a, b) => a.depth - b.depth);
+    ctx.save();
+    ctx.globalAlpha = studyAlpha;
+    items.forEach(it => {
+      const { base, top } = it;
+      for (let i = 0; i < base.length - 1; i++) {
+        const p = base[i], q = base[i + 1], pt = top[i], qt = top[i + 1];
+        ctx.beginPath();
+        ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.lineTo(qt[0], qt[1]); ctx.lineTo(pt[0], pt[1]);
+        ctx.closePath();
+        ctx.fillStyle = col.buildings; ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fill();
+      }
+      fillPts(ctx, top, col.buildings);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fill();
     });
-    const maxZ = Math.max(0, (act.length - 1) * studyGap);
-    const availW = Math.max(200, cw - 300);
-    const availH = Math.max(200, ch - 140);
-    const S = Math.max(0.05, Math.min(availW / Math.max(1, maxX - minX), (availH - maxZ) / Math.max(1, maxY - minY)));
-    const cx = (S * (minX + maxX)) / 2;
-    const cy = (S * (minY + maxY)) / 2 - maxZ / 2;
-    const targetX = (cw - 260) / 2;
-    const targetY = (ch - 90) / 2 + 10;
-    return { S, offX: targetX - cx, offY: targetY - cy };
+    ctx.restore();
   }
 
   function renderStudy() {
     if (!studyActive || !studyData) return;
-    const cv = document.getElementById('studyCanvas');
+    const cv = gid('studyCanvas');
     const cw = cv.clientWidth, ch = cv.clientHeight;
     if (!cw || !ch) return;
     const dpr = cv.width / cw;
     const ctx = cv.getContext('2d');
+    const col = STYLES[currentStyle].plane;
+    const P = studyData;
+    const textCol = isDarkHex(col.bg) ? '#e2e8f0' : '#0f172a';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#f4f6fa';
+    ctx.fillStyle = col.bg;
     ctx.fillRect(0, 0, cw, ch);
 
     const act = activeLayers();
     const L = computeLayout(act, cw, ch);
-    const P = studyData;
+    const organic = studyShape === 'organic';
     studyHits = [];
     const anchors = [];
 
     act.forEach((def, rank) => {
-      const z = rank * studyGap;
-      const pts = P.ringPts.map(([x, y]) => [L.offX + L.S * C30 * (x - y), L.offY + L.S * S30 * (x + y) - z]);
+      const m = affineFor(rank, L);
+      const pts = P.outline.map(([x, y]) => applyAff(m, x, y));
+      if (!organic) {
+        if (studyMode !== 'unfold') {
+          ctx.save();
+          ctx.globalAlpha = studyAlpha;
+          fillPts(ctx, pts.map(p => [p[0], p[1] + 5]), col.edge);
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.globalAlpha = studyAlpha;
+        ctx.shadowColor = 'rgba(15,23,42,0.22)';
+        ctx.shadowBlur = 16; ctx.shadowOffsetX = 10; ctx.shadowOffsetY = 14;
+        fillPts(ctx, pts, col.face);
+        ctx.restore();
+      }
 
-      // ظل خفيف تحت كل طبقة
       ctx.save();
-      ctx.shadowColor = 'rgba(15,23,42,0.22)';
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetX = 10;
-      ctx.shadowOffsetY = 14;
-      fillPts(ctx, pts, '#ffffff');
-      ctx.restore();
-
-      // سماكة الطبقة
-      fillPts(ctx, pts.map(p => [p[0], p[1] + 5]), '#cbd5e1');
-      // الوجه العلوي
-      fillPts(ctx, pts, '#ffffff');
-
-      // محتوى الطبقة مرسوم على المستوى ومعروض بنفس الميل
-      ctx.save();
-      pathPts(ctx, pts);
-      ctx.clip();
-      ctx.setTransform(dpr * L.S * C30, dpr * L.S * S30, -dpr * L.S * C30, dpr * L.S * S30, dpr * L.offX, dpr * (L.offY - z));
+      ctx.globalAlpha = studyAlpha;
+      ctx.setTransform(dpr * m[0], dpr * m[1], dpr * m[2], dpr * m[3], dpr * m[4], dpr * m[5]);
       ctx.drawImage(P.layers[def.id], 0, 0, P.W, P.H);
       ctx.restore();
 
-      const sel = def.id === studySel;
-      pathPts(ctx, pts);
-      ctx.lineWidth = sel ? 2.5 : 1;
-      ctx.strokeStyle = sel ? def.color : 'rgba(71,85,105,0.55)';
-      ctx.stroke();
+      if (def.id === 'buildings' && def.threeD && studyMode !== 'unfold') drawPrisms(ctx, m, L, col);
+
+      if (!organic) {
+        pathPts(ctx, pts);
+        ctx.lineWidth = def.id === studySel ? 2.5 : 1;
+        ctx.strokeStyle = def.id === studySel ? colorOf(def.id) : 'rgba(71,85,105,0.45)';
+        ctx.stroke();
+      }
 
       let ax = pts[0];
-      pts.forEach(p => { if (p[0] > ax[0]) ax = p; });
-      anchors.push({ def, ax });
+      if (studyMode === 'unfold') pts.forEach(p => { if (p[1] > ax[1]) ax = p; });
+      else pts.forEach(p => { if (p[0] > ax[0]) ax = p; });
+      anchors.push({ def, ax, color: colorOf(def.id) });
       studyHits.push({ id: def.id, pts });
     });
 
     // الأسماء مرتبطة بأماكن الطبقات، فتتحرك معها
-    const labelX = cw - 210;
     anchors.forEach((a, i) => {
-      const { def, ax } = a;
-      ctx.strokeStyle = def.color;
-      ctx.globalAlpha = 0.55;
+      const no = String(i + 1).padStart(2, '0');
+      if (studyMode === 'unfold') {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = '700 11px monospace';
+        ctx.fillStyle = a.color;
+        ctx.fillText(no, a.ax[0], a.ax[1] + 10);
+        ctx.font = '600 12px Cairo, Tajawal, sans-serif';
+        ctx.fillStyle = textCol;
+        ctx.fillText(a.def.label, a.ax[0], a.ax[1] + 26);
+        return;
+      }
+      const labelX = cw - 210;
+      ctx.strokeStyle = a.color;
+      ctx.globalAlpha = 0.6;
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(ax[0] + 4, ax[1]);
-      ctx.lineTo(labelX - 14, ax[1]);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(a.ax[0] + 4, a.ax[1]); ctx.lineTo(labelX - 14, a.ax[1]); ctx.stroke();
       ctx.globalAlpha = 1;
-      ctx.fillStyle = def.color;
-      ctx.beginPath(); ctx.arc(ax[0], ax[1], 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(labelX - 14, ax[1], 3, 0, Math.PI * 2); ctx.fill();
-      ctx.textBaseline = 'middle';
+      ctx.fillStyle = a.color;
+      ctx.beginPath(); ctx.arc(a.ax[0], a.ax[1], 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(labelX - 14, a.ax[1], 3, 0, Math.PI * 2); ctx.fill();
       ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
       ctx.font = '700 12px monospace';
-      ctx.fillText(String(i + 1).padStart(2, '0'), labelX, ax[1]);
+      ctx.fillText(no, labelX, a.ax[1]);
       ctx.font = '600 12px Cairo, Tajawal, sans-serif';
-      ctx.fillStyle = '#1e293b';
-      ctx.fillText(def.label, labelX + 28, ax[1]);
+      ctx.fillStyle = textCol;
+      ctx.fillText(a.def.label, labelX + 28, a.ax[1]);
     });
 
     // العنوان وإحداثيات المنطقة
+    const cxT = studyMode === 'unfold' ? cw / 2 : (cw - 260) / 2;
+    const { alt } = sunPos(sunHour);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = textCol;
     ctx.font = '800 20px Cairo, Tajawal, sans-serif';
-    ctx.fillText((studyName || 'منطقة الدراسة').toUpperCase(), (cw - 260) / 2, ch - 42);
-    ctx.fillStyle = '#64748b';
+    ctx.fillText((studyName || 'منطقة الدراسة').toUpperCase(), cxT, ch - 42);
+    ctx.globalAlpha = 0.65;
     ctx.font = '500 10px monospace';
-    ctx.fillText(`${act.length}-LAYER URBAN ANATOMY · ${P.lat.toFixed(4)}°, ${P.lon.toFixed(4)}°`, (cw - 260) / 2, ch - 22);
+    ctx.fillText(`${act.length}-LAYER URBAN ANATOMY · ${P.lat.toFixed(4)}°, ${P.lon.toFixed(4)}° · SUN ${fmtTime(sunHour)}`, cxT, ch - 22);
+    ctx.globalAlpha = 1;
   }
 
   function sizeStage() {
-    const cv = document.getElementById('studyCanvas');
+    const cv = gid('studyCanvas');
     const dpr = window.devicePixelRatio || 1;
     cv.width = Math.round(cv.clientWidth * dpr);
     cv.height = Math.round(cv.clientHeight * dpr);
   }
 
   function renderPanel() {
-    const list = document.getElementById('studyList');
+    const list = gid('studyList');
     if (!list) return;
     list.innerHTML = stack.map((_, i) => i).reverse().map(i => {
       const l = stack[i];
       const sel = l.id === studySel;
+      const threeRow = l.id === 'buildings'
+        ? `<label class="flex items-center gap-1 text-[10px] font-bold text-slate-600 cursor-pointer"><input type="checkbox" data-3d="${i}" ${l.threeD ? 'checked' : ''} class="w-3.5 h-3.5 accent-blue-600" />3D</label>`
+        : '';
       return `
         <div data-row="${i}" class="flex items-center gap-2 px-2.5 py-2 rounded-xl border cursor-pointer ${sel ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-white'}">
           <input type="checkbox" data-toggle="${i}" ${l.on ? 'checked' : ''} class="w-4 h-4 accent-blue-600 cursor-pointer" />
-          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${l.color}"></span>
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${colorOf(l.id)}"></span>
           <span class="flex-1 text-xs font-bold text-slate-800">${l.label}</span>
+          ${threeRow}
           <button type="button" data-up="${i}" ${i === stack.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 cursor-pointer"><i class="fa-solid fa-arrow-up text-[11px]"></i></button>
           <button type="button" data-down="${i}" ${i === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 cursor-pointer"><i class="fa-solid fa-arrow-down text-[11px]"></i></button>
         </div>`;
     }).join('');
+  }
+
+  function updateSegments() {
+    document.querySelectorAll('[data-smode]').forEach(b => {
+      const on = b.dataset.smode === studyMode;
+      b.className = 'px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border ' + (on ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300');
+    });
+    document.querySelectorAll('[data-sshape]').forEach(b => {
+      const on = b.dataset.sshape === studyShape;
+      b.className = 'px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border ' + (on ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300');
+    });
   }
 
   function moveLayer(i, dir) {
@@ -8150,7 +8432,7 @@ root.addEventListener('click', e => {
 
   function exportStudy() {
     if (!studyActive) return;
-    const cv = document.getElementById('studyCanvas');
+    const cv = gid('studyCanvas');
     cv.width = cv.clientWidth * 2;
     cv.height = cv.clientHeight * 2;
     renderStudy();
@@ -8174,22 +8456,109 @@ root.addEventListener('click', e => {
     });
   }
 
+  // ---- الدوران البطيء ----
+  function rotTick(t) {
+    if (!studyRotOn) return;
+    const dt = lastFrame ? (t - lastFrame) / 1000 : 0;
+    lastFrame = t;
+    studyRot += (studyRotSpeed * Math.PI / 180) * dt;
+    renderStudy();
+    studyRaf = requestAnimationFrame(rotTick);
+  }
+
+  function setRotating(on) {
+    studyRotOn = on;
+    lastFrame = 0;
+    if (on) studyRaf = requestAnimationFrame(rotTick);
+    else if (studyRaf) cancelAnimationFrame(studyRaf);
+    const btn = gid('studyRotBtn');
+    if (btn) btn.innerHTML = on ? '<i class="fa-solid fa-pause ml-1"></i> إيقاف الدوران' : '<i class="fa-solid fa-rotate ml-1"></i> لفّ ببطء';
+  }
+
+  // ---- الشمس: تحديث الخريطة والدراسة معاً ----
+  function setSun(h, src) {
+    sunHour = h;
+    const label = fmtTime(h);
+    const sv = gid('studySunVal'), mv = gid('mapSunVal');
+    if (sv) sv.textContent = label;
+    if (mv) mv.textContent = label;
+    if (src !== 'map' && gid('mapSun')) gid('mapSun').value = h;
+    if (src !== 'study' && gid('studySun')) gid('studySun').value = h;
+    updateMapLight();
+    if (studyActive && studyData && threeDOn()) paintOne('buildings');
+    renderStudy();
+  }
+
+  function setMap3D(on) {
+    map3dOn = on;
+    if (map && map.getLayer('ext-buildings')) {
+      map.setPaintProperty('ext-buildings', 'fill-extrusion-base', 0);
+      map.setPaintProperty('ext-buildings', 'fill-extrusion-height', ['coalesce', ['get', 'height'], 8]);
+      map.easeTo({ pitch: on ? 45 : 0, duration: 500 });
+    }
+    applyVisibility();
+  }
+
+  function updateMapStyle() {
+    if (!map || !map.getLayer('bg')) return;
+    const t = STYLES[currentStyle].map;
+    map.setPaintProperty('bg', 'background-color', t.bg);
+    map.setPaintProperty('landcover', 'fill-color', t.landcover);
+    map.setPaintProperty('landuse', 'fill-color', t.landuse);
+    map.setPaintProperty('water', 'fill-color', t.water);
+    map.setPaintProperty('buildings', 'fill-color', t.buildings);
+    map.setPaintProperty('roads', 'line-color', t.roads);
+    map.setPaintProperty('boundaries', 'line-color', t.boundaries);
+    map.setPaintProperty('places-labels', 'text-color', t.text);
+    map.setPaintProperty('places-labels', 'text-halo-color', t.halo);
+  }
+
+  async function applyStyle(key) {
+    if (!STYLES[key]) return;
+    currentStyle = key;
+    updateMapStyle();
+    if (studyActive && !studyBusy) {
+      studyBusy = true;
+      try { await buildPlanes(); } catch (e) { console.error('[style]', e); }
+      studyBusy = false;
+      renderStudy();
+      renderPanel();
+    }
+  }
+
+  function syncStackFromMap() {
+    stack.forEach(l => {
+      const key = MAP_LAYER_OF[l.id];
+      l.on = key === 'base' ? true : !!state.checked[key];
+    });
+  }
+
+  function setMapBoxesVisible(v) {
+    ['mapLayersBox', 'mapControlsBox'].forEach(id => {
+      const el = gid(id);
+      if (el) el.classList.toggle('hidden', !v);
+    });
+  }
+
   async function startStudy() {
     if (!map || !studyPoly) { flash('ارسم شكل المنطقة أولاً.'); return; }
     if (studyActive || studyBusy) return;
     if (drawing) cancelDraw();
     studyBusy = true;
-    const btn = document.getElementById('studyBtn');
+    const btn = gid('studyBtn');
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin ml-1"></i> جاري تجهيز الطبقات…';
     try {
+      syncStackFromMap();
       await buildPlanes();
       studyActive = true;
       studySel = null;
-      document.getElementById('mapCanvas').classList.add('hidden');
-      document.getElementById('studyCanvas').classList.remove('hidden');
-      document.getElementById('studyPanel').classList.remove('hidden');
+      gid('mapCanvas').classList.add('hidden');
+      gid('studyCanvas').classList.remove('hidden');
+      gid('studyPanel').classList.remove('hidden');
+      setMapBoxesVisible(false);
       sizeStage();
+      updateSegments();
       renderPanel();
       renderStudy();
     } catch (err) {
@@ -8204,21 +8573,20 @@ root.addEventListener('click', e => {
 
   function stopStudy() {
     if (!studyActive) return;
+    setRotating(false);
     studyActive = false;
     studyData = null;
-    document.getElementById('studyCanvas').classList.add('hidden');
-    document.getElementById('studyPanel').classList.add('hidden');
-    document.getElementById('mapCanvas').classList.remove('hidden');
+    gid('studyCanvas').classList.add('hidden');
+    gid('studyPanel').classList.add('hidden');
+    gid('mapCanvas').classList.remove('hidden');
+    setMapBoxesVisible(true);
     setShapeVisible(true);
-    if (map) {
-      map.resize();
-      applyVisibility();
-    }
+    if (map) { map.resize(); applyVisibility(); }
     updateToolUI();
   }
 
   function setupStudyPanel() {
-    const list = document.getElementById('studyList');
+    const list = gid('studyList');
     list.addEventListener('click', e => {
       const up = e.target.closest('[data-up]');
       const dn = e.target.closest('[data-down]');
@@ -8233,48 +8601,64 @@ root.addEventListener('click', e => {
       }
     });
     list.addEventListener('change', e => {
-      if (e.target.dataset.toggle !== undefined) {
-        stack[Number(e.target.dataset.toggle)].on = e.target.checked;
-        renderStudy();
-        renderPanel();
-      }
+      const t = e.target;
+      if (t.dataset.toggle !== undefined) {
+        stack[Number(t.dataset.toggle)].on = t.checked;
+      } else if (t.dataset['3d'] !== undefined) {
+        const l = stack[Number(t.dataset['3d'])];
+        l.threeD = t.checked;
+        if (studyData) paintOne('buildings');
+      } else return;
+      renderStudy();
+      renderPanel();
     });
-    const gap = document.getElementById('studyGap');
-    gap.addEventListener('input', () => {
-      studyGap = Number(gap.value);
-      document.getElementById('studyGapVal').textContent = studyGap + ' px';
+
+    document.querySelectorAll('[data-smode]').forEach(b => b.addEventListener('click', () => {
+      studyMode = b.dataset.smode;
+      updateSegments();
+      renderStudy();
+    }));
+    document.querySelectorAll('[data-sshape]').forEach(b => b.addEventListener('click', () => {
+      studyShape = b.dataset.sshape;
+      updateSegments();
+      if (studyData) paintPlanes();
+      renderStudy();
+    }));
+
+    gid('studyAlpha').addEventListener('input', e => { studyAlpha = Number(e.target.value) / 100; renderStudy(); });
+    gid('studyGap').addEventListener('input', e => {
+      studyGap = Number(e.target.value);
+      gid('studyGapVal').textContent = studyGap + ' px';
       renderStudy();
     });
-    document.getElementById('studyBack').addEventListener('click', stopStudy);
-    document.getElementById('studyExport').addEventListener('click', exportStudy);
-    document.getElementById('studyCanvas').addEventListener('click', onStudyClick);
+    gid('studyRotSpeed').addEventListener('input', e => {
+      studyRotSpeed = Number(e.target.value);
+      gid('studyRotSpeedVal').textContent = studyRotSpeed + ' °/ث';
+    });
+    gid('studyRotBtn').addEventListener('click', () => setRotating(!studyRotOn));
+    gid('studyZoomIn').addEventListener('click', () => { studyZoom = Math.min(4, studyZoom * 1.2); renderStudy(); });
+    gid('studyZoomOut').addEventListener('click', () => { studyZoom = Math.max(0.3, studyZoom / 1.2); renderStudy(); });
+    gid('studySun').addEventListener('input', e => setSun(Number(e.target.value), 'study'));
+    gid('studyBack').addEventListener('click', stopStudy);
+    gid('studyExport').addEventListener('click', exportStudy);
+    gid('studyCanvas').addEventListener('click', onStudyClick);
     window.addEventListener('resize', () => { if (studyActive) { sizeStage(); renderStudy(); } });
   }
 
-  // ====== الدبابيس والأنماط ======
-  const PIN_KEY = 'hamido_map_pins';
-  const PIN_SVG = '<svg width="22" height="30" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12c0 8.4 12 20 12 20s12-11.6 12-20C24 5.4 18.6 0 12 0z" fill="#e11d48"/><circle cx="12" cy="12" r="4.5" fill="#ffffff"/></svg>';
-  const THEMES = {
-    minimal: { bg: '#eef2f7', landcover: '#bcd9ab', landuse: '#eae4da', water: '#9bd0f2', buildings: '#cdbfae', roads: '#f9c74f', boundaries: '#6b7280', text: '#1e293b', halo: '#ffffff' },
-    atlas: { bg: '#f3ead8', landcover: '#cfd6b0', landuse: '#eadfc9', water: '#a9c6cf', buildings: '#b9a58a', roads: '#b08d5b', boundaries: '#8a6d4b', text: '#4a3b28', halo: '#f3ead8' },
-    blueprint: { bg: '#12395c', landcover: '#1b4a73', landuse: '#174066', water: '#0c2a44', buildings: '#7fb3e0', roads: '#8fc1ee', boundaries: '#cfe6ff', text: '#e6f2ff', halo: '#12395c' },
-    night: { bg: '#0b1220', landcover: '#14201c', landuse: '#131c2b', water: '#0f2a3d', buildings: '#2a3750', roads: '#4b5b78', boundaries: '#64748b', text: '#e2e8f0', halo: '#0b1220' }
-  };
+  // ---- الدبابيس ----
+  function savePinsStore() {
+    try { localStorage.setItem(PIN_KEY, JSON.stringify(pins)); } catch (e) { /* التخزين غير متاح */ }
+  }
+  function loadPinsStore() {
+    try { return JSON.parse(localStorage.getItem(PIN_KEY)) || []; } catch (e) { return []; }
+  }
   let pins = [];
   let pinMarkers = [];
   let pinMode = false;
   let pinsVisible = true;
 
-  function savePinsStore() {
-    try { localStorage.setItem(PIN_KEY, JSON.stringify(pins)); } catch (e) { /* التخزين غير متاح */ }
-  }
-
-  function loadPinsStore() {
-    try { return JSON.parse(localStorage.getItem(PIN_KEY)) || []; } catch (e) { return []; }
-  }
-
   function updatePinCount() {
-    const el = document.getElementById('pinCount');
+    const el = gid('pinCount');
     if (el) el.textContent = pins.length ? `${pins.length} دبوس · زر يمين على الدبوس للحذف` : 'لا توجد دبابيس بعد';
   }
 
@@ -8294,8 +8678,7 @@ root.addEventListener('click', e => {
     const p = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       name: `منطقة مهمة ${pins.length + 1}`,
-      lng: lngLat.lng,
-      lat: lngLat.lat
+      lng: lngLat.lng, lat: lngLat.lat
     };
     pins.push(p);
     pinMarkers.push(makePinMarker(p));
@@ -8315,31 +8698,17 @@ root.addEventListener('click', e => {
   function setPinsVisible(v) {
     pinsVisible = v;
     pinMarkers.forEach(m => { m.el.style.display = v ? '' : 'none'; });
-    const btn = document.getElementById('pinsToggle');
+    const btn = gid('pinsToggle');
     if (btn) btn.innerHTML = v ? '<i class="fa-solid fa-eye ml-1"></i> إخفاء الدبابيس' : '<i class="fa-solid fa-eye-slash ml-1"></i> إظهار الدبابيس';
   }
 
   function setPinMode(on) {
     if (on && drawing) cancelDraw();
     pinMode = on;
-    const btn = document.getElementById('pinMode');
+    const btn = gid('pinMode');
     if (btn) btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border ' +
       (on ? 'bg-red-600 text-white border-red-600' : 'bg-white text-slate-700 border-slate-300');
     if (map) map.getCanvas().style.cursor = on ? 'copy' : '';
-  }
-
-  function applyTheme(name) {
-    const t = THEMES[name];
-    if (!map || !t || !map.getLayer('bg')) return;
-    map.setPaintProperty('bg', 'background-color', t.bg);
-    map.setPaintProperty('landcover', 'fill-color', t.landcover);
-    map.setPaintProperty('landuse', 'fill-color', t.landuse);
-    map.setPaintProperty('water', 'fill-color', t.water);
-    map.setPaintProperty('buildings', 'fill-color', t.buildings);
-    map.setPaintProperty('roads', 'line-color', t.roads);
-    map.setPaintProperty('boundaries', 'line-color', t.boundaries);
-    map.setPaintProperty('places-labels', 'text-color', t.text);
-    map.setPaintProperty('places-labels', 'text-halo-color', t.halo);
   }
 
   function setupPins() {
@@ -8349,13 +8718,17 @@ root.addEventListener('click', e => {
     setPinsVisible(true);
     setPinMode(false);
 
-    document.getElementById('pinMode').addEventListener('click', () => setPinMode(!pinMode));
-    document.getElementById('pinsToggle').addEventListener('click', () => setPinsVisible(!pinsVisible));
-    document.getElementById('mapTheme').addEventListener('change', e => applyTheme(e.target.value));
+    gid('pinMode').addEventListener('click', () => setPinMode(!pinMode));
+    gid('pinsToggle').addEventListener('click', () => setPinsVisible(!pinsVisible));
+    gid('mapTheme').addEventListener('change', e => applyStyle(e.target.value));
+    gid('map3d').addEventListener('change', e => setMap3D(e.target.checked));
+    gid('mapSun').addEventListener('input', e => setSun(Number(e.target.value), 'map'));
     map.on('click', e => {
       if (!pinMode || drawing || studyActive) return;
       addPin(e.lngLat);
     });
+    if (map.loaded()) { updateMapStyle(); updateMapLight(); }
+    else map.once('load', () => { updateMapStyle(); updateMapLight(); });
   }
 
   async function initMap() {
