@@ -2853,28 +2853,32 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div>
         </div>
 
-        <!-- Live presence: authenticated users currently active on the site -->
+        <!-- Weekly student activity: queried only when the administrator presses the button -->
         <section class="my-6 p-5 rounded-2xl bg-slate-950 text-white border border-slate-800 shadow-lg" aria-live="polite">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div class="flex items-center gap-3">
-              <span class="relative flex h-3 w-3">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
-                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-400"></span>
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
+                <i class="fa-solid fa-calendar-check text-lg"></i>
               </span>
               <div>
-                <h3 class="text-base font-black">المستخدمون المتصلون الآن</h3>
-                <p class="text-[11px] text-slate-400 mt-0.5">الحضور المباشر للحسابات المسجّلة • يتحدث تلقائياً</p>
+                <h3 class="text-base font-black">نشاط الطلاب هذا الأسبوع</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">سجلّ دخول أسبوعي للحسابات المسجّلة • أول زيارة فقط لكل أسبوع</p>
               </div>
             </div>
-            <div class="text-left">
-              <div id="adminLiveUsersCount" class="text-3xl font-black font-mono text-emerald-300">—</div>
-              <div class="text-[10px] text-slate-400">متصل الآن</div>
+            <div class="flex items-center gap-3">
+              <div class="text-left">
+                <div id="adminWeeklyVisitorsCount" class="text-3xl font-black font-mono text-emerald-300">—</div>
+                <div class="text-[10px] text-slate-400">دخلوا هذا الأسبوع</div>
+              </div>
+              <button type="button" id="adminLoadWeeklyVisitsBtn" onclick="loadAdminWeeklyVisits()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition disabled:opacity-50 disabled:cursor-wait">
+                <i class="fa-solid fa-eye ml-1"></i> مين دخل هذا الأسبوع؟
+              </button>
             </div>
           </div>
-          <div id="adminLiveUsersList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
-            <p class="text-xs text-slate-400">تظهر أسماء الطلاب هنا بعد بدء تسجيل الحضور.</p>
+          <div id="adminWeeklyVisitorsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
+            <p class="text-xs text-slate-400 md:col-span-3">اضغط «مين دخل هذا الأسبوع؟» لعرض الطلاب الذين زاروا الموقع مرة واحدة على الأقل خلال الأسبوع الحالي.</p>
           </div>
-          <div id="adminLiveUpdated" class="text-[10px] text-slate-500 mt-3">يتم تحديث الحالة تلقائياً عند فتح لوحة الإدارة.</div>
+          <div id="adminWeeklyVisitsUpdated" class="text-[10px] text-slate-500 mt-3">لا تُقرأ قائمة النشاط إلا عند ضغط الزر. يُسجّل كل حساب مرة واحدة فقط خلال الأسبوع الحالي.</div>
         </section>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
@@ -4480,7 +4484,48 @@ requestAnimationFrame(loop);
     /* ========================================================================
        5. NAVIGATION & VIEW SWITCHING (FIXED & RESPONSIVE)
        ======================================================================== */
-    function switchView(targetView) {
+    const HAMEDO_VALID_VIEWS = new Set([
+      'auth', 'home', 'library', 'scale', 'terms', 'calc', 'admin',
+      'bubble', 'aeroflow', 'map', 'designlab'
+    ]);
+    const HAMEDO_CURRENT_VIEW_KEY = 'hamedo_current_view';
+
+    function getSavedHamidoView() {
+      const historyView = history.state && history.state.hamedoAppRoute === true
+        ? history.state.hamedoAppView : null;
+      let sessionView = null;
+      try { sessionView = sessionStorage.getItem(HAMEDO_CURRENT_VIEW_KEY); } catch (e) {}
+      const candidate = HAMEDO_VALID_VIEWS.has(historyView) ? historyView
+        : (HAMEDO_VALID_VIEWS.has(sessionView) ? sessionView : null);
+      // Do not restore protected sections unless the cached application session exists.
+      if (!sessionStorage.getItem('hamedo_active_user')) return 'auth';
+      return candidate || 'home';
+    }
+
+    function saveHamidoNavigation(targetView, mode = 'push') {
+      try {
+        sessionStorage.setItem(HAMEDO_CURRENT_VIEW_KEY, targetView);
+        const priorState = history.state && typeof history.state === 'object' && !Array.isArray(history.state)
+          ? history.state : {};
+        const nextState = { ...priorState, hamedoAppRoute: true, hamedoAppView: targetView };
+        if (mode === 'none' || mode === 'replace') {
+          history.replaceState(nextState, '', window.location.href);
+        } else {
+          history.pushState(nextState, '', window.location.href);
+        }
+      } catch (error) {
+        console.warn('تعذّر حفظ مسار التنقل:', error);
+      }
+    }
+
+    window.addEventListener('popstate', (event) => {
+      const viewFromHistory = event.state && event.state.hamedoAppRoute === true
+        ? event.state.hamedoAppView : null;
+      const target = HAMEDO_VALID_VIEWS.has(viewFromHistory) ? viewFromHistory : getSavedHamidoView();
+      switchView(target, { historyMode: 'none', silent: true });
+    });
+
+    function switchView(targetView, navigationOptions = {}) {
       // Strict Admin Guard
       if (targetView === 'admin') {
         const userEmail = (AppState.currentUser?.email || '').trim().toLowerCase();
@@ -4498,8 +4543,20 @@ requestAnimationFrame(loop);
         targetView = 'auth';
       }
 
-      soundEngine.playClick();
+      const previousView = AppState.currentView;
+      if (!navigationOptions.silent) soundEngine.playClick();
       AppState.currentView = targetView;
+
+      // Keep the current section after refresh and make browser Back/Forward
+      // move between the application's internal sections like normal pages.
+      const historyMode = navigationOptions.historyMode || 'push';
+      if (historyMode === 'none' && !(targetView === 'auth' && !AppState.currentUser)) {
+        try { sessionStorage.setItem(HAMEDO_CURRENT_VIEW_KEY, targetView); } catch (e) {}
+      } else if (historyMode === 'replace' || historyMode === 'none' || previousView === targetView) {
+        saveHamidoNavigation(targetView, 'replace');
+      } else {
+        saveHamidoNavigation(targetView, 'push');
+      }
 
       // Toggle sections
       document.querySelectorAll('.view-section').forEach(sec => {
@@ -4511,9 +4568,6 @@ requestAnimationFrame(loop);
       }
       if (typeof window.updateHamidoPresencePage === 'function') {
         window.updateHamidoPresencePage();
-      }
-      if (typeof window.setAdminPresenceVisible === 'function') {
-        window.setAdminPresenceVisible(targetView === 'admin');
       }
 
       // Update active nav button highlight
@@ -4623,7 +4677,9 @@ requestAnimationFrame(loop);
       }
 
       if (navigateHome) {
-        switchView('home');
+        // A successful login replaces the login screen in the current history
+        // entry, so Back does not unexpectedly return to the login form.
+        switchView('home', { historyMode: 'replace' });
       }
     }
 
@@ -4728,8 +4784,9 @@ requestAnimationFrame(loop);
 
     function handleLogout() {
       soundEngine.playClick();
+      try { sessionStorage.removeItem(HAMEDO_CURRENT_VIEW_KEY); } catch (e) {}
       applyUserSession(null, false);
-      switchView('auth');
+      switchView('auth', { historyMode: 'replace' });
       showToast('تم تسجيل الخروج بنجاح', 'info');
     }
 
@@ -5780,22 +5837,35 @@ requestAnimationFrame(loop);
       recordVisitSession();
       calculateArchitecturalScale();
 
-      // Check if a user is already logged in during the current session
+      // Restore the authenticated session and the exact internal section that
+      // was open before refresh, instead of always redirecting to the home page.
       const savedSessionUser = sessionStorage.getItem('hamedo_active_user');
       if (savedSessionUser) {
         try {
           const parsedUser = JSON.parse(savedSessionUser);
           if (parsedUser && parsedUser.email) {
-            applyUserSession(parsedUser, true);
+            applyUserSession(parsedUser, false);
+            const restoredView = getSavedHamidoView();
+            if (restoredView === 'admin' && window.hamidoIsAdmin !== true) {
+              // Firebase resolves the administrator custom claim asynchronously.
+              // Show the home view briefly, then restore the admin page once verified.
+              window.hamidoPendingRestoreView = 'admin';
+              switchView('home', { historyMode: 'replace', silent: true });
+            } else {
+              switchView(restoredView, { historyMode: 'replace', silent: true });
+            }
             return;
           }
-        } catch (e) {}
+        } catch (e) {
+          try { sessionStorage.removeItem('hamedo_active_user'); } catch (storageError) {}
+        }
       }
 
-      // Default Landing View MUST be Login / Signup Page ('auth')
+      // Default Landing View for signed-out visitors is the Login / Signup page.
       AppState.currentView = 'auth';
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
       document.getElementById('view-auth').classList.add('active');
+      saveHamidoNavigation('auth', 'replace');
     });
   </script>
 <!-- ===== إضافة: منطق قاموس ترجمة المصطلحات المعمارية ===== -->
@@ -7378,11 +7448,7 @@ root.addEventListener('click', e => {
   const ADMIN = 'visionhamido@gmail.com';
   const suggMap = new Map();
   const accountsByUid = new Map();
-  let presenceUnsubscribe = null;
-  let presenceClock = null;
-  let latestPresenceDocs = [];
-  let adminPresenceVisible = false;
-  const PRESENCE_ONLINE_WINDOW_MS = 4 * 60 * 1000;
+  let adminAccountsLoaded = false;
   const $ = id => document.getElementById(id);
   const isAdmin = () => window.hamidoIsAdmin === true;
   const fmtDate = ts => (ts && ts.toDate) ? ts.toDate().toLocaleDateString('ar-EG') : '';
@@ -7393,99 +7459,109 @@ root.addEventListener('click', e => {
     return 0;
   }
 
-  function timeAgo(value) {
+  function siteWeekStart(date = new Date()) {
+    // Monday 00:00 by the site's Damascus calendar, represented as a UTC date.
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Damascus', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short'
+    }).formatToParts(date);
+    const part = type => parts.find(x => x.type === type)?.value || '';
+    const year = Number(part('year'));
+    const month = Number(part('month'));
+    const day = Number(part('day'));
+    const weekday = ({ Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 })[part('weekday')];
+    const daysSinceMonday = (weekday + 6) % 7;
+    return new Date(Date.UTC(year, month - 1, day - daysSinceMonday));
+  }
+
+  function siteWeekKey(date = new Date()) {
+    return siteWeekStart(date).toISOString().slice(0, 10);
+  }
+
+  function formatVisitTime(value) {
     const ms = timestampMs(value);
     if (!ms) return 'وقت غير متاح';
-    const seconds = Math.max(0, Math.floor((Date.now() - ms) / 1000));
-    if (seconds < 60) return 'منذ لحظات';
-    const minutes = Math.floor(seconds / 60);
-    return `منذ ${minutes} ${minutes === 1 ? 'دقيقة' : 'دقائق'}`;
+    return new Intl.DateTimeFormat('ar', {
+      timeZone: 'Asia/Damascus', weekday: 'short', day: 'numeric', month: 'short',
+      hour: '2-digit', minute: '2-digit'
+    }).format(new Date(ms));
   }
 
-  function renderAdminPresence() {
-    const countEl = $('adminLiveUsersCount');
-    const listEl = $('adminLiveUsersList');
-    const updatedEl = $('adminLiveUpdated');
-    if (!countEl || !listEl) return;
-
-    const now = Date.now();
-    const active = latestPresenceDocs
-      .filter(item => item.data.state === 'online'
-        && timestampMs(item.data.lastSeen) > 0
-        && now - timestampMs(item.data.lastSeen) <= PRESENCE_ONLINE_WINDOW_MS)
-      .sort((a, b) => timestampMs(b.data.lastSeen) - timestampMs(a.data.lastSeen));
-
-    countEl.textContent = active.length.toLocaleString('en-US');
-    if (!active.length) {
-      listEl.innerHTML = '<p class="text-xs text-slate-400 md:col-span-2 xl:col-span-3">لا يوجد مستخدمون متصلون حالياً. ستظهر الحسابات هنا تلقائياً عند دخولها للموقع.</p>';
-    } else {
-      listEl.innerHTML = active.map(item => {
-        const profile = accountsByUid.get(item.uid) || {};
-        const name = escapeHTML(profile.name || profile.email || 'مستخدم مسجّل');
-        const email = escapeHTML(profile.email || '');
-        const specialty = escapeHTML(profile.specialty || '');
-        const page = escapeHTML(item.data.page || 'داخل الموقع');
-        const seen = escapeHTML(timeAgo(item.data.lastSeen));
-        return `
-          <article class="rounded-xl border border-slate-700 bg-slate-900/80 p-3 min-w-0">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="inline-block h-2 w-2 rounded-full bg-emerald-400 shrink-0"></span>
-                  <strong class="text-sm font-extrabold text-white truncate">${name}</strong>
-                </div>
-                <p class="text-[10px] text-slate-400 mt-1 truncate" dir="ltr">${email}</p>
-                ${specialty ? `<p class="text-[10px] text-slate-500 mt-0.5 truncate">${specialty}</p>` : ''}
-              </div>
-              <span class="text-[9px] text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 rounded-full px-2 py-1 shrink-0">متصل</span>
-            </div>
-            <div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-slate-700/80">
-              <span class="text-[10px] text-sky-300 truncate"><i class="fa-regular fa-compass ml-1"></i>${page}</span>
-              <span class="text-[9px] text-slate-500 shrink-0">${seen}</span>
-            </div>
-          </article>`;
-      }).join('');
+  async function loadAdminWeeklyVisits() {
+    if (!isAdmin()) {
+      showToast('عرض سجل النشاط مخصص لحساب المشرف فقط.', 'error');
+      return;
     }
-    if (updatedEl) updatedEl.textContent = `آخر تحديث للعرض: ${new Date().toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit', second:'2-digit'})} • يعتبر الحساب متصلاً إذا حدّث حضوره خلال آخر 4 دقائق.`;
-  }
 
-  function startAdminPresenceListener() {
-    if (!adminPresenceVisible || !isAdmin() || presenceUnsubscribe) return;
-    if (!window.fb || !window.db || typeof window.fb.onSnapshot !== 'function') return;
+    const button = $('adminLoadWeeklyVisitsBtn');
+    const countEl = $('adminWeeklyVisitorsCount');
+    const listEl = $('adminWeeklyVisitorsList');
+    const updatedEl = $('adminWeeklyVisitsUpdated');
+    if (!button || !countEl || !listEl) return;
+
+    button.disabled = true;
+    const originalButtonHTML = button.innerHTML;
+    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin ml-1"></i> جارٍ التحميل…';
+    countEl.textContent = '…';
+    listEl.innerHTML = '<p class="text-xs text-slate-300 md:col-span-3">جارٍ قراءة سجل الأسبوع الحالي…</p>';
+
     try {
-      const { collection, onSnapshot } = window.fb;
-      presenceUnsubscribe = onSnapshot(collection(window.db, 'presence'), snapshot => {
-        latestPresenceDocs = snapshot.docs.map(d => ({ uid: d.id, data: d.data() }));
-        renderAdminPresence();
-      }, error => {
-        console.error('تعذّرت قراءة الحضور المباشر:', error);
-        const listEl = $('adminLiveUsersList');
-        const countEl = $('adminLiveUsersCount');
-        if (countEl) countEl.textContent = '—';
-        if (listEl) listEl.innerHTML = '<p class="text-xs text-rose-300 md:col-span-2 xl:col-span-3">تعذّرت قراءة الحضور. تحقق من نشر قواعد Firestore الجديدة وأن حساب المشرف موثّق.</p>';
-      });
-      if (!presenceClock) presenceClock = setInterval(renderAdminPresence, 30000);
+      await whenFirebase();
+      if (!adminAccountsLoaded) await loadAdminFirebase();
+      const { collection, getDocs, query, where } = window.fb;
+      const weekStart = siteWeekStart();
+      const weekKey = weekStart.toISOString().slice(0, 10);
+      const visitsQuery = query(
+        collection(window.db, 'presence'),
+        where('weekStart', '==', weekStart)
+      );
+      const visitsSnap = await getDocs(visitsQuery);
+      const visits = visitsSnap.docs.map(d => ({ uid: d.id, data: d.data() }))
+        .sort((a, b) => timestampMs(b.data.firstVisitAt) - timestampMs(a.data.firstVisitAt));
+
+      countEl.textContent = visits.length.toLocaleString('en-US');
+      if (!visits.length) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 md:col-span-3">لا توجد زيارات مسجّلة لهذا الأسبوع حتى الآن.</p>';
+      } else {
+        listEl.innerHTML = visits.map(item => {
+          const profile = accountsByUid.get(item.uid) || {};
+          const name = escapeHTML(profile.name || profile.email || 'مستخدم مسجّل');
+          const email = escapeHTML(profile.email || '');
+          const specialty = escapeHTML(profile.specialty || '');
+          const page = escapeHTML(item.data.page || 'داخل الموقع');
+          const time = escapeHTML(formatVisitTime(item.data.firstVisitAt));
+          return `
+            <article class="rounded-xl border border-slate-700 bg-slate-900/80 p-3 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="inline-block h-2 w-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    <strong class="text-sm font-extrabold text-white truncate">${name}</strong>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-1 truncate" dir="ltr">${email}</p>
+                  ${specialty ? `<p class="text-[10px] text-slate-500 mt-0.5 truncate">${specialty}</p>` : ''}
+                </div>
+                <span class="text-[9px] text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 rounded-full px-2 py-1 shrink-0">زار هذا الأسبوع</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-slate-700/80">
+                <span class="text-[10px] text-sky-300 truncate"><i class="fa-regular fa-compass ml-1"></i>${page}</span>
+                <span class="text-[10px] text-slate-300 shrink-0">${time}</span>
+              </div>
+            </article>`;
+        }).join('');
+      }
+      if (updatedEl) updatedEl.textContent = `تم جلب القائمة عند الطلب • الأسبوع يبدأ يوم الاثنين حسب توقيت دمشق • مفتاح الأسبوع: ${weekKey}.`;
     } catch (error) {
-      console.error('تعذّر بدء مراقبة الحضور:', error);
+      console.error('تعذّرت قراءة سجل زيارات الأسبوع:', error);
+      countEl.textContent = '—';
+      listEl.innerHTML = '<p class="text-xs text-rose-300 md:col-span-3">تعذّرت قراءة سجل الأسبوع. تأكد من نشر قواعد Firestore المعدّلة وأن حسابك يملك صلاحية المشرف.</p>';
+      if (updatedEl) updatedEl.textContent = 'فشلت قراءة السجل؛ لم يتم إجراء أي كتابة بسبب ضغط الزر.';
+    } finally {
+      button.disabled = false;
+      button.innerHTML = originalButtonHTML;
     }
   }
 
-  function stopAdminPresenceListener() {
-    if (presenceUnsubscribe) {
-      presenceUnsubscribe();
-      presenceUnsubscribe = null;
-    }
-    if (presenceClock) {
-      clearInterval(presenceClock);
-      presenceClock = null;
-    }
-  }
-
-  window.setAdminPresenceVisible = function (visible) {
-    adminPresenceVisible = !!visible;
-    if (adminPresenceVisible) startAdminPresenceListener();
-    else stopAdminPresenceListener();
-  };
+  window.loadAdminWeeklyVisits = loadAdminWeeklyVisits;
 
   async function loadAdminFirebase() {
     if (!isAdmin()) return;
@@ -7514,8 +7590,7 @@ root.addEventListener('click', e => {
       users.push(data);
       accountsByUid.set(d.id, data);
     });
-    renderAdminPresence();
-    startAdminPresenceListener();
+    adminAccountsLoaded = true;
     users.sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
     $('adminAccountsList').innerHTML = users.length
       ? users.map((u, i) => `
@@ -9124,7 +9199,7 @@ root.addEventListener('click', e => {
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, onSnapshot, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAZ6SmepbZZBchLbPk3IC4oMdnewupLCk8",
@@ -9141,14 +9216,31 @@ root.addEventListener('click', e => {
   window.db = getFirestore(app);
   window.fb = {
     createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile,
-    doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, onSnapshot, query, where, serverTimestamp
+    doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp, runTransaction
   };
 
-  // ---------- Lightweight online presence (Firestore, existing project) ----------
-  const PRESENCE_HEARTBEAT_MS = 2 * 60 * 1000;
-  let presenceHeartbeatTimer = null;
+  // ---------- Minimal weekly activity log: at most one write per account per week ----------
   let presenceUid = null;
-  let lastPresencePage = '';
+  let recordedPresenceWeek = '';
+  let weeklyPresenceWritePromise = null;
+
+  function getHamidoSiteWeekStart(date = new Date()) {
+    // Monday 00:00 by the site's Damascus calendar, represented as a UTC date.
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Damascus', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short'
+    }).formatToParts(date);
+    const part = type => parts.find(x => x.type === type)?.value || '';
+    const year = Number(part('year'));
+    const month = Number(part('month'));
+    const day = Number(part('day'));
+    const weekday = ({ Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 })[part('weekday')];
+    const daysSinceMonday = (weekday + 6) % 7;
+    return new Date(Date.UTC(year, month - 1, day - daysSinceMonday));
+  }
+
+  function getHamidoSiteWeekKey(date = new Date()) {
+    return getHamidoSiteWeekStart(date).toISOString().slice(0, 10);
+  }
 
   function currentPresencePage() {
     const active = document.querySelector('.view-section.active');
@@ -9168,58 +9260,94 @@ root.addEventListener('click', e => {
     return (labels[active?.id] || 'داخل الموقع').slice(0, 80);
   }
 
-  async function writePresence(state) {
+  async function recordWeeklyHamidoVisit() {
     const user = window.auth && window.auth.currentUser;
-    if (!user || !user.emailVerified) return;
-    const page = currentPresencePage();
-    try {
-      await setDoc(doc(window.db, 'presence', user.uid), {
-        state,
-        lastSeen: serverTimestamp(),
-        page
-      }, { merge: true });
-      lastPresencePage = page;
-    } catch (error) {
-      console.warn('تعذّر تحديث حضور الحساب في Firestore:', error);
-    }
+    if (!user || !user.emailVerified || window.hamidoIsAdmin === true) return;
+    const weekStart = getHamidoSiteWeekStart();
+    const weekKey = weekStart.toISOString().slice(0, 10);
+    if (presenceUid === user.uid && recordedPresenceWeek === weekKey) return;
+    if (weeklyPresenceWritePromise) return weeklyPresenceWritePromise;
+
+    weeklyPresenceWritePromise = (async () => {
+      const cacheKey = `hamido_presence_week_${user.uid}`;
+      try {
+        // Fast local short-circuit. Firestore transaction below remains the
+        // source of truth across browsers and devices.
+        try {
+          if (localStorage.getItem(cacheKey) === weekKey) {
+            presenceUid = user.uid;
+            recordedPresenceWeek = weekKey;
+            return;
+          }
+        } catch (storageError) {}
+
+        const presenceRef = doc(window.db, 'presence', user.uid);
+        // Transaction guarantees only the first entry in the week writes.
+        // Reopening, refreshing, switching pages, or using another device does
+        // not create a second write for this same weekly key.
+        const wroteThisWeek = await runTransaction(window.db, async transaction => {
+          const existingSnap = await transaction.get(presenceRef);
+          if (existingSnap.exists()) {
+            const previousWeekStart = existingSnap.data().weekStart;
+            const previousWeekStartMs = previousWeekStart && typeof previousWeekStart.toDate === 'function'
+              ? previousWeekStart.toDate().getTime()
+              : (previousWeekStart && typeof previousWeekStart.seconds === 'number'
+                ? previousWeekStart.seconds * 1000 : NaN);
+            if (previousWeekStartMs === weekStart.getTime()) return false;
+          }
+          transaction.set(presenceRef, {
+            state: 'visited',
+            weekStart,
+            firstVisitAt: serverTimestamp(),
+            page: currentPresencePage()
+          });
+          return true;
+        });
+
+        presenceUid = user.uid;
+        recordedPresenceWeek = weekKey;
+        try { localStorage.setItem(cacheKey, weekKey); } catch (storageError) {}
+        if (wroteThisWeek) console.info('تم تسجيل أول زيارة لهذا الأسبوع للحساب مرة واحدة.');
+      } catch (error) {
+        console.warn('تعذّر تسجيل زيارة الأسبوع في Firestore:', error);
+      }
+    })();
+
+    try { await weeklyPresenceWritePromise; }
+    finally { weeklyPresenceWritePromise = null; }
   }
 
   function setHamidoPresence(active) {
     const user = window.auth && window.auth.currentUser;
-    if (!active) {
-      if (presenceHeartbeatTimer) {
-        clearInterval(presenceHeartbeatTimer);
-        presenceHeartbeatTimer = null;
-      }
-      if (user && user.emailVerified && presenceUid === user.uid) void writePresence('offline');
+    if (!active || !user || !user.emailVerified || window.hamidoIsAdmin === true) {
       presenceUid = null;
-      lastPresencePage = '';
+      recordedPresenceWeek = '';
       return;
     }
-    if (!user || !user.emailVerified) return;
-    if (presenceUid === user.uid && presenceHeartbeatTimer) {
-      const page = currentPresencePage();
-      if (page !== lastPresencePage) void writePresence('online');
-      return;
-    }
-    if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+
     presenceUid = user.uid;
-    lastPresencePage = '';
-    void writePresence('online');
-    presenceHeartbeatTimer = setInterval(() => {
-      if (window.auth?.currentUser?.uid === presenceUid) void writePresence('online');
-    }, PRESENCE_HEARTBEAT_MS);
+    // One attempt after login. The Firestore transaction suppresses repeat writes.
+    setTimeout(() => {
+      if (window.auth?.currentUser?.uid === user.uid) void recordWeeklyHamidoVisit();
+    }, 350);
   }
 
   window.setHamidoPresence = setHamidoPresence;
   window.updateHamidoPresencePage = function () {
-    if (presenceUid && window.auth?.currentUser?.uid === presenceUid) {
-      const page = currentPresencePage();
-      if (page !== lastPresencePage) void writePresence('online');
+    // Navigation performs only an in-memory/local check; a write occurs only
+    // when the Damascus calendar has moved into a new week.
+    if (presenceUid && window.auth?.currentUser?.uid === presenceUid
+      && getHamidoSiteWeekKey() !== recordedPresenceWeek) {
+      void recordWeeklyHamidoVisit();
     }
   };
+  window.getHamidoSiteWeekKey = getHamidoSiteWeekKey;
+  window.getHamidoSiteWeekStart = getHamidoSiteWeekStart;
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && presenceUid) void writePresence('online');
+    if (document.visibilityState === 'visible' && presenceUid
+      && getHamidoSiteWeekKey() !== recordedPresenceWeek) {
+      void recordWeeklyHamidoVisit();
+    }
   });
 
   window.dispatchEvent(new Event('hamedo-firebase-ready'));
@@ -9233,6 +9361,18 @@ root.addEventListener('click', e => {
     }
     const navBtn = document.getElementById('navAdminBtn');
     if (navBtn) navBtn.classList.toggle('hidden', !window.hamidoIsAdmin);
+
+    // Finish restoring the admin section only after Firebase has resolved claims.
+    if (window.hamidoPendingRestoreView) {
+      const pendingView = window.hamidoPendingRestoreView;
+      window.hamidoPendingRestoreView = null;
+      if (pendingView !== 'admin' || window.hamidoIsAdmin) {
+        if (typeof window.switchView === 'function') {
+          window.switchView(pendingView, { historyMode: 'replace', silent: true });
+        }
+      }
+    }
+
     const hasAppSession = !!sessionStorage.getItem('hamedo_active_user');
     setHamidoPresence(!!(user && user.emailVerified && hasAppSession));
     if (typeof loadFavorites === 'function') loadFavorites();
