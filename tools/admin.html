@@ -1,0 +1,145 @@
+<section class="view-section" id="view-admin">
+<div class="glass-card rounded-3xl p-6 sm:p-9 mb-6">
+<div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200">
+<div class="flex items-center gap-3.5">
+<div class="w-13 h-13 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-lg">
+<i class="fa-solid fa-shield-halved text-2xl"></i>
+</div>
+<div>
+<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">
+                لوحة التحكم الخاصة • صلاحية المشرف الأعلى
+              </span>
+<h1 class="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5">
+                إحصائيات وبيانات منصة «اسأل حاميدو»
+              </h1>
+<p class="text-xs text-slate-500 font-bold">مرحباً م. محمد عمار حجيج (visionhamido@gmail.com)</p>
+</div>
+</div>
+<button class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow cursor-pointer" onclick="refreshAdminAnalytics()" type="button">
+<i class="fa-solid fa-rotate"></i>
+<span>تحديث الإحصائيات</span>
+</button>
+</div>
+<!-- Visitor count only -->
+<div class="my-6 p-5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-lg flex items-center justify-between gap-4">
+<div>
+<div class="text-xs font-bold text-emerald-100">عدد الحسابات المسجلة</div>
+<div class="text-4xl font-black font-mono mt-1" id="adminVisitorCount">—</div>
+<div class="text-[10px] text-emerald-100/80 mt-1">العدد مأخوذ من ملفات الحسابات في Firestore، وليس من زيارات المتصفح</div>
+</div>
+<i class="fa-solid fa-user-group text-emerald-200 text-3xl"></i>
+</div>
+<!-- KPI Stats Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+<div class="p-5 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-lg">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-bold text-blue-100">المصطلحات المعتمدة</span>
+<i class="fa-solid fa-users text-sky-300 text-lg"></i>
+</div>
+<div class="text-3xl font-black font-mono" id="adminTotalVisits">0</div>
+<div class="text-[11px] text-blue-200 mt-1">مضافة من المشرف والطلاب</div>
+</div>
+<div class="p-5 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 text-white shadow-lg">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-bold text-slate-300">إجمالي عمليات البحث</span>
+<i class="fa-solid fa-magnifying-glass-chart text-sky-400 text-lg"></i>
+</div>
+<div class="text-3xl font-black font-mono" id="adminTotalSearches">0</div>
+<div class="text-[11px] text-slate-400 mt-1">استعلامات الطلاب والمهندسين</div>
+</div>
+<div class="p-5 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-bold text-amber-100">متوسط تقييم المنصة</span>
+<i class="fa-solid fa-star text-white text-lg"></i>
+</div>
+<div class="text-3xl font-black font-mono" id="adminAvgRating">5.0 / 5</div>
+<div class="text-[11px] text-amber-100 mt-1" id="adminRatingsCountSub">من 0 تقييم</div>
+</div>
+<div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white shadow-lg">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-bold text-emerald-100">أسئلة الطلاب المرسلة</span>
+<i class="fa-solid fa-envelope-open-text text-emerald-200 text-lg"></i>
+</div>
+<div class="text-3xl font-black font-mono" id="adminCustomQCount">0</div>
+<div class="text-[11px] text-emerald-100 mt-1">أسئلة بانتظار المراجعة</div>
+</div>
+</div>
+<!-- Weekly student activity: queried only when the administrator presses the button -->
+<section aria-live="polite" class="my-6 p-5 rounded-2xl bg-slate-950 text-white border border-slate-800 shadow-lg">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+<div class="flex items-center gap-3">
+<span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
+<i class="fa-solid fa-calendar-check text-lg"></i>
+</span>
+<div>
+<h3 class="text-base font-black">نشاط الطلاب هذا الأسبوع</h3>
+<p class="text-[11px] text-slate-400 mt-0.5">سجلّ دخول أسبوعي للحسابات المسجّلة • أول زيارة فقط لكل أسبوع</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="text-left">
+<div class="text-3xl font-black font-mono text-emerald-300" id="adminWeeklyVisitorsCount">—</div>
+<div class="text-[10px] text-slate-400">دخلوا هذا الأسبوع</div>
+</div>
+<button class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition disabled:opacity-50 disabled:cursor-wait" id="adminLoadWeeklyVisitsBtn" onclick="loadAdminWeeklyVisits()" type="button">
+<i class="fa-solid fa-eye ml-1"></i> مين دخل هذا الأسبوع؟
+              </button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2" id="adminWeeklyVisitorsList">
+<p class="text-xs text-slate-400 md:col-span-3">اضغط «مين دخل هذا الأسبوع؟» لعرض الطلاب الذين زاروا الموقع مرة واحدة على الأقل خلال الأسبوع الحالي.</p>
+</div>
+<div class="text-[10px] text-slate-500 mt-3" id="adminWeeklyVisitsUpdated">لا تُقرأ قائمة النشاط إلا عند ضغط الزر. يُسجّل كل حساب مرة واحدة فقط خلال الأسبوع الحالي.</div>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+<div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+<h3 class="text-base font-black text-slate-900 mb-3 flex items-center gap-2">
+<i class="fa-solid fa-users text-emerald-600"></i>
+<span>أسماء الحسابات المسجلة</span>
+</h3>
+<div class="space-y-2 max-h-96 overflow-y-auto" id="adminAccountsList"></div>
+</div>
+<div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+<h3 class="text-base font-black text-slate-900 mb-3 flex items-center gap-2">
+<i class="fa-solid fa-inbox text-blue-600"></i>
+<span>مقترحات المصطلحات</span>
+<span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-black" id="adminSuggCount">0</span>
+</h3>
+<div class="space-y-2.5 max-h-96 overflow-y-auto" id="adminSuggestionsList"></div>
+</div>
+</div>
+<!-- Admin Detailed Lists -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Most Searched Queries -->
+<div class="lg:col-span-4 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+<h3 class="text-base font-black text-slate-900 mb-3 flex items-center gap-2">
+<i class="fa-solid fa-fire text-orange-500"></i>
+<span>أكثر الأسئلة والكلمات بحثاً</span>
+</h3>
+<div class="space-y-2 max-h-80 overflow-y-auto" id="adminTopSearchesList">
+<!-- Populated dynamically -->
+</div>
+</div>
+<!-- Custom Student Questions -->
+<div class="lg:col-span-4 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+<h3 class="text-base font-black text-slate-900 mb-3 flex items-center gap-2">
+<i class="fa-solid fa-circle-question text-blue-600"></i>
+<span>أسئلة الطلاب المخصصة</span>
+</h3>
+<div class="space-y-2.5 max-h-80 overflow-y-auto" id="adminCustomQuestionsList">
+<!-- Populated dynamically -->
+</div>
+</div>
+<!-- User Ratings & Feedback -->
+<div class="lg:col-span-4 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+<h3 class="text-base font-black text-slate-900 mb-3 flex items-center gap-2">
+<i class="fa-solid fa-comments text-amber-500"></i>
+<span>تقييمات وتعليقات المستخدمين</span>
+</h3>
+<div class="space-y-2.5 max-h-80 overflow-y-auto" id="adminRatingsList">
+<!-- Populated dynamically -->
+</div>
+</div>
+</div>
+</div>
+</section>
