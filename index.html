@@ -2413,6 +2413,21 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener('animationend',()
       switchView(target, { historyMode: 'none', silent: true });
     });
 
+    // Resolve the repository root correctly on GitHub Project Pages,
+    // including URLs that omit the trailing slash (for example /ask-hamido1).
+    const HAMIDO_ASSET_BASE = (() => {
+      const path = window.location.pathname || '/';
+      const parts = path.split('/').filter(Boolean);
+      if (window.location.hostname.endsWith('github.io') && parts.length > 0) {
+        return new URL(`/${parts[0]}/`, window.location.origin);
+      }
+      const directory = path.endsWith('/') ? path : path.slice(0, path.lastIndexOf('/') + 1);
+      return new URL(directory || '/', window.location.origin);
+    })();
+    function hamidoToolAssetUrl(filename) {
+      return new URL(`tools/${filename}`, HAMIDO_ASSET_BASE).href;
+    }
+
     const HAMIDO_LAZY_TOOL_ASSETS = {
       library:   { html: 'library.html' },
       scale:     { html: 'scale.html' },
@@ -2420,8 +2435,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener('animationend',()
       calc:      { html: 'calc.html', css: 'calc.css', js: 'calc.js' },
       admin:     { html: 'admin.html', js: 'admin.js' },
       bubble:    { html: 'bubble.html', css: 'bubble.css', js: 'bubble.js' },
-      aeroflow:  { html: 'aeroflow.html', css: 'aeroflow.css', js: 'aeroflow.js' },
-      map:       { html: 'map.html', css: 'map.css', js: 'map.js' },
+      aeroflow:  { html: 'aeroflow.html', js: 'aeroflow.js' },
+      map:       { html: 'map.html', js: 'map.js' },
       designlab: { html: 'designlab.html', css: 'designlab.css', js: 'designlab.js' }
     };
     const hamidoLazyPromises = new Map();
@@ -2436,7 +2451,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener('animationend',()
       return new Promise((resolve, reject) => {
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = new URL(`tools/${filename}`, document.baseURI).href;
+        link.href = hamidoToolAssetUrl(filename);
         link.dataset.hamidoToolCss = filename;
         link.onload = () => { hamidoLazyCssLoaded.add(filename); resolve(); };
         link.onerror = () => { link.remove(); reject(new Error(`تعذر تحميل تنسيق ${filename}`)); };
@@ -2448,7 +2463,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener('animationend',()
       if (!filename || hamidoLazyScriptsLoaded.has(filename)) return Promise.resolve();
       return new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = new URL(`tools/${filename}`, document.baseURI).href;
+        script.src = hamidoToolAssetUrl(filename);
         script.async = false;
         script.dataset.hamidoToolScript = filename;
         script.onload = () => { hamidoLazyScriptsLoaded.add(filename); resolve(); };
@@ -2475,8 +2490,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener('animationend',()
 
         let section = document.getElementById(`view-${viewName}`);
         if (!section || section.dataset.lazyToolLoaded !== 'true') {
-          const response = await fetch(new URL(`tools/${config.html}`, document.baseURI).href, { cache: 'force-cache' });
-          if (!response.ok) throw new Error(`تعذر تحميل الأداة (${response.status}): ${viewName}`);
+          const response = await fetch(hamidoToolAssetUrl(config.html), { cache: 'force-cache' });
+          if (!response.ok) throw new Error(`تعذر تحميل ${config.html} من ${hamidoToolAssetUrl(config.html)} (HTTP ${response.status})`);
           const markup = await response.text();
           const template = document.createElement('template');
           template.innerHTML = markup.trim();
@@ -2525,11 +2540,11 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener('animationend',()
         })
         .catch(error => {
           if (requestId !== hamidoNavigationRequestId) return;
-          showToast('تعذر تحميل الأداة. تأكد من رفع مجلد tools بجانب index.html ثم أعد المحاولة.', 'error');
+          showToast('تعذر تحميل ملفات الأداة. افتح سجل المتصفح لمعرفة الملف والمسار الذي تعذّر تحميله، وتأكد أن مجلد tools بجانب index.html.', 'error');
           const section = document.getElementById(`view-${targetView}`);
           if (section) {
             section.classList.add('active');
-            section.innerHTML = `<div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><h2 class="text-lg font-black text-rose-700">تعذر تحميل الأداة</h2><p class="text-sm text-slate-600 mt-2">تأكد من وجود مجلد tools وجميع ملفاته بجانب index.html.</p><button class="btn-royal mt-4 px-5 py-2 rounded-xl" onclick="retryHamidoTool('${targetView}')">إعادة المحاولة</button></div>`;
+            section.innerHTML = `<div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><h2 class="text-lg font-black text-rose-700">تعذر تحميل الأداة</h2><p class="text-sm text-slate-600 mt-2">تأكد من رفع مجلد tools كاملاً بجانب index.html، مع الحفاظ على أسمائه وبنيته الداخلية.</p><button class="btn-royal mt-4 px-5 py-2 rounded-xl" onclick="retryHamidoTool('${targetView}')">إعادة المحاولة</button></div>`;
           }
         });
     }
