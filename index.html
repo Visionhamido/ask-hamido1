@@ -1638,9 +1638,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 </button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="concept" onclick="switchView('concept')" type="button">
 <i class="fa-solid fa-cube text-sky-300"></i>
 <span>الكونسبت ثلاثي الأبعاد</span>
-</button></div></div><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="aeroflow" onclick="switchView('aeroflow')" type="button">
+</button></div></div><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="simulation" onclick="switchView('simulation')" type="button">
 <i class="fa-solid fa-wind text-sky-300"></i>
-<span>AEROFLOW</span>
+<span>Simulations</span>
 </button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="map" onclick="switchView('map')" type="button">
 <i class="fa-solid fa-map-location-dot text-sky-300"></i>
 <span>الخريطة التفاعلية</span>
@@ -2066,7 +2066,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <!-- ================================================================
      HAMEDO DESIGN LAB — FULL-SCREEN ARCHITECTURAL WORKSPACE
      ================================================================ -->
-<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="aeroflow" id="view-aeroflow"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
+<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="simulation" id="view-simulation"><iframe data-hamido-tool-frame loading="lazy" title="Simulations" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#06101c"></iframe></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="map" id="view-map"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="designlab" id="view-designlab"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="concept" id="view-concept"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">مختبر الكونسبت جاهز للتحميل عند فتحه</h2><p class="text-sm text-slate-600 mt-2">سيتم تجهيز الأداة ومكتبة الأشجار والأشخاص عند اختيارها.</p></div></section>
@@ -2398,7 +2398,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
        ======================================================================== */
     const HAMEDO_VALID_VIEWS = new Set([
       'auth', 'home', 'library', 'scale', 'terms', 'calc', 'admin',
-      'bubble', 'aeroflow', 'map', 'designlab', 'concept'
+      'bubble', 'simulation', 'map', 'designlab', 'concept'
     ]);
     const HAMEDO_CURRENT_VIEW_KEY = 'hamedo_current_view';
     const HAMEDO_ACTIVE_USER_KEY = 'hamedo_active_user';
@@ -2505,7 +2505,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       calc:      { html: 'calc.html', css: 'calc.css', js: 'calc.js' },
       admin:     { html: 'admin.html', js: 'admin.js' },
       bubble:    { html: 'bubble.html', css: 'bubble.css', js: 'bubble.js' },
-      aeroflow:  { html: 'aeroflow.html', js: 'aeroflow.js' },
+      simulation:  { frame: 'simulation.html' },
       map:       { html: 'map.html', js: 'map.js' },
       designlab: { html: 'designlab.html', css: 'designlab.css', js: 'designlab.js' },
       concept:   { html: 'concept-view.html', frame: 'concept.html', libraryManifest: 'tree_people_library/manifest.json' }
@@ -2676,13 +2676,13 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       if (hamidoLazyPromises.has(viewName)) return hamidoLazyPromises.get(viewName);
 
       // Promise creation starts all network requests immediately and in parallel.
-      const htmlPromise = fetchHamidoToolAssetText(config.html);
+      const htmlPromise = config.html ? fetchHamidoToolAssetText(config.html) : Promise.resolve(null);
       const cssPromise = config.css ? fetchHamidoToolAssetText(config.css) : Promise.resolve('');
       const jsPromise = config.js ? fetchHamidoToolAssetText(config.js) : Promise.resolve('');
 
       const task = Promise.all([htmlPromise, cssPromise, jsPromise]).then(([markup, cssText, jsText]) => {
         let section = document.getElementById(`view-${viewName}`);
-        if (!section || section.dataset.lazyToolLoaded !== 'true') {
+        if (markup !== null && (!section || section.dataset.lazyToolLoaded !== 'true')) {
           const template = document.createElement('template');
           template.innerHTML = markup.trim();
           const loadedSection = template.content.querySelector(`#view-${viewName}`);
@@ -2692,6 +2692,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           section.replaceWith(loadedSection);
           section = loadedSection;
         }
+        if (!section) throw new Error(`لم يتم العثور على مكان عرض الأداة: ${viewName}`);
+        section.dataset.lazyToolLoaded = 'true';
 
         // The markup now exists, so it is safe to apply styles and initialise JS.
         installHamidoToolCss(config.css, cssText);
@@ -4174,7 +4176,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       'view-calc': 'الحاسبات الهندسية',
       'view-admin': 'لوحة الإدارة',
       'view-bubble': 'مخطط العلاقات',
-      'view-aeroflow': 'تحليل التهوية',
+      'view-simulation': 'تحليل التهوية',
       'view-map': 'الخريطة التفاعلية',
       'view-designlab': 'مختبر التصميم',
       'view-concept': 'مختبر الكونسبت ثلاثي الأبعاد'
