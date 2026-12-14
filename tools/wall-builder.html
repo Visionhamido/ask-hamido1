@@ -146,11 +146,7 @@
           <span>🧱</span>
           <span>Wall Builder</span>
         </button>
-        <a href="./parking.html" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-1.5 transition" title="الانتقال إلى أداة باركينغ">
-          <span>🅿️</span>
-          <span>باركينغ</span>
-          <span class="prefetch-dot"></span>
-        </a>
+
       </div>
 
       <button id="mobile-sidebar-btn" type="button" class="lg:hidden px-3 py-1.5 rounded-xl bg-[#0f1f45] hover:bg-sky-900 border border-sky-800 text-xs font-bold text-slate-100">
@@ -215,6 +211,26 @@
           </div>
         </div>
 
+        <!-- 3B. Contextual Options: One-way / Two-way Hourdi -->
+        <div id="hourdi-options-box" class="hidden bg-[#0f1f45] rounded-xl p-3 border border-emerald-500/40 space-y-2.5">
+          <span class="block text-xs font-extrabold text-emerald-300">🏗️ توزيع بلاطة الهوردي</span>
+          <div>
+            <span class="block text-[10px] text-slate-400 mb-1">اتجاه الأعصاب</span>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" data-hourdi-direction="oneway" class="hourdi-direction-btn py-1.5 rounded-lg text-[11px] font-bold bg-emerald-400 text-slate-950">اتجاه واحد</button>
+              <button type="button" data-hourdi-direction="twoway" class="hourdi-direction-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#060e21] text-slate-300">اتجاهين (جوفر)</button>
+            </div>
+          </div>
+          <div>
+            <span class="block text-[10px] text-slate-400 mb-1">حالة الاستناد وشكل البلوكة</span>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" data-hourdi-support="simple" class="hourdi-support-btn py-1.5 rounded-lg text-[11px] font-bold bg-emerald-400 text-slate-950">مستندة من طرفين</button>
+              <button type="button" data-hourdi-support="cantilever" class="hourdi-support-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#060e21] text-slate-300">ظفرية</button>
+            </div>
+          </div>
+          <p class="text-[10px] leading-5 text-slate-400">التوزيع المبدئي: بلوكة 40 سم + عصب 20 سم (موديول 60 سم). بالاتجاه الواحد تبقى البلوكة طولية ويضيق مقطعها فقط، وبالاتجاهين تصبح 40×40 مثل الجوفر. القاعدة الأضيق للأسفل عند التسليح السفلي، وللأعلى عند الظفر والتسليح العلوي.</p>
+        </div>
+
         <!-- 4. Layer Selection & Undo Bar -->
         <div class="flex items-center justify-between gap-1.5 px-0.5">
           <span id="layer-group-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-400/30">
@@ -243,6 +259,7 @@
           <button type="button" id="add-layer-btn" class="w-full py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-extrabold shadow-md shadow-sky-500/15 transition">
             + إضافة بعد الطبقة المحددة
           </button>
+          <p class="text-[10px] leading-4 text-slate-400">يمكنك تحديد الطبقة بالنقر عليها مباشرة في المسقط أو المقطع، ثم إضافة الطبقة الجديدة بعدها.</p>
         </div>
 
         <!-- 7. Explode Slider (0 to 160 mm) + Camera Reset + PNG Export -->
@@ -275,15 +292,16 @@
           <button type="button" data-view="3d" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 transition">🧊 منظور 3D (BIM)</button>
           <button type="button" data-view="section" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">📐 مقطع 2D</button>
           <button type="button" data-view="plan" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">🗺️ مسقط أفقي 2D</button>
+          <button type="button" id="hourdi-plan-tab" data-view="hourdiPlan" class="view-tab hidden px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">▦ مسقط بلاطة الهوردي</button>
         </div>
 
         <!-- 3D Render Styles (5 Styles) + Callout Toggle + Cutaway Toggle -->
         <div id="render-controls-bar" class="pointer-events-auto flex flex-wrap items-center gap-1.5">
           <div class="flex items-center bg-[#060e21]/92 backdrop-blur-md p-1 rounded-xl border border-sky-900/70 shadow-xl flex-wrap">
             <button type="button" data-style="color" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🎨 ألوان</button>
-            <button type="button" data-style="bimShadow" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-500 text-white transition">☀️ BIM ظلال حادة</button>
-            <button type="button" data-style="hatch" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">📐 معماري مهشّر</button>
-            <button type="button" data-style="grey" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🧊 رماديات</button>
+            <button type="button" data-style="bimShadow" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-500 text-white transition">☀️ مظلّل</button>
+            <button type="button" data-style="hatch" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">📐 مهشّر</button>
+            <button type="button" data-style="rhino" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🧊 رماديات</button>
             <button type="button" data-style="ink" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🖋️ قلم حبر</button>
           </div>
 
@@ -381,6 +399,19 @@
       bitumen: { name: 'عزل رطوبة (لفائف بيتومينية)', color: '#111827', ifc: 'IfcCovering', cat: 'عزل رطوبة', type: 'membrane', defaultT: 0.5, hatch: 'membrane', darkInk: true },
       epdm: { name: 'جوان مطاطي EPDM', color: '#0f172a', ifc: 'IfcDiscreteAccessory', cat: 'إكسسوارات', type: 'membrane', defaultT: 0.5, hatch: 'membrane', darkInk: true },
       airCavity: { name: 'فراغ هوائي للتهوية', color: '#e0f2fe', ifc: 'IfcSpace', cat: 'فراغات', type: 'air', defaultT: 4.0, hatch: 'air' },
+      epsGraphite: { name: 'ألواح عزل حراري EPS غرافيت', color: '#a3a3a3', ifc: 'IfcCovering', cat: 'عزل حراري', type: 'insul_xps', defaultT: 6.0, hatch: 'xps' },
+      pirBoard: { name: 'ألواح عزل حراري PIR مكسوة', color: '#d6b66c', ifc: 'IfcCovering', cat: 'عزل حراري', type: 'insul_xps', defaultT: 5.0, hatch: 'xps' },
+      acousticWool: { name: 'صوف معدني عازل صوتي', color: '#c5a86a', ifc: 'IfcCovering', cat: 'عزل صوتي', type: 'insul_wool', defaultT: 5.0, hatch: 'wool' },
+      vapourBarrier: { name: 'حاجز بخار PE (Vapour Control Layer)', color: '#7c3aed', ifc: 'IfcCovering', cat: 'عزل رطوبة', type: 'membrane', defaultT: 0.2, hatch: 'membrane', darkInk: true },
+      dpcMembrane: { name: 'غشاء عزل رطوبة شعري DPC', color: '#111827', ifc: 'IfcCovering', cat: 'عزل رطوبة', type: 'membrane', defaultT: 0.4, hatch: 'membrane', darkInk: true },
+      drainageSheet: { name: 'صفيحة تصريف وحماية نتوءية للعزل', color: '#334155', ifc: 'IfcCovering', cat: 'حماية العزل', type: 'membrane', defaultT: 0.8, hatch: 'membrane', darkInk: true },
+      insulationProtection: { name: 'لوح حماية للعزل الحراري والمائي', color: '#94a3b8', ifc: 'IfcCovering', cat: 'حماية العزل', type: 'solid', defaultT: 0.6, hatch: 'mortar' },
+      sealant: { name: 'سيلانت مرن PU / Silicone للفواصل', color: '#64748b', ifc: 'IfcDiscreteAccessory', cat: 'إكسسوارات', type: 'solid', defaultT: 0.8, hatch: 'membrane', darkInk: true },
+      steelFrame: { name: 'حلق / إطار فولاذي مجلفن', color: '#64748b', ifc: 'IfcDoor', cat: 'إطارات الأبواب والنوافذ', type: 'frame_curtain_open', defaultT: 5.0, hatch: 'metal' },
+      doorHardware: { name: 'مفصلات وأقفال ومقابض وإكسسوارات', color: '#475569', ifc: 'IfcDiscreteAccessory', cat: 'إكسسوارات الأبواب والنوافذ', type: 'solid', defaultT: 1.0, hatch: 'metal' },
+      intumescentSeal: { name: 'شريط انتفاخ مقاوم للحريق والدخان', color: '#7f1d1d', ifc: 'IfcCovering', cat: 'إكسسوارات الأبواب والنوافذ', type: 'membrane', defaultT: 0.4, hatch: 'membrane' },
+      threshold: { name: 'عتبة باب مع حاجز ماء وقطّارة', color: '#a8a29e', ifc: 'IfcCovering', cat: 'تفاصيل الفتحات', type: 'solid', defaultT: 3.0, hatch: 'tile' },
+      glassSpacer: { name: 'فاصل زجاج مزدوج Warm Edge Spacer', color: '#334155', ifc: 'IfcDiscreteAccessory', cat: 'إكسسوارات الزجاج', type: 'solid', defaultT: 1.0, hatch: 'metal' },
 
       // Masonry & Concrete
       rc: { name: 'جدار إنشائي بيتون مسلح', color: '#a8b0b9', ifc: 'IfcWall', cat: 'خرسانة', type: 'concrete', defaultT: 20.0, hatch: 'concrete' },
@@ -566,6 +597,28 @@
             ]
           },
           {
+            id: 'fnd_insulated_junction',
+            name: 'تفصيلة التقاء عزل الأرضية مع الجدار (بيتومين مرتد + XPS + حماية)',
+            mode: 'foundation',
+            floorType: 'tile',
+            wallLayerCount: 6,
+            groupBadge: 'تفصيل التقاء العزل الأرضي والجداري',
+            layers: [
+              { mat: 'extPl', t: 2.0, name: 'لياسة إسمنتية خارجية' },
+              { mat: 'bitumen', t: 0.5, name: 'عزل رطوبة جداري بيتوميني مستمر' },
+              { mat: 'xpsBlue', t: 5.0, name: 'عزل حراري جداري XPS' },
+              { mat: 'block', t: 20.0, name: 'بلوك إسمنتي مفرّغ 20' },
+              { mat: 'intPl', t: 2.0, name: 'لياسة داخلية' },
+              { mat: 'finishPaint', t: 0.5, name: 'دهان داخلي' },
+              { mat: 'floorTile', t: 1.5, name: 'بلاط أرضيات' },
+              { mat: 'screed', t: 4.0, name: 'سكرييد تسوية' },
+              { mat: 'bitumen', t: 0.5, name: 'غشاء عزل أرضي مع رفع على الجدار' },
+              { mat: 'xpsYellow', t: 5.0, name: 'عزل حراري أرضي XPS' },
+              { mat: 'insulationProtection', t: 0.6, name: 'طبقة حماية للعزل' },
+              { mat: 'rc', t: 15.0, name: 'بلاطة بيتونية مسلحة' }
+            ]
+          },
+          {
             id: 'fnd_parquet',
             name: 'جدار مع أرضية باركيه خشب + فوم + تربة طبقية',
             mode: 'foundation',
@@ -684,6 +737,81 @@
             ]
           },
           {
+            id: 'door_fire',
+            name: 'باب فولاذي مقاوم للحريق مع قلب صوف صخري وحشوات انتفاخية',
+            mode: 'door_fire',
+            groupBadge: 'باب مقاوم للحريق وتفاصيل الإطار والإغلاق',
+            layers: [
+              { mat: 'intPl', t: 1.5, name: 'لياسة وتشطيب محيط الفتحة' },
+              { mat: 'block', t: 20.0, name: 'جدار بلوك محيط بالفتحة' },
+              { mat: 'steelFrame', t: 5.0, name: 'حلق فولاذي مجلفن مع مرابط تثبيت' },
+              { mat: 'acousticWool', t: 4.0, name: 'قلب عازل صوف معدني مقاوم للحريق' },
+              { mat: 'doorHardware', t: 1.0, name: 'مفصلات ثقيلة وقفل وذراع إغلاق' },
+              { mat: 'intumescentSeal', t: 0.4, name: 'جوان انتفاخي مقاوم للحريق والدخان' },
+              { mat: 'threshold', t: 3.0, name: 'عتبة باب وحاجز دخان سفلي' }
+            ]
+          },
+          {
+            id: 'door_pivot',
+            name: 'باب محوري Pivot خشب مصمت مع محور أرضي وعلوي',
+            mode: 'door_pivot',
+            groupBadge: 'باب محوري وتفاصيل الإكسسوارات',
+            layers: [
+              { mat: 'block', t: 20.0, name: 'جدار بلوك محيط بالفتحة' },
+              { mat: 'steelFrame', t: 5.0, name: 'إطار تدعيم مخفي' },
+              { mat: 'woodSiding', t: 8.0, name: 'ضلفة خشب مصمتة مع قشرة سنديان' },
+              { mat: 'doorHardware', t: 1.0, name: 'محور Pivot أرضي وعلوي ومقبض طولي' },
+              { mat: 'sealant', t: 0.8, name: 'جوانات محيطية وسيلانت مرن' },
+              { mat: 'threshold', t: 3.0, name: 'عتبة حجرية مع فاصل تمدد' }
+            ]
+          },
+          {
+            id: 'win_thermal',
+            name: 'نافذة ألمنيوم Thermal Break بزجاج مزدوج Low-E وتفصيل تصريف',
+            mode: 'window_thermal',
+            groupBadge: 'نافذة ألمنيوم حرارية وزجاج مزدوج',
+            layers: [
+              { mat: 'extPl', t: 2.0, name: 'تشطيب خارجي حول الفتحة' },
+              { mat: 'block', t: 20.0, name: 'جدار بلوك' },
+              { mat: 'xpsBlue', t: 5.0, name: 'عزل حراري مرتد حول القائم والساكف' },
+              { mat: 'aluFrame', t: 7.0, name: 'إطار ألمنيوم Thermal Break' },
+              { mat: 'epdm', t: 0.5, name: 'جوانات EPDM داخلية وخارجية' },
+              { mat: 'curtainGlass', t: 2.8, name: 'وحدة زجاج مزدوج Low-E' },
+              { mat: 'glassSpacer', t: 1.0, name: 'فاصل Warm Edge وحشوة مجفف' },
+              { mat: 'sealant', t: 0.8, name: 'سيلانت محيطي وشريط تمدد' }
+            ]
+          },
+          {
+            id: 'win_sliding',
+            name: 'نافذة ألمنيوم منزلقة بضلفتين وسكة تصريف وبكرات',
+            mode: 'window_sliding',
+            groupBadge: 'نافذة منزلقة وتفاصيل السكة والبكرات',
+            layers: [
+              { mat: 'block', t: 20.0, name: 'جدار بلوك' },
+              { mat: 'aluFrame', t: 7.0, name: 'إطار ألمنيوم وسكة مزدوجة' },
+              { mat: 'epdm', t: 0.5, name: 'جوانات فرشية ومطاطية' },
+              { mat: 'curtainGlass', t: 2.8, name: 'ضلف زجاج مزدوج منزلقة' },
+              { mat: 'doorHardware', t: 1.0, name: 'بكرات سفلية ومصدّات ومقابض' },
+              { mat: 'threshold', t: 3.0, name: 'عتبة سفلية مع مجرى تصريف' },
+              { mat: 'sealant', t: 0.8, name: 'سيلانت حول الإطار' }
+            ]
+          },
+          {
+            id: 'win_tilt',
+            name: 'نافذة Tilt & Turn مفصلية مع قفل محيطي متعدد النقاط',
+            mode: 'window_tilt',
+            groupBadge: 'نافذة مفصلية ومائلة مع إكسسوارات تشغيل',
+            layers: [
+              { mat: 'block', t: 20.0, name: 'جدار بلوك' },
+              { mat: 'xpsBlue', t: 5.0, name: 'عزل حراري راجع حول الفتحة' },
+              { mat: 'aluFrame', t: 7.0, name: 'إطار ألمنيوم Thermal Break' },
+              { mat: 'epdm', t: 0.5, name: 'جوان إحكام محيطي مزدوج' },
+              { mat: 'curtainGlass', t: 2.8, name: 'زجاج مزدوج عازل Low-E' },
+              { mat: 'doorHardware', t: 1.0, name: 'مفصلات وقفل متعدد النقاط ومقبض' },
+              { mat: 'sealant', t: 0.8, name: 'شريط تمدد وسيلانت خارجي' }
+            ]
+          },
+          {
             id: 'win_cavity',
             name: 'نافذة بجدار مفرّغ مع سدادة فراغ وبرطاش',
             mode: 'window_cavity',
@@ -782,13 +910,16 @@
       selectMode: false,
       unit: 'cm',
       viewMode: '3d',
-      renderStyle: 'bimShadow', // color | bimShadow | hatch | grey | ink
+      renderStyle: 'bimShadow', // color | bimShadow | hatch | rhino | ink
       showCallouts3D: true,
       cutaway: false,
       explodeMm: 55, // 0..160 mm
       facadeOrient: 'horizontal',
       substructure: 'aluminum',
       gypsumStyle: 'flat',
+      hourdiDirection: 'oneway',
+      hourdiSupport: 'simple',
+      wallLayerCount: null,
       zCut: 0,    // World Z for 2D Section slice
       yCut: 115,  // World Y for 2D Plan slice
     };
@@ -804,6 +935,7 @@
       facadeBox: document.getElementById('facade-options-box'),
       substructureSelect: document.getElementById('substructure-select'),
       gypsumBox: document.getElementById('gypsum-options-box'),
+      hourdiBox: document.getElementById('hourdi-options-box'),
       layerGroupBadge: document.getElementById('layer-group-badge'),
       selectModeBtn: document.getElementById('select-mode-btn'),
       deselectBtn: document.getElementById('deselect-layer-btn'),
@@ -820,6 +952,7 @@
       viewport: document.getElementById('viewport-container'),
       callout3d: document.getElementById('callout3d'),
       svgContainer: document.getElementById('svg-container'),
+      hourdiPlanTab: document.getElementById('hourdi-plan-tab'),
       renderControlsBar: document.getElementById('render-controls-bar'),
       ink2dControlsBar: document.getElementById('ink2d-controls-bar'),
       cutPlaneLabel: document.getElementById('cut-plane-label'),
@@ -924,7 +1057,16 @@
         ctx.fillStyle = stroke;
         ctx.lineWidth = 1.1;
 
-        if (type === 'concrete' || type === 'lean') {
+        if (type === 'concrete') {
+          // Reinforced concrete: clean 45-degree diagonal hatch.
+          for (let i = -s; i < s * 2; i += 16) {
+            ctx.beginPath();
+            ctx.moveTo(i, s);
+            ctx.lineTo(i + s, 0);
+            ctx.stroke();
+          }
+        } else if (type === 'lean') {
+          // Lean/plain concrete: sparse aggregate marks, not the reinforced-concrete hatch.
           for (let i = 0; i < 10; i++) {
             const rx = (i * 29) % (s - 12) + 4;
             const ry = (i * 43) % (s - 12) + 4;
@@ -984,7 +1126,8 @@
         tile: makeCad('#bdd4dc', '#1e3a5f', 'diag'),
         gravel: makeCad('#b5afa5', '#3f3b35', 'gravel'),
         soil: makeCad('#9c8369', '#3b2b1a', 'soil'),
-        glass: makeCad('#d8eef8', '#0284c7', 'diag')
+        glass: makeCad('#d8eef8', '#0284c7', 'diag'),
+        membrane: makeCad('#cbd5e1', '#0f172a', 'diag')
       };
     }
 
@@ -1176,7 +1319,7 @@
         dirLight.intensity = 0.85;
         hemiLight.intensity = 0.85;
         renderer.shadowMap.enabled = true;
-      } else if (state.renderStyle === 'grey') {
+      } else if (state.renderStyle === 'rhino') {
         scene.background = new THREE.Color('#e5e9f0');
         dirLight.intensity = 0.92;
         hemiLight.intensity = 0.82;
@@ -1193,7 +1336,7 @@
       const style = state.renderStyle;
       let col = new THREE.Color(isSelected ? '#f59e0b' : (colorHex || '#cbd5e1'));
 
-      if (style === 'grey' && !isSelected) {
+      if (style === 'rhino' && !isSelected) {
         const lum = 0.299 * col.r + 0.587 * col.g + 0.114 * col.b;
         const g = 0.45 + lum * 0.44;
         col = new THREE.Color(g, g + 0.008, Math.min(1, g + 0.018));
@@ -1222,7 +1365,7 @@
       if (opts.customMap) {
         if (style === 'ink' && opts.alphaTest) {
           common.map = opts.customMap;
-        } else if (style !== 'ink' && style !== 'grey') {
+        } else if (style !== 'ink' && style !== 'rhino') {
           common.map = opts.customMap;
         }
       }
@@ -1300,15 +1443,46 @@
       // Crisp architectural edges
       const isInk = state.renderStyle === 'ink';
       const isHatch = state.renderStyle === 'hatch';
-      const edgeCol = isInk ? 0x0f172a : (isHatch ? 0x1e293b : (state.renderStyle === 'grey' ? 0x475569 : 0x334155));
+      const edgeCol = isInk ? 0x0f172a : (isHatch ? 0x1e293b : (state.renderStyle === 'rhino' ? 0x475569 : 0x334155));
       const edgeOp = isInk ? 0.96 : (isHatch ? 0.75 : (el.opts.transparent ? 0.55 : 0.32));
-      const edges = new THREE.EdgesGeometry(geo, 22);
-      mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: edgeCol, transparent: true, opacity: edgeOp })));
+      if (!(el.opts && el.opts.noEdges)) {
+        const edges = new THREE.EdgesGeometry(geo, 22);
+        mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: edgeCol, transparent: true, opacity: edgeOp })));
+      }
 
-      if (isInk && !(el.opts && el.opts.smallDetail) && el.w > 5 && el.h > 14 && el.d > 14) {
+      if (isInk && !(el.opts && (el.opts.smallDetail || el.opts.noEdges)) && el.w > 5 && el.h > 14 && el.d > 14) {
         addInkOvershootLines(mesh, el.w, el.h, el.d);
       }
 
+      modelGroup.add(mesh);
+    }
+
+    function addFrustum3D(el) {
+      const isSel = el.bim && el.bim.layerIdx >= 0 && el.bim.layerIdx === state.selectedLayerIdx;
+      const wb = el.wBot / 2, db = el.dBot / 2, wt = el.wTop / 2, dt = el.dTop / 2;
+      const hy = el.h / 2;
+      const positions = [
+        -wb,-hy,-db,  wb,-hy,-db,  wb,-hy, db, -wb,-hy, db,
+        -wt, hy,-dt,  wt, hy,-dt,  wt, hy, dt, -wt, hy, dt
+      ];
+      const indices = [
+        0,1,2, 0,2,3, 4,6,5, 4,7,6,
+        0,5,1, 0,4,5, 1,6,2, 1,5,6,
+        2,7,3, 2,6,7, 3,4,0, 3,7,4
+      ];
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      const mat = make3DMaterial(el.color, { ...el.opts, hatchKey: el.hatch }, isSel);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(el.cx, el.cy, el.cz);
+      mesh.castShadow = !el.opts.transparent && state.renderStyle !== 'ink';
+      mesh.receiveShadow = state.renderStyle !== 'ink';
+      mesh.userData = { bim: el.bim };
+      const edgeCol = state.renderStyle === 'ink' ? 0x0f172a : 0x334155;
+      const edgeOp = state.renderStyle === 'ink' ? 0.96 : 0.45;
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 18), new THREE.LineBasicMaterial({ color: edgeCol, transparent: true, opacity: edgeOp })));
       modelGroup.add(mesh);
     }
 
@@ -1361,6 +1535,7 @@
 
       elements.forEach(el => {
         if (el.shape === 'cyl') addCyl3D(el);
+        else if (el.shape === 'frustum') addFrustum3D(el);
         else addBox3D(el);
       });
 
@@ -1511,6 +1686,18 @@
           color, bim,
           hatch: opts.hatchKey || 'concrete',
           opts
+        });
+      }
+
+      function pushFrustum(wTop, dTop, wBot, dBot, h, cx, cy, cz, color, bim, opts = {}) {
+        const bw = Math.max(wTop, wBot), bd = Math.max(dTop, dBot);
+        if (bw <= 0.1 || bd <= 0.1 || h <= 0.1) return;
+        elements.push({
+          shape: 'frustum', wTop, dTop, wBot, dBot, w: bw, h, d: bd, cx, cy, cz,
+          x0: cx - bw / 2, x1: cx + bw / 2,
+          y0: cy - h / 2, y1: cy + h / 2,
+          z0: cz - bd / 2, z1: cz + bd / 2,
+          color, bim, hatch: opts.hatchKey || 'hourdi', opts
         });
       }
 
@@ -1690,13 +1877,16 @@
         pushBox(350, 28, D, 15, -85, 0, '#57534e', soil1, { hatchKey: 'gravel' });
 
         let wx = wallX0;
-        const wallCount = Math.min(preset.floorType === 'tile' ? 5 : 3, state.layers.length);
+        const defaultWallCount = preset.wallLayerCount || (preset.floorType === 'tile' ? 5 : 3);
+        const wallCount = Math.min(state.wallLayerCount == null ? defaultWallCount : state.wallLayerCount, state.layers.length);
+        let membraneWallX = null, thermalWallX = null;
         for (let i = 0; i < wallCount; i++) {
           const l = state.layers[i], m = MATERIALS[l.mat] || MATERIALS.block, w = Math.max(1.5, l.t * SCALE);
-          const bim = { name: l.name, ifc: m.ifc, t: l.t, layerIdx: i, role: 'جدار' };
+          const bim = { name: l.name, ifc: m.ifc, t: l.t, layerIdx: i, role: m.cat };
           if (m.type.startsWith('masonry_')) emitMasonry(wx, wx + w, -21, wallH + 21, D, m, bim);
           else pushBox(w, wallH + 21, D, wx + w / 2, (wallH - 21) / 2, 0, m.color, bim, { darkInk: m.darkInk, hatchKey: m.hatch });
-          // Anchor on the side cut edge (z = ±D/2), staggered cleanly top-to-bottom (NOT top surface)
+          if (m.type === 'membrane' && membraneWallX === null) membraneWallX = wx + w / 2;
+          if (m.type === 'insul_xps' || m.type === 'insul_wool') thermalWallX = wx + w / 2;
           const ay = wallH - 16 - i * ((wallH - 84) / Math.max(1, wallCount - 1));
           anchors.push({
             posFront: new THREE.Vector3(wx + w / 2, ay, D / 2),
@@ -1707,79 +1897,195 @@
           wx += w;
         }
 
-        const floorW = 190 - wx, floorCX = wx + floorW / 2;
-        const rcBim = { name: 'بلاطة مصمتة بيتونية مسلحة', ifc: 'IfcSlab', t: 15, layerIdx: state.layers.length - 1, role: 'أرضية' };
-        pushBox(floorW, 24, D, floorCX, 12, 0, '#a8b0b9', rcBim, { hatchKey: 'concrete' });
-        pushBox(floorW, 2, D, floorCX, 0, 0, '#111827', { name: 'عزل رطوبة بيتوميني', ifc: 'IfcCovering', t: 0.5, layerIdx: -1, role: 'عزل' }, { darkInk: true, hatchKey: 'membrane' });
-
-        if (preset.floorType === 'raised') {
-          const yBot = 24, yTop = 60, vh = yTop - yBot;
-          const pedBim = { name: 'قوائم أرضية مرتفعة (Pedestals)', ifc: 'IfcMember', t: 18, layerIdx: 3, role: 'أرضية مرتفعة' };
-          [wx + 24, wx + floorW * 0.5, 190 - 24].forEach(px => {
-            [-D * 0.34, 0, D * 0.34].forEach(pz => {
-              pushBox(10, 2, 10, px, yBot + 1, pz, '#475569', pedBim, { smallDetail: true, hatchKey: 'metal' });
-              pushCyl(2.2, vh - 4, px, yBot + vh / 2, pz, '#cbd5e1', pedBim, {}, { hatchKey: 'metal' });
-              pushBox(12, 2, 12, px, yTop - 1, pz, '#475569', pedBim, { smallDetail: true, hatchKey: 'metal' });
-            });
-            pushBox(3, 3, D * 0.72, px, yTop - 3, 0, '#64748b', pedBim, { smallDetail: true, hatchKey: 'metal' });
-          });
-          const tileBim = { name: 'ألواح أرضية مرتفعة معدنية', ifc: 'IfcSlab', t: 3.5, layerIdx: 3, role: 'أرضية مرتفعة' };
-          for (let ix = 0; ix < 2; ix++) {
-            for (let iz = 0; iz < 3; iz++) {
-              const tw = floorW / 2 - 1.5, td = D / 3 - 1.5;
-              pushBox(tw, 7, td, wx + tw / 2 + ix * (tw + 1.5), yTop + 3.5, -D / 2 + td / 2 + iz * (td + 1.5), '#94a3b8', tileBim, { hatchKey: 'metal' });
-            }
+        const floorW = Math.max(35, 190 - wx), floorCX = wx + floorW / 2;
+        const floorLayers = state.layers.slice(wallCount);
+        const floorTopY = preset.floorType === 'raised' ? 76 : 72;
+        let cursorY = floorTopY;
+        let concreteTopY = null;
+        let floorMembraneIdx = -1;
+        floorLayers.forEach((l, localIdx) => {
+          const idx = wallCount + localIdx;
+          const m = MATERIALS[l.mat] || MATERIALS.screed;
+          const h = Math.max(1.6, l.t * SCALE);
+          const topY = cursorY, bottomY = cursorY - h, cy = bottomY + h / 2;
+          const bim = { name: l.name || m.name, ifc: m.ifc, t: l.t, layerIdx: idx, role: m.cat || 'أرضية' };
+          if (m.type === 'membrane') {
+            floorMembraneIdx = idx;
+            pushBox(floorW, Math.max(1.2, h), D, floorCX, cy, 0, m.color, bim, { darkInk: true, hatchKey: 'membrane' });
+            const turnX = membraneWallX !== null ? membraneWallX : (wx - 1.2);
+            // Continuous L-shaped waterproofing: horizontal floor membrane + vertical upstand at the wall.
+            pushBox(1.6, 54, D, turnX, bottomY + 27, 0, m.color, bim, { darkInk: true, hatchKey: 'membrane', smallDetail: true });
+            pushBox(Math.max(2, floorW + (wx - turnX)), 1.6, D, (turnX + (wx + floorW)) / 2, bottomY + 0.8, 0, m.color, bim, { darkInk: true, hatchKey: 'membrane', smallDetail: true });
+          } else {
+            pushBox(floorW, h, D, floorCX, cy, 0, m.color, bim, { darkInk: m.darkInk, hatchKey: m.hatch });
           }
-          anchors.push({ posFront: new THREE.Vector3(190, yTop + 3.5, D / 2), posBack: new THREE.Vector3(190, yTop + 3.5, -D / 2), text: 'ألواح أرضية مرتفعة معدنية — 3.5 سم', layerIdx: 3 });
-          anchors.push({ posFront: new THREE.Vector3(190 - 24, (yBot + yTop) / 2, D * 0.34), posBack: new THREE.Vector3(190 - 24, (yBot + yTop) / 2, -D * 0.34), text: 'قوائم أرضية مرتفعة (Pedestals) — 18 سم', layerIdx: 3 });
-        } else {
-          pushBox(floorW, 10, D, floorCX, 29, 0, '#c8b08a', { name: 'رمل تسوية مدموك', ifc: 'IfcSite', t: 5, layerIdx: -1, role: 'أرضية' }, { hatchKey: 'sand' });
-          pushBox(floorW, 6, D, floorCX, 37, 0, '#d4c8ae', { name: 'مونة تثبيت / سكرييد', ifc: 'IfcSlab', t: 3, layerIdx: -1, role: 'أرضية' }, { hatchKey: 'mortar' });
-          const topCol = preset.floorType === 'parquet' ? '#b07642' : '#a8c6cf';
-          const topLabel = preset.floorType === 'parquet' ? 'أرضية باركيه خشب' : 'بلاط أرضيات (سيراميك/بورسلان)';
-          const topT = preset.floorType === 'parquet' ? 2.0 : 1.2;
-          pushBox(floorW, 4, D, floorCX, 42, 0, topCol, { name: topLabel, ifc: 'IfcCovering', t: topT, layerIdx: wallCount, role: 'أرضية' }, { hatchKey: preset.floorType === 'parquet' ? 'wood' : 'tile' });
-          pushBox(2.5, 16, D, wx + 1.25, 50, 0, topCol, { name: 'وزرة / نعلة محيطية', ifc: 'IfcCovering', t: 1.2, layerIdx: -1, role: 'أرضية' }, { hatchKey: 'tile' });
-          anchors.push({ posFront: new THREE.Vector3(wx + 2.5, 52, D / 2), posBack: new THREE.Vector3(wx + 2.5, 52, -D / 2), text: 'وزرة / نعلة محيطية — 1.2 سم', layerIdx: -1 });
-          anchors.push({ posFront: new THREE.Vector3(190, 42, D / 2), posBack: new THREE.Vector3(190, 42, -D / 2), text: `${topLabel} — ${fmtT(topT)}`, layerIdx: wallCount });
-          anchors.push({ posFront: new THREE.Vector3(190, 37, D / 2), posBack: new THREE.Vector3(190, 37, -D / 2), text: 'مونة تثبيت / سكرييد — 3 سم', layerIdx: -1 });
-          anchors.push({ posFront: new THREE.Vector3(190, 29, D / 2), posBack: new THREE.Vector3(190, 29, -D / 2), text: 'رمل تسوية مدموك — 5 سم', layerIdx: -1 });
+          if (m.type === 'insul_xps' || m.type === 'insul_wool') {
+            const edgeX = thermalWallX !== null ? thermalWallX : (wx - 3);
+            const insulationColor = m.color;
+            // Thermal-insulation upstand at the slab perimeter to reduce the thermal bridge.
+            pushBox(Math.max(5, Math.min(12, h)), 46, D, edgeX, bottomY + 23, 0, insulationColor, bim, { hatchKey: m.hatch, smallDetail: true });
+          }
+          if (m.type === 'concrete') concreteTopY = topY;
+          anchors.push({ posFront: new THREE.Vector3(190, cy, D / 2), posBack: new THREE.Vector3(190, cy, -D / 2), text: `${l.name} — ${fmtT(l.t)}`, layerIdx: idx });
+          cursorY = bottomY;
+        });
+
+        if (!floorLayers.some(l => (MATERIALS[l.mat] || {}).type === 'concrete')) {
+          const fallbackBim = { name: 'بلاطة أرضية بيتونية مسلحة', ifc: 'IfcSlab', t: 15, layerIdx: -1, role: 'أرضية إنشائية' };
+          pushBox(floorW, 30, D, floorCX, cursorY - 15, 0, '#a8b0b9', fallbackBim, { hatchKey: 'concrete' });
+          concreteTopY = cursorY;
         }
 
-        anchors.push({ posFront: new THREE.Vector3(190, 12, D / 2), posBack: new THREE.Vector3(190, 12, -D / 2), text: 'بلاطة مصمتة بيتونية مسلحة — 15 سم', layerIdx: state.layers.length - 1 });
-        anchors.push({ posFront: new THREE.Vector3(190, 0, D / 2), posBack: new THREE.Vector3(190, 0, -D / 2), text: 'عزل رطوبة بيتوميني — 0.5 سم', layerIdx: -1 });
-        anchors.push({ posFront: new THREE.Vector3(190, -11, D / 2), posBack: new THREE.Vector3(190, -11, -D / 2), text: 'بحص مدموك (أساس حصوي) — 15 سم', layerIdx: -1 });
+        // Raised-floor pedestals between the structural slab and the raised panels.
+        if (preset.floorType === 'raised') {
+          const slabTop = concreteTopY == null ? 38 : concreteTopY;
+          const raisedBottom = floorTopY - 7;
+          const pedH = Math.max(8, raisedBottom - slabTop - 3);
+          const pedBim = { name: 'قوائم أرضية مرتفعة قابلة للضبط (Pedestals)', ifc: 'IfcMember', t: pedH / SCALE, layerIdx: wallCount, role: 'أرضية مرتفعة' };
+          [wx + 24, wx + floorW * 0.5, wx + floorW - 24].forEach(px => {
+            [-D * 0.34, 0, D * 0.34].forEach(pz => {
+              pushBox(12, 2, 12, px, slabTop + 1, pz, '#475569', pedBim, { smallDetail: true, hatchKey: 'metal' });
+              pushCyl(2.2, pedH - 4, px, slabTop + pedH / 2, pz, '#cbd5e1', pedBim, {}, { hatchKey: 'metal' });
+              pushBox(14, 2, 14, px, raisedBottom - 1, pz, '#475569', pedBim, { smallDetail: true, hatchKey: 'metal' });
+            });
+          });
+          anchors.push({ posFront: new THREE.Vector3(190, slabTop + pedH / 2, D / 2), posBack: new THREE.Vector3(190, slabTop + pedH / 2, -D / 2), text: 'قوائم أرضية مرتفعة Pedestals', layerIdx: wallCount });
+        }
+
+        // Perimeter skirting and a small termination fillet at the wall/floor junction.
+        const skirtBim = { name: 'وزرة محيطية وفاصل مرن عند التقاء الأرضية بالجدار', ifc: 'IfcCovering', t: 1.2, layerIdx: -1, role: 'تفصيل التقاء' };
+        pushBox(3, 18, D, wx + 1.5, floorTopY - 11, 0, '#a8c6cf', skirtBim, { hatchKey: 'tile' });
+        const sealBim = { name: 'سيلانت مرن عند زاوية التقاء الوزرة بالأرضية', ifc: 'IfcDiscreteAccessory', t: 0.8, layerIdx: -1, role: 'إحكام فواصل' };
+        pushBox(3, 2, D, wx + 1.5, floorTopY - 20, 0, '#334155', sealBim, { hatchKey: 'membrane', darkInk: true, smallDetail: true });
+
+        // Existing footing / compacted ground layers remain below the floor build-up.
         anchors.push({ posFront: new THREE.Vector3(55, -40, D / 2), posBack: new THREE.Vector3(55, -40, -D / 2), text: 'نعلة بيتونية مسلحة — 35 سم', layerIdx: -1 });
         anchors.push({ posFront: new THREE.Vector3(63, -65, D / 2), posBack: new THREE.Vector3(63, -65, -D / 2), text: 'بيتون نظافة — 10 سم', layerIdx: -1 });
-        anchors.push({ posFront: new THREE.Vector3(190, -85, D / 2), posBack: new THREE.Vector3(190, -85, -D / 2), text: 'طبقات التربة الثلاث (سطحية / رملية / حصوية)', layerIdx: -1 });
+        anchors.push({ posFront: new THREE.Vector3(190, -85, D / 2), posBack: new THREE.Vector3(190, -85, -D / 2), text: 'طبقات التربة والبحص المدموك', layerIdx: -1 });
 
       } else if (mode === 'roof_hourdi' || mode === 'roof_flat') {
-        const W = 260, D = 240, isHourdi = mode === 'roof_hourdi';
+        const W = 360, D = 360, isHourdi = mode === 'roof_hourdi';
         const wallBim = { name: 'جدار حامل + جائز ساقط مسلح', ifc: 'IfcBeam', t: 25, layerIdx: -1, role: 'هيكل إنشائي' };
         pushBox(36, 140, D, -W / 2 + 18, 70, 0, '#94a3b8', wallBim, { hatchKey: 'concrete' });
         pushBox(40, 56, D, -W / 2 + 20, 140, 0, '#8492a6', wallBim, { hatchKey: 'concrete' });
 
         if (isHourdi) {
-          const slabBim = { name: 'بلاطة هوردي مفرّغة + أعصاب + تسليح', ifc: 'IfcSlab', t: 25, layerIdx: 4, role: 'سقف إنشائي' };
-          pushBox(W, 14, D, 0, 183, 0, '#a8b0b9', slabBim, { hatchKey: 'concrete' });
-          pushBox(30, 36, D, -W / 2 + 55, 158, 0, '#a8b0b9', slabBim, { hatchKey: 'concrete' });
-          const ribCount = 3, spacing = D / ribCount;
-          for (let i = 0; i < ribCount; i++) {
-            const zC = -D / 2 + spacing * (i + 0.5);
-            pushBox(W - 70, 36, 16, 35, 158, zC - spacing / 2 + 8, '#8492a6', slabBim, { hatchKey: 'concrete' });
-            const rebBim = { name: 'حديد تسليح الأعصاب (2T16 سفلي / 2T10 علوي)', ifc: 'IfcReinforcingBar', t: 1.6, layerIdx: 4, role: 'تسليح' };
-            pushCyl(2.2, 28, W / 2 + 12, 146, zC - spacing / 2 + 5, '#dc2626', rebBim, { z: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true });
-            pushCyl(2.2, 28, W / 2 + 12, 146, zC - spacing / 2 + 11, '#dc2626', rebBim, { z: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true });
-            pushCyl(1.5, 24, W / 2 + 10, 170, zC - spacing / 2 + 8, '#ea580c', rebBim, { z: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true });
+          const isTwoWay = state.hourdiDirection === 'twoway';
+          const isCantilever = state.hourdiSupport === 'cantilever';
+          const slabBim = {
+            name: isTwoWay ? 'بلاطة هوردي باتجاهين (جوفر) — بلوكات مكعبة 40×40 وأعصاب شبكية' : 'بلاطة هوردي باتجاه واحد — بلوكات 40×40 متكررة وأعصاب طولية',
+            ifc: 'IfcSlab', t: 25, layerIdx: 4, role: 'سقف إنشائي'
+          };
+          const ribBim = { name: isTwoWay ? 'أعصاب جوفر متعامدة بعرض 20 سم — خرسانة مسلحة متصلة' : 'أعصاب هوردي طولية بعرض 20 سم — خرسانة مسلحة متصلة', ifc: 'IfcBeam', t: 20, layerIdx: 4, role: 'أعصاب إنشائية' };
+          const blockBim = {
+            name: isTwoWay ? 'بلوك هوردي مكعب 40×40 سم بين الأعصاب' : (isCantilever ? 'بلوك هوردي شبه منحرف للظفر — القاعدة الصغرى للأعلى' : 'بلوك هوردي متوازي مستطيلات 40×40 سم'),
+            ifc: 'IfcBuildingElementProxy', t: 40, layerIdx: 4, role: 'بلوك هوردي'
+          };
+          const rebarBim = { name: 'حديد تسليح الهوردي العلوي والسفلي ضمن الأعصاب فقط', ifc: 'IfcReinforcingBar', t: 1.6, layerIdx: 4, role: 'تسليح' };
 
-            const hbZ = zC + 8, hbW = spacing - 18;
-            pushBox(W - 75, 4, hbW, 35, 174, hbZ, '#cbd5e1', slabBim, { smallDetail: true, hatchKey: 'hourdi' });
-            pushBox(W - 75, 4, hbW, 35, 142, hbZ, '#cbd5e1', slabBim, { smallDetail: true, hatchKey: 'hourdi' });
-            pushBox(W - 75, 32, 4, 35, 158, hbZ - hbW / 2 + 2, '#cbd5e1', slabBim, { smallDetail: true, hatchKey: 'hourdi' });
-            pushBox(W - 75, 32, 4, 35, 158, hbZ, '#cbd5e1', slabBim, { smallDetail: true, hatchKey: 'hourdi' });
-            pushBox(W - 75, 32, 4, 35, 158, hbZ + hbW / 2 - 2, '#cbd5e1', slabBim, { smallDetail: true, hatchKey: 'hourdi' });
+          // Reinforced-concrete topping, drop beams and ribs all share the same RC hatch/material.
+          pushBox(W, 14, D, 0, 183, 0, '#a8b0b9', slabBim, { hatchKey: 'concrete' });
+          pushBox(30, 36, D, -W / 2 + 55, 158, 0, '#a8b0b9', { ...ribBim, name: 'جائز ساقط / كمرة حاملة مسلحة' }, { hatchKey: 'concrete' });
+          pushBox(30, 36, D, W / 2 - 15, 158, 0, '#a8b0b9', { ...ribBim, name: 'كمرة نهاية واستناد مسلحة' }, { hatchKey: 'concrete' });
+
+          // 60 cm structural module = 40 cm block + 20 cm reinforced-concrete rib.
+          const ribWidth = 40;   // 20 cm at SCALE=2
+          const blockSize = 80;  // 40 cm at SCALE=2
+          const ribLines = [-120, 0, 120];
+          const ribOpts = { hatchKey: 'concrete', noEdges: true, mergeGroup: 'hourdi-ribs' };
+
+          // Main parallel ribs. Their touching/crossing faces are deliberately not outlined separately.
+          ribLines.forEach(z => {
+            pushBox(W, 36, ribWidth, 0, 158, z, '#8492a6', ribBim, { ...ribOpts });
+          });
+
+          if (isTwoWay) {
+            // Complete the orthogonal waffle grid without overlapping boxes: vertical ribs
+            // are split between the transverse ribs so the concrete reads as one joined network.
+            const clearSegments = [[-180, -140], [-100, -20], [20, 100], [140, 180]];
+            ribLines.forEach(x => {
+              clearSegments.forEach(([z0, z1]) => {
+                const segDepth = z1 - z0;
+                if (segDepth <= 0) return;
+                pushBox(ribWidth, 36, segDepth, x, 158, (z0 + z1) / 2, '#8492a6', ribBim, { ...ribOpts });
+              });
+            });
+
+            // Solid 40×40 cm square pods occupy every coffer cell; there are no empty holes.
+            // Keep the previously agreed tapered pod profile on a cantilever, but keep its
+            // plan module square and nominally 40×40 cm.
+            const podCenters = [-60, 60];
+            podCenters.forEach(x => podCenters.forEach(z => {
+              if (isCantilever) {
+                pushFrustum(
+                  blockSize * 0.88, blockSize * 0.88,
+                  blockSize, blockSize,
+                  34, x, 158, z, '#cbd5e1', blockBim, { hatchKey: 'hourdi' }
+                );
+              } else {
+                pushBox(blockSize, 34, blockSize, x, 158, z, '#cbd5e1', blockBim, { hatchKey: 'hourdi' });
+              }
+            }));
+
+            // Two-way reinforcement is present at BOTH faces and stays inside the concrete ribs.
+            // Simply supported: more upper bars. Cantilever: more lower bars.
+            const topCount = isCantilever ? 1 : 3;
+            const bottomCount = isCantilever ? 3 : 1;
+            const barOffsets = count => count === 3 ? [-12, 0, 12] : [0];
+            const topY = 171;
+            const bottomY = 145;
+            [
+              { y: topY, count: topCount, color: '#dc2626' },
+              { y: bottomY, count: bottomCount, color: '#ea580c' }
+            ].forEach(level => {
+              // Bars parallel to X, centred only within each X-running concrete rib.
+              ribLines.forEach(z => barOffsets(level.count).forEach(off => {
+                pushCyl(2.0, W - 52, 0, level.y, z + off, level.color, rebarBim,
+                  { z: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true, smallDetail: true });
+              }));
+              // Bars parallel to Z, centred only within each Z-running concrete rib.
+              ribLines.forEach(x => barOffsets(level.count).forEach(off => {
+                pushCyl(2.0, D - 52, x + off, level.y, 0, level.color, rebarBim,
+                  { x: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true, smallDetail: true });
+              }));
+            });
+
+          } else {
+            // One-way: parallel ribs only. Install actual repeated solid blocks, not empty strips.
+            const blockCentersX = [-120, -40, 40, 120];
+            const blockCentersZ = [-60, 60];
+            blockCentersX.forEach(x => blockCentersZ.forEach(z => {
+              if (isCantilever) {
+                // Trapezoid cross-section retained for the cantilever; the narrow base is above.
+                pushFrustum(
+                  blockSize * 0.88, blockSize * 0.88,
+                  blockSize, blockSize,
+                  34, x, 158, z, '#cbd5e1', blockBim, { hatchKey: 'hourdi' }
+                );
+              } else {
+                pushBox(blockSize, 34, blockSize, x, 158, z, '#cbd5e1', blockBim, { hatchKey: 'hourdi' });
+              }
+            }));
+
+            // Main bars run inside the ribs, never across or through the hollow-block bodies.
+            const mainY = isCantilever ? 171 : 145;
+            ribLines.forEach(z => {
+              [-8, 0, 8].forEach(off => {
+                pushCyl(2.2, W - 42, 0, mainY, z + off, '#dc2626', rebarBim,
+                  { z: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true, smallDetail: true });
+              });
+            });
+            // Distribution reinforcement is safely placed in the solid upper topping layer.
+            for (let x = -W / 2 + 28; x <= W / 2 - 28; x += 48) {
+              pushCyl(1.4, D - 38, x, 181, 0, '#ea580c', rebarBim,
+                { x: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true, smallDetail: true });
+            }
           }
-          anchors.push({ posFront: new THREE.Vector3(W / 2, 160, D / 2), posBack: new THREE.Vector3(W / 2, 160, -D / 2), text: 'بلاطة هوردي مفرّغة + تسليح 2T16/2T10', layerIdx: 4 });
+
+          anchors.push({ posFront: new THREE.Vector3(W / 2, 160, D / 2), posBack: new THREE.Vector3(W / 2, 160, -D / 2), text: slabBim.name, layerIdx: 4 });
+          anchors.push({ posFront: new THREE.Vector3(35, 158, D / 2), posBack: new THREE.Vector3(35, 158, -D / 2), text: `${ribBim.name} — عرض 20 سم`, layerIdx: 4 });
+          anchors.push({ posFront: new THREE.Vector3(75, 158, 0), posBack: new THREE.Vector3(75, 158, -D / 2), text: `${blockBim.name} — ${isTwoWay ? '40×40 سم' : 'بلوكات متكررة 40×40 سم'}`, layerIdx: 4 });
+          anchors.push({ posFront: new THREE.Vector3(W / 2 - 12, isTwoWay ? 171 : (isCantilever ? 171 : 145), D / 2), posBack: new THREE.Vector3(W / 2 - 12, isTwoWay ? 171 : (isCantilever ? 171 : 145), -D / 2), text: isTwoWay ? (isCantilever ? 'تسليح سفلي أكثر مع تسليح علوي مستمر' : 'تسليح علوي أكثر مع تسليح سفلي مستمر') : rebarBim.name, layerIdx: 4 });
         } else {
           pushBox(W, 38, D, 0, 171, 0, '#a8b0b9', { name: 'بلاطة بيتونية مصمتة', ifc: 'IfcSlab', t: 20, layerIdx: 3, role: 'سقف' }, { hatchKey: 'concrete' });
           anchors.push({ posFront: new THREE.Vector3(W / 2, 171, D / 2), posBack: new THREE.Vector3(W / 2, 171, -D / 2), text: 'بلاطة بيتونية مصمتة — 20 سم', layerIdx: 3 });
@@ -1817,43 +2123,188 @@
 
       } else if (mode.startsWith('door_') || mode.startsWith('window_')) {
         const isDoor = mode.startsWith('door_'), wt = 34;
-        const wCol = mode === 'window_timber' ? '#b47b47' : (mode.includes('cavity') || mode.includes('sash') ? '#b4533c' : '#cbd5e1');
-        const wHatch = mode === 'window_timber' ? 'wood' : (mode.includes('cavity') || mode.includes('sash') ? 'brick' : 'block');
-        const wBim = { name: 'جدار محيط بالفتحة', ifc: 'IfcWall', t: 20, layerIdx: 0, role: 'جدار' };
+        const isTimberOpening = mode === 'window_timber' || mode === 'door_wood' || mode === 'door_pivot';
+        const wCol = isTimberOpening ? '#b47b47' : (mode.includes('cavity') || mode.includes('sash') ? '#b4533c' : '#cbd5e1');
+        const wHatch = isTimberOpening ? 'wood' : (mode.includes('cavity') || mode.includes('sash') ? 'brick' : 'block');
+        const findLayer = matKey => state.layers.findIndex(l => l.mat === matKey);
+        const bimFor = (name, matKey, ifc = 'IfcCovering', role = 'تفصيل فتحة', t = null) => {
+          const idx = findLayer(matKey);
+          const layer = idx >= 0 ? state.layers[idx] : null;
+          const mat = MATERIALS[matKey];
+          return { name, ifc: ifc || (mat && mat.ifc) || 'IfcBuildingElementProxy', t: t == null ? (layer ? layer.t : (mat ? mat.defaultT : 1)) : t, layerIdx: idx, role };
+        };
+        const wallIdx = findLayer('block') >= 0 ? findLayer('block') : 0;
+        const wBim = { name: 'جدار محيط بالفتحة', ifc: 'IfcWall', t: 20, layerIdx: wallIdx, role: 'جدار' };
 
+        // Masonry piers and lintel frame the opening; the reveal remains visible in section.
         pushBox(wt, WALL_H, 60, 0, WALL_H / 2, -WALL_D / 2 + 30, wCol, wBim, { hatchKey: wHatch });
         pushBox(wt, WALL_H, 60, 0, WALL_H / 2, WALL_D / 2 - 30, wCol, wBim, { hatchKey: wHatch });
-        pushBox(wt, 42, WALL_D - 120, 0, WALL_H - 21, 0, '#94a3b8', { name: 'ساكف بيتون مسلح (Lintel)', ifc: 'IfcBeam', t: 20, layerIdx: 1, role: 'ساكف' }, { hatchKey: 'concrete' });
-
+        const lintelBim = { name: 'ساكف بيتون مسلح مع تسليح وربط أعلى الفتحة', ifc: 'IfcBeam', t: 20, layerIdx: -1, role: 'ساكف' };
+        pushBox(wt, 42, WALL_D - 120, 0, WALL_H - 21, 0, '#94a3b8', lintelBim, { hatchKey: 'concrete' });
         const openW = WALL_D - 120;
+
         if (isDoor) {
           const isAlu = mode === 'door_alu';
-          const fCol = isAlu ? '#475569' : '#92400e', lCol = isAlu ? '#94b8d0' : '#b47b47';
-          const dBim = { name: isAlu ? 'باب ألمنيوم وزجاج (فراغ 10 سم)' : 'باب خشب سنديان بحلق وبرواز', ifc: 'IfcDoor', t: 4.5, layerIdx: 2, role: 'باب' };
-          pushBox(wt + 6, WALL_H - 42, 8, 0, (WALL_H - 42) / 2, -openW / 2 + 4, fCol, dBim, { hatchKey: isAlu ? 'metal' : 'wood' });
-          pushBox(wt + 6, WALL_H - 42, 8, 0, (WALL_H - 42) / 2, openW / 2 - 4, fCol, dBim, { hatchKey: isAlu ? 'metal' : 'wood' });
-          pushBox(wt + 6, 8, openW, 0, WALL_H - 46, 0, fCol, dBim, { hatchKey: isAlu ? 'metal' : 'wood' });
-          const botGap = isAlu ? 16 : 2, lh = WALL_H - 52 - botGap;
-          pushBox(9, lh, openW - 18, 0, botGap + lh / 2, 0, lCol, dBim, { transparent: isAlu, opacity: isAlu ? 0.42 : 1, hatchKey: isAlu ? 'glass' : 'wood', isDoorLeaf: true });
-          pushCyl(2, 16, 10, 95, openW / 2 - 22, '#f59e0b', dBim, { x: Math.PI / 2 }, { hatchKey: 'metal' });
-          anchors.push({ posFront: new THREE.Vector3(wt / 2, WALL_H - 21, openW / 2), posBack: new THREE.Vector3(wt / 2, WALL_H - 21, -openW / 2), text: 'ساكف بيتون مسلح (Lintel)', layerIdx: 1 });
-          anchors.push({ posFront: new THREE.Vector3(wt / 2, 130, WALL_D / 2), posBack: new THREE.Vector3(wt / 2, 130, -WALL_D / 2), text: 'جدار محيط بالفتحة', layerIdx: 0 });
-          anchors.push({ posFront: new THREE.Vector3(wt / 2 + 3, 95, openW / 2), posBack: new THREE.Vector3(wt / 2 + 3, 95, -openW / 2), text: dBim.name, layerIdx: 2 });
+          const isFire = mode === 'door_fire';
+          const isPivot = mode === 'door_pivot';
+          const frameMatKey = isAlu ? 'aluFrame' : ((isFire || isPivot) ? 'steelFrame' : 'woodSiding');
+          const frameBim = bimFor(isAlu ? 'إطار ألمنيوم بقطاع مجوف وقطع حراري' : (isFire ? 'حلق فولاذي مجلفن مقاوم للحريق' : (isPivot ? 'إطار تدعيم مخفي للباب المحوري' : 'حلق خشبي ثانوي مع برواز')), frameMatKey, 'IfcDoor', 'حلق الباب');
+          const leafMatKey = isAlu ? 'curtainGlass' : (isFire ? 'steelFrame' : 'woodSiding');
+          const dBim = bimFor(isAlu ? 'باب ألمنيوم وزجاج مزدوج' : (isFire ? 'ضلفة فولاذية مقاومة للحريق بقلب عازل' : (isPivot ? 'ضلفة باب محوري خشب مصمت' : 'ضلفة باب خشب سنديان مفرّزة')), leafMatKey, 'IfcDoor', 'باب');
+          const fCol = isAlu ? '#475569' : (isFire ? '#64748b' : '#92400e');
+          const lCol = isAlu ? '#94b8d0' : (isFire ? '#64748b' : '#b47b47');
+          const frameT = isAlu ? 7 : 9;
+
+          // Frame jambs, head, sill/base shoe and visible installation clearance.
+          pushBox(frameT, WALL_H - 42, 8, 0, (WALL_H - 42) / 2, -openW / 2 + 4, fCol, frameBim, { hatchKey: isAlu || isFire ? 'metal' : 'wood', hollowProfile: true });
+          pushBox(frameT, WALL_H - 42, 8, 0, (WALL_H - 42) / 2, openW / 2 - 4, fCol, frameBim, { hatchKey: isAlu || isFire ? 'metal' : 'wood', hollowProfile: true });
+          pushBox(frameT, 8, openW, 0, WALL_H - 46, 0, fCol, frameBim, { hatchKey: isAlu || isFire ? 'metal' : 'wood', hollowProfile: true });
+          const bottomGap = isAlu ? 16 : (isFire ? 3 : 2);
+          const leafH = WALL_H - 52 - bottomGap;
+          pushBox(isAlu ? 9 : 12, leafH, openW - 18, 0, bottomGap + leafH / 2, 0, lCol, dBim, {
+            transparent: isAlu, opacity: isAlu ? 0.42 : (isFire ? 1 : 1), hatchKey: isAlu ? 'glass' : (isFire ? 'metal' : 'wood'), isDoorLeaf: true
+          });
+
+          // Timber leaf: recessed panels, stiles and rails make the leaf read as a real joinery assembly.
+          if (!isAlu && !isFire) {
+            const panelH = (leafH - 48) / 2;
+            [-1, 1].forEach(side => {
+              const zCenter = side * 25;
+              pushBox(2.2, panelH, 42, 6.8, bottomGap + 22 + panelH / 2, zCenter, '#8b5a2b', dBim, { hatchKey: 'wood', smallDetail: true });
+              pushBox(2.2, panelH, 42, -6.8, bottomGap + 22 + panelH / 2, zCenter, '#8b5a2b', dBim, { hatchKey: 'wood', smallDetail: true });
+            });
+            pushBox(3, 9, openW - 22, 7, bottomGap + 18, 0, '#6b3f1e', dBim, { hatchKey: 'wood', smallDetail: true });
+            pushBox(3, 9, openW - 22, 7, WALL_H - 54, 0, '#6b3f1e', dBim, { hatchKey: 'wood', smallDetail: true });
+          }
+
+          // EPDM / brush seals inside the frame stop air, water and sound leakage.
+          const gasketBim = bimFor('جوان إحكام EPDM محيطي', 'epdm', 'IfcDiscreteAccessory', 'جوانات');
+          [-openW / 2 + 9, openW / 2 - 9].forEach(z => pushBox(1.3, WALL_H - 56, 2, 7, (WALL_H - 56) / 2 + 1, z, '#111827', gasketBim, { darkInk: true, hatchKey: 'membrane', smallDetail: true }));
+          pushBox(1.3, 2, openW - 18, 7, WALL_H - 51, 0, '#111827', gasketBim, { darkInk: true, hatchKey: 'membrane', smallDetail: true });
+
+          // Frame anchors / installation screws and the concealed fixing foam around the jambs.
+          const fixBim = bimFor('براغي تثبيت ميكانيكية وفوم محيطي', 'doorHardware', 'IfcMechanicalFastener', 'تثبيت الباب');
+          [-openW / 2 + 4, openW / 2 - 4].forEach(z => {
+            for (let yy = 30; yy < WALL_H - 48; yy += 52) {
+              pushCyl(1.6, 12, 8, yy, z, '#334155', fixBim, { z: Math.PI / 2 }, { hatchKey: 'metal', smallDetail: true });
+            }
+          });
+
+          // Hinges, lock body, handle and door closer; locations remain selectable BIM details.
+          const hardwareBim = bimFor('مفصلات وأقفال ومقابض', 'doorHardware', 'IfcDiscreteAccessory', 'إكسسوارات الباب');
+          const hingeZ = -openW / 2 + 8;
+          [28, 90, 150].forEach(yy => {
+            pushBox(2, 17, 7, 7.5, yy, hingeZ, '#334155', hardwareBim, { hatchKey: 'metal', smallDetail: true });
+            pushCyl(1.6, 15, 9, yy, hingeZ, '#94a3b8', hardwareBim, {}, { hatchKey: 'metal', smallDetail: true });
+          });
+          const lockZ = openW / 2 - 22;
+          pushBox(2, 20, 7, 7.5, 96, lockZ, '#64748b', hardwareBim, { hatchKey: 'metal', smallDetail: true });
+          pushCyl(2.2, 13, 10, 96, lockZ, '#f59e0b', hardwareBim, { z: Math.PI / 2 }, { hatchKey: 'metal', smallDetail: true });
+
+          if (isFire) {
+            const fireCoreBim = bimFor('قلب صوف صخري مضغوط داخل الضلفة', 'acousticWool', 'IfcCovering', 'قلب مقاوم للحريق');
+            pushBox(2.5, leafH - 18, openW - 28, -7, bottomGap + leafH / 2, 0, '#c5a86a', fireCoreBim, { hatchKey: 'wool', smallDetail: true });
+            const intBim = bimFor('شريط انتفاخي محيطي مقاوم للحريق والدخان', 'intumescentSeal', 'IfcCovering', 'حماية حريق');
+            [-openW / 2 + 8, openW / 2 - 8].forEach(z => pushBox(1.6, leafH, 2.2, 7, bottomGap + leafH / 2, z, '#7f1d1d', intBim, { hatchKey: 'membrane', smallDetail: true }));
+            pushBox(1.6, 2, openW - 16, 7, WALL_H - 49, 0, '#7f1d1d', intBim, { hatchKey: 'membrane', smallDetail: true });
+            const closerBim = { ...hardwareBim, name: 'ذراع إغلاق أوتوماتيكي Door Closer' };
+            pushBox(8, 7, 34, 8, WALL_H - 57, -openW / 2 + 26, '#334155', closerBim, { hatchKey: 'metal', smallDetail: true });
+          }
+          if (isPivot) {
+            const pivotBim = { ...hardwareBim, name: 'محور Pivot أرضي وعلوي مخفي' };
+            pushCyl(4, 12, 0, 5, 0, '#475569', pivotBim, {}, { hatchKey: 'metal' });
+            pushCyl(3, 10, 0, WALL_H - 8, 0, '#475569', pivotBim, {}, { hatchKey: 'metal' });
+          }
+
+          const thresholdBim = bimFor('عتبة باب مع حاجز ماء وقطّارة وفاصل مرن', 'threshold', 'IfcCovering', 'عتبة الباب');
+          pushBox(18, 5, openW + 8, 0, 2.5, 0, '#a8a29e', thresholdBim, { hatchKey: 'tile' });
+          pushBox(4, 2, openW + 4, 0, 5.5, 0, '#334155', { ...thresholdBim, name: 'فاصل سيلانت عند العتبة' }, { hatchKey: 'membrane', darkInk: true, smallDetail: true });
+
+          anchors.push({ posFront: new THREE.Vector3(wt / 2, WALL_H - 21, openW / 2), posBack: new THREE.Vector3(wt / 2, WALL_H - 21, -openW / 2), text: 'ساكف بيتون مسلح (Lintel)', layerIdx: -1 });
+          anchors.push({ posFront: new THREE.Vector3(wt / 2, 130, WALL_D / 2), posBack: new THREE.Vector3(wt / 2, 130, -WALL_D / 2), text: 'جدار محيط بالفتحة وكشفة تركيب', layerIdx: wallIdx });
+          anchors.push({ posFront: new THREE.Vector3(wt / 2 + 3, 95, openW / 2), posBack: new THREE.Vector3(wt / 2 + 3, 95, -openW / 2), text: dBim.name, layerIdx: dBim.layerIdx });
+          anchors.push({ posFront: new THREE.Vector3(10, 96, openW / 2 - 20), posBack: new THREE.Vector3(10, 96, -openW / 2 + 20), text: hardwareBim.name, layerIdx: hardwareBim.layerIdx });
         } else {
           const sillH = 62, wh = WALL_H - 42 - sillH;
-          pushBox(wt, sillH, openW, 0, sillH / 2, 0, wCol, wBim, { hatchKey: wHatch });
-          const winBim = { name: preset.name, ifc: 'IfcWindow', t: 2.8, layerIdx: 2, role: 'نافذة' };
-          pushBox(wt + 14, 7, openW + 8, 0, sillH + 3.5, 0, '#64748b', { ...winBim, name: 'برطاش / عتبة نافذة' }, { hatchKey: 'concrete' });
-          const fCol = mode === 'window_sash' ? '#f8fafc' : '#854d0e';
-          pushBox(14, wh, 7, 0, sillH + wh / 2, -openW / 2 + 3.5, fCol, winBim, { hatchKey: 'wood' });
-          pushBox(14, wh, 7, 0, sillH + wh / 2, openW / 2 - 3.5, fCol, winBim, { hatchKey: 'wood' });
-          pushBox(14, 7, openW, 0, sillH + wh - 3.5, 0, fCol, winBim, { hatchKey: 'wood' });
-          if (mode === 'window_sash') pushBox(12, 6, openW - 14, 0, sillH + wh * 0.52, 0, fCol, winBim, { hatchKey: 'wood' });
-          pushBox(4, wh - 12, openW - 14, 0, sillH + wh / 2, 0, '#7dd3fc', winBim, { transparent: true, opacity: 0.42, hatchKey: 'glass' });
-          anchors.push({ posFront: new THREE.Vector3(wt / 2, WALL_H - 21, openW / 2), posBack: new THREE.Vector3(wt / 2, WALL_H - 21, -openW / 2), text: 'ساكف بيتون مسلح', layerIdx: 1 });
-          anchors.push({ posFront: new THREE.Vector3(7, sillH + wh / 2, openW / 2), posBack: new THREE.Vector3(7, sillH + wh / 2, -openW / 2), text: 'زجاج مزدوج وإطار نافذة', layerIdx: 2 });
-          anchors.push({ posFront: new THREE.Vector3(wt / 2 + 7, sillH + 3.5, openW / 2), posBack: new THREE.Vector3(wt / 2 + 7, sillH + 3.5, -openW / 2), text: 'برطاش / عتبة مائلة', layerIdx: -1 });
-          anchors.push({ posFront: new THREE.Vector3(wt / 2, sillH / 2, WALL_D / 2), posBack: new THREE.Vector3(wt / 2, sillH / 2, -WALL_D / 2), text: 'جدار محيط بالفتحة', layerIdx: 0 });
+          const frameMatKey = (mode === 'window_timber') ? 'woodSiding' : 'aluFrame';
+          const frameBim = bimFor(mode === 'window_timber' ? 'إطار نافذة خشبي مع حلق' : 'إطار نافذة ألمنيوم متعدد الحجرات وقطاع حراري', frameMatKey, 'IfcWindow', 'إطار النافذة');
+          const glassBim = bimFor('وحدة زجاج مزدوج عازل Low-E', 'curtainGlass', 'IfcPlate', 'زجاج');
+          const gasketBim = bimFor('جوانات EPDM داخلية وخارجية', 'epdm', 'IfcDiscreteAccessory', 'جوانات');
+          const hardwareBim = bimFor('إكسسوارات تشغيل النافذة ومفصلاتها', 'doorHardware', 'IfcDiscreteAccessory', 'إكسسوارات النافذة');
+          const sillBim = bimFor('برطاش / عتبة نافذة مع ميل وقطّارة', 'threshold', 'IfcCovering', 'عتبة نافذة');
+          const fCol = mode === 'window_timber' ? '#92400e' : '#475569';
+
+          // Sill tray and sloped external sill with drip groove / end dams.
+          pushBox(wt + 18, 7, openW + 10, 0, sillH + 3.5, 0, '#64748b', sillBim, { hatchKey: 'concrete' });
+          pushBox(6, 4, openW + 18, 0, sillH + 8.5, 0, '#94a3b8', sillBim, { hatchKey: 'metal', smallDetail: true });
+          pushBox(3, 2, openW + 8, 0, sillH - 1, 0, '#111827', { ...sillBim, name: 'مجرى قطّارة أسفل البرطاش' }, { darkInk: true, hatchKey: 'membrane', smallDetail: true });
+
+          // Four-sided frame profile, frame rebates and the internal/external seal lines.
+          pushBox(12, wh + 8, 8, 0, sillH + wh / 2, -openW / 2 + 3.5, fCol, frameBim, { hatchKey: mode === 'window_timber' ? 'wood' : 'metal', hollowProfile: true });
+          pushBox(12, wh + 8, 8, 0, sillH + wh / 2, openW / 2 - 3.5, fCol, frameBim, { hatchKey: mode === 'window_timber' ? 'wood' : 'metal', hollowProfile: true });
+          pushBox(12, 8, openW, 0, sillH + wh - 3.5, 0, fCol, frameBim, { hatchKey: mode === 'window_timber' ? 'wood' : 'metal', hollowProfile: true });
+          pushBox(12, 6, openW, 0, sillH + 6, 0, fCol, frameBim, { hatchKey: mode === 'window_timber' ? 'wood' : 'metal', hollowProfile: true });
+          [-openW / 2 + 9, openW / 2 - 9].forEach(z => {
+            pushBox(1.2, wh - 6, 2, 7, sillH + wh / 2, z, '#111827', gasketBim, { darkInk: true, hatchKey: 'membrane', smallDetail: true });
+            pushBox(1.2, wh - 6, 2, -7, sillH + wh / 2, z, '#111827', gasketBim, { darkInk: true, hatchKey: 'membrane', smallDetail: true });
+          });
+
+          // Thermal-break strip and cavity insulation returns around jambs/head where specified.
+          if (mode === 'window_thermal' || mode === 'window_tilt' || mode === 'window_sliding' || mode === 'window_cavity') {
+            const thermalBim = bimFor('عزل حراري راجع حول قائم وساكف الفتحة', 'xpsBlue', 'IfcCovering', 'عزل حراري للفتحة');
+            [-openW / 2 + 1, openW / 2 - 1].forEach(z => pushBox(5, wh + 30, 8, -wt / 2 - 4, sillH + wh / 2, z, '#38bdf8', thermalBim, { hatchKey: 'xps', smallDetail: true }));
+            pushBox(5, 8, openW, -wt / 2 - 4, WALL_H - 26, 0, '#38bdf8', thermalBim, { hatchKey: 'xps', smallDetail: true });
+            const thermalBreakBim = { ...frameBim, name: 'فاصل حراري Polyamide داخل قطاع الألمنيوم' };
+            pushBox(2, wh - 4, 5, 0, sillH + wh / 2, 0, '#111827', thermalBreakBim, { darkInk: true, hatchKey: 'membrane', smallDetail: true });
+          }
+
+          // Double glazing: two glass panes, warm-edge spacer, setting blocks and perimeter gaskets.
+          const glassW = openW - 22, glassH = wh - 20;
+          pushBox(2, glassH, glassW, -2.5, sillH + wh / 2, 0, '#7dd3fc', glassBim, { transparent: true, opacity: 0.42, hatchKey: 'glass' });
+          pushBox(2, glassH, glassW, 2.5, sillH + wh / 2, 0, '#bae6fd', glassBim, { transparent: true, opacity: 0.36, hatchKey: 'glass' });
+          const spacerBim = bimFor('فاصل Warm Edge وحشوة مجفف بين لوحي الزجاج', 'glassSpacer', 'IfcDiscreteAccessory', 'فاصل زجاج مزدوج');
+          pushBox(3, 4, glassW, 0, sillH + wh / 2 - glassH / 2 + 3, 0, '#334155', spacerBim, { hatchKey: 'metal', smallDetail: true });
+          [-1, 1].forEach(side => pushBox(3, 5, 14, 0, sillH + 8, side * (openW / 2 - 18), '#64748b', { ...frameBim, name: 'بلوكات ارتكاز الزجاج Setting Blocks' }, { hatchKey: 'metal', smallDetail: true }));
+
+          // Window operating types: sash, sliding, tilt-turn and fixed / cavity variants.
+          if (mode === 'window_sash') {
+            pushBox(12, 6, glassW, 0, sillH + wh * 0.52, 0, fCol, frameBim, { hatchKey: 'wood' });
+            pushBox(8, wh * 0.43, 6, 0, sillH + wh * 0.25, -openW / 2 + 5, fCol, frameBim, { hatchKey: 'wood' });
+            pushBox(8, wh * 0.43, 6, 0, sillH + wh * 0.76, openW / 2 - 5, fCol, frameBim, { hatchKey: 'wood' });
+            const sashHardware = { ...hardwareBim, name: 'بكرات وحبال تشغيل وميزان ضلفة Sash' };
+            [-openW / 2 + 8, openW / 2 - 8].forEach(z => pushCyl(2, 10, 8, sillH + wh - 10, z, '#475569', sashHardware, {}, { hatchKey: 'metal' }));
+          } else if (mode === 'window_sliding') {
+            pushBox(8, wh - 12, 6, 0, sillH + wh / 2, -8, fCol, frameBim, { hatchKey: 'metal' });
+            pushBox(8, wh - 12, 6, 0, sillH + wh / 2, 8, fCol, frameBim, { hatchKey: 'metal' });
+            const rollerBim = { ...hardwareBim, name: 'بكرات سفلية ومسار انزلاق مزدوج' };
+            [-28, 28].forEach(z => pushCyl(3, 10, 6, sillH + 10, z, '#334155', rollerBim, { z: Math.PI / 2 }, { hatchKey: 'metal' }));
+            pushBox(7, 4, openW, 0, sillH + 10, 0, '#334155', rollerBim, { hatchKey: 'metal', smallDetail: true });
+          } else if (mode === 'window_tilt') {
+            [sillH + 16, sillH + wh / 2, sillH + wh - 14].forEach(yy => pushBox(3, 12, 5, 7, yy, -openW / 2 + 6, '#334155', hardwareBim, { hatchKey: 'metal', smallDetail: true }));
+            pushBox(3, 26, 5, 7, sillH + wh / 2, openW / 2 - 9, '#334155', hardwareBim, { hatchKey: 'metal', smallDetail: true });
+          }
+
+          // Cavity closer / flashing / drainage slots for cavity installations.
+          if (mode === 'window_cavity') {
+            const closerIdx = findLayer('xpsBlue');
+            const closerBim = { name: 'سدادة فراغ حرارية Cavity Closer حول الفتحة', ifc: 'IfcCovering', t: 5, layerIdx: closerIdx, role: 'عزل حراري للفتحة' };
+            [-openW / 2 + 6, openW / 2 - 6].forEach(z => pushBox(10, wh + 16, 8, 0, sillH + wh / 2, z, '#eab308', closerBim, { hatchKey: 'xps', smallDetail: true }));
+            pushBox(10, 8, openW, 0, WALL_H - 27, 0, '#eab308', closerBim, { hatchKey: 'xps', smallDetail: true });
+            const flashingBim = { ...sillBim, name: 'صينية تصريف مياه معدنية أسفل النافذة مع End Dams' };
+            pushBox(6, 2, openW + 20, -wt / 2 - 4, sillH + 1, 0, '#64748b', flashingBim, { hatchKey: 'metal', smallDetail: true });
+          }
+
+          // Drain slots, perimeter screws and elastic exterior sealant.
+          const drainBim = { ...sillBim, name: 'فتحات تصريف مياه التكاثف أسفل قطاع النافذة' };
+          [-30, 0, 30].forEach(z => pushBox(2, 1.8, 8, 0, sillH + 10, z, '#111827', drainBim, { darkInk: true, hatchKey: 'membrane', smallDetail: true }));
+          const sealantBim = bimFor('سيلانت مرن وشريط تمدد محيطي', 'sealant', 'IfcCovering', 'إحكام الفواصل');
+          [-openW / 2 + 7, openW / 2 - 7].forEach(z => pushBox(1.6, wh + 10, 2, 9, sillH + wh / 2, z, '#334155', sealantBim, { darkInk: true, hatchKey: 'membrane', smallDetail: true }));
+
+          anchors.push({ posFront: new THREE.Vector3(wt / 2, WALL_H - 21, openW / 2), posBack: new THREE.Vector3(wt / 2, WALL_H - 21, -openW / 2), text: 'ساكف بيتون مسلح وعزل راجع', layerIdx: -1 });
+          anchors.push({ posFront: new THREE.Vector3(7, sillH + wh / 2, openW / 2), posBack: new THREE.Vector3(7, sillH + wh / 2, -openW / 2), text: `${preset.name} — زجاج مزدوج وإطار`, layerIdx: glassBim.layerIdx });
+          anchors.push({ posFront: new THREE.Vector3(wt / 2 + 7, sillH + 3.5, openW / 2), posBack: new THREE.Vector3(wt / 2 + 7, sillH + 3.5, -openW / 2), text: 'برطاش مائل وصينية تصريف وقطّارة', layerIdx: sillBim.layerIdx });
+          anchors.push({ posFront: new THREE.Vector3(wt / 2, sillH / 2, WALL_D / 2), posBack: new THREE.Vector3(wt / 2, sillH / 2, -WALL_D / 2), text: 'جدار محيط بالفتحة والكشفة', layerIdx: wallIdx });
+          anchors.push({ posFront: new THREE.Vector3(10, sillH + wh - 10, WALL_D / 2), posBack: new THREE.Vector3(10, sillH + wh - 10, -WALL_D / 2), text: 'جوانات EPDM وإحكام محيطي', layerIdx: gasketBim.layerIdx });
         }
 
       } else {
@@ -1928,15 +2379,14 @@
     // 10. 2D ARCHITECTURAL INK-PEN CAD HATCH PATTERNS
     // =========================================================================
     const INK_DEFS = `<defs>
-      <pattern id="ink-concrete" width="24" height="24" patternUnits="userSpaceOnUse">
+      <pattern id="ink-concrete" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" fill="#ffffff"/>
+        <path d="M-8 16L8 0M0 24L24 0M8 24L24 8" stroke="#0f172a" stroke-width="0.7"/>
+      </pattern>
+      <pattern id="ink-lean" width="24" height="24" patternUnits="userSpaceOnUse">
         <rect width="24" height="24" fill="#ffffff"/>
         <path d="M4 6l6 2-4 5zM15 15l6-2-2 6z" fill="none" stroke="#0f172a" stroke-width="0.7"/>
         <circle cx="17" cy="6" r="0.8" fill="#0f172a"/><circle cx="7" cy="18" r="0.8" fill="#0f172a"/>
-      </pattern>
-      <pattern id="ink-lean" width="16" height="16" patternUnits="userSpaceOnUse">
-        <rect width="16" height="16" fill="#ffffff"/>
-        <path d="M0 16L16 0" stroke="#475569" stroke-width="0.55" stroke-dasharray="3,2"/>
-        <circle cx="4" cy="4" r="0.7" fill="#0f172a"/><circle cx="12" cy="12" r="0.7" fill="#0f172a"/>
       </pattern>
       <pattern id="ink-block" width="10" height="10" patternUnits="userSpaceOnUse">
         <rect width="10" height="10" fill="#ffffff"/>
@@ -2004,10 +2454,15 @@
         <rect width="14" height="14" fill="#ffffff"/>
         <path d="M2 12L12 2M6 12L12 6" stroke="#0f172a" stroke-width="0.7"/>
       </pattern>
+      <pattern id="ink-membrane" width="12" height="8" patternUnits="userSpaceOnUse">
+        <rect width="12" height="8" fill="#f8fafc"/>
+        <path d="M0 2H12M0 6H12" stroke="#0f172a" stroke-width="0.8" stroke-dasharray="3,1.5"/>
+      </pattern>
     </defs>`;
 
     function resolveInkFill(hatchKey) {
-      if (hatchKey === 'membrane' || hatchKey === 'rebar') return '#0f172a';
+      if (hatchKey === 'rebar') return '#0f172a';
+      if (hatchKey === 'membrane') return 'url(#ink-membrane)';
       if (hatchKey === 'air') return '#ffffff';
       const valid = ['concrete', 'lean', 'block', 'brick', 'terra', 'hourdi', 'metal', 'wool', 'xps', 'aramid', 'mortar', 'sand', 'gypsum', 'wood', 'tile', 'gravel', 'soil', 'glass'];
       return valid.includes(hatchKey) ? `url(#ink-${hatchKey})` : 'url(#ink-concrete)';
@@ -2067,7 +2522,27 @@
 
       const titleText = mode === 'section'
         ? `مقطع معماري 2D (قلم حبر) — قطع عند Z = ${Math.round(state.zCut / SCALE)} سم • ${preset.name}`
-        : `مسقط أفقي 2D (قلم حبر) — قطع عند ارتفاع Y = ${Math.round(state.yCut / SCALE)} سم • ${preset.name}`;
+        : (mode === 'hourdiPlan'
+          ? `مسقط بلاطة الهوردي 2D — منسوب القطع Y = ${Math.round(state.yCut / SCALE)} سم • ${preset.name}`
+          : `مسقط أفقي 2D (قلم حبر) — قطع عند ارتفاع Y = ${Math.round(state.yCut / SCALE)} سم • ${preset.name}`);
+
+      const getProjectedPoints = el => {
+        if (el.shape !== 'frustum') return null;
+        if (mode === 'section') {
+          return [
+            [el.cx - el.wBot / 2, el.y0], [el.cx + el.wBot / 2, el.y0],
+            [el.cx + el.wTop / 2, el.y1], [el.cx - el.wTop / 2, el.y1]
+          ];
+        }
+        const t = Math.max(0, Math.min(1, (state.yCut - el.y0) / Math.max(0.001, el.h)));
+        const w = el.wBot + (el.wTop - el.wBot) * t;
+        const d = el.dBot + (el.dTop - el.dBot) * t;
+        return [
+          [el.cx - w / 2, el.cz - d / 2], [el.cx + w / 2, el.cz - d / 2],
+          [el.cx + w / 2, el.cz + d / 2], [el.cx - w / 2, el.cz + d / 2]
+        ];
+      };
+      const projectPoint = point => [mapX(point[0]), mapY(point[1])];
 
       let svg = `<svg id="arch-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vbW} ${vbH}" font-family="Cairo, sans-serif">`;
       svg += INK_DEFS;
@@ -2077,7 +2552,7 @@
 
       // 1. Draw background projection elements (thin subtle ink lines behind cut plane)
       bgEls.forEach(el => {
-        if (el.hatch === 'air') return;
+        if (el.hatch === 'air' || (el.opts && el.opts.mergeGroup === 'hourdi-ribs')) return;
         const xA = mapX(el.x0), xB = mapX(el.x1);
         const yA = mapY(mode === 'section' ? el.y1 : el.z0);
         const yB = mapY(mode === 'section' ? el.y0 : el.z1);
@@ -2095,25 +2570,46 @@
         const xA = mapX(el.x0), xB = mapX(el.x1);
         const yA = mapY(mode === 'section' ? el.y1 : el.z0);
         const yB = mapY(mode === 'section' ? el.y0 : el.z1);
-        const rw = Math.max(1.4, Math.abs(xB - xA)), rh = Math.max(1.4, Math.abs(yB - yA));
-        const rx = Math.min(xA, xB), ry = Math.min(yA, yB);
+        let rw = Math.max(1.4, Math.abs(xB - xA)), rh = Math.max(1.4, Math.abs(yB - yA));
+        let rx = Math.min(xA, xB), ry = Math.min(yA, yB);
+        const layerIdx = el.bim && Number.isInteger(el.bim.layerIdx) ? el.bim.layerIdx : -1;
+        const isLayerSelected = layerIdx >= 0 && layerIdx === state.selectedLayerIdx;
+        const layerAttr = layerIdx >= 0 ? ` data-layeridx="${layerIdx}" style="cursor:pointer"` : '';
         if (rx + rw > drawRightX) drawRightX = rx + rw;
+
+        const shapePoints = getProjectedPoints(el);
+        let polyPath = '';
+        if (shapePoints) {
+          const pts = shapePoints.map(projectPoint);
+          const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+          rx = Math.min(...xs); ry = Math.min(...ys);
+          rw = Math.max(...xs) - rx; rh = Math.max(...ys) - ry;
+          polyPath = `M ${pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ')} Z`;
+        }
 
         if (el.hatch === 'rebar' && el.shape === 'cyl') {
           const cx = (xA + xB) / 2, cy = (yA + yB) / 2;
-          svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${Math.max(2.2, el.r * s).toFixed(1)}" fill="#0f172a"/>`;
+          svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${Math.max(2.2, el.r * s).toFixed(1)}" fill="#0f172a" stroke="${isLayerSelected ? '#dc2626' : '#0f172a'}" stroke-width="${isLayerSelected ? 2.8 : 0.6}"${layerAttr}/>`;
         } else {
           const fill = resolveInkFill(el.hatch);
-          const sw = (el.opts && el.opts.smallDetail) ? 1.05 : 1.65;
-          svg += `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${fill}" stroke="#0f172a" stroke-width="${sw}"/>`;
+          const sw = isLayerSelected ? 3.1 : ((el.opts && el.opts.smallDetail) ? 1.05 : 1.65);
+          const stroke = isLayerSelected ? '#dc2626' : '#0f172a';
+          if (el.opts && el.opts.mergeGroup === 'hourdi-ribs' && !shapePoints) {
+            // Fill each rib prism without its own outline; one external union outline is drawn below.
+            svg += `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${fill}" stroke="none"${layerAttr}/>`;
+          } else if (shapePoints) {
+            svg += `<path d="${polyPath}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${layerAttr}/>`;
+          } else {
+            svg += `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${layerAttr}/>`;
+          }
 
           // Hollow structural profile inner wall for aluminum mullions/transoms
-          if (el.opts && el.opts.hollowProfile && rw > 5 && rh > 5) {
-            svg += `<rect x="${(rx + 2).toFixed(1)}" y="${(ry + 2).toFixed(1)}" width="${(rw - 4).toFixed(1)}" height="${(rh - 4).toFixed(1)}" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"/>`;
+          if (el.opts && el.opts.hollowProfile && rw > 5 && rh > 5 && !shapePoints) {
+            svg += `<rect x="${(rx + 2).toFixed(1)}" y="${(ry + 2).toFixed(1)}" width="${(rw - 4).toFixed(1)}" height="${(rh - 4).toFixed(1)}" fill="#ffffff" stroke="#0f172a" stroke-width="0.9"${layerAttr}/>`;
           }
 
           // Architectural Ink Corner Overshoot Ticks on primary elements
-          if (!(el.opts && el.opts.smallDetail) && rw > 12 && rh > 18) {
+          if (!(el.opts && (el.opts.smallDetail || el.opts.mergeGroup === 'hourdi-ribs')) && rw > 12 && rh > 18 && !shapePoints) {
             const ov = 4.5;
             svg += `<line x1="${(rx - ov).toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(rx + rw + ov).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#0f172a" stroke-width="0.7"/>`;
             svg += `<line x1="${(rx - ov).toFixed(1)}" y1="${(ry + rh).toFixed(1)}" x2="${(rx + rw + ov).toFixed(1)}" y2="${(ry + rh).toFixed(1)}" stroke="#0f172a" stroke-width="0.7"/>`;
@@ -2121,7 +2617,7 @@
         }
 
         // Architectural Door Swing Arc in 2D Plan
-        if (mode === 'plan' && el.opts && el.opts.isDoorLeaf) {
+        if (mode === 'plan' && el.opts && el.opts.isDoorLeaf && !el.opts.isSlidingDoor) {
           const hingeX = (xA + xB) / 2;
           const hingeY = ry;
           const rSwing = rh;
@@ -2147,6 +2643,40 @@
           }
         }
       });
+
+      // Merge outlines for the connected reinforced-concrete hourdi rib network.
+      // Adjacent/intersecting ribs share one perimeter: no internal seam lines are drawn.
+      const mergedRibRects = [];
+      cutEls.forEach(el => {
+        if (!el.opts || el.opts.mergeGroup !== 'hourdi-ribs') return;
+        const xa = mapX(el.x0), xb = mapX(el.x1);
+        const ya = mapY(mode === 'section' ? el.y1 : el.z0);
+        const yb = mapY(mode === 'section' ? el.y0 : el.z1);
+        mergedRibRects.push({ x0: Math.min(xa, xb), x1: Math.max(xa, xb), y0: Math.min(ya, yb), y1: Math.max(ya, yb) });
+      });
+      if (mergedRibRects.length) {
+        const xs = [...new Set(mergedRibRects.flatMap(r => [r.x0, r.x1]).map(v => Math.round(v * 10) / 10))].sort((a, b) => a - b);
+        const ys = [...new Set(mergedRibRects.flatMap(r => [r.y0, r.y1]).map(v => Math.round(v * 10) / 10))].sort((a, b) => a - b);
+        const occupied = (i, j) => {
+          if (i < 0 || j < 0 || i >= xs.length - 1 || j >= ys.length - 1) return false;
+          const cx = (xs[i] + xs[i + 1]) / 2;
+          const cy = (ys[j] + ys[j + 1]) / 2;
+          return mergedRibRects.some(r => cx > r.x0 - 0.05 && cx < r.x1 + 0.05 && cy > r.y0 - 0.05 && cy < r.y1 + 0.05);
+        };
+        let perimeter = '';
+        for (let i = 0; i < xs.length - 1; i++) {
+          for (let j = 0; j < ys.length - 1; j++) {
+            if (!occupied(i, j)) continue;
+            const x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1];
+            if (!occupied(i - 1, j)) perimeter += `M ${x0} ${y0} L ${x0} ${y1} `;
+            if (!occupied(i + 1, j)) perimeter += `M ${x1} ${y0} L ${x1} ${y1} `;
+            if (!occupied(i, j - 1)) perimeter += `M ${x0} ${y0} L ${x1} ${y0} `;
+            if (!occupied(i, j + 1)) perimeter += `M ${x0} ${y1} L ${x1} ${y1} `;
+          }
+        }
+        const ribLayerSelected = mergedRibRects.length && state.selectedLayerIdx === 4;
+        svg += `<path d="${perimeter}" fill="none" stroke="${ribLayerSelected ? '#dc2626' : '#0f172a'}" stroke-width="${ribLayerSelected ? 3.1 : 1.65}" stroke-linejoin="round"/>`;
+      }
 
       // 3. Exterior / Interior Labels + Total Width Dimension Line
       const dimY = drawAreaY + drawAreaH + 26;
@@ -2248,7 +2778,7 @@
     }
 
     function pushHistory() {
-      state.history.push(JSON.stringify(state.layers));
+      state.history.push(JSON.stringify({ layers: state.layers, wallLayerCount: state.wallLayerCount }));
       if (state.history.length > 20) state.history.shift();
       els.undoBtn.disabled = state.history.length === 0;
     }
@@ -2258,6 +2788,7 @@
       if (!preset) return;
       state.presetId = presetId;
       state.layers = preset.layers.map(l => ({ ...l }));
+      state.wallLayerCount = preset.mode === 'foundation' ? (preset.wallLayerCount || (preset.floorType === 'tile' ? 5 : 3)) : null;
       state.selectedLayerIdx = -1;
       state.history = [];
       els.undoBtn.disabled = true;
@@ -2278,9 +2809,20 @@
       els.layerGroupBadge.textContent = preset.groupBadge || 'طبقات الجدار';
       const isFacade = preset.mode.startsWith('facade');
       const isRoof = preset.mode.startsWith('roof_');
+      const isHourdi = preset.mode === 'roof_hourdi';
+      els.hourdiPlanTab.classList.toggle('hidden', !isHourdi);
+      if (!isHourdi && state.viewMode === 'hourdiPlan') state.viewMode = '3d';
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        const active = btn.dataset.view === state.viewMode;
+        btn.className = active
+          ? 'view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 transition'
+          : `view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition${btn.id === 'hourdi-plan-tab' ? ' hidden' : ''}`;
+      });
       els.facadeBox.classList.toggle('hidden', !isFacade);
       els.cutawayBtn.classList.toggle('hidden', !isFacade);
       els.gypsumBox.classList.toggle('hidden', !isRoof);
+      els.hourdiBox.classList.toggle('hidden', !isHourdi);
+      updateHourdiButtons();
 
       updateInspectorBar(null);
       renderLayersList();
@@ -2360,6 +2902,17 @@
       });
     }
 
+    function updateHourdiButtons() {
+      document.querySelectorAll('.hourdi-direction-btn').forEach(btn => {
+        const active = btn.dataset.hourdiDirection === state.hourdiDirection;
+        btn.className = `hourdi-direction-btn py-1.5 rounded-lg text-[11px] font-bold ${active ? 'bg-emerald-400 text-slate-950' : 'bg-[#060e21] text-slate-300 hover:bg-slate-800'}`;
+      });
+      document.querySelectorAll('.hourdi-support-btn').forEach(btn => {
+        const active = btn.dataset.hourdiSupport === state.hourdiSupport;
+        btn.className = `hourdi-support-btn py-1.5 rounded-lg text-[11px] font-bold ${active ? 'bg-emerald-400 text-slate-950' : 'bg-[#060e21] text-slate-300 hover:bg-slate-800'}`;
+      });
+    }
+
     function bindEvents() {
       els.presetSelect.addEventListener('change', e => loadPreset(e.target.value));
 
@@ -2381,6 +2934,7 @@
       document.querySelectorAll('.view-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           state.viewMode = btn.dataset.view;
+          if (state.viewMode === 'hourdiPlan') state.yCut = 158;
           document.querySelectorAll('.view-tab').forEach(b => {
             b.className = b === btn
               ? 'view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 transition'
@@ -2465,6 +3019,36 @@
         });
       });
 
+      document.querySelectorAll('.hourdi-direction-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.hourdiDirection = btn.dataset.hourdiDirection;
+          updateHourdiButtons();
+          refreshView();
+        });
+      });
+      document.querySelectorAll('.hourdi-support-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.hourdiSupport = btn.dataset.hourdiSupport;
+          updateHourdiButtons();
+          refreshView();
+        });
+      });
+
+      // 2D cut elements are live BIM targets: click one to select its layer, then add a layer after it.
+      els.svgContainer.addEventListener('click', e => {
+        const hit = e.target.closest('[data-layeridx]');
+        if (!hit) return;
+        const idx = Number(hit.getAttribute('data-layeridx'));
+        if (!Number.isInteger(idx) || idx < 0 || idx >= state.layers.length) return;
+        state.selectedLayerIdx = idx;
+        const layer = state.layers[idx];
+        const mat = MATERIALS[layer.mat] || MATERIALS.rc;
+        renderLayersList();
+        updateInspectorBar({ name: layer.name, ifc: mat.ifc, t: layer.t, layerIdx: idx, role: mat.cat });
+        render2DSVG();
+        showToast(`تم تحديد الطبقة ${idx + 1}: ${layer.name}`);
+      });
+
       els.selectModeBtn.addEventListener('click', () => {
         state.selectMode = !state.selectMode;
         els.selectModeBtn.className = state.selectMode
@@ -2513,7 +3097,9 @@
           if (state.layers.length <= 1) { showToast('يجب الإبقاء على طبقة واحدة على الأقل'); return; }
           pushHistory();
           state.layers.splice(idx, 1);
-          if (state.selectedLayerIdx >= state.layers.length) state.selectedLayerIdx = -1;
+          if (state.wallLayerCount != null && idx < state.wallLayerCount) state.wallLayerCount = Math.max(0, state.wallLayerCount - 1);
+          if (state.selectedLayerIdx === idx) state.selectedLayerIdx = -1;
+          else if (state.selectedLayerIdx > idx) state.selectedLayerIdx -= 1;
           renderLayersList(); refreshView();
         }
       });
@@ -2537,13 +3123,21 @@
         pushHistory();
         const insertAt = state.selectedLayerIdx >= 0 ? state.selectedLayerIdx + 1 : state.layers.length;
         state.layers.splice(insertAt, 0, { mat: matKey, t: m.defaultT, name: m.name });
+        if (state.wallLayerCount != null && insertAt <= state.wallLayerCount) state.wallLayerCount += 1;
         renderLayersList(); refreshView();
         showToast(`تمت إضافة: ${m.name}`);
       });
 
       els.undoBtn.addEventListener('click', () => {
         if (state.history.length === 0) return;
-        state.layers = JSON.parse(state.history.pop());
+        const previous = JSON.parse(state.history.pop());
+        if (Array.isArray(previous)) {
+          state.layers = previous;
+        } else {
+          state.layers = previous.layers || state.layers;
+          state.wallLayerCount = previous.wallLayerCount == null ? null : previous.wallLayerCount;
+        }
+        state.selectedLayerIdx = -1;
         els.undoBtn.disabled = state.history.length === 0;
         renderLayersList(); refreshView();
         showToast('تم التراجع عن آخر تعديل');
