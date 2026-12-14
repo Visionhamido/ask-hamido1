@@ -94,12 +94,54 @@ function hmWalls(S,out){
 // تحويل الغرفة إلى 4 جدران مستقلة قابلة للتحديد والفلت والحذف
 // الفلت محفوظ على كل طرف من الجدار: w.fe = [فلت عند البداية، فلت عند النهاية]
 function hmMakeRoomWalls(x1,y1,x2,y2,t,rr=0){
-  const wTop={id:hmId({}),x1,y1,x2,y2:y1,t,isRoom:true};
-  const wRight={id:hmId({}),x1:x2,y1,x2,y2,t,isRoom:true};
-  const wBottom={id:hmId({}),x1:x2,y1:y2,x2:x1,y2,t,isRoom:true};
-  const wLeft={id:hmId({}),x1,y1:y2,x2:x1,y2:y1,t,isRoom:true};
+  // rect: مستطيل الغرفة، out: اتجاه الخارج من الغرفة (لمعرفة إذا الجدار داخل غرفة ثانية)
+  const rect={x1,y1,x2,y2};
+  const wTop={id:hmId({}),x1,y1,x2,y2:y1,t,isRoom:true,rect,out:[0,-1]};
+  const wRight={id:hmId({}),x1:x2,y1,x2,y2,t,isRoom:true,rect,out:[1,0]};
+  const wBottom={id:hmId({}),x1:x2,y1:y2,x2:x1,y2,t,isRoom:true,rect,out:[0,1]};
+  const wLeft={id:hmId({}),x1,y1:y2,x2:x1,y2:y1,t,isRoom:true,rect,out:[-1,0]};
   if(rr>0)[wTop,wRight,wBottom,wLeft].forEach(w=>w.fe=[rr,rr]);
   return [wTop,wRight,wBottom,wLeft];
+}
+// إضافة غرفة مع دمج الغرف المتقاطعة: أي جزء من جدار يقع داخل غرفة ثانية ينحذف،
+// فيصير الاتحاد غرفة وحدة وتبقى فقط الأوتلاين الخارجي
+function hmAddRoom(S,x1,y1,x2,y2,t){
+  const EPS=1e-3,N={x1,y1,x2,y2};
+  const within=(R,x,y)=>x>R.x1&&x<R.x2&&y>R.y1&&y<R.y2;
+  const mid=p=>[(p.x1+p.x2)/2,(p.y1+p.y2)/2];
+  // تقطيع جدار عند خطوط القطع، مع الحفاظ على الفلت عند الزوايا الأصلية
+  const split=(w,cuts)=>{
+    const horiz=Math.abs(w.y1-w.y2)<1e-9,sA=horiz?w.x1:w.y1,sB=horiz?w.x2:w.y2,lo=Math.min(sA,sB),hi=Math.max(sA,sB),fe=w.fe||[0,0];
+    const fv=p=>Math.abs(p-sA)<1e-9?fe[0]:Math.abs(p-sB)<1e-9?fe[1]:0;
+    const ts=[lo,hi,...cuts.filter(c=>c>lo&&c<hi)].sort((a,b)=>a-b),res=[];
+    for(let k=0;k+1<ts.length;k++){
+      const p0=ts[k],p1=ts[k+1];if(p1-p0<1e-6)continue;
+      res.push({...w,id:hmId({}),fe:[fv(p0),fv(p1)],x1:horiz?p0:w.x1,y1:horiz?w.y1:p0,x2:horiz?p1:w.x1,y2:horiz?w.y1:p1});
+    }
+    return res;
+  };
+  const rooms=S.walls.filter(w=>w.rect&&w.out);
+  const rects=[...new Map(rooms.map(w=>[JSON.stringify(w.rect),w.rect])).values()];
+  const keep=[];
+  // الجدران القديمة: ينحذف الجزء اللي يقع داخل الغرفة الجديدة
+  for(const w of S.walls){
+    if(!w.rect||!w.out){keep.push(w);continue}
+    const horiz=Math.abs(w.y1-w.y2)<1e-9;
+    for(const p of split(w,horiz?[N.x1,N.x2]:[N.y1,N.y2])){
+      const [mx,my]=mid(p);
+      if(!within(N,mx+w.out[0]*EPS,my+w.out[1]*EPS))keep.push(p);
+    }
+  }
+  // الغرفة الجديدة: ينحذف الجزء اللي يقع داخل غرفة موجودة
+  for(const w of hmMakeRoomWalls(x1,y1,x2,y2,t)){
+    const horiz=Math.abs(w.y1-w.y2)<1e-9;
+    const cuts=rects.flatMap(R=>horiz?[R.x1,R.x2]:[R.y1,R.y2]);
+    for(const p of split(w,cuts)){
+      const [mx,my]=mid(p);
+      if(!rects.some(R=>within(R,mx+w.out[0]*EPS,my+w.out[1]*EPS)))keep.push(p);
+    }
+  }
+  S.walls=keep;
 }
 // ترحيل الفلت القديم (w.f) إلى الطريقة الجديدة لكل نقطة التقاء
 function hmMigrateF(S){
@@ -748,7 +790,7 @@ function endDrag(){
     const a=D.a,b=D.b,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
     if(D.mode==='room'){
       if(x2-x1>=1&&y2-y1>=1){
-        S.walls.push(...hmMakeRoomWalls(x1,y1,x2,y2,ROOM_T,S.rr));
+        hmAddRoom(S,x1,y1,x2,y2,ROOM_T);
       }
     }else if(D.mode==='circ'){
       const r=Math.hypot(b.x-a.x,b.y-a.y);if(r>=.3)S.circ.push({x:a.x,y:a.y,r});
@@ -1237,7 +1279,7 @@ function endDrag(){
     const a=D.a,b=D.b,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);
     if(D.mode==='room'){
       if(x2-x1>=1&&y2-y1>=1){
-        S.walls.push(...hmMakeRoomWalls(x1,y1,x2,y2,ROOM_T,S.rr));
+        hmAddRoom(S,x1,y1,x2,y2,ROOM_T);
       }
     }else if(D.mode==='circ'){
       const r=Math.hypot(b.x-a.x,b.y-a.y);if(r>=.3)S.circ.push({x:a.x,y:a.y,r});
