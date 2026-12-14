@@ -602,16 +602,24 @@ function band(g,p,r){
   cx.lineTo((bx-nx)*sc,(by-ny)*sc);cx.lineTo((ax-nx)*sc,(ay-ny)*sc);cx.closePath();cx.fill();
 }
 function draw(){
-  // خلفية لوحة محاكاة الهواء سوداء بالكامل
-  cx.fillStyle='#050810';cx.fillRect(0,0,cv.width,cv.height);
+  // خلفية سوداء صافية تحت طبقة الهواء دون إعتام أو تغميق للألوان
+  cx.fillStyle='#000000';cx.fillRect(0,0,cv.width,cv.height);
   cx.save();
-  cx.globalAlpha=.72;
+  cx.globalAlpha=1;
   cx.imageSmoothingEnabled=true;cx.drawImage(off,-h*sc,-h*sc,NX*h*sc,NY*h*sc);
   cx.restore();
-  // خطوط الهواء بسماكة قابلة للتحكم من العداد
-  const cols=['rgba(190,225,255,.78)','rgba(130,245,255,.85)','rgba(255,245,140,.9)','rgba(255,165,120,.95)'];
+  // خطوط الهواء بسماكة قابلة للتحكم من العداد وتباين واضح فوق الخلفية السوداء
+  const cols=['rgba(224,242,254,.92)','rgba(125,249,255,.96)','rgba(254,240,138,.98)','rgba(255,155,110,1)'];
   cx.lineWidth=Math.max(.5,(sc/28)*(S.lw||1.5));cx.lineCap='round';
-  PB.forEach((p,k)=>{cx.strokeStyle=cols[k];cx.stroke(p)});
+  PB.forEach((p,k)=>{
+    cx.save();
+    cx.strokeStyle='rgba(0,0,0,.45)';
+    cx.lineWidth=cx.lineWidth+1.2;
+    cx.stroke(p);
+    cx.restore();
+    cx.strokeStyle=cols[k];
+    cx.stroke(p);
+  });
   // الجدران باللون الأبيض مع قطع الفتحات
   cx.fillStyle='#ffffff';
   for(const g of S.segs){
