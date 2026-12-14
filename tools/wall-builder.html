@@ -283,7 +283,7 @@
             <button type="button" data-style="color" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🎨 ألوان</button>
             <button type="button" data-style="bimShadow" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-500 text-white transition">☀️ BIM ظلال حادة</button>
             <button type="button" data-style="hatch" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">📐 معماري مهشّر</button>
-            <button type="button" data-style="rhino" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🧊 رماديات</button>
+            <button type="button" data-style="grey" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🧊 رماديات</button>
             <button type="button" data-style="ink" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🖋️ قلم حبر</button>
           </div>
 
@@ -782,7 +782,7 @@
       selectMode: false,
       unit: 'cm',
       viewMode: '3d',
-      renderStyle: 'bimShadow', // color | bimShadow | hatch | rhino | ink
+      renderStyle: 'bimShadow', // color | bimShadow | hatch | grey | ink
       showCallouts3D: true,
       cutaway: false,
       explodeMm: 55, // 0..160 mm
@@ -1176,7 +1176,7 @@
         dirLight.intensity = 0.85;
         hemiLight.intensity = 0.85;
         renderer.shadowMap.enabled = true;
-      } else if (state.renderStyle === 'rhino') {
+      } else if (state.renderStyle === 'grey') {
         scene.background = new THREE.Color('#e5e9f0');
         dirLight.intensity = 0.92;
         hemiLight.intensity = 0.82;
@@ -1193,7 +1193,7 @@
       const style = state.renderStyle;
       let col = new THREE.Color(isSelected ? '#f59e0b' : (colorHex || '#cbd5e1'));
 
-      if (style === 'rhino' && !isSelected) {
+      if (style === 'grey' && !isSelected) {
         const lum = 0.299 * col.r + 0.587 * col.g + 0.114 * col.b;
         const g = 0.45 + lum * 0.44;
         col = new THREE.Color(g, g + 0.008, Math.min(1, g + 0.018));
@@ -1222,7 +1222,7 @@
       if (opts.customMap) {
         if (style === 'ink' && opts.alphaTest) {
           common.map = opts.customMap;
-        } else if (style !== 'ink' && style !== 'rhino') {
+        } else if (style !== 'ink' && style !== 'grey') {
           common.map = opts.customMap;
         }
       }
@@ -1300,7 +1300,7 @@
       // Crisp architectural edges
       const isInk = state.renderStyle === 'ink';
       const isHatch = state.renderStyle === 'hatch';
-      const edgeCol = isInk ? 0x0f172a : (isHatch ? 0x1e293b : (state.renderStyle === 'rhino' ? 0x475569 : 0x334155));
+      const edgeCol = isInk ? 0x0f172a : (isHatch ? 0x1e293b : (state.renderStyle === 'grey' ? 0x475569 : 0x334155));
       const edgeOp = isInk ? 0.96 : (isHatch ? 0.75 : (el.opts.transparent ? 0.55 : 0.32));
       const edges = new THREE.EdgesGeometry(geo, 22);
       mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: edgeCol, transparent: true, opacity: edgeOp })));
