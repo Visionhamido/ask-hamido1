@@ -528,6 +528,18 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
 </style>
 
 </style>
+<!-- Keep the current page after refresh: skip the Welcome overlay before first paint -->
+<style>html.hx-restoring #hxWelcomeOverlay{display:none!important}html.hx-restoring .view-section{visibility:hidden!important}</style>
+<script>
+(function(){try{
+  var st=history.state,v=st&&typeof st==='object'&&st.hamedoAppRoute===true?st.hamedoAppView:null;
+  var ok=['auth','home','library','scale','terms','calc','admin','bubble','simulation','map','designlab','concept'];
+  if(v&&ok.indexOf(v)>-1){
+    document.documentElement.classList.add('hx-restoring');
+    setTimeout(function(){document.documentElement.classList.remove('hx-restoring')},5000);
+  }
+}catch(e){}})();
+</script>
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white"><div id="hxWelcomeOverlay" style="position:fixed;inset:0;z-index:9999;background:#060910"><iframe id="hxWelcomeFrame" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;
@@ -2628,16 +2640,67 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 
     // The Welcome overlay is the first in-app browser-history entry.
     // The actual application view is pushed after this entry is restored.
+    // On a refresh the browser keeps history.state, so a saved route means the
+    // visitor was already inside the app: keep it, hide Welcome, restore the page.
+    const HAMEDO_SCROLL_KEY = 'hamedo_scroll_state';
+    let hamidoRestoringRoute = false;
+    window.__hamidoPendingScroll = null;
+    window.__hamidoScrollReady = false;
     try {
       const initialState = history.state && typeof history.state === 'object' && !Array.isArray(history.state)
         ? history.state : {};
-      history.replaceState(
-        { ...initialState, hamedoAppRoute: true, hamedoAppView: 'welcome' },
-        '',
-        window.location.href
-      );
+      hamidoRestoringRoute = initialState.hamedoAppRoute === true
+        && HAMEDO_VALID_VIEWS.has(initialState.hamedoAppView);
+      if (hamidoRestoringRoute) {
+        const welcomeOverlay = document.getElementById('hxWelcomeOverlay');
+        if (welcomeOverlay) welcomeOverlay.style.display = 'none';
+        try {
+          const rawScroll = sessionStorage.getItem(HAMEDO_SCROLL_KEY);
+          const savedScroll = rawScroll ? JSON.parse(rawScroll) : null;
+          if (savedScroll && savedScroll.view === initialState.hamedoAppView && Number(savedScroll.y) > 0) {
+            window.__hamidoPendingScroll = { view: savedScroll.view, y: Number(savedScroll.y) };
+          }
+        } catch (e) {}
+      } else {
+        history.replaceState(
+          { ...initialState, hamedoAppRoute: true, hamedoAppView: 'welcome' },
+          '',
+          window.location.href
+        );
+      }
     } catch (error) {
       console.warn('تعذّر تهيئة سجل صفحة الترحيب:', error);
+    }
+    if (!window.__hamidoPendingScroll) window.__hamidoScrollReady = true;
+    else setTimeout(() => { window.__hamidoScrollReady = true; }, 6000);
+
+    // Remember the scroll position so a refresh returns to the same spot.
+    let hamidoScrollTimer = null;
+    function saveHamidoScroll() {
+      if (!window.__hamidoScrollReady) return;
+      try {
+        sessionStorage.setItem(HAMEDO_SCROLL_KEY, JSON.stringify({
+          view: AppState.currentView,
+          y: Math.round(window.scrollY)
+        }));
+      } catch (e) {}
+    }
+    window.addEventListener('scroll', () => {
+      clearTimeout(hamidoScrollTimer);
+      hamidoScrollTimer = setTimeout(saveHamidoScroll, 150);
+    }, { passive: true });
+    window.addEventListener('pagehide', saveHamidoScroll);
+
+    function hamidoRestoreScroll(y) {
+      let tries = 0;
+      const attempt = () => {
+        tries++;
+        window.scrollTo({ top: y, behavior: 'instant' });
+        // Content (library, home cards) may still be rendering; retry briefly.
+        if (Math.abs(window.scrollY - y) > 4 && tries < 8) setTimeout(attempt, 250);
+        else window.__hamidoScrollReady = true;
+      };
+      requestAnimationFrame(attempt);
     }
 
     // sessionStorage keeps each tab's route; localStorage is a durable fallback
@@ -3122,6 +3185,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       if (activeSection) {
         activeSection.classList.add('active');
       }
+      document.documentElement.classList.remove('hx-restoring');
       if (typeof window.updateHamidoPresencePage === 'function') {
         window.updateHamidoPresencePage();
       }
@@ -3160,7 +3224,14 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         refreshAdminAnalytics();
       }
 
-      window.scrollTo({ top: 0, behavior: targetView === 'auth' ? 'auto' : 'smooth' });
+      const pendingScroll = window.__hamidoPendingScroll;
+      window.__hamidoPendingScroll = null;
+      if (pendingScroll && pendingScroll.view === targetView) {
+        hamidoRestoreScroll(pendingScroll.y);
+      } else {
+        window.__hamidoScrollReady = true;
+        window.scrollTo({ top: 0, behavior: targetView === 'auth' ? 'auto' : 'smooth' });
+      }
     }
 
     function handleBrandClick() {
@@ -5179,6 +5250,7 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   function hideWelcome(){ if(ov){ov.style.display='none';notifyWelcomeFrame('hx-pause-scene');} }
   window.hxHideWelcome=hideWelcome;
   window.hxShowWelcome=function(){
+    document.documentElement.classList.remove('hx-restoring');
     if(ov){
       ov.style.display='block';
       notifyWelcomeFrame('hx-show-welcome');
@@ -5193,6 +5265,12 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     }
   });
   if(location.hash==='#signup') hideWelcome();
+  // Welcome was skipped (page restored after refresh): keep its 3D scene idle.
+  if(ov && ov.style.display==='none'){
+    var wf=document.getElementById('hxWelcomeFrame');
+    notifyWelcomeFrame('hx-pause-scene');
+    if(wf) wf.addEventListener('load',function(){notifyWelcomeFrame('hx-pause-scene');});
+  }
 })();
 </script>
 </body>
