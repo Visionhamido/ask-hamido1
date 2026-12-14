@@ -1,496 +1,430 @@
-<section class="view-section" id="view-library" aria-live="polite">
-  <!-- Library Top Controls & Stats -->
-  <div class="glass-card rounded-3xl p-6 sm:p-8 mb-6">
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-      <div>
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-extrabold mb-2">
-          <i class="fa-solid fa-database text-blue-600"></i>
-          <span>الموسوعة المعمارية والإنشائية • قاعدة معرفة المستودع (knowledge.json)</span>
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-black text-slate-900">
-          المكتبة الشاملة (<span class="text-blue-700 font-mono" id="libTotalCountText">—</span> مرجع)
-        </h1>
-        <p class="text-slate-600 text-xs sm:text-sm mt-1">
-          اسأل وابحث مباشرة في قاعدة المعرفة الموجودة في المستودع واحصل على الإجابات فوراً، أو استورد ملف JSON إضافي.
-        </p>
-      </div>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المستشار المعماري والهندسي الذكي</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --user-bg: #eff6ff;
+      --bot-bg: #f8fafc;
+    }
 
-      <!-- Actions: Reload KB, Import JSON, Show All -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <span class="px-3.5 py-2 rounded-xl bg-slate-900 text-sky-300 text-xs font-extrabold" id="repoKbStatus">
-          جاري تحميل knowledge.json...
-        </span>
-        <button
-          type="button"
-          onclick="repoKbReload()"
-          class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition"
-        >
-          <i class="fa-solid fa-rotate-right"></i>
-          <span>تحديث القاعدة</span>
-        </button>
-        <label class="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-extrabold flex items-center gap-2 cursor-pointer transition">
-          <i class="fa-solid fa-file-import text-blue-600"></i>
-          <span>استيراد JSON</span>
-          <input accept=".json" class="hidden" id="repoKbJsonFileInput" onchange="repoKbHandleJsonUpload(event)" type="file" />
-        </label>
-        <button
-          type="button"
-          id="repoKbToggleShowAllBtn"
-          onclick="repoKbToggleShowAll()"
-          class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-900 text-white text-xs font-extrabold flex items-center gap-2 transition cursor-pointer"
-        >
-          <i class="fa-solid fa-list-ul text-sky-400"></i>
-          <span id="repoKbToggleShowAllLabel">عرض الكل دفعة واحدة</span>
-        </button>
-      </div>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="password"] {
+      width: 210px;
+    }
+
+    label.file-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--primary);
+      color: var(--primary);
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: #eff6ff;
+      font-weight: 600;
+    }
+
+    label.file-btn input {
+      display: none;
+    }
+
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--primary-dark); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .status-bar {
+      padding: 6px 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .msg {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      line-height: 1.65;
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+    }
+
+    .msg.user {
+      background: var(--user-bg);
+      border-color: #bfdbfe;
+      align-self: flex-start;
+      max-width: 85%;
+    }
+
+    .msg.assistant {
+      background: var(--bot-bg);
+      align-self: stretch;
+    }
+
+    .msg-role {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .composer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .composer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      min-height: 46px;
+      max-height: 140px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>المستشار المعماري والهندسي الذكي</h1>
+      <p>إجابة على أي سؤال مع إسناد لقاعدة المعرفة عند توفرها</p>
     </div>
 
-    <!-- Search & Category Filter Form -->
-    <form onsubmit="repoKbHandleSearch(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-4">
-      <div class="md:col-span-6 relative flex items-center bg-white border-2 border-blue-200 focus-within:border-blue-600 rounded-2xl px-3.5 shadow-sm">
-        <i class="fa-solid fa-magnifying-glass text-blue-600 text-base"></i>
-        <input
-          type="text"
-          id="repoKbQueryInput"
-          oninput="repoKbLiveSearch()"
-          placeholder="اسأل أو ابحث في قاعدة المعرفة (مثال: أساس، درج، إضاءة، عزل، كود)..."
-          class="w-full px-3 py-3 text-sm font-semibold text-slate-900 placeholder-slate-400 bg-transparent focus:outline-none"
-        />
-        <button
-          type="button"
-          id="repoKbClearBtn"
-          onclick="repoKbResetSearch()"
-          class="hidden text-slate-400 hover:text-slate-700 cursor-pointer"
-          title="مسح البحث"
-        >
-          <i class="fa-solid fa-circle-xmark"></i>
-        </button>
-      </div>
+    <div class="controls">
+      <input type="password" id="apiKeyInput" placeholder="أدخل Gemini API Key" />
+      <select id="modelSelect">
+        <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+      </select>
+      <label class="file-btn">
+        تحميل ملف المعرفة (JSON / JSONL)
+        <input type="file" id="kbFileInput" accept=".json,.jsonl,.txt" />
+      </label>
+      <button id="clearBtn" type="button">مسح المحادثة</button>
+    </div>
+  </header>
 
-      <div class="md:col-span-4">
-        <select
-          id="repoKbCategorySelect"
-          onchange="repoKbLiveSearch()"
-          class="w-full h-full px-3.5 py-3 rounded-2xl bg-white border border-slate-300 text-slate-900 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600"
-        >
-          <option value="ALL">جميع التصنيفات الهندسية</option>
-        </select>
-      </div>
+  <div class="status-bar">
+    <span id="kbStatus">قاعدة المعرفة: غير محمّلة (يعمل بالمعرفة العامة للوكيل)</span>
+    <span id="keyStatus">المفتاح يُحفظ محلياً في المتصفح فقط</span>
+  </div>
 
-      <div class="md:col-span-2">
-        <button
-          type="submit"
-          class="w-full h-full btn-royal py-3 px-4 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <i class="fa-solid fa-bolt"></i>
-          <span>جاوبني</span>
-        </button>
-      </div>
+  <main id="chatBox">
+    <div class="msg assistant">
+      <div class="msg-role">المستشار</div>
+      أهلاً بك. اسألني عن أي موضوع معماري أو إنشائي أو أي سؤال عام آخر. إذا كان لديك ملف بيانات صحيح لقاعدة المعرفة، يمكنك تحميله من الأعلى لدمجه في الإجابات.
+    </div>
+  </main>
+
+  <div class="composer">
+    <form class="composer-inner" id="chatForm">
+      <textarea id="promptInput" rows="1" placeholder="اكتب سؤالك هنا... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
+      <button id="sendBtn" type="submit">إرسال</button>
     </form>
-
-    <!-- Quick Query Pills -->
-    <div class="flex flex-wrap items-center gap-2 text-xs">
-      <span class="font-extrabold text-slate-500">بحث سريع:</span>
-      <button type="button" onclick="repoKbQuickQuery('الدرج')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold cursor-pointer transition">الدرج</button>
-      <button type="button" onclick="repoKbQuickQuery('الأعمدة')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold cursor-pointer transition">الأعمدة</button>
-      <button type="button" onclick="repoKbQuickQuery('البلاطات')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold cursor-pointer transition">البلاطات</button>
-      <button type="button" onclick="repoKbQuickQuery('الأساسات')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold cursor-pointer transition">الأساسات</button>
-      <button type="button" onclick="repoKbQuickQuery('العزل')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold cursor-pointer transition">العزل</button>
-      <button type="button" onclick="repoKbQuickQuery('التهوية')" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-bold cursor-pointer transition">التهوية</button>
-    </div>
   </div>
 
-  <!-- Results Status & Top Pagination -->
-  <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
-    <p id="repoKbSummary" class="text-xs sm:text-sm font-extrabold text-white">
-      تُعرض النتائج بعد تحميل قاعدة المعرفة...
-    </p>
-    <div id="repoKbPagerTop" class="flex flex-wrap items-center gap-1.5"></div>
-  </div>
+  <script>
+    const BASE_SYSTEM_INSTRUCTION = `أنت "المستشار المعماري والإنشائي" ومساعد ذكي شامل.
+- عندما يتعلق السؤال بالعمارة أو الهندسة الإنشائية أو الأكواد أو الأبعاد أو الأنظمة أو التصميم: أجب بدقة ووضوح وبلغة عربية هندسية سليمة، واذكر الأرقام والوحدات (مثل سم، م، م²، Lux، dBA، STC، MPa، %) مع الحفاظ على المصطلحات الإنجليزية الشائعة مثل BIM وHVAC عند الحاجة.
+- إذا وُجدت مقتطفات من قاعدة المعرفة المحلية في السياق، اعتمد عليها وأشر إلى معرّف السجل مثل [مرجع: KB-ORIG-0001]، وإذا لم يغطِّ السياق المحلي السؤال أو كان السؤال عاماً خارج التخصص، أجب بوضوح من معرفتك العامة دون اختلاق مراجع أو معرّفات غير موجودة في السياق.`;
 
-  <!-- Cards Grid -->
-  <div id="repoKbGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6"></div>
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const modelSelect = document.getElementById("modelSelect");
+    const kbFileInput = document.getElementById("kbFileInput");
+    const kbStatus = document.getElementById("kbStatus");
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const promptInput = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearBtn = document.getElementById("clearBtn");
 
-  <!-- Bottom Pagination -->
-  <div id="repoKbPagerBottom" class="flex flex-wrap items-center justify-center gap-2 py-4"></div>
-</section>
+    let kbRecords = [];
+    const history = [];
 
-<script>
-(function () {
-  const RepoKbState = {
-    items: [],
-    page: 1,
-    perPage: 15,
-    showAll: false,
-    loading: false,
-    error: ''
-  };
+    // استعادة المفتاح المحفوظ محلياً
+    const savedKey = localStorage.getItem("gemini_api_key");
+    if (savedKey) apiKeyInput.value = savedKey;
 
-  function repoKbResolveUrl() {
-    if (typeof hamidoToolAssetUrl === 'function' && typeof HAMIDO_ASSET_BASE !== 'undefined') {
-      return new URL('knowledge.json', HAMIDO_ASSET_BASE).href;
-    }
-    return '../knowledge.json';
-  }
-
-  function repoKbNormalizeText(str) {
-    return String(str || '')
-      .toLowerCase()
-      .replace(/[أإآ]/g, 'ا')
-      .replace(/ة/g, 'ه')
-      .replace(/ى/g, 'ي')
-      .replace(/[\u064B-\u065F]/g, '')
-      .trim();
-  }
-
-  function repoKbEscape(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function repoKbNormalizeEntries(rawData) {
-    const list = Array.isArray(rawData)
-      ? rawData
-      : (rawData && Array.isArray(rawData.entries) ? rawData.entries : []);
-
-    return list
-      .map((entry, idx) => {
-        if (!entry || typeof entry !== 'object') return null;
-        const question = String(entry.question || entry.q || entry.title || '').trim();
-        const answer = String(entry.answer || entry.a || entry.content || entry.text || '').trim();
-        const category = String(entry.category || entry.discipline || entry.cat || 'عام').trim();
-        const keywords = Array.isArray(entry.keywords) ? entry.keywords : [];
-        if (!question && !answer) return null;
-        return {
-          id: entry.id || idx + 1,
-          question: question || `مرجع #${idx + 1}`,
-          answer: answer || 'لا يوجد نص إجابة مسجل لهذا العنصر.',
-          category,
-          keywords
-        };
-      })
-      .filter(Boolean);
-  }
-
-  function repoKbUpdateTotalBadge() {
-    const badge = document.getElementById('libTotalCountText');
-    if (badge) {
-      badge.textContent = RepoKbState.items.length
-        ? RepoKbState.items.length.toLocaleString('en-US')
-        : '—';
-    }
-  }
-
-  async function repoKbLoadFromRepo(force = false) {
-    const statusEl = document.getElementById('repoKbStatus');
-    RepoKbState.loading = true;
-    RepoKbState.error = '';
-    if (statusEl) statusEl.textContent = 'جاري تحميل knowledge.json...';
-
-    try {
-      let data = null;
-      if (!force && Array.isArray(window.HAMIDO_DB) && window.HAMIDO_DB.length > 0) {
-        data = window.HAMIDO_DB;
-      } else if (!force && typeof window.ensureHamidoDatabase === 'function') {
-        data = await window.ensureHamidoDatabase();
-      } else {
-        const res = await fetch(repoKbResolveUrl(), { cache: force ? 'no-store' : 'default' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        data = Array.isArray(json) ? json : (json.entries || []);
-      }
-
-      RepoKbState.items = repoKbNormalizeEntries(data);
-      window.HAMIDO_DB = RepoKbState.items;
-      window.HAMIDO_DB_LOADED = true;
-
-      repoKbUpdateTotalBadge();
-      repoKbPopulateCategories();
-      if (statusEl) {
-        statusEl.textContent = `قاعدة المستودع جاهزة: ${RepoKbState.items.length.toLocaleString('en-US')} مرجع`;
-      }
-    } catch (err) {
-      RepoKbState.error = err && err.message ? err.message : 'تعذّر تحميل knowledge.json';
-      if (statusEl) {
-        statusEl.textContent = `تعذّر تحميل knowledge.json (${RepoKbState.error})`;
-      }
-    } finally {
-      RepoKbState.loading = false;
-      repoKbRender();
-    }
-  }
-
-  function repoKbPopulateCategories() {
-    const select = document.getElementById('repoKbCategorySelect');
-    if (!select) return;
-    const prev = select.value || 'ALL';
-    const counts = {};
-    RepoKbState.items.forEach(item => {
-      counts[item.category] = (counts[item.category] || 0) + 1;
+    apiKeyInput.addEventListener("change", () => {
+      localStorage.setItem("gemini_api_key", apiKeyInput.value.trim());
     });
 
-    select.innerHTML =
-      `<option value="ALL">جميع التصنيفات الهندسية (${RepoKbState.items.length})</option>` +
-      Object.keys(counts)
-        .sort()
-        .map(cat => `<option value="${repoKbEscape(cat)}">${repoKbEscape(cat)} (${counts[cat]})</option>`)
-        .join('');
+    function appendMessage(role, text) {
+      const wrap = document.createElement("div");
+      wrap.className = `msg ${role}`;
 
-    if ([...select.options].some(o => o.value === prev)) {
-      select.value = prev;
+      const label = document.createElement("div");
+      label.className = "msg-role";
+      label.textContent = role === "user" ? "أنت" : "المستشار";
+
+      const content = document.createElement("div");
+      content.textContent = text;
+
+      wrap.appendChild(label);
+      wrap.appendChild(content);
+      chatBox.appendChild(wrap);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return content;
     }
-  }
 
-  function repoKbSearch(query, category) {
-    const cat = category || 'ALL';
-    let pool = cat === 'ALL'
-      ? RepoKbState.items
-      : RepoKbState.items.filter(item => item.category === cat);
+    function normalizeRecord(item, idx) {
+      if (!item || typeof item !== "object") return null;
+      const uid = item.uid || item.id || `REC-${idx + 1}`;
+      const discipline = item.discipline || item.category || "general";
 
-    const normQ = repoKbNormalizeText(query);
-    if (!normQ) return pool;
-
-    const tokens = normQ.split(/\s+/).filter(Boolean);
-    const scored = [];
-
-    for (const item of pool) {
-      const qNorm = repoKbNormalizeText(item.question);
-      const aNorm = repoKbNormalizeText(item.answer);
-      const cNorm = repoKbNormalizeText(item.category);
-      const kNorm = repoKbNormalizeText(item.keywords.join(' '));
-
-      let score = 0;
-      if (qNorm.includes(normQ)) score += 30;
-      if (kNorm.includes(normQ)) score += 20;
-      if (aNorm.includes(normQ)) score += 15;
-
-      for (const tok of tokens) {
-        if (qNorm.includes(tok)) score += 8;
-        if (kNorm.includes(tok)) score += 6;
-        if (cNorm.includes(tok)) score += 5;
-        if (aNorm.includes(tok)) score += 3;
+      if (Array.isArray(item.messages)) {
+        const userMsg = item.messages.find(m => m.role === "user")?.content || "";
+        const assistantMsg = item.messages.find(m => m.role === "assistant")?.content || "";
+        const text = `${userMsg}\n${assistantMsg}`.trim();
+        if (!text) return null;
+        return { uid, discipline, text };
       }
 
-      if (score > 0) scored.push({ item, score });
+      const text = item.content || item.text || item.answer || item.question || JSON.stringify(item);
+      return { uid, discipline, text: String(text) };
     }
 
-    scored.sort((a, b) => b.score - a.score);
-    return scored.map(s => s.item);
-  }
+    kbFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
 
-  function repoKbCopyAnswer(encodedText) {
-    const text = decodeURIComponent(encodedText);
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand('copy');
-      if (typeof showToast === 'function') showToast('تم نسخ الإجابة إلى الحافظة', 'success');
-    } catch (e) {
-      if (typeof showToast === 'function') showToast('تعذّر النسخ التلقائي', 'error');
-    }
-    document.body.removeChild(ta);
-  }
+      const raw = await file.text();
+      const trimmed = raw.trim();
 
-  function repoKbBuildPager(currentPage, totalPages) {
-    if (RepoKbState.showAll || totalPages <= 1) return '';
-    let html = '';
-    if (currentPage > 1) {
-      html += `<button type="button" onclick="repoKbGoPage(${currentPage - 1})" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-blue-600 text-white text-xs font-extrabold cursor-pointer">السابق</button>`;
-    }
-    const start = Math.max(1, currentPage - 2);
-    const end = Math.min(totalPages, currentPage + 2);
-    for (let p = start; p <= end; p++) {
-      html += `<button type="button" onclick="repoKbGoPage(${p})" class="w-8 h-8 rounded-xl text-xs font-mono font-extrabold cursor-pointer ${
-        p === currentPage ? 'bg-sky-400 text-slate-950 shadow' : 'bg-white/15 hover:bg-white/25 text-white'
-      }">${p}</button>`;
-    }
-    if (currentPage < totalPages) {
-      html += `<button type="button" onclick="repoKbGoPage(${currentPage + 1})" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-blue-600 text-white text-xs font-extrabold cursor-pointer">التالي</button>`;
-    }
-    return html;
-  }
+      if (trimmed.startsWith("<!doctype html") || trimmed.toLowerCase().startsWith("<html")) {
+        kbRecords = [];
+        kbStatus.textContent = "تنبيه: الملف يحتوي على HTML (صفحة كوكيز) وليس بيانات JSON/JSONL صالحة.";
+        return;
+      }
 
-  function repoKbRender() {
-    const grid = document.getElementById('repoKbGrid');
-    const summary = document.getElementById('repoKbSummary');
-    const clearBtn = document.getElementById('repoKbClearBtn');
-    const pagerTop = document.getElementById('repoKbPagerTop');
-    const pagerBottom = document.getElementById('repoKbPagerBottom');
-    if (!grid || !summary) return;
-
-    const query = (document.getElementById('repoKbQueryInput')?.value || '').trim();
-    const category = document.getElementById('repoKbCategorySelect')?.value || 'ALL';
-
-    if (clearBtn) clearBtn.classList.toggle('hidden', query.length === 0);
-
-    if (RepoKbState.loading) {
-      summary.textContent = 'جاري تحميل البيانات من المستودع...';
-      grid.innerHTML = `<div class="col-span-full glass-card rounded-3xl p-8 text-center text-sm font-bold text-slate-700">جاري قراءة قاعدة المعرفة...</div>`;
-      if (pagerTop) pagerTop.innerHTML = '';
-      if (pagerBottom) pagerBottom.innerHTML = '';
-      return;
-    }
-
-    if (RepoKbState.error) {
-      summary.textContent = 'تعذّر الوصول إلى قاعدة المعرفة في المستودع';
-      grid.innerHTML = `
-        <div class="col-span-full glass-card rounded-3xl p-8 text-center">
-          <p class="text-base font-black text-rose-700 mb-2">تعذّر تحميل ملف knowledge.json من المستودع</p>
-          <p class="text-xs sm:text-sm text-slate-600 mb-4">تأكد من وجود ملف knowledge.json في المجلد الرئيسي للمستودع (${repoKbEscape(RepoKbState.error)}).</p>
-          <button type="button" onclick="repoKbReload()" class="btn-royal px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">إعادة المحاولة</button>
-        </div>
-      `;
-      if (pagerTop) pagerTop.innerHTML = '';
-      if (pagerBottom) pagerBottom.innerHTML = '';
-      return;
-    }
-
-    const matches = repoKbSearch(query, category);
-    const total = matches.length;
-    const totalPages = RepoKbState.showAll ? 1 : Math.max(1, Math.ceil(total / RepoKbState.perPage));
-    if (RepoKbState.page > totalPages) RepoKbState.page = totalPages;
-
-    const startIdx = RepoKbState.showAll ? 0 : (RepoKbState.page - 1) * RepoKbState.perPage;
-    const endIdx = RepoKbState.showAll ? total : Math.min(startIdx + RepoKbState.perPage, total);
-    const pageItems = matches.slice(startIdx, endIdx);
-
-    summary.textContent = total === 0
-      ? 'لا توجد إجابات مطابقة لسؤالك في قاعدة المعرفة الحالية'
-      : query
-        ? `تم العثور على ${total} إجابة مرتبطة بسؤالك (عرض ${startIdx + 1} - ${endIdx})`
-        : `إجمالي المراجع المتاحة: ${total} (عرض ${startIdx + 1} - ${endIdx})`;
-
-    const pagerHtml = repoKbBuildPager(RepoKbState.page, totalPages);
-    if (pagerTop) pagerTop.innerHTML = pagerHtml;
-    if (pagerBottom) pagerBottom.innerHTML = pagerHtml;
-
-    if (pageItems.length === 0) {
-      grid.innerHTML = `
-        <div class="col-span-full glass-card rounded-3xl p-8 text-center">
-          <p class="text-base font-black text-slate-800 mb-2">لم أجد تطابقاً لهذه الكلمات في knowledge.json</p>
-          <p class="text-xs sm:text-sm text-slate-600 mb-4">جرّب كلمات مفتاحية أقصر أو اختر تصنيفاً آخر.</p>
-          <button type="button" onclick="repoKbResetSearch()" class="btn-royal px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">عرض جميع المراجع</button>
-        </div>
-      `;
-      return;
-    }
-
-    grid.innerHTML = pageItems.map(item => {
-      const copyPayload = encodeURIComponent(`${item.question}\n\n${item.answer}`);
-      return `
-        <article class="glass-card rounded-2xl p-5 flex flex-col justify-between border border-white/90">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-[11px] font-extrabold">${repoKbEscape(item.category)}</span>
-              <span class="font-mono text-[11px] font-bold text-slate-400">#${repoKbEscape(item.id)}</span>
-            </div>
-            <h2 class="text-base sm:text-lg font-black text-slate-900 mb-2.5 leading-snug">${repoKbEscape(item.question)}</h2>
-            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line mb-4">${repoKbEscape(item.answer)}</p>
-          </div>
-          <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
-            <div class="flex flex-wrap gap-1">
-              ${item.keywords.slice(0, 3).map(k => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">#${repoKbEscape(k)}</span>`).join('')}
-            </div>
-            <button
-              type="button"
-              onclick="repoKbCopyAnswer('${copyPayload}')"
-              class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer transition"
-            >
-              <i class="fa-regular fa-copy"></i>
-              <span>نسخ الإجابة</span>
-            </button>
-          </div>
-        </article>
-      `;
-    }).join('');
-  }
-
-  window.repoKbHandleJsonUpload = function (event) {
-    const file = event && event.target && event.target.files && event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function (e) {
       try {
-        const parsed = JSON.parse(e.target.result);
-        const imported = repoKbNormalizeEntries(parsed);
-        if (!imported.length) throw new Error('الملف لا يحتوي على عناصر صالحة');
-        RepoKbState.items = RepoKbState.items.concat(imported);
-        window.HAMIDO_DB = RepoKbState.items;
-        repoKbUpdateTotalBadge();
-        repoKbPopulateCategories();
-        RepoKbState.page = 1;
-        repoKbRender();
-        const statusEl = document.getElementById('repoKbStatus');
-        if (statusEl) {
-          statusEl.textContent = `تم دمج ${imported.length} مرجع • الإجمالي ${RepoKbState.items.length.toLocaleString('en-US')}`;
+        const parsed = [];
+        if (trimmed.startsWith("[")) {
+          const arr = JSON.parse(trimmed);
+          arr.forEach((item, i) => {
+            const norm = normalizeRecord(item, i);
+            if (norm) parsed.push(norm);
+          });
+        } else {
+          trimmed.split(/\r?\n/).forEach((line, i) => {
+            const l = line.trim();
+            if (!l) return;
+            const item = JSON.parse(l);
+            const norm = normalizeRecord(item, i);
+            if (norm) parsed.push(norm);
+          });
         }
-        if (typeof showToast === 'function') showToast(`تم استيراد ${imported.length} مرجع بنجاح`, 'success');
+
+        kbRecords = parsed;
+        kbStatus.textContent = `قاعدة المعرفة: تم تحميل ${kbRecords.length} سجل من "${file.name}"`;
       } catch (err) {
-        if (typeof showToast === 'function') showToast(`خطأ في ملف JSON: ${err.message}`, 'error');
-      } finally {
-        event.target.value = '';
+        kbRecords = [];
+        kbStatus.textContent = `خطأ في قراءة ملف المعرفة: ${err.message}`;
       }
-    };
-    reader.readAsText(file, 'utf-8');
-  };
+    });
 
-  window.repoKbToggleShowAll = function () {
-    RepoKbState.showAll = !RepoKbState.showAll;
-    RepoKbState.page = 1;
-    const label = document.getElementById('repoKbToggleShowAllLabel');
-    if (label) {
-      label.textContent = RepoKbState.showAll ? 'عرض على صفحات' : 'عرض الكل دفعة واحدة';
+    function retrieveLocalContext(query, topK = 6) {
+      if (!kbRecords.length) return [];
+      const terms = query
+        .toLowerCase()
+        .split(/[\s،,.;:!?()[\]{}"'\/\\-]+/)
+        .map(t => t.trim())
+        .filter(t => t.length >= 2);
+
+      if (!terms.length) return [];
+
+      return kbRecords
+        .map(rec => {
+          const hay = `${rec.discipline} ${rec.text}`.toLowerCase();
+          let score = 0;
+          for (const t of terms) {
+            if (hay.includes(t)) score += 1;
+          }
+          return { rec, score };
+        })
+        .filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, topK)
+        .map(x => x.rec);
     }
-    repoKbRender();
-  };
 
-  window.repoKbHandleSearch = function (e) {
-    if (e) e.preventDefault();
-    RepoKbState.page = 1;
-    if (typeof recordSearchQuery === 'function') {
-      const q = (document.getElementById('repoKbQueryInput')?.value || '').trim();
-      if (q) recordSearchQuery(q);
-    }
-    repoKbRender();
-  };
+    clearBtn.addEventListener("click", () => {
+      history.length = 0;
+      chatBox.innerHTML = "";
+      appendMessage("assistant", "تم مسح المحادثة. اسألني ما تشاء.");
+    });
 
-  window.repoKbLiveSearch = function () {
-    RepoKbState.page = 1;
-    repoKbRender();
-  };
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
 
-  window.repoKbQuickQuery = function (q) {
-    const input = document.getElementById('repoKbQueryInput');
-    if (input) input.value = q;
-    RepoKbState.page = 1;
-    repoKbRender();
-  };
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const apiKey = apiKeyInput.value.trim();
+      const question = promptInput.value.trim();
 
-  window.repoKbResetSearch = function () {
-    const input = document.getElementById('repoKbQueryInput');
-    const select = document.getElementById('repoKbCategorySelect');
-    if (input) input.value = '';
-    if (select) select.value = 'ALL';
-    RepoKbState.page = 1;
-    repoKbRender();
-  };
+      if (!question) return;
+      if (!apiKey) {
+        appendMessage("assistant", "يرجى إدخال Gemini API Key في الشريط العلوي أولاً.");
+        return;
+      }
 
-  window.repoKbGoPage = function (p) {
-    RepoKbState.page = p;
-    repoKbRender();
-    document.getElementById('view-library')?.scrollIntoView({ behavior: 'smooth' });
-  };
+      localStorage.setItem("gemini_api_key", apiKey);
+      promptInput.value = "";
+      sendBtn.disabled = true;
 
-  window.repoKbReload = function () {
-    repoKbLoadFromRepo(true);
-  };
+      appendMessage("user", question);
+      const botContentEl = appendMessage("assistant", "جاري التفكير...");
 
-  repoKbLoadFromRepo(false);
-})();
-</script>
+      const matched = retrieveLocalContext(question, 6);
+      const contextBlock = matched.length
+        ? `\n\nسياق مستخرج من قاعدة المعرفة المحلية:\n` +
+          matched.map(m => `- [${m.uid} | ${m.discipline}]: ${m.text}`).join("\n")
+        : "";
+
+      const turnText = `${question}${contextBlock}`;
+      history.push({ role: "user", parts: [{ text: turnText }] });
+
+      try {
+        const model = modelSelect.value;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: {
+              parts: [{ text: BASE_SYSTEM_INSTRUCTION }]
+            },
+            contents: history,
+            generationConfig: {
+              temperature: 0.35
+            }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        }
+
+        const answer =
+          data?.candidates?.[0]?.content?.parts
+            ?.map(p => p.text || "")
+            .join("")
+            .trim() || "لم تصل إجابة نصية من النموذج.";
+
+        botContentEl.textContent = answer;
+        history.push({ role: "model", parts: [{ text: answer }] });
+      } catch (err) {
+        botContentEl.textContent = `حدث خطأ أثناء الاتصال: ${err.message}`;
+        history.pop();
+      } finally {
+        sendBtn.disabled = false;
+        promptInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
