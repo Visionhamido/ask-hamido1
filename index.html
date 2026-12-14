@@ -533,7 +533,7 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
 <script>
 (function(){try{
   var st=history.state,v=st&&typeof st==='object'&&st.hamedoAppRoute===true?st.hamedoAppView:null;
-  var ok=['auth','home','library','scale','terms','calc','admin','bubble','simulation','map','designlab','concept','walls'];
+  var ok=['auth','home','library','scale','terms','calc','admin','bubble','simulation','map','designlab','concept','walls','morph3d'];
   if(v&&ok.indexOf(v)>-1){
     document.documentElement.classList.add('hx-restoring');
     setTimeout(function(){document.documentElement.classList.remove('hx-restoring')},5000);
@@ -1879,6 +1879,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 </button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="simulation" onclick="switchView('simulation')" type="button">
 <i class="fa-solid fa-wind text-sky-300"></i>
 <span>Simulations</span>
+</button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="morph3d" onclick="switchView('morph3d')" type="button">
+<i class="fa-solid fa-cubes text-sky-300"></i>
+<span>Morph3D</span>
 </button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="map" onclick="switchView('map')" type="button">
 <i class="fa-solid fa-map-location-dot text-sky-300"></i>
 <span>الخريطة التفاعلية</span>
@@ -2310,6 +2313,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="designlab" id="view-designlab"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="concept" id="view-concept"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">مختبر الكونسبت جاهز للتحميل عند فتحه</h2><p class="text-sm text-slate-600 mt-2">سيتم تجهيز الأداة ومكتبة الأشجار والأشخاص عند اختيارها.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="walls" id="view-walls"><iframe data-hamido-tool-frame loading="lazy" title="تفاصيل الجدران والطبقات" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#060e21"></iframe></section>
+<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="morph3d" id="view-morph3d"><iframe data-hamido-tool-frame loading="lazy" title="Morph3D" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#060e21"></iframe></section>
 <div id="dl-print-area"></div>
 </main>
 <!-- ======================================================================
@@ -2672,7 +2676,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
        ======================================================================== */
     const HAMEDO_VALID_VIEWS = new Set([
       'auth', 'home', 'library', 'scale', 'terms', 'calc', 'admin',
-      'bubble', 'simulation', 'map', 'designlab', 'concept', 'walls'
+      'bubble', 'simulation', 'map', 'designlab', 'concept', 'walls', 'morph3d'
     ]);
     const HAMEDO_CURRENT_VIEW_KEY = 'hamedo_current_view';
     const HAMEDO_ACTIVE_USER_KEY = 'hamedo_active_user';
@@ -2832,6 +2836,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       bubble:    { html: 'bubble.html', css: 'bubble.css', js: 'bubble.js' },
       simulation:  { frame: 'simulation.html' },
       walls:     { frame: 'wall-builder.html' },
+      morph3d:   { frame: 'morph3d.html' },
       map:       { html: 'map.html', js: 'map.js' },
       designlab: { html: 'designlab.html', css: 'designlab.css', js: 'designlab.js' },
       concept:   { html: 'concept-view.html', frame: 'concept.html', libraryManifest: 'tree_people_library/manifest.json' }
@@ -4843,7 +4848,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       'view-map': 'الخريطة التفاعلية',
       'view-designlab': 'مختبر التصميم',
       'view-concept': 'مختبر الكونسبت ثلاثي الأبعاد',
-      'view-walls': 'التنفيذية: تفاصيل الجدران'
+      'view-walls': 'التنفيذية: تفاصيل الجدران',
+      'view-morph3d': 'Morph3D — تحويل الصور إلى 3D'
     };
     return (labels[active?.id] || 'داخل الموقع').slice(0, 80);
   }
