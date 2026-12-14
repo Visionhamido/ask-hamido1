@@ -93,7 +93,13 @@
     </div>
     <div class="gd-grp"><b>الزوايا</b>
     <button class="gd-ib" id="gdSharp"></button>
-    <button class="gd-ib" id="gdFillet"></button>
+    <div class="gd-wrapbtn">
+      <button class="gd-ib" id="gdFillet"></button>
+      <div class="gd-pop" id="gdFilPop">
+        <input type="range" id="gdFil" min="0" max="100" value="0">
+        <span id="gdFilVal" style="font-size:13px;min-width:38px;text-align:center">0%</span>
+      </div>
+    </div>
     <div class="gd-wrapbtn">
       <button class="gd-ib" id="gdBevBtn" title="بيفل للحواف (3D)"></button>
       <div class="gd-pop" id="gdBevPop">
@@ -133,7 +139,7 @@
     </div>
 
     <div class="gd-wrapbtn">
-      <button class="gd-ib" id="gdPersonStyleBtn"></button>
+      <button class="gd-ib" id="gdPersonStyleBtn" style="display:none"></button>
       <div class="gd-pop" id="gdPersonStylePop"></div>
     </div>
 
@@ -159,9 +165,292 @@
     <button class="gd-ib" id="gdDelete" disabled></button>
     <button class="gd-ib" id="gdClear"></button>
     <button class="gd-ib" id="gdExport"></button>
+    <button class="gd-ib" id="gdMassExport" title="تصدير الكتلة كملف">📦<span>تصدير الكتلة</span></button>
+    <button class="gd-ib" id="gdSunStudy" title="دراسة الشمس والظل للكتلة">☀️<span>دراسة الشمس</span></button>
     </div>
   </div>
 </div>
+
+<script>
+/* أداة دراسة الشمس والظل — ملف مستقل بدون مكتبات
+   SunStudyTool.open()   يفتحها كنافذة
+   SunStudyTool.mount(el) يركّبها داخل عنصر من صفحتك
+   لا يُبنى أي شيء قبل استدعاء إحداهما. */
+(function () {
+  'use strict';
+  const RAD = Math.PI / 180;
+  const CITIES = { 'دمشق': 33.5, 'حلب': 36.2, 'حمص': 34.7, 'حماة': 35.1, 'اللاذقية': 35.5, 'طرطوس': 34.9, 'إدلب': 35.9, 'الرقة': 35.95, 'دير الزور': 35.3, 'الحسكة': 36.5, 'درعا': 32.6, 'السويداء': 32.7, 'القنيطرة': 33.1 };
+  const DAYS = { '21 آذار': 80, '21 حزيران': 172, '23 أيلول': 266, '21 كانون الأول': 355 };
+  const FACES = ['أ', 'ب', 'ج', 'د'];
+
+  /* ---------- الحسابات (بالتوقيت الشمسي) ---------- */
+  function sun(lat, day, hour) {
+    const dec = 23.45 * Math.sin(RAD * 360 * (284 + day) / 365) * RAD;
+    const p = lat * RAD, H = (hour - 12) * 15 * RAD;
+    const el = Math.asin(Math.sin(p) * Math.sin(dec) + Math.cos(p) * Math.cos(dec) * Math.cos(H));
+    const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(p) - Math.tan(dec) * Math.cos(p)) + Math.PI;
+    return { el, az };
+  }
+  const facing = (s, deg) => s.el > 0 ? Math.cos(s.el) * Math.cos(s.az - deg * RAD) : 0;
+  const compass = d => ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'][Math.round(((d % 360) + 360) % 360 / 45) % 8];
+  const clock = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+
+  // يتحقق من صيغة الكتلة ويوسّطها
+  function parseMass(data) {
+    const m = typeof data === 'string' ? JSON.parse(data) : data;
+    const blocks = m.blocks.map(b => ({ points: b.points.map(p => [+p[0], +p[1]]), base: +b.base || 0, height: +b.height, color: b.color }));
+    const all = blocks.flatMap(b => b.points);
+    if (!blocks.length || blocks.some(b => b.points.length < 3 || !(b.height > 0)) || all.some(p => !p.every(Number.isFinite))) throw new Error('bad mass');
+    const mid = i => (Math.min(...all.map(p => p[i])) + Math.max(...all.map(p => p[i]))) / 2;
+    const cx = mid(0), cy = mid(1);
+    blocks.forEach(b => { b.points = b.points.map(([x, y]) => [x - cx, y - cy]); });
+    return blocks;
+  }
+  const area = p => p.reduce((a, v, i) => { const u = p[(i + 1) % p.length]; return a + v[0] * u[1] - u[0] * v[1]; }, 0);
+  const ccw = p => area(p) < 0 ? p.slice().reverse() : p;
+
+  /* ---------- الواجهة ---------- */
+  const CSS = `
+  :host{all:initial}
+  *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+  .app{direction:rtl;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:14px;padding:18px;width:100%;max-width:940px;margin:auto}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  h2{margin:0;font-size:22px}
+  .grid{display:grid;grid-template-columns:240px 1fr;gap:18px;margin-top:14px}
+  label{display:block;font-size:13px;margin-bottom:10px;color:#475569}
+  select,input{width:100%;margin-top:4px}
+  select,input[type=number]{background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;padding:6px}
+  input[type=range]{accent-color:#f59e0b}
+  button{background:#f59e0b;color:#0f172a;border:0;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer}
+  :focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+  canvas{touch-action:none;width:100%;aspect-ratio:4/3;background:#f8fafc;border-radius:10px;display:block}
+  .time{display:flex;gap:10px;align-items:center;margin-top:10px;direction:ltr}
+  .time input{margin:0}
+  .tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  [hidden]{display:none!important}
+  .now{margin:10px 0;line-height:1.7}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{padding:6px;text-align:right;border-bottom:1px solid #e2e8f0}
+  small{display:block;color:#475569;margin-top:10px;line-height:1.6}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}`;
+
+  const opts = o => Object.keys(o).map(k => `<option value="${o[k]}">${k}</option>`).join('');
+  const range = (id, text, v, min, max) => `<label>${text}: <b data-t="${id}"></b><input type="range" data-k="${id}" value="${v}" min="${min}" max="${max}"></label>`;
+
+  function build(host, onClose) {
+    const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+    root.innerHTML = `<style>${CSS}</style><section class="app" lang="ar">
+      <header><h2>دراسة الشمس والظل</h2>${onClose ? '<button data-k="close">إغلاق</button>' : ''}</header>
+      <div class="grid"><div>
+        <label>المدينة<select data-k="lat">${opts(CITIES)}</select></label>
+        <label>اليوم<select data-k="day">${opts(DAYS)}</select></label>
+        <div data-k="box">
+          ${range('w', 'طول الواجهة أ (متر)', 14, 2, 60)}
+          ${range('d', 'طول الواجهة ب (متر)', 9, 2, 60)}
+          ${range('h', 'ارتفاع المبنى (متر)', 10, 2, 60)}
+        </div>
+        ${range('rot', 'دوران المبنى (درجة)', 0, 0, 359)}
+        <div class="tools"><button data-k="import">استيراد كتلة</button><button data-k="reset" hidden>رجوع للمستطيل</button></div>
+        <input type="file" data-k="file" accept=".json,application/json" hidden>
+        <small data-k="msg" role="status"></small>
+      </div><div>
+        <div class="tools"><button data-k="mode">وضع 3D</button><button data-k="save">تصدير صورة</button></div>
+        <canvas width="800" height="600" aria-label="مسقط المبنى وظله ومسار الشمس"></canvas>
+        <div class="time"><button data-k="play">تشغيل</button><input type="range" data-k="hour" min="0" max="24" step="0.1" value="10" aria-label="الساعة"></div>
+        <div class="now" data-k="now" aria-live="polite"></div>
+        <table><thead><tr><th>الواجهة</th><th>الاتجاه</th><th>ساعات الشمس</th><th>الآن</th></tr></thead><tbody></tbody></table>
+        <small>التوقيت شمسي (الظهر 12:00). القمر توضيحي: مرسوم كبدر مقابل للشمس، وليس موقعه الحقيقي بهذا التاريخ. ساعات الشمس حسب اتجاه الواجهة فقط، بدون ظل الكتل على بعضها أو ظل الجوار. بوضع 3D اسحب على الرسم لتدوير المنظور.</small>
+      </div></div></section>`;
+
+    const q = k => root.querySelector(`[data-k="${k}"]`);
+    const canvas = root.querySelector('canvas'), ctx = canvas.getContext('2d');
+    let timer = null;
+    const val = k => { const i = q(k), n = parseFloat(i.value) || 0; return i.min ? Math.min(+i.max, Math.max(+i.min, n)) : n; };
+
+    let ext = null, mass = null, is3d = false, yaw = 0.6, tilt = 0.6, drag = null;
+
+    function draw() {
+      const lat = val('lat'), day = val('day'), hour = val('hour'), rot = val('rot');
+      const w = val('w'), d = val('d'), h = val('h');
+      const s = sun(lat, day, hour), c = Math.cos(rot * RAD), n = Math.sin(rot * RAD);
+      const source = mass || [{ points: [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]], base: 0, height: h }];
+      const blocks = source.map(b => ({ color: b.color, base: b.base, top: b.base + b.height, points: ccw(b.points.map(([x, y]) => [x * c + y * n, y * c - x * n])) }));
+      const top = Math.max(...blocks.map(b => b.top));
+      const reach = Math.max(...blocks.flatMap(b => b.points.map(p => Math.hypot(...p))));
+      const R = Math.max(reach * 2.2, top * 1.6, 12), scale = 270 / R;
+      const depth = (x, y, z) => (x * Math.sin(yaw) + y * Math.cos(yaw)) * Math.cos(tilt) - z * Math.sin(tilt);
+      let P = (x, y, z = 0) => is3d
+        ? [400 + (x * Math.cos(yaw) - y * Math.sin(yaw)) * scale, 330 - ((x * Math.sin(yaw) + y * Math.cos(yaw)) * Math.sin(tilt) + z * Math.cos(tilt)) * scale]
+        : [400 + x * scale, 300 - y * scale];
+      const path = pts => { pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...P(...p))); ctx.closePath(); };
+      const fill = (pts, color) => { ctx.beginPath(); path(pts); ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = '#10324a'; ctx.lineWidth = 1; ctx.stroke(); };
+      const text = (t, x, y, z) => ctx.fillText(t, ...P(x, y, z));
+
+      ctx.clearRect(0, 0, 800, 600);
+      canvas.style.background = s.el > 0 ? '#f8fafc' : '#334155';
+
+      const real = is3d && ext;
+      if (real) P = ext(ctx, { turn: rot - yaw / RAD, yaw: yaw / RAD, el: s.el, az: s.az / RAD - yaw / RAD, R });
+
+      // الأرض والأفق
+      if (!real) {
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+      [0.5, 1].forEach(k => { ctx.beginPath(); path(Array.from({ length: 72 }, (_, i) => [R * k * Math.sin(i * 5 * RAD), R * k * Math.cos(i * 5 * RAD)])); ctx.stroke(); });
+
+      // الظل: اتحاد إسقاط أسفل الكتلة وأعلاها وحوافها
+      if (s.el > 0) {
+        ctx.beginPath();
+        const t = Math.max(Math.tan(s.el), 0.07);
+        blocks.forEach(b => {
+          const cast = z => b.points.map(([x, y]) => [x - Math.sin(s.az) * z / t, y - Math.cos(s.az) * z / t]);
+          const lo = cast(b.base), hi = cast(b.top);
+          path(lo); path(hi);
+          lo.forEach((p, i) => { const j = (i + 1) % lo.length; path(ccw([p, lo[j], hi[j], hi[i]])); });
+        });
+        ctx.fillStyle = 'rgba(15,23,42,.28)'; ctx.fill('nonzero');
+      }
+
+      }
+
+      // مسار الشمس والقمر
+      const vec = p => [R * Math.cos(p.el) * Math.sin(p.az), R * Math.cos(p.el) * Math.cos(p.az), R * Math.sin(p.el)];
+      const sky = p => {
+        if (is3d) return P(...vec(p));
+        const r = 270 * (1 - Math.max(p.el, 0) / (Math.PI / 2));
+        return [400 + r * Math.sin(p.az), 300 - r * Math.cos(p.az)];
+      };
+      const orbit = (moon, color) => {
+        ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.setLineDash([8, 8]); ctx.beginPath();
+        let on = false;
+        for (let t = 0; t <= 24.05; t += 0.1) {
+          let p = sun(lat, day, t);
+          if (moon) p = { el: -p.el, az: p.az + Math.PI };
+          if (p.el <= 0) { on = false; continue; }
+          ctx[on ? 'lineTo' : 'moveTo'](...sky(p)); on = true;
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+      };
+      orbit(false, '#ffc247'); orbit(true, '#8fa9c9');
+
+      // الكتل
+      if (real) {
+        // الكتلة مرسومة برسّام الكونسبت
+      } else if (is3d) {
+        const centre = b => b.points.reduce((a, p) => a + depth(p[0], p[1], 0), 0) / b.points.length;
+        blocks.slice().sort((a, b) => a.base - b.base || centre(b) - centre(a)).forEach(b => {
+          b.points.map((p, i) => {
+            const q2 = b.points[(i + 1) % b.points.length];
+            const dx = q2[0] - p[0], dy = q2[1] - p[1], len = Math.hypot(dx, dy) || 1;
+            return { p, q2, nx: dy / len, ny: -dx / len };
+          }).filter(f => f.nx * Math.sin(yaw) + f.ny * Math.cos(yaw) < 0)
+            .sort((a, z) => depth(z.p[0] + z.q2[0], z.p[1] + z.q2[1], 0) - depth(a.p[0] + a.q2[0], a.p[1] + a.q2[1], 0))
+            .forEach(f => {
+              const lit = s.el > 0 ? Math.max(0, Math.cos(s.el) * (f.nx * Math.sin(s.az) + f.ny * Math.cos(s.az))) : 0;
+              fill([[...f.p, b.base], [...f.q2, b.base], [...f.q2, b.top], [...f.p, b.top]], `hsl(${lit ? 40 : 205} ${lit ? 70 : 30}% ${30 + lit * 45}%)`);
+            });
+          fill(b.points.map(p => [...p, b.top]), s.el > 0 ? '#cbd5e1' : '#64748b');
+        });
+      } else {
+        blocks.slice().sort((a, b) => a.top - b.top).forEach(b => fill(b.points, b.color || (s.el > 0 ? '#cbd5e1' : '#64748b')));
+      }
+
+      // الشمس نهاراً والقمر ليلاً
+      const day_ = s.el > 0;
+      const [bx, by] = sky(day_ ? s : { el: -s.el, az: s.az + Math.PI });
+      ctx.beginPath(); ctx.arc(bx, by, 15, 0, 7); ctx.fillStyle = day_ ? '#ffc247' : '#e6edf7'; ctx.fill();
+      if (!day_) { ctx.fillStyle = '#b9c6da'; [[-5, -3, 4], [5, 4, 3], [3, -7, 2]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(bx + x, by + y, r, 0, 7); ctx.fill(); }); }
+
+      ctx.font = 'bold 20px Tahoma'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = s.el > 0 ? '#475569' : '#e2e8f0';
+      [['ش', 0], ['ق', 90], ['ج', 180], ['غ', 270]].forEach(([t, a]) => text(t, R * 1.07 * Math.sin(a * RAD), R * 1.07 * Math.cos(a * RAD), 0));
+      ctx.fillStyle = s.el > 0 ? '#b45309' : '#fbbf24';
+      if (!mass) FACES.forEach((name, i) => { const a = (rot + i * 90) * RAD, r = (i % 2 ? w : d) / 2 + 18 / scale; text(name, Math.sin(a) * r, Math.cos(a) * r, 0); });
+
+      ['w', 'd', 'h', 'rot'].forEach(k => { root.querySelector(`[data-t="${k}"]`).textContent = val(k); });
+      q('box').hidden = !!mass; q('reset').hidden = !mass;
+      q('now').textContent = day_
+        ? `الساعة ${clock(hour)}: ارتفاع الشمس ${(s.el / RAD).toFixed(0)}°، السمت ${(s.az / RAD).toFixed(0)}°، طول الظل ${(top / Math.tan(s.el)).toFixed(1)} م`
+        : `الساعة ${clock(hour)}: ليل، القمر ظاهر بالسماء.`;
+
+      root.querySelector('tbody').innerHTML = FACES.map((name, i) => {
+        const dir = (rot + i * 90) % 360;
+        let hours = 0;
+        for (let t = 0.05; t < 24; t += 0.1) if (facing(sun(lat, day, t), dir) > 0.001) hours += 0.1;
+        return `<tr><th>${name}</th><td>${compass(dir)}</td><td>${hours.toFixed(1)}</td><td>${facing(s, dir) > 0.001 ? 'مشمسة' : 'بالظل'}</td></tr>`;
+      }).join('');
+    }
+
+    function load(data) {
+      try { mass = parseMass(data); const raw = typeof data === 'string' ? JSON.parse(data) : data; ext = raw.draw3d || (raw.ops && window.SunStudyTool.makeView ? window.SunStudyTool.makeView(raw.ops) : null); if (ext) { is3d = true; yaw = 0; q('mode').textContent = 'وضع 2D'; } q('msg').textContent = 'تم استيراد الكتلة.'; draw(); }
+      catch (e) { q('msg').textContent = 'تعذّر قراءة الكتلة. تأكد أنها بصيغة JSON المطلوبة.'; }
+    }
+    host.loadMass = load;
+    q('import').onclick = () => q('file').click();
+    q('file').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(load); e.target.value = ''; };
+    q('reset').onclick = () => { mass = null; ext = null; q('msg').textContent = ''; draw(); };
+    q('save').onclick = () => {
+      const out = document.createElement('canvas'), o = out.getContext('2d');
+      out.width = 800; out.height = 660;
+      o.fillStyle = '#fff'; o.fillRect(0, 0, 800, 660);
+      o.fillStyle = canvas.style.background || '#f8fafc'; o.fillRect(0, 0, 800, 600);
+      o.drawImage(canvas, 0, 0);
+      o.direction = 'rtl'; o.textAlign = 'center'; o.fillStyle = '#0f172a'; o.font = 'bold 22px Tahoma';
+      const name = k => q(k).options[q(k).selectedIndex].text;
+      o.fillText(`دراسة الشمس والظل: ${name('lat')}، ${name('day')}، الساعة ${clock(val('hour'))}`, 400, 637);
+      const a = document.createElement('a');
+      a.download = 'sun-study.png'; a.href = out.toDataURL('image/png'); a.click();
+    };
+    q('mode').onclick = () => { is3d = !is3d; q('mode').textContent = is3d ? 'وضع 2D' : 'وضع 3D'; draw(); };
+    canvas.onpointerdown = e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
+    canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
+    canvas.onpointermove = e => {
+      if (!drag || !is3d) return;
+      yaw += (e.clientX - drag[0]) * 0.01;
+      tilt = Math.min(1.4, Math.max(0.2, tilt + (e.clientY - drag[1]) * 0.008));
+      drag = [e.clientX, e.clientY]; draw();
+    };
+
+    function stop() { clearInterval(timer); timer = null; q('play').textContent = 'تشغيل'; }
+    q('play').onclick = () => {
+      if (timer) return stop();
+      q('play').textContent = 'إيقاف';
+      timer = setInterval(() => {
+        if (!host.isConnected) return stop();
+        q('hour').value = (val('hour') + 0.1) % 24;
+        draw();
+      }, 80);
+    };
+    root.querySelector('.grid').addEventListener('input', draw);
+    if (onClose) q('close').onclick = () => { stop(); onClose(); };
+    draw();
+  }
+
+  let overlay = null, lastFocus = null;
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  function close() {
+    if (!overlay) return;
+    overlay.remove(); overlay = null;
+    document.removeEventListener('keydown', onKey);
+    if (lastFocus) lastFocus.focus();
+  }
+  function open() {
+    if (overlay) return;
+    lastFocus = document.activeElement;
+    overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:16px;background:rgba(148,163,184,.55)';
+    document.body.appendChild(overlay);
+    build(overlay, close);
+    document.addEventListener('keydown', onKey);
+    overlay.shadowRoot.querySelector('[data-k="close"]').focus();
+  }
+
+  let mounted = null;
+  window.SunStudyTool = {
+    open, close,
+    mount: el => { mounted = el; build(el); },
+    importMass: data => { const host = overlay || mounted; if (host) host.loadMass(data); }
+  };
+})();
+</script>
 
 <script>
 (() => {
@@ -1371,7 +1660,7 @@ void main(){
     gl.linkProgram(prog); gl.useProgram(prog);
   }
   let quality = 'final', look = 'color';
-  function renderISO(c, screen) {
+  function renderISO(c, screen, sunL) {
     const sc = activeScene();
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over';
     c.fillStyle = sc.bg; c.fillRect(0, 0, W, H);
@@ -1400,7 +1689,7 @@ void main(){
     gl.uniform1f(u('gridStep'), sc.grid ? sc.grid.step : 0);
     gl.uniform4f(u('gridCol'), gridRgb[0] / 255, gridRgb[1] / 255, gridRgb[2] / 255, sc.grid ? 0.25 : 0);
     gl.uniform1i(u('n'), solidsList.length);
-    gl.uniform3f(u('L'), lx / len, ly / len, 1 / len);
+    gl.uniform3f(u('L'), ...(sunL || [lx / len, ly / len, 1 / len]));
     gl.uniform1f(u('shadows'), showShadows && quality === 'final' ? 1 : 0);
     gl.uniform1f(u('fast'), quality === 'light' ? 1 : 0);
     gl.uniform1f(u('sketch'), look === 'sketch' ? 1 : 0);
@@ -1409,10 +1698,24 @@ void main(){
     c.imageSmoothingQuality = 'high'; c.drawImage(glCv, 0, 0, W, H);
 
     // Draw 2D illustration trees & architectural figures in 3D space
-    for (const o of ops) {
-      if (o.kind === 'tree') drawTreeIso3D(c, o, false);
-      else if (o.kind === 'person') drawPerson(c, o, isoP(o.x, o.y, o.z0 || 0));
-    }
+    const layer = document.createElement('canvas');
+    layer.width = c.canvas.width; layer.height = c.canvas.height;
+    const lc = layer.getContext('2d');
+    ops.forEach((o, i) => {
+      if (o.kind !== 'tree' && o.kind !== 'person') return;
+      lc.clearRect(0, 0, layer.width, layer.height);
+      if (o.kind === 'tree') drawTreeIso3D(lc, o, false);
+      else drawPerson(lc, o, isoP(o.x, o.y, o.z0 || 0));
+      // امسح الجزء المغطى بكتل طبقتها أعلى
+      lc.save(); lc.globalCompositeOperation = 'destination-out'; lc.fillStyle = '#000';
+      ops.slice(i + 1).filter(m => m.kind === 'add').forEach(m => {
+        const pts = toPolygon(m);
+        const hull = convexHull(pts.map(p => isoP(p.x, p.y, m.z0 || 0)).concat(pts.map(p => isoP(p.x, p.y, zOf(m)))));
+        tracePoly(lc, hull); lc.fill();
+      });
+      lc.restore();
+      c.drawImage(layer, 0, 0);
+    });
 
     if (screen) for (const o of ops) if (o.kind === 'sub') {
       c.save(); c.setLineDash([5, 4]); c.strokeStyle = 'rgba(220,38,38,.6)';
@@ -1586,6 +1889,7 @@ void main(){
   }
 
   function render() {
+    queueMicrotask(renderLayers);
     if (view === 'iso') renderISO(ctx, true); else renderBase(ctx, true);
     const cand = candidate(dragging);
     if (cand) {
@@ -1641,14 +1945,14 @@ void main(){
       ctx.restore();
     }
     $('gdHint').textContent =
-      allSel.length > 1 ? `محدد (${allSel.length} عناصر): اسحبها لتحركها معاً، اضغط مرتين لتقديم عنصر للأمام، Delete للحذف.` :
-      tool === 'tree' ? 'أداة الشجرة: انقر لإضافة شجرة بشكل جديد، أو اسحب أي شجرة من أي مكان عليها، واضغط مرتين لتقديمها للأمام.' :
-      tool === 'person' ? 'أداة الأشخاص: انقر لإضافة شخص معماري، أو اسحبه لتحريكه، واضغط مرتين لتقديمه للأمام.' :
-      allSel.length === 1 && view === 'iso' ? 'اضغط مرتين على أي عنصر (شجرة/شخص/كتلة) لتقديمه للأمام. السهم الأزرق للسقف والأخضر للأرضية.' :
-      allSel.length === 1 ? 'محدد: اسحبه من أي مكان، اضغط مرتين لتقديمه للأمام، Ctrl+نقر للتحديد المتعدد، Shift+سحب لمربع التحديد.' :
+      allSel.length > 1 ? `محدد (${allSel.length} عناصر): اسحبها لتحركها معاً، رتّب العناصر من قائمة الطبقات، Delete للحذف.` :
+      tool === 'tree' ? 'أداة الشجرة: انقر لإضافة شجرة بشكل جديد، أو اسحب أي شجرة من أي مكان عليها، ورتّبها من قائمة الطبقات.' :
+      tool === 'person' ? 'أداة الأشخاص: انقر لإضافة شخص معماري، أو اسحبه لتحريكه، ورتّب العناصر من قائمة الطبقات.' :
+      allSel.length === 1 && view === 'iso' ? 'رتّب العناصر من قائمة الطبقات. السهم الأزرق للسقف والأخضر للأرضية.' :
+      allSel.length === 1 ? 'محدد: اسحبه من أي مكان، رتّب العناصر من قائمة الطبقات، Ctrl+نقر للتحديد المتعدد، Shift+سحب لمربع التحديد.' :
       mode === 'pan' ? 'تحريك الكاميرا: اسحب الشاشة لتحريك العرض بالكامل.' :
       mode === 'cut' ? (view === '2d' ? 'قص: اسحب فوق الشكل لتقطع منه.' : 'القص بينرسم من عرض 2D.') :
-      'تحديد: اكبس على أي عنصر واسحبه، اضغط مرتين لتقديمه للأمام، أو المسطرة+سحب لتحريك الكاميرا.';
+      'تحديد: اكبس على أي عنصر واسحبه، رتّب العناصر من قائمة الطبقات، أو المسطرة+سحب لتحريك الكاميرا.';
     syncPanel();
   }
 
@@ -1736,15 +2040,6 @@ void main(){
       if (mode === 'cut' && view === '2d') { dragging = { kind: 'sub', start: p, cur: p, left: true }; render(); return; }
 
       const hit = hitAt(p);
-      const now = performance.now();
-      if (hit && lastClick.id === hit.id && now - lastClick.t < 420) {
-        bringToFront(hit.id);
-        lastClick = { id: null, t: 0 };
-        render();
-        return;
-      } else {
-        lastClick = { id: hit ? hit.id : null, t: now };
-      }
 
       if ((tool === 'tree' || tool === 'person') && mode !== 'select') {
         if (hit && (hit.kind === 'tree' || hit.kind === 'person')) {
@@ -1781,15 +2076,6 @@ void main(){
     }
     dragging = { kind: view === '2d' ? 'sub' : 'rclick', start: p, cur: p };
     render();
-  });
-
-  cv.addEventListener('dblclick', e => {
-    const p = toLocal(e);
-    const hit = hitAt(p);
-    if (hit) {
-      bringToFront(hit.id);
-      render();
-    }
   });
 
   cv.addEventListener('pointermove', e => {
@@ -1970,7 +2256,20 @@ void main(){
     render();
   }
   $('gdSharp').onclick = () => setCorner('sharp');
-  $('gdFillet').onclick = () => setCorner('fillet');
+  $('gdFillet').onclick = e => {
+    e.stopPropagation();
+    const s = selOps().find(o => o.type === 'rect');
+    const v = s ? Math.round((s.r || 0) / (Math.min(s.w, s.h) / 2) * 100) : 0;
+    $('gdFil').value = v; $('gdFilVal').textContent = v + '%';
+    togglePop('gdFilPop');
+  };
+  $('gdFil').addEventListener('pointerdown', () => { if (selOps().length) snapshot(); });
+  $('gdFil').addEventListener('input', () => {
+    const v = +$('gdFil').value;
+    $('gdFilVal').textContent = v + '%';
+    selOps().filter(o => o.type === 'rect').forEach(s => s.r = Math.min(s.w, s.h) / 2 * v / 100);
+    render();
+  });
 
   function closePopovers() {
     document.querySelectorAll('.gd-pop').forEach(p => p.classList.remove('open'));
@@ -2127,6 +2426,105 @@ void main(){
   $('gdLight').onclick = () => { lightIdx = (lightIdx + 1) % 8; render(); };
   $('gdShadowBtn').onclick = () => { showShadows = !showShadows; render(); };
 
+  // ===== الطبقات (الأعلى بالقائمة هو الأمامي) =====
+  const layers = document.createElement('details');
+  layers.style.cssText = 'position:fixed;bottom:12px;left:110px;z-index:50;width:190px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);direction:rtl;font-size:13px';
+  layers.innerHTML = '<summary style="cursor:pointer;font-weight:700">🗂️ الطبقات</summary><div style="max-height:240px;overflow:auto;margin-top:6px"></div>';
+  document.body.appendChild(layers);
+  const layerList = layers.lastChild;
+  let layerKey = '', dragId = null;
+  function renderLayers() {
+    const items = ops.filter(o => o.kind !== 'sub').reverse();
+    const key = items.map(o => o.id + o.color + isSelected(o.id)).join();
+    if (key === layerKey) return;
+    layerKey = key;
+    layerList.innerHTML = items.map(o => {
+      const name = o.kind === 'tree' ? '🌳 شجرة' : o.kind === 'person' ? '🧍 شخص' : '⬛ كتلة';
+      return `<div data-id="${o.id}" style="padding:7px 8px;margin-bottom:4px;border-radius:8px;cursor:grab;touch-action:none;user-select:none;border-right:5px solid ${o.kind === 'add' ? o.color : '#94a3b8'};background:${isSelected(o.id) ? '#dbeafe' : '#f1f5f9'}">${name} ${o.id}</div>`;
+    }).join('') || 'ما في عناصر بعد';
+  }
+  // يبدّل أماكن العناصر ضمن خاناتها، وتبقى عمليات القص بمكانها
+  function moveLayer(from, to) {
+    const items = ops.filter(o => o.kind !== 'sub');
+    const i = items.findIndex(o => o.id === from), j = items.findIndex(o => o.id === to);
+    if (i < 0 || j < 0 || i === j) return;
+    snapshot();
+    items.splice(j, 0, items.splice(i, 1)[0]);
+    let n = 0;
+    ops = ops.map(o => o.kind === 'sub' ? o : items[n++]);
+  }
+  layerList.addEventListener('pointerdown', e => {
+    const row = e.target.closest('[data-id]');
+    if (row) { dragId = +row.dataset.id; layerList.setPointerCapture(e.pointerId); }
+  });
+  layerList.addEventListener('pointerup', e => {
+    if (dragId === null) return;
+    const row = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-id]');
+    if (row && +row.dataset.id !== dragId) moveLayer(dragId, +row.dataset.id);
+    setSelected(dragId); dragId = null; render();
+  });
+  layerList.addEventListener('pointercancel', () => { dragId = null; });
+
+  // ===== دراسة الشمس والظل =====
+  // يرسم المشهد برسّام الكونسبت نفسه مع ضوء باتجاه الشمس
+  window.SunStudyTool.makeView = scene => sunView(scene);
+  function sunView(scene = ops) {
+    const all = scene.filter(o => o.kind === 'add').flatMap(toPolygon);
+    const mid = k => (Math.min(...all.map(p => p[k])) + Math.max(...all.map(p => p[k]))) / 2;
+    const cx = mid('x'), cy = mid('y'), off = document.createElement('canvas');
+    return (ctx, v) => {
+      const t = v.turn * Math.PI / 180, ct = Math.cos(t), st = Math.sin(t);
+      const keep = { ops, view, quality, showShadows, panX, panY };
+      ops = scene.map(o => {
+        const circle = o.type === 'circle' || o.kind === 'tree' || o.kind === 'person';
+        const hw = circle ? 0 : o.w / 2, hh = circle ? 0 : o.h / 2;
+        const dx = o.x + hw - cx, dy = o.y + hh - cy;
+        return Object.assign({}, o, { x: cx + dx * ct - dy * st - hw, y: cy + dx * st + dy * ct - hh, rot: (o.rot || 0) + (circle ? 0 : t) });
+      });
+      view = 'iso'; quality = 'final'; showShadows = v.el > 0;
+      panX = panY = 0;
+      const at = isoP(cx, cy, 0);
+      panX = W / 2 - at.x; panY = H / 2 - at.y;
+      const a = v.az * Math.PI / 180;
+      off.width = W; off.height = H;
+      renderISO(off.getContext('2d'), false, v.el > 0 ? [Math.cos(v.el) * Math.sin(a), -Math.cos(v.el) * Math.cos(a), Math.sin(v.el)] : [0, 0, 1]);
+      ({ ops, view, quality, showShadows, panX, panY } = keep);
+      const k = 270 / (v.R * PX_PER_M);
+      ctx.fillStyle = activeScene().bg; ctx.fillRect(0, 0, 800, 600);
+      ctx.drawImage(off, 400 - W / 2 * k, 330 - H / 2 * k, W * k, H * k);
+      if (v.el <= 0) { ctx.fillStyle = 'rgba(4,11,20,.6)'; ctx.fillRect(0, 0, 800, 600); }
+      const y = v.yaw * Math.PI / 180;
+      return (x, n, z = 0) => {
+        const dx = (x * Math.cos(y) - n * Math.sin(y)) * PX_PER_M, dy = -(x * Math.sin(y) + n * Math.cos(y)) * PX_PER_M;
+        return [400 + (dx - dy) * 0.866 * k, 330 + ((dx + dy) * 0.5 - z * PX_PER_M) * k];
+      };
+    };
+  }
+  const PX_PER_M = 10; // كل 10 بكسل = متر
+  function massBlocks() {
+    return ops.filter(o => o.kind === 'add').map(o => {
+      let pts = toPolygon(o);
+      if (o.type === 'circle') pts = pts.filter((p, i) => i % 5 === 0);
+      // محور y بالرسم لتحت، فنقلبه ليصير أعلى الرسم هو الشمال
+      return { color: o.color, points: pts.map(p => [p.x / PX_PER_M, -p.y / PX_PER_M]), height: (o.ht || defaults.ht) / PX_PER_M };
+    });
+  }
+  $('gdMassExport').onclick = () => {
+    const blocks = massBlocks();
+    if (!blocks.length) { alert('ارسم كتلة واحدة على الأقل قبل التصدير.'); return; }
+    const a = document.createElement('a');
+    a.download = 'mass.json';
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ units: 'm', blocks, ops })], { type: 'application/json' }));
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('gdSunStudy').onclick = () => {
+    const blocks = massBlocks();
+    if (!blocks.length) { alert('ارسم كتلة واحدة على الأقل، وبعدين افتح دراسة الشمس.'); return; }
+    window.SunStudyTool.open();
+    window.SunStudyTool.importMass({ blocks, draw3d: sunView() });
+  };
+
   $('gdUndo').onclick = undo;
   $('gdRedo').onclick = redo;
   $('gdDelete').onclick = () => { if (selectedIds.length) deleteSelected(); };
@@ -2149,6 +2547,7 @@ void main(){
   };
 
   window.addEventListener('keydown', e => {
+    if (e.composedPath().some(n => n.shadowRoot)) return; // دراسة الشمس مفتوحة
     if (e.target.tagName === 'INPUT' && e.target.type !== 'color' && e.target.type !== 'range') return;
     if (e.code === 'Space') {
       e.preventDefault();
