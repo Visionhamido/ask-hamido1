@@ -3368,6 +3368,14 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           specialty: isAdmin ? 'المؤسس والمشرف العام' : (existing?.specialty || 'مهندس / طالب')
         };
         await saveUserProfile(cred.user, userObj);
+        if (!isAdmin) {
+          const access = await hamidoCheckAccess(cred.user);
+          if (access !== 'approved') {
+            applyUserSession(null, false);
+            hamidoShowAccessGate(access);
+            return;
+          }
+        }
         soundEngine.playWelcomeChord();
         showToast(`مرحباً بك ${userObj.name} في منصة اسأل حاميدو!`, 'success');
         applyUserSession(userObj, true);
@@ -3403,8 +3411,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         setAuthTab('login');
         showToast(
           profileSaved
-            ? 'أرسلنا رسالة تحقق لإيميلك. تم تسجيل الحساب في قاعدة البيانات؛ اضغط الرابط ثم سجّل دخولك.'
-            : 'أرسلنا رسالة التحقق، لكن تعذّر تسجيل ملف الحساب في Firestore. سيُعاد إنشاؤه عند أول تسجيل دخول.',
+            ? 'أرسلنا رسالة تحقق لإيميلك. تم تسجيل الحساب؛ اضغط الرابط ثم سجّل دخولك. الدخول للمنصة يحتاج بعدها موافقة المشرف.'
+            : 'أرسلنا رسالة التحقق، لكن تعذّر تسجيل ملف الحساب في Firestore. سيُعاد إنشاؤه عند أول تسجيل دخول. الدخول للمنصة يحتاج موافقة المشرف.',
           profileSaved ? 'info' : 'error'
         );
       } catch (err) {
@@ -4473,6 +4481,87 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       }
     }
 
+    /* ========================================================================
+       ACCESS APPROVAL GATE
+       A verified account may enter only after the admin approves it
+       (Firestore document approvals/{uid} with status 'approved').
+       ======================================================================== */
+    async function hamidoCheckAccess(user) {
+      if (window.hamidoIsAdmin === true) return 'approved';
+      try {
+        await whenFirebase();
+        const { doc, getDoc } = window.fb;
+        const snap = await getDoc(doc(window.db, 'approvals', user.uid));
+        const status = snap.exists() ? snap.data().status : null;
+        if (status === 'approved') return 'approved';
+        if (status === 'rejected') return 'rejected';
+        return 'pending';
+      } catch (e) {
+        console.warn('تعذّر التحقق من حالة الموافقة:', e);
+        return 'error';
+      }
+    }
+    window.hamidoCheckAccess = hamidoCheckAccess;
+
+    function hamidoHideAccessGate() {
+      const gate = document.getElementById('hamidoAccessGate');
+      if (gate) gate.style.display = 'none';
+    }
+    window.hamidoHideAccessGate = hamidoHideAccessGate;
+
+    function hamidoShowAccessGate(state) {
+      let gate = document.getElementById('hamidoAccessGate');
+      if (!gate) {
+        gate = document.createElement('div');
+        gate.id = 'hamidoAccessGate';
+        gate.setAttribute('dir', 'rtl');
+        gate.style.cssText = 'position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,9,16,.94);';
+        const btn = 'border:0;border-radius:14px;padding:10px 18px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;';
+        gate.innerHTML = `
+          <div style="max-width:420px;width:100%;background:#fff;color:#0f172a;border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)">
+            <div id="hamidoGateIcon" style="font-size:42px;margin-bottom:6px"></div>
+            <h2 id="hamidoGateTitle" style="font-size:18px;font-weight:900;margin:0 0 8px"></h2>
+            <p id="hamidoGateText" style="font-size:13px;line-height:1.9;color:#475569;margin:0 0 18px"></p>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <button type="button" id="hamidoGateRefresh" style="${btn}background:#1d4ed8;color:#fff">تحديث الحالة</button>
+              <button type="button" id="hamidoGateLogout" style="${btn}background:#e2e8f0;color:#0f172a">تسجيل الخروج</button>
+            </div>
+          </div>`;
+        document.body.appendChild(gate);
+        document.getElementById('hamidoGateRefresh').addEventListener('click', hamidoRefreshAccessGate);
+        document.getElementById('hamidoGateLogout').addEventListener('click', hamidoGateLogout);
+      }
+      const texts = {
+        pending: ['⏳', 'طلبك قيد المراجعة', 'تم تسجيل حسابك وتأكيد إيميلك. الدخول للمنصة يحتاج موافقة المشرف. ارجع بعد قليل واضغط «تحديث الحالة».'],
+        rejected: ['⛔', 'لم تتم الموافقة على حسابك', 'المشرف لم يوافق على دخول هذا الحساب حالياً. إذا كنت تعتقد أن هذا خطأ، تواصل مع المشرف.'],
+        error: ['⚠️', 'تعذّر التحقق من حالة حسابك', 'تأكد من اتصال الإنترنت ثم اضغط «تحديث الحالة».']
+      };
+      const t = texts[state] || texts.pending;
+      document.getElementById('hamidoGateIcon').textContent = t[0];
+      document.getElementById('hamidoGateTitle').textContent = t[1];
+      document.getElementById('hamidoGateText').textContent = t[2];
+      gate.style.display = 'flex';
+    }
+    window.hamidoShowAccessGate = hamidoShowAccessGate;
+
+    async function hamidoRefreshAccessGate() {
+      const btn = document.getElementById('hamidoGateRefresh');
+      const user = window.auth && window.auth.currentUser;
+      if (!user) { hamidoHideAccessGate(); return; }
+      if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التحقق…'; }
+      const state = await hamidoCheckAccess(user);
+      if (btn) { btn.disabled = false; btn.textContent = 'تحديث الحالة'; }
+      if (state === 'approved') { location.reload(); return; }
+      hamidoShowAccessGate(state);
+      if (state === 'pending') showToast('طلبك ما زال قيد المراجعة.', 'info');
+    }
+
+    async function hamidoGateLogout() {
+      try { await window.fb.signOut(window.auth); } catch (e) {}
+      hamidoHideAccessGate();
+      handleLogout();
+    }
+
     // Boot Application
     window.addEventListener('DOMContentLoaded', () => {
       recordVisitSession();
@@ -4710,6 +4799,24 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 
     const navBtn = document.getElementById('navAdminBtn');
     if (navBtn) navBtn.classList.toggle('hidden', !window.hamidoIsAdmin);
+
+    // Verified accounts still need the admin's approval before entering.
+    if (firebaseUserIsValid && !window.hamidoIsAdmin && typeof window.hamidoCheckAccess === 'function') {
+      const accessState = await window.hamidoCheckAccess(user);
+      if (accessState !== 'approved') {
+        applyUserSession(null, false);
+        window.hamidoPendingRestoreView = null;
+        if (typeof window.hamidoShowAccessGate === 'function') window.hamidoShowAccessGate(accessState);
+        if (typeof window.switchView === 'function') {
+          const gateHistoryMode = history.state && history.state.hamedoAppRoute === true
+            && history.state.hamedoAppView === 'welcome' ? 'preserve' : 'replace';
+          window.switchView('auth', { historyMode: gateHistoryMode, silent: true });
+        }
+        setHamidoPresence(false);
+        return;
+      }
+    }
+    if (typeof window.hamidoHideAccessGate === 'function') window.hamidoHideAccessGate();
 
     if (firebaseUserIsValid) {
       // Firebase Auth is the source of truth. This also restores the app when
