@@ -2,6 +2,8 @@
   const ADMIN = 'visionhamido@gmail.com';
   const suggMap = new Map();
   const accountsByUid = new Map();
+  const approvalsByUid = new Map();
+  let approvalsError = false;
   let adminAccountsLoaded = false;
   const $ = id => document.getElementById(id);
   const isAdmin = () => window.hamidoIsAdmin === true;
@@ -157,6 +159,9 @@
           </div>`).join('')
       : '<p class="text-xs text-slate-500">لا توجد حسابات مسجلة بعد.</p>';
 
+    await loadApprovals();
+    renderAccessPanel();
+
     const approvedSnap = await getDocs(collection(db, 'approvedTerms'));
     $('adminTotalVisits').textContent = approvedSnap.size;
 
@@ -165,6 +170,155 @@
     pendSnap.forEach(d => suggMap.set(d.id, { id: d.id, ...d.data() }));
     renderSuggestions();
   }
+
+
+  /* ===================== طلبات الدخول والموافقات ===================== */
+  async function loadApprovals() {
+    approvalsByUid.clear();
+    approvalsError = false;
+    try {
+      const { collection, getDocs } = window.fb;
+      const snap = await getDocs(collection(window.db, 'approvals'));
+      snap.forEach(d => approvalsByUid.set(d.id, d.data()));
+    } catch (err) {
+      approvalsError = true;
+      console.error('تعذّر قراءة مجموعة approvals. انشر قواعد Firestore الجديدة:', err);
+    }
+  }
+
+  function ensureAccessPanel() {
+    let panel = $('adminAccessPanel');
+    if (panel) return panel;
+    const anchor = $('adminAccountsList');
+    if (!anchor) return null;
+    panel = document.createElement('div');
+    panel.id = 'adminAccessPanel';
+    panel.className = 'rounded-2xl border border-amber-300 bg-amber-50 p-3 mb-4 space-y-3';
+    let ref = anchor;
+    const prev = anchor.previousElementSibling;
+    if (prev && /^H[1-6]$/.test(prev.tagName)) ref = prev;
+    ref.insertAdjacentElement('beforebegin', panel);
+    return panel;
+  }
+
+  function accessRow(r, actions) {
+    const u = r.u;
+    return `
+      <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-black text-slate-900 truncate">${escapeHTML(u.name || 'بدون اسم')}</span>
+          <span class="text-[10px] text-slate-400 shrink-0">${fmtDate(u.createdAt)}</span>
+        </div>
+        <p class="text-[11px] text-slate-500 truncate" dir="ltr" style="text-align:right">${escapeHTML(u.email || '')}</p>
+        <p class="text-[11px] text-slate-500">${escapeHTML(u.specialty || '')}</p>
+        <div class="flex gap-2">${actions}</div>
+      </div>`;
+  }
+
+  function accessBtn(uid, act, label, cls) {
+    return `<button type="button" data-access="${act}" data-uid="${escapeHTML(uid)}" class="flex-1 py-1.5 rounded-lg ${cls} text-white text-xs font-extrabold cursor-pointer">${label}</button>`;
+  }
+
+  function renderAccessPanel() {
+    const panel = ensureAccessPanel();
+    if (!panel) return;
+    if (approvalsError) {
+      panel.innerHTML = '<p class="text-xs text-rose-700 font-bold">تعذّرت قراءة الموافقات. انشر ملف قواعد Firestore الجديد (firestore.rules) ثم حدّث اللوحة.</p>';
+      return;
+    }
+    const adminEmail = ADMIN.toLowerCase();
+    const rows = [];
+    accountsByUid.forEach((u, uid) => {
+      if ((u.email || '').toLowerCase() === adminEmail) return;
+      rows.push({ uid, u, status: (approvalsByUid.get(uid) || {}).status || 'pending' });
+    });
+    rows.sort((a, b) => timestampMs(b.u.createdAt) - timestampMs(a.u.createdAt));
+    const pending = rows.filter(r => r.status === 'pending');
+    const approved = rows.filter(r => r.status === 'approved');
+    const rejected = rows.filter(r => r.status === 'rejected');
+
+    const approveBtn = uid => accessBtn(uid, 'approved', '<i class="fa-solid fa-check ml-1"></i> موافقة', 'bg-emerald-600 hover:bg-emerald-700');
+    const rejectBtn = uid => accessBtn(uid, 'rejected', '<i class="fa-solid fa-xmark ml-1"></i> رفض', 'bg-rose-600 hover:bg-rose-700');
+    const revokeBtn = uid => accessBtn(uid, 'rejected', '<i class="fa-solid fa-user-slash ml-1"></i> سحب الموافقة', 'bg-rose-600 hover:bg-rose-700');
+
+    panel.innerHTML = `
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h3 class="text-sm font-black text-slate-900"><i class="fa-solid fa-user-check ml-1"></i> طلبات الدخول
+          <span class="mr-1 inline-block min-w-[1.5rem] text-center rounded-full bg-amber-500 text-white text-[11px] px-2 py-0.5">${pending.length}</span>
+        </h3>
+        ${pending.length ? '<button type="button" data-access-all="1" class="py-1.5 px-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-extrabold cursor-pointer">اعتماد كل الحسابات الحالية</button>' : ''}
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
+        ${pending.length
+          ? pending.map(r => accessRow(r, approveBtn(r.uid) + rejectBtn(r.uid))).join('')
+          : '<p class="text-xs text-slate-500">لا توجد طلبات بانتظار الموافقة.</p>'}
+      </div>
+      <details class="rounded-xl bg-white border border-slate-200 p-2">
+        <summary class="text-xs font-extrabold text-slate-700 cursor-pointer">الحسابات الموافَق عليها (${approved.length})</summary>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 mt-2">${approved.length ? approved.map(r => accessRow(r, revokeBtn(r.uid))).join('') : '<p class="text-xs text-slate-500">لا يوجد.</p>'}</div>
+      </details>
+      <details class="rounded-xl bg-white border border-slate-200 p-2">
+        <summary class="text-xs font-extrabold text-slate-700 cursor-pointer">الحسابات المرفوضة (${rejected.length})</summary>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 mt-2">${rejected.length ? rejected.map(r => accessRow(r, approveBtn(r.uid))).join('') : '<p class="text-xs text-slate-500">لا يوجد.</p>'}</div>
+      </details>
+      <p class="text-[10px] text-slate-500">الحساب غير المذكور بالموافقة لا يستطيع دخول المنصة. زر «اعتماد كل الحسابات الحالية» يوافق على كل الطلبات المعلّقة دفعة واحدة (استعمله مرة واحدة لطلاب موجودين مسبقاً).</p>`;
+  }
+
+  async function writeAccess(uid, status) {
+    const { doc, setDoc, serverTimestamp } = window.fb;
+    const u = accountsByUid.get(uid) || {};
+    await setDoc(doc(window.db, 'approvals', uid), {
+      status,
+      email: String(u.email || '').toLowerCase(),
+      name: String(u.name || '').slice(0, 100),
+      decidedAt: serverTimestamp()
+    });
+    approvalsByUid.set(uid, { status });
+  }
+
+  document.addEventListener('click', async e => {
+    const single = e.target.closest('#adminAccessPanel [data-access]');
+    const all = e.target.closest('#adminAccessPanel [data-access-all]');
+    if (!single && !all) return;
+    if (!isAdmin()) return;
+
+    if (single) {
+      const { uid, access } = single.dataset;
+      single.disabled = true;
+      try {
+        await writeAccess(uid, access);
+        showToast(access === 'approved' ? 'تمت الموافقة على الحساب' : 'تم رفض الحساب / سحب الموافقة', access === 'approved' ? 'success' : 'info');
+        renderAccessPanel();
+      } catch (err) {
+        console.error('تعذّر حفظ قرار الموافقة:', err);
+        single.disabled = false;
+        showToast('تعذّر الحفظ، تحقق من قواعد Firestore', 'error');
+      }
+      return;
+    }
+
+    const pendingUids = [];
+    accountsByUid.forEach((u, uid) => {
+      if ((u.email || '').toLowerCase() === ADMIN.toLowerCase()) return;
+      if (!(approvalsByUid.get(uid) || {}).status) pendingUids.push(uid);
+    });
+    if (!pendingUids.length) return;
+    if (!window.confirm(`سيتم قبول ${pendingUids.length} حساب دفعة واحدة. متابعة؟`)) return;
+    all.disabled = true;
+    let done = 0;
+    try {
+      for (let i = 0; i < pendingUids.length; i += 10) {
+        const chunk = pendingUids.slice(i, i + 10);
+        await Promise.all(chunk.map(uid => writeAccess(uid, 'approved')));
+        done += chunk.length;
+      }
+      showToast(`تمت الموافقة على ${done} حساب`, 'success');
+    } catch (err) {
+      console.error('تعذّر اعتماد كل الحسابات:', err);
+      showToast(`توقف عند ${done} حساب، تحقق من قواعد Firestore`, 'error');
+    }
+    renderAccessPanel();
+  });
 
   function renderSuggestions() {
     const list = [...suggMap.values()];
