@@ -1,430 +1,61 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المستشار المعماري والهندسي الذكي</title>
-  <style>
-    :root {
-      --bg: #f6f8fb;
-      --surface: #ffffff;
-      --primary: #1d4ed8;
-      --primary-dark: #1e40af;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --user-bg: #eff6ff;
-      --bot-bg: #f8fafc;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
-
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    input[type="password"],
-    input[type="text"],
-    select {
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.85rem;
-      background: #fff;
-      color: var(--text);
-    }
-
-    input[type="password"] {
-      width: 210px;
-    }
-
-    label.file-btn {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px dashed var(--primary);
-      color: var(--primary);
-      font-size: 0.85rem;
-      cursor: pointer;
-      background: #eff6ff;
-      font-weight: 600;
-    }
-
-    label.file-btn input {
-      display: none;
-    }
-
-    button {
-      padding: 8px 14px;
-      border: none;
-      border-radius: 8px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button:hover { background: var(--primary-dark); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .status-bar {
-      padding: 6px 20px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      background: #f1f5f9;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    main {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .msg {
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      line-height: 1.65;
-      white-space: pre-wrap;
-      font-size: 0.94rem;
-    }
-
-    .msg.user {
-      background: var(--user-bg);
-      border-color: #bfdbfe;
-      align-self: flex-start;
-      max-width: 85%;
-    }
-
-    .msg.assistant {
-      background: var(--bot-bg);
-      align-self: stretch;
-    }
-
-    .msg-role {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .composer {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 12px 20px;
-    }
-
-    .composer-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      gap: 10px;
-    }
-
-    textarea {
-      flex: 1;
-      resize: none;
-      min-height: 46px;
-      max-height: 140px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 0.92rem;
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">
-      <h1>المستشار المعماري والهندسي الذكي</h1>
-      <p>إجابة على أي سؤال مع إسناد لقاعدة المعرفة عند توفرها</p>
-    </div>
-
-    <div class="controls">
-      <input type="password" id="apiKeyInput" placeholder="أدخل Gemini API Key" />
-      <select id="modelSelect">
-        <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
-        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-      </select>
-      <label class="file-btn">
-        تحميل ملف المعرفة (JSON / JSONL)
-        <input type="file" id="kbFileInput" accept=".json,.jsonl,.txt" />
-      </label>
-      <button id="clearBtn" type="button">مسح المحادثة</button>
-    </div>
-  </header>
-
-  <div class="status-bar">
-    <span id="kbStatus">قاعدة المعرفة: غير محمّلة (يعمل بالمعرفة العامة للوكيل)</span>
-    <span id="keyStatus">المفتاح يُحفظ محلياً في المتصفح فقط</span>
-  </div>
-
-  <main id="chatBox">
-    <div class="msg assistant">
-      <div class="msg-role">المستشار</div>
-      أهلاً بك. اسألني عن أي موضوع معماري أو إنشائي أو أي سؤال عام آخر. إذا كان لديك ملف بيانات صحيح لقاعدة المعرفة، يمكنك تحميله من الأعلى لدمجه في الإجابات.
-    </div>
-  </main>
-
-  <div class="composer">
-    <form class="composer-inner" id="chatForm">
-      <textarea id="promptInput" rows="1" placeholder="اكتب سؤالك هنا... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
-      <button id="sendBtn" type="submit">إرسال</button>
-    </form>
-  </div>
-
-  <script>
-    const BASE_SYSTEM_INSTRUCTION = `أنت "المستشار المعماري والإنشائي" ومساعد ذكي شامل.
-- عندما يتعلق السؤال بالعمارة أو الهندسة الإنشائية أو الأكواد أو الأبعاد أو الأنظمة أو التصميم: أجب بدقة ووضوح وبلغة عربية هندسية سليمة، واذكر الأرقام والوحدات (مثل سم، م، م²، Lux، dBA، STC، MPa، %) مع الحفاظ على المصطلحات الإنجليزية الشائعة مثل BIM وHVAC عند الحاجة.
-- إذا وُجدت مقتطفات من قاعدة المعرفة المحلية في السياق، اعتمد عليها وأشر إلى معرّف السجل مثل [مرجع: KB-ORIG-0001]، وإذا لم يغطِّ السياق المحلي السؤال أو كان السؤال عاماً خارج التخصص، أجب بوضوح من معرفتك العامة دون اختلاق مراجع أو معرّفات غير موجودة في السياق.`;
-
-    const apiKeyInput = document.getElementById("apiKeyInput");
-    const modelSelect = document.getElementById("modelSelect");
-    const kbFileInput = document.getElementById("kbFileInput");
-    const kbStatus = document.getElementById("kbStatus");
-    const chatBox = document.getElementById("chatBox");
-    const chatForm = document.getElementById("chatForm");
-    const promptInput = document.getElementById("promptInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const clearBtn = document.getElementById("clearBtn");
-
-    let kbRecords = [];
-    const history = [];
-
-    // استعادة المفتاح المحفوظ محلياً
-    const savedKey = localStorage.getItem("gemini_api_key");
-    if (savedKey) apiKeyInput.value = savedKey;
-
-    apiKeyInput.addEventListener("change", () => {
-      localStorage.setItem("gemini_api_key", apiKeyInput.value.trim());
-    });
-
-    function appendMessage(role, text) {
-      const wrap = document.createElement("div");
-      wrap.className = `msg ${role}`;
-
-      const label = document.createElement("div");
-      label.className = "msg-role";
-      label.textContent = role === "user" ? "أنت" : "المستشار";
-
-      const content = document.createElement("div");
-      content.textContent = text;
-
-      wrap.appendChild(label);
-      wrap.appendChild(content);
-      chatBox.appendChild(wrap);
-      chatBox.scrollTop = chatBox.scrollHeight;
-      return content;
-    }
-
-    function normalizeRecord(item, idx) {
-      if (!item || typeof item !== "object") return null;
-      const uid = item.uid || item.id || `REC-${idx + 1}`;
-      const discipline = item.discipline || item.category || "general";
-
-      if (Array.isArray(item.messages)) {
-        const userMsg = item.messages.find(m => m.role === "user")?.content || "";
-        const assistantMsg = item.messages.find(m => m.role === "assistant")?.content || "";
-        const text = `${userMsg}\n${assistantMsg}`.trim();
-        if (!text) return null;
-        return { uid, discipline, text };
-      }
-
-      const text = item.content || item.text || item.answer || item.question || JSON.stringify(item);
-      return { uid, discipline, text: String(text) };
-    }
-
-    kbFileInput.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
-      const raw = await file.text();
-      const trimmed = raw.trim();
-
-      if (trimmed.startsWith("<!doctype html") || trimmed.toLowerCase().startsWith("<html")) {
-        kbRecords = [];
-        kbStatus.textContent = "تنبيه: الملف يحتوي على HTML (صفحة كوكيز) وليس بيانات JSON/JSONL صالحة.";
-        return;
-      }
-
-      try {
-        const parsed = [];
-        if (trimmed.startsWith("[")) {
-          const arr = JSON.parse(trimmed);
-          arr.forEach((item, i) => {
-            const norm = normalizeRecord(item, i);
-            if (norm) parsed.push(norm);
-          });
-        } else {
-          trimmed.split(/\r?\n/).forEach((line, i) => {
-            const l = line.trim();
-            if (!l) return;
-            const item = JSON.parse(l);
-            const norm = normalizeRecord(item, i);
-            if (norm) parsed.push(norm);
-          });
-        }
-
-        kbRecords = parsed;
-        kbStatus.textContent = `قاعدة المعرفة: تم تحميل ${kbRecords.length} سجل من "${file.name}"`;
-      } catch (err) {
-        kbRecords = [];
-        kbStatus.textContent = `خطأ في قراءة ملف المعرفة: ${err.message}`;
-      }
-    });
-
-    function retrieveLocalContext(query, topK = 6) {
-      if (!kbRecords.length) return [];
-      const terms = query
-        .toLowerCase()
-        .split(/[\s،,.;:!?()[\]{}"'\/\\-]+/)
-        .map(t => t.trim())
-        .filter(t => t.length >= 2);
-
-      if (!terms.length) return [];
-
-      return kbRecords
-        .map(rec => {
-          const hay = `${rec.discipline} ${rec.text}`.toLowerCase();
-          let score = 0;
-          for (const t of terms) {
-            if (hay.includes(t)) score += 1;
-          }
-          return { rec, score };
-        })
-        .filter(x => x.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, topK)
-        .map(x => x.rec);
-    }
-
-    clearBtn.addEventListener("click", () => {
-      history.length = 0;
-      chatBox.innerHTML = "";
-      appendMessage("assistant", "تم مسح المحادثة. اسألني ما تشاء.");
-    });
-
-    promptInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        chatForm.requestSubmit();
-      }
-    });
-
-    chatForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const apiKey = apiKeyInput.value.trim();
-      const question = promptInput.value.trim();
-
-      if (!question) return;
-      if (!apiKey) {
-        appendMessage("assistant", "يرجى إدخال Gemini API Key في الشريط العلوي أولاً.");
-        return;
-      }
-
-      localStorage.setItem("gemini_api_key", apiKey);
-      promptInput.value = "";
-      sendBtn.disabled = true;
-
-      appendMessage("user", question);
-      const botContentEl = appendMessage("assistant", "جاري التفكير...");
-
-      const matched = retrieveLocalContext(question, 6);
-      const contextBlock = matched.length
-        ? `\n\nسياق مستخرج من قاعدة المعرفة المحلية:\n` +
-          matched.map(m => `- [${m.uid} | ${m.discipline}]: ${m.text}`).join("\n")
-        : "";
-
-      const turnText = `${question}${contextBlock}`;
-      history.push({ role: "user", parts: [{ text: turnText }] });
-
-      try {
-        const model = modelSelect.value;
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            system_instruction: {
-              parts: [{ text: BASE_SYSTEM_INSTRUCTION }]
-            },
-            contents: history,
-            generationConfig: {
-              temperature: 0.35
-            }
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error?.message || `HTTP ${res.status}`);
-        }
-
-        const answer =
-          data?.candidates?.[0]?.content?.parts
-            ?.map(p => p.text || "")
-            .join("")
-            .trim() || "لم تصل إجابة نصية من النموذج.";
-
-        botContentEl.textContent = answer;
-        history.push({ role: "model", parts: [{ text: answer }] });
-      } catch (err) {
-        botContentEl.textContent = `حدث خطأ أثناء الاتصال: ${err.message}`;
-        history.pop();
-      } finally {
-        sendBtn.disabled = false;
-        promptInput.focus();
-      }
-    });
-  </script>
-</body>
-</html>
+<section class="view-section" id="view-library">
+<!-- Library Top Controls & Stats -->
+<div class="glass-card rounded-3xl p-6 sm:p-8 mb-6">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+<div>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold mb-2">
+<i class="fa-solid fa-layer-group"></i>
+<span>الموسوعة المعمارية والإنشائية الكاملة</span>
+</div>
+<h1 class="text-2xl sm:text-3xl font-black text-slate-900">
+              المكتبة الشاملة (<span class="text-blue-700 font-mono" id="libTotalCountText">—</span> مرجع)
+            </h1>
+<p class="text-slate-600 text-xs sm:text-sm mt-1">
+              تصفّح، ابحث، وفلتر جميع الأسئلة والمعايير التصميمية والإنشائية حسب التخصص أو استورد ملفات JSON إضافية.
+            </p>
+</div>
+<!-- JSON File Importer & Export -->
+<div class="flex flex-wrap items-center gap-2.5">
+<label class="px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs sm:text-sm font-extrabold flex items-center gap-2 cursor-pointer transition">
+<i class="fa-solid fa-file-import text-blue-600"></i>
+<span>استيراد ملف JSON</span>
+<input accept=".json" class="hidden" id="jsonFileInput" onchange="handleJsonUpload(event)" type="file"/>
+</label>
+<button class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-900 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 transition cursor-pointer" id="toggleShowAllBtn" onclick="toggleShowAllLibrary()" type="button">
+<i class="fa-solid fa-list-ul text-sky-400"></i>
+<span id="toggleShowAllLabel">عرض الكل دفعة واحدة</span>
+</button>
+</div>
+</div>
+<!-- Library Filter Bar -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+<div class="md:col-span-7 relative">
+<i class="fa-solid fa-magnifying-glass text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+<input class="w-full pr-10 pl-4 py-3 rounded-xl bg-white border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600" id="libSearchInput" oninput="handleLibraryFilterChange()" placeholder="ابحث بالكلمات المفتاحية داخل المكتبة (مثال: أساس، درج، إضاءة، عزل، كود)..." type="text"/>
+</div>
+<div class="md:col-span-5">
+<select class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600" id="libCategorySelect" onchange="handleLibraryFilterChange()">
+<option value="ALL">جميع التصنيفات الهندسية</option>
+<!-- Options populated via JS -->
+</select>
+</div>
+</div>
+<!-- Category Quick Pills -->
+<div class="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-slate-200/80" id="libCategoryPills" style="display:none">
+<!-- Populated dynamically -->
+</div>
+</div>
+<!-- Library Results Status Bar -->
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
+<p class="text-xs sm:text-sm font-extrabold text-white" id="libStatusSummary">
+          تُعرض النتائج بعد تحميل قاعدة المعرفة
+        </p>
+<div class="flex items-center gap-1.5" id="libPaginationTop"></div>
+</div>
+<!-- Library Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6" id="libraryCardsGrid">
+<!-- Populated dynamically -->
+</div>
+<!-- Bottom Pagination -->
+<div class="flex flex-wrap items-center justify-center gap-2 py-4" id="libPaginationBottom"></div>
+</section>
