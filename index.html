@@ -533,7 +533,7 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
 <script>
 (function(){try{
   var st=history.state,v=st&&typeof st==='object'&&st.hamedoAppRoute===true?st.hamedoAppView:null;
-  var ok=['auth','home','library','scale','terms','calc','admin','bubble','simulation','map','designlab','concept','walls','parking'];
+  var ok=['auth','home','library','scale','terms','calc','admin','bubble','simulation','map','designlab','concept','walls'];
   if(v&&ok.indexOf(v)>-1){
     document.documentElement.classList.add('hx-restoring');
     setTimeout(function(){document.documentElement.classList.remove('hx-restoring')},5000);
@@ -2309,7 +2309,6 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="designlab" id="view-designlab"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="concept" id="view-concept"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">مختبر الكونسبت جاهز للتحميل عند فتحه</h2><p class="text-sm text-slate-600 mt-2">سيتم تجهيز الأداة ومكتبة الأشجار والأشخاص عند اختيارها.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="walls" id="view-walls"><iframe data-hamido-tool-frame loading="lazy" title="تفاصيل الجدران والطبقات" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#060e21"></iframe></section>
-<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="parking" id="view-parking"><iframe data-hamido-tool-frame loading="lazy" title="حاسبة المواقف" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#060e21"></iframe></section>
 <div id="dl-print-area"></div>
 </main>
 <!-- ======================================================================
@@ -2638,7 +2637,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
        ======================================================================== */
     const HAMEDO_VALID_VIEWS = new Set([
       'auth', 'home', 'library', 'scale', 'terms', 'calc', 'admin',
-      'bubble', 'simulation', 'map', 'designlab', 'concept', 'walls', 'parking'
+      'bubble', 'simulation', 'map', 'designlab', 'concept', 'walls'
     ]);
     const HAMEDO_CURRENT_VIEW_KEY = 'hamedo_current_view';
     const HAMEDO_ACTIVE_USER_KEY = 'hamedo_active_user';
@@ -2798,7 +2797,6 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       bubble:    { html: 'bubble.html', css: 'bubble.css', js: 'bubble.js' },
       simulation:  { frame: 'simulation.html' },
       walls:     { frame: 'wall-builder.html' },
-      parking:   { frame: 'parking-calculator.html' },
       map:       { html: 'map.html', js: 'map.js' },
       designlab: { html: 'designlab.html', css: 'designlab.css', js: 'designlab.js' },
       concept:   { html: 'concept-view.html', frame: 'concept.html', libraryManifest: 'tree_people_library/manifest.json' }
@@ -3155,31 +3153,6 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         cancelPrefetchHamidoTool(msg.view);
       } else if (msg.type === 'hamido-switch-tool' && msg.view) {
         switchView(msg.view);
-        if (msg.view === 'parking') {
-          const parkingUrl = hamidoToolAssetUrl('parking-calculator.html');
-          fetch(parkingUrl, { method: 'HEAD', cache: 'default' })
-            .then(res => {
-              if (!res.ok) throw new Error('not-ready');
-            })
-            .catch(() => {
-              const sec = document.getElementById('view-parking');
-              if (sec) {
-                sec.innerHTML = `
-                  <div class="glass-card rounded-3xl p-8 text-center max-w-xl mx-auto my-10">
-                    <div class="w-16 h-16 rounded-2xl bg-blue-600/15 text-blue-700 flex items-center justify-center mx-auto mb-4 text-3xl">
-                      <i class="fa-solid fa-square-parking"></i>
-                    </div>
-                    <h2 class="text-xl font-black text-slate-900 mb-2">أداة الباركينغ (Parking) قيد الإعداد</h2>
-                    <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                      عند الانتهاء من تصميم أداة الباركينغ، ضع ملفها باسم <code class="px-2 py-0.5 rounded bg-slate-200 font-mono text-xs">parking-calculator.html</code> داخل مجلد <code class="px-2 py-0.5 rounded bg-slate-200 font-mono text-xs">tools/</code> وسيتم فتحها تلقائياً من هنا.
-                    </p>
-                    <button type="button" onclick="switchView('walls')" class="btn-royal px-6 py-3 rounded-xl font-extrabold text-sm cursor-pointer">
-                      العودة إلى أداة الجدران (Wall Builder)
-                    </button>
-                  </div>`;
-              }
-            });
-        }
       }
     });
 
@@ -3239,7 +3212,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       document.querySelectorAll('.nav-pill').forEach(btn => {
         btn.classList.remove('active-nav');
         const navTarget = btn.getAttribute('data-nav');
-        if (navTarget === targetView || (targetView === 'parking' && btn.hasAttribute('data-exec-nav'))) {
+        if (navTarget === targetView) {
           btn.classList.add('active-nav');
         }
       });
@@ -4707,8 +4680,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       'view-map': 'الخريطة التفاعلية',
       'view-designlab': 'مختبر التصميم',
       'view-concept': 'مختبر الكونسبت ثلاثي الأبعاد',
-      'view-walls': 'التنفيذية: تفاصيل الجدران',
-      'view-parking': 'التنفيذية: حاسبة المواقف'
+      'view-walls': 'التنفيذية: تفاصيل الجدران'
     };
     return (labels[active?.id] || 'داخل الموقع').slice(0, 80);
   }
