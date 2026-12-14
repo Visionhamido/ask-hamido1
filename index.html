@@ -2519,24 +2519,48 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     const hamidoLibraryPrefetchPromises = new Map();
     let hamidoNavigationRequestId = 0;
 
+    const hamidoAssetControllers = new Map();
+    const hamidoActivePrefetchControllers = new Map();
+    let currentHoveredTool = null;
+
     // Download tool assets independently so HTML, CSS and JavaScript start together.
-    // The returned text is cached in memory and reused when the user opens the tool.
-    function fetchHamidoToolAssetText(filename) {
+    // Supports aborting in-flight hover prefetches when the pointer leaves the button,
+    // while upgrading automatically if the user clicks before prefetch finishes.
+    function fetchHamidoToolAssetText(filename, { abortable = false } = {}) {
       if (!filename) return Promise.resolve('');
       if (hamidoLazyAssetTextPromises.has(filename)) {
+        // If an active click requests this file, detach its abort controller so it won't be canceled on pointerout.
+        if (!abortable && hamidoAssetControllers.has(filename)) {
+          hamidoAssetControllers.delete(filename);
+        }
         return hamidoLazyAssetTextPromises.get(filename);
       }
 
       const url = hamidoToolAssetUrl(filename);
-      const task = fetch(url, { cache: 'default', credentials: 'same-origin' })
+      const controller = new AbortController();
+      if (abortable) {
+        hamidoAssetControllers.set(filename, controller);
+      }
+
+      const task = fetch(url, {
+        cache: 'default',
+        credentials: 'same-origin',
+        signal: controller.signal
+      })
         .then(response => {
           if (!response.ok) {
             throw new Error(`تعذر تحميل ${filename} من ${url} (HTTP ${response.status})`);
           }
           return response.text();
         })
+        .finally(() => {
+          hamidoAssetControllers.delete(filename);
+        })
         .catch(error => {
           hamidoLazyAssetTextPromises.delete(filename);
+          if (error.name === 'AbortError') {
+            return null;
+          }
           throw error;
         });
 
@@ -2572,11 +2596,11 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       hamidoLazyScriptsLoaded.add(filename);
     }
 
-    function prefetchHamidoBinaryAsset(filename) {
+    function prefetchHamidoBinaryAsset(filename, signal) {
       if (!filename) return Promise.resolve();
       if (hamidoLazyBinaryPromises.has(filename)) return hamidoLazyBinaryPromises.get(filename);
       const url = hamidoToolAssetUrl(filename);
-      const task = fetch(url, { cache: 'default', credentials: 'same-origin' })
+      const task = fetch(url, { cache: 'default', credentials: 'same-origin', signal })
         .then(response => {
           if (!response.ok) throw new Error(`تعذر تجهيز ${filename} (HTTP ${response.status})`);
           return response.arrayBuffer();
@@ -2584,31 +2608,40 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         .then(() => true)
         .catch(error => {
           hamidoLazyBinaryPromises.delete(filename);
+          if (error.name === 'AbortError') return null;
           throw error;
         });
       hamidoLazyBinaryPromises.set(filename, task);
       return task;
     }
 
-    function prefetchHamidoTreePeopleLibrary(manifestFile) {
+    function prefetchHamidoTreePeopleLibrary(manifestFile, signal) {
       if (!manifestFile) return Promise.resolve();
       if (hamidoLibraryPrefetchPromises.has(manifestFile)) return hamidoLibraryPrefetchPromises.get(manifestFile);
-      const task = fetchHamidoToolAssetText(manifestFile).then(raw => {
+      const task = fetchHamidoToolAssetText(manifestFile, { abortable: true }).then(raw => {
+        if (!raw || signal?.aborted) return;
         const manifest = JSON.parse(raw);
         const assets = Array.isArray(manifest.assets) ? manifest.assets : [];
         const files = assets.map(asset => asset && asset.file).filter(Boolean);
         let next = 0;
         const workers = Array.from({ length: 8 }, async () => {
-          while (next < files.length) {
+          while (next < files.length && !signal?.aborted) {
             const filename = `tree_people_library/${files[next++]}`;
-            try { await prefetchHamidoBinaryAsset(filename); }
-            catch (error) { console.debug('[Hamido library prefetch]', filename, error.message); }
+            try { await prefetchHamidoBinaryAsset(filename, signal); }
+            catch (error) {
+              if (error.name === 'AbortError') break;
+              console.debug('[Hamido library prefetch]', filename, error.message);
+            }
           }
         });
         return Promise.all(workers);
+      }).finally(() => {
+        if (signal?.aborted) hamidoLibraryPrefetchPromises.delete(manifestFile);
       }).catch(error => {
         hamidoLibraryPrefetchPromises.delete(manifestFile);
-        console.debug('[Hamido library manifest prefetch]', error.message);
+        if (error.name !== 'AbortError') {
+          console.debug('[Hamido library manifest prefetch]', error.message);
+        }
       });
       hamidoLibraryPrefetchPromises.set(manifestFile, task);
       return task;
@@ -2623,17 +2656,52 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       if (section && section.dataset.lazyToolLoaded === 'true') return;
 
       hamidoPrefetchStarted.add(viewName);
+      const viewController = new AbortController();
+      hamidoActivePrefetchControllers.set(viewName, viewController);
+
       [config.html, config.css, config.js, config.frame, ...(config.prefetch || [])].filter(Boolean).forEach(filename => {
         // Warm the tool files without inserting markup, executing code or applying styles.
-        void fetchHamidoToolAssetText(filename).catch(error => {
+        void fetchHamidoToolAssetText(filename, { abortable: true }).catch(error => {
           hamidoPrefetchStarted.delete(viewName);
-          console.debug('[Hamido tool prefetch]', viewName, error.message);
+          if (error.name !== 'AbortError') {
+            console.debug('[Hamido tool prefetch]', viewName, error.message);
+          }
         });
       });
+
+      if (viewName === 'library' && typeof ensureHamidoDatabase === 'function') {
+        void ensureHamidoDatabase().catch(() => {});
+      }
+
       if (config.libraryManifest) {
         // Fetch the manifest first, then warm the SVG files with bounded concurrency.
-        void prefetchHamidoTreePeopleLibrary(config.libraryManifest);
+        void prefetchHamidoTreePeopleLibrary(config.libraryManifest, viewController.signal);
       }
+    }
+
+    function cancelPrefetchHamidoTool(viewName) {
+      if (!viewName || !hamidoPrefetchStarted.has(viewName)) return;
+      if (typeof AppState !== 'undefined' && AppState.currentView === viewName) return;
+
+      const config = HAMIDO_LAZY_TOOL_ASSETS[viewName];
+      if (!config) return;
+
+      const viewController = hamidoActivePrefetchControllers.get(viewName);
+      if (viewController) {
+        viewController.abort();
+        hamidoActivePrefetchControllers.delete(viewName);
+      }
+
+      [config.html, config.css, config.js, config.frame, ...(config.prefetch || [])].filter(Boolean).forEach(filename => {
+        const ctrl = hamidoAssetControllers.get(filename);
+        if (ctrl) {
+          ctrl.abort();
+          hamidoAssetControllers.delete(filename);
+          hamidoLazyAssetTextPromises.delete(filename);
+        }
+      });
+
+      hamidoPrefetchStarted.delete(viewName);
     }
 
     // Warm up an individual tool shortly before a likely click. This is deliberately
@@ -2653,16 +2721,43 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 
     function warmHamidoToolFromEvent(event) {
       const viewName = findHamidoToolViewFromTarget(event.target);
-      if (viewName) prefetchHamidoTool(viewName);
+      if (viewName) {
+        // On pointerdown / focusin, protect any active prefetch from being aborted on pointerout.
+        const config = HAMIDO_LAZY_TOOL_ASSETS[viewName];
+        if (config) {
+          [config.html, config.css, config.js, config.frame, ...(config.prefetch || [])].filter(Boolean).forEach(f => {
+            hamidoAssetControllers.delete(f);
+          });
+        }
+        hamidoActivePrefetchControllers.delete(viewName);
+        prefetchHamidoTool(viewName);
+      }
     }
 
     document.addEventListener('pointerover', event => {
       // Hover prefetch is most useful for a mouse/trackpad and avoids work while
       // a finger is merely scrolling on touch screens.
-      if (!event.pointerType || event.pointerType === 'mouse' || event.pointerType === 'pen') {
-        warmHamidoToolFromEvent(event);
+      if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+      const viewName = findHamidoToolViewFromTarget(event.target);
+
+      if (viewName && viewName !== currentHoveredTool) {
+        if (currentHoveredTool) cancelPrefetchHamidoTool(currentHoveredTool);
+        currentHoveredTool = viewName;
+        prefetchHamidoTool(viewName);
       }
     }, { capture: true, passive: true });
+
+    document.addEventListener('pointerout', event => {
+      if (!currentHoveredTool) return;
+      const leavingTool = findHamidoToolViewFromTarget(event.target);
+      const enteringTool = findHamidoToolViewFromTarget(event.relatedTarget);
+
+      if (leavingTool === currentHoveredTool && enteringTool !== currentHoveredTool) {
+        cancelPrefetchHamidoTool(currentHoveredTool);
+        currentHoveredTool = null;
+      }
+    }, { capture: true, passive: true });
+
     document.addEventListener('pointerdown', warmHamidoToolFromEvent, { capture: true, passive: true });
     document.addEventListener('focusin', warmHamidoToolFromEvent, true);
 
