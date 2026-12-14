@@ -311,6 +311,222 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
 #hxStill{position:fixed;left:14px;bottom:14px;z-index:60;border:0;border-radius:99px;padding:7px 14px;font-size:12px;background:rgba(255,255,255,.85);color:#08152e;cursor:pointer}
 .hx-lib{display:inline-flex;align-items:center;gap:8px;margin:0;padding:12px 24px;border:0;border-radius:14px;background:#0b1f4d;color:#fff;font-size:14px;font-weight:800;cursor:pointer;transition:transform .3s,box-shadow .3s}
 .hx-lib:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(11,31,77,.35)}
+
+<style id="hamido-perf-system">
+  /* Performance Tiers: ultra-quality | quality | balanced | performance | ultra-performance */
+  :root {
+    --perf-blur-main: 22px;
+    --perf-blur-sub: 16px;
+    --perf-anim-scale: 1;
+  }
+
+  html[data-perf-tier="ultra-quality"] {
+    --perf-blur-main: 24px;
+    --perf-blur-sub: 18px;
+    --perf-anim-scale: 1;
+  }
+
+  html[data-perf-tier="quality"] {
+    --perf-blur-main: 18px;
+    --perf-blur-sub: 12px;
+    --perf-anim-scale: 1;
+  }
+  html[data-perf-tier="quality"] .luxury-aurora {
+    opacity: 0.72;
+  }
+
+  html[data-perf-tier="balanced"] {
+    --perf-blur-main: 10px;
+    --perf-blur-sub: 6px;
+    --perf-anim-scale: 0.85;
+  }
+  html[data-perf-tier="balanced"] .luxury-aurora,
+  html[data-perf-tier="balanced"] .blueprint-grid {
+    opacity: 0.45;
+  }
+  html[data-perf-tier="balanced"] .cards-marquee-track {
+    animation-duration: 62s !important;
+  }
+
+  html[data-perf-tier="performance"] {
+    --perf-blur-main: 3px;
+    --perf-blur-sub: 0px;
+    --perf-anim-scale: 0.5;
+  }
+  html[data-perf-tier="performance"] .luxury-aurora,
+  html[data-perf-tier="performance"] .blueprint-grid {
+    display: none !important;
+  }
+  html[data-perf-tier="performance"] .glass-card,
+  html[data-perf-tier="performance"] .glass-header,
+  html[data-perf-tier="performance"] .detail-box,
+  html[data-perf-tier="performance"] .detail-pop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-perf-tier="performance"] .cards-marquee-track,
+  html[data-perf-tier="performance"] .animate-pulse,
+  html[data-perf-tier="performance"] .animate-bounce {
+    animation: none !important;
+  }
+
+  html[data-perf-tier="ultra-performance"] {
+    --perf-blur-main: 0px;
+    --perf-blur-sub: 0px;
+    --perf-anim-scale: 0;
+  }
+  html[data-perf-tier="ultra-performance"] .luxury-canvas-bg,
+  html[data-perf-tier="ultra-performance"] .luxury-aurora,
+  html[data-perf-tier="ultra-performance"] .blueprint-grid,
+  html[data-perf-tier="ultra-performance"] #hxAuthBg {
+    display: none !important;
+  }
+  html[data-perf-tier="ultra-performance"] *,
+  html[data-perf-tier="ultra-performance"] *::before,
+  html[data-perf-tier="ultra-performance"] *::after {
+    animation: none !important;
+    animation-play-state: paused !important;
+    transition: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-perf-tier="ultra-performance"] .view-section {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Post-Login First-Time Performance Prompt Modal */
+  #hxPerfModalBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(4, 10, 24, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  #hxPerfModalBackdrop.open {
+    display: flex;
+  }
+  html[data-perf-tier="performance"] #hxPerfModalBackdrop,
+  html[data-perf-tier="ultra-performance"] #hxPerfModalBackdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(4, 10, 24, 0.88);
+  }
+  #hxPerfModalCard {
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 24px;
+    background: linear-gradient(155deg, rgba(12, 25, 54, 0.97), rgba(7, 15, 34, 0.98));
+    border: 1px solid rgba(125, 211, 252, 0.28);
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+    color: #f8fafc;
+    padding: 24px;
+    direction: rtl;
+  }
+  .hx-perf-option {
+    width: 100%;
+    text-align: right;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .hx-perf-option:hover {
+    background: rgba(56, 189, 248, 0.1);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  .hx-perf-option.is-selected {
+    background: rgba(37, 99, 235, 0.24);
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+  }
+
+  /* Bottom-Right Quick Performance Switcher Button & Popover */
+  #hxPerfWidget {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 9990;
+    display: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    direction: rtl;
+  }
+  #hxPerfWidget.visible {
+    display: flex;
+  }
+  #hxPerfFabBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    background: rgba(9, 19, 43, 0.9);
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 10px 28px rgba(2, 8, 23, 0.45);
+    cursor: pointer;
+  }
+  #hxPerfFabBtn:hover {
+    border-color: #38bdf8;
+    background: rgba(15, 32, 70, 0.96);
+  }
+  #hxPerfQuickMenu {
+    display: none;
+    width: 248px;
+    border-radius: 20px;
+    padding: 10px;
+    background: rgba(9, 18, 40, 0.97);
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+  #hxPerfQuickMenu.open {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hx-perf-quick-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: right;
+  }
+  .hx-perf-quick-item:hover {
+    background: rgba(56, 189, 248, 0.14);
+  }
+  .hx-perf-quick-item.active {
+    background: rgba(37, 99, 235, 0.28);
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+</style>
+
 </style>
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white"><div id="hxWelcomeOverlay" style="position:fixed;inset:0;z-index:9999;background:#060910"><iframe id="hxWelcomeFrame" srcdoc="&lt;!DOCTYPE html&gt;
@@ -2982,6 +3198,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     }
 
     function applyUserSession(userObj, navigateHome = true) {
+      if (typeof window.hxHandleUserPerfSession === "function") {
+        window.hxHandleUserPerfSession(userObj);
+      }
       AppState.currentUser = userObj;
       if (userObj) {
         const cachedUser = JSON.stringify(userObj);
@@ -4472,6 +4691,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     setHamidoPresence(!!(firebaseUserIsValid && !window.hamidoIsAdmin));
     if (typeof loadFavorites === 'function' && firebaseUserIsValid) loadFavorites();
   });
+    if (typeof window.hxHandleUserPerfSession === "function") {
+      window.hxHandleUserPerfSession(firebaseUserIsValid ? userObj : null);
+    }
 </script>
 
 <div id="printArea"></div>
@@ -4597,6 +4819,356 @@ addEventListener('DOMContentLoaded',()=>{if(HX_PREVIEW)switchView(location.hash=
 hxScene(document.getElementById('hxAuthBg'),{light:()=>0,show:()=>false,place:()=>[0,0,1]});
 document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addEventListener('click',()=>{d.classList.add('shut');document.activeElement.blur()});d.addEventListener('pointerleave',()=>d.classList.remove('shut'));d.querySelector('.hx-top').addEventListener('click',()=>d.classList.remove('shut'))});
 </script>
+
+<!-- Post-Login Performance Detection & Tier Selector Modal -->
+<div id="hxPerfModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="hxPerfModalTitle">
+  <div id="hxPerfModalCard">
+    <div class="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-sky-400/15 text-sky-300 border border-sky-300/25 mb-2">
+          <i class="fa-solid fa-microchip"></i>
+          <span>فحص تلقائي لمواصفات الجهاز</span>
+        </div>
+        <h2 id="hxPerfModalTitle" class="text-lg sm:text-xl font-black text-white">إعداد جودة الأداء للموقع</h2>
+      </div>
+    </div>
+
+    <p id="hxPerfRecommendationMsg" class="text-xs sm:text-sm text-blue-100/90 leading-relaxed mt-3">
+      حسب مواصفات جهازك اخترنا لك مستوى متوازن، بتحب تكمل معه ولا تختار أنت اللي بدك إياه؟
+    </p>
+
+    <div id="hxPerfSpecsSummary" class="mt-3 px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300 flex flex-wrap gap-x-4 gap-y-1">
+      <span>جارٍ فحص الجهاز...</span>
+    </div>
+
+    <div id="hxPerfOptionsList" class="mt-4 space-y-2">
+      <button type="button" class="hx-perf-option" data-perf-choice="ultra-quality" onclick="hxSelectPerfChoice('ultra-quality')">
+        <div>
+          <div class="text-xs sm:text-sm font-black text-white">Ultra Quality — ألترا كواليتي</div>
+          <div class="text-[11px] text-slate-300">أعلى جودة بصرية، ضبابية زجاجية كاملة، وحركات سلسة بدون أي اقتطاع.</div>
+        </div>
+        <span class="hx-perf-badge text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/10 text-sky-200">أقصى جودة</span>
+      </button>
+
+      <button type="button" class="hx-perf-option" data-perf-choice="quality" onclick="hxSelectPerfChoice('quality')">
+        <div>
+          <div class="text-xs sm:text-sm font-black text-white">Quality — كواليتي</div>
+          <div class="text-[11px] text-slate-300">جودة عالية جداً مع تخفيف طفيف للخلفيات الثقيلة للحفاظ على السلاسة.</div>
+        </div>
+        <span class="hx-perf-badge text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/10 text-sky-200">عالية</span>
+      </button>
+
+      <button type="button" class="hx-perf-option" data-perf-choice="balanced" onclick="hxSelectPerfChoice('balanced')">
+        <div>
+          <div class="text-xs sm:text-sm font-black text-white">Balanced — بالانسد</div>
+          <div class="text-[11px] text-slate-300">توازن عملي بين المظهر المعماري الأنيق وسرعة الاستجابة واستهلاك الموارد.</div>
+        </div>
+        <span class="hx-perf-badge text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/10 text-sky-200">متوازن</span>
+      </button>
+
+      <button type="button" class="hx-perf-option" data-perf-choice="performance" onclick="hxSelectPerfChoice('performance')">
+        <div>
+          <div class="text-xs sm:text-sm font-black text-white">Performance — بيرفورمانس</div>
+          <div class="text-[11px] text-slate-300">تقليل الضبابية والحركات والخلفيات الإضافية لتسريع التصفح على الأجهزة المتوسطة.</div>
+        </div>
+        <span class="hx-perf-badge text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/10 text-amber-200">سريع</span>
+      </button>
+
+      <button type="button" class="hx-perf-option" data-perf-choice="ultra-performance" onclick="hxSelectPerfChoice('ultra-performance')">
+        <div>
+          <div class="text-xs sm:text-sm font-black text-white">Ultra Performance — ألترا بيرفورمانس</div>
+          <div class="text-[11px] text-slate-300">إيقاف الأنيميشنات والانتقالات والخلفيات الثقيلة لأقصى سرعة ممكنة على الأجهزة الضعيفة.</div>
+        </div>
+        <span class="hx-perf-badge text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/10 text-emerald-200">أقصى سرعة</span>
+      </button>
+    </div>
+
+    <div class="mt-5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+      <button type="button" onclick="hxApplyAutoRecommendedTier()" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 cursor-pointer">
+        اعتماد المقترح تلقائياً
+      </button>
+      <button type="button" onclick="hxConfirmFirstTimePerfChoice()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer">
+        تأكيد والبدء بالتصفح
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Persistent Bottom-Right Performance Switcher -->
+<div id="hxPerfWidget" aria-label="تغيير مستوى الأداء">
+  <div id="hxPerfQuickMenu" role="menu">
+    <div class="px-2.5 py-1.5 text-[11px] font-extrabold text-sky-300 border-b border-white/10 mb-1">
+      تغيير مستوى الأداء
+    </div>
+    <button type="button" class="hx-perf-quick-item" data-perf-quick="ultra-quality" onclick="hxChangePerfTier('ultra-quality', true)">
+      <span>Ultra Quality (ألترا كواليتي)</span>
+      <i class="fa-solid fa-gem text-sky-300 text-[11px]"></i>
+    </button>
+    <button type="button" class="hx-perf-quick-item" data-perf-quick="quality" onclick="hxChangePerfTier('quality', true)">
+      <span>Quality (كواليتي)</span>
+      <i class="fa-solid fa-sparkles text-sky-200 text-[11px]"></i>
+    </button>
+    <button type="button" class="hx-perf-quick-item" data-perf-quick="balanced" onclick="hxChangePerfTier('balanced', true)">
+      <span>Balanced (بالانسد)</span>
+      <i class="fa-solid fa-scale-balanced text-blue-300 text-[11px]"></i>
+    </button>
+    <button type="button" class="hx-perf-quick-item" data-perf-quick="performance" onclick="hxChangePerfTier('performance', true)">
+      <span>Performance (بيرفورمانس)</span>
+      <i class="fa-solid fa-gauge-high text-amber-300 text-[11px]"></i>
+    </button>
+    <button type="button" class="hx-perf-quick-item" data-perf-quick="ultra-performance" onclick="hxChangePerfTier('ultra-performance', true)">
+      <span>Ultra Performance (ألترا بيرفورمانس)</span>
+      <i class="fa-solid fa-bolt text-emerald-300 text-[11px]"></i>
+    </button>
+  </div>
+  <button type="button" id="hxPerfFabBtn" onclick="hxTogglePerfQuickMenu()" title="تغيير مستوى أداء الموقع">
+    <i class="fa-solid fa-sliders text-sky-300"></i>
+    <span>الأداء: <strong id="hxPerfFabLabel" class="text-sky-300">بالانسد</strong></span>
+  </button>
+</div>
+
+<script id="hamido-perf-engine">
+(function() {
+  const PERF_TIERS = {
+    'ultra-quality': { ar: 'ألترا كواليتي', en: 'Ultra Quality' },
+    'quality': { ar: 'كواليتي', en: 'Quality' },
+    'balanced': { ar: 'بالانسد', en: 'Balanced' },
+    'performance': { ar: 'بيرفورمانس', en: 'Performance' },
+    'ultra-performance': { ar: 'ألترا بيرفورمانس', en: 'Ultra Performance' }
+  };
+
+  let pendingSelectedTier = 'balanced';
+  let autoRecommendedTier = 'balanced';
+  let lastDetectedSpecsText = '';
+
+  function getUserPerfStorageKey(userObj) {
+    const email = (userObj && userObj.email) ? String(userObj.email).trim().toLowerCase() : '';
+    return email ? `hamido_perf_config_${email}` : 'hamido_perf_config_default';
+  }
+
+  function readStoredPerfConfig(userObj) {
+    const key = getUserPerfStorageKey(userObj);
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && PERF_TIERS[parsed.tier]) {
+          return {
+            tier: parsed.tier,
+            promptShown: !!parsed.promptShown
+          };
+        }
+      }
+    } catch (e) {}
+    return { tier: null, promptShown: false };
+  }
+
+  function writeStoredPerfConfig(userObj, config) {
+    const key = getUserPerfStorageKey(userObj);
+    try {
+      localStorage.setItem(key, JSON.stringify({
+        tier: PERF_TIERS[config.tier] ? config.tier : 'balanced',
+        promptShown: !!config.promptShown
+      }));
+    } catch (e) {}
+  }
+
+  function syncPerfVisualState(tier) {
+    const validTier = PERF_TIERS[tier] ? tier : 'balanced';
+    document.documentElement.setAttribute('data-perf-tier', validTier);
+    document.body.classList.toggle('hx-still', validTier === 'ultra-performance');
+
+    const labelEl = document.getElementById('hxPerfFabLabel');
+    if (labelEl) {
+      labelEl.textContent = PERF_TIERS[validTier].ar;
+    }
+
+    document.querySelectorAll('.hx-perf-quick-item').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-perf-quick') === validTier);
+    });
+
+    document.querySelectorAll('.hx-perf-option').forEach(btn => {
+      const isSelected = btn.getAttribute('data-perf-choice') === pendingSelectedTier;
+      btn.classList.toggle('is-selected', isSelected);
+    });
+
+    const welcomeFrame = document.getElementById('hxWelcomeFrame');
+    if (welcomeFrame && welcomeFrame.contentWindow) {
+      try {
+        const msgType = validTier === 'ultra-performance' ? 'hx-pause-scene' : 'hx-resume-scene';
+        welcomeFrame.contentWindow.postMessage({ type: msgType }, '*');
+      } catch (e) {}
+    }
+  }
+
+  function updatePerfWidgetVisibility(hasUser) {
+    const widget = document.getElementById('hxPerfWidget');
+    if (!widget) return;
+    widget.classList.toggle('visible', !!hasUser);
+    if (!hasUser) {
+      const menu = document.getElementById('hxPerfQuickMenu');
+      if (menu) menu.classList.remove('open');
+    }
+  }
+
+  function detectDeviceSpecsAndRecommend() {
+    const cores = navigator.hardwareConcurrency || 4;
+    const memory = navigator.deviceMemory || null;
+    const dpr = window.devicePixelRatio || 1;
+    const saveData = !!(navigator.connection && navigator.connection.saveData);
+    const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    let gpuRenderer = '';
+    try {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+      if (gl) {
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        if (dbg) {
+          gpuRenderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+        }
+      }
+    } catch (e) {}
+
+    let score = 0;
+    if (cores >= 12) score += 3;
+    else if (cores >= 8) score += 2;
+    else if (cores >= 4) score += 1;
+    else score -= 1;
+
+    if (memory !== null) {
+      if (memory >= 8) score += 2;
+      else if (memory >= 4) score += 1;
+      else score -= 2;
+    }
+
+    if (dpr > 2) score -= 0.5;
+    if (saveData) score -= 2;
+    if (reducedMotion) score -= 2;
+
+    const gpuLower = gpuRenderer.toLowerCase();
+    if (/rtx|radeon rx|apple m[1-9]|gtx 16|gtx 1080|gtx 1070|arc/i.test(gpuLower)) {
+      score += 1.5;
+    } else if (/swiftshader|llvmpipe|mali-4|adreno 5|intel hd 4|intel hd 5|intel uhd 600|intel uhd 605/i.test(gpuLower)) {
+      score -= 2;
+    }
+
+    let recommended = 'balanced';
+    if (saveData || reducedMotion || score <= -1.5) {
+      recommended = 'ultra-performance';
+    } else if (score <= 0.5) {
+      recommended = 'performance';
+    } else if (score <= 2.5) {
+      recommended = 'balanced';
+    } else if (score <= 4) {
+      recommended = 'quality';
+    } else {
+      recommended = 'ultra-quality';
+    }
+
+    const parts = [`المعالج: ${cores} أنوية`];
+    if (memory !== null) parts.push(`الذاكرة: ~${memory} GB`);
+    parts.push(`كثافة الشاشة: ${dpr.toFixed(1)}x`);
+    if (saveData) parts.push('وضع توفير البيانات مفعّل');
+    lastDetectedSpecsText = parts.join(' • ');
+
+    return { recommended, specsText: lastDetectedSpecsText };
+  }
+
+  window.hxSelectPerfChoice = function(tier) {
+    if (!PERF_TIERS[tier]) return;
+    pendingSelectedTier = tier;
+    syncPerfVisualState(tier);
+  };
+
+  window.hxApplyAutoRecommendedTier = function() {
+    pendingSelectedTier = autoRecommendedTier;
+    syncPerfVisualState(autoRecommendedTier);
+  };
+
+  window.hxConfirmFirstTimePerfChoice = function() {
+    const activeUser = (typeof AppState !== 'undefined' && AppState.currentUser) ? AppState.currentUser : null;
+    const chosenTier = PERF_TIERS[pendingSelectedTier] ? pendingSelectedTier : 'balanced';
+    writeStoredPerfConfig(activeUser, { tier: chosenTier, promptShown: true });
+    syncPerfVisualState(chosenTier);
+    const modal = document.getElementById('hxPerfModalBackdrop');
+    if (modal) modal.classList.remove('open');
+    if (typeof showToast === 'function') {
+      showToast(`تم اعتماد وضع (${PERF_TIERS[chosenTier].ar}) وسيبقى محفوظاً في دخولك القادم.`, 'success');
+    }
+  };
+
+  window.hxChangePerfTier = function(tier, closeMenu = false) {
+    if (!PERF_TIERS[tier]) return;
+    pendingSelectedTier = tier;
+    const activeUser = (typeof AppState !== 'undefined' && AppState.currentUser) ? AppState.currentUser : null;
+    const prev = readStoredPerfConfig(activeUser);
+    writeStoredPerfConfig(activeUser, { tier, promptShown: prev.promptShown || true });
+    syncPerfVisualState(tier);
+    if (closeMenu) {
+      const menu = document.getElementById('hxPerfQuickMenu');
+      if (menu) menu.classList.remove('open');
+    }
+    if (typeof showToast === 'function') {
+      showToast(`تم التبديل إلى: ${PERF_TIERS[tier].ar}`, 'info');
+    }
+  };
+
+  window.hxTogglePerfQuickMenu = function() {
+    const menu = document.getElementById('hxPerfQuickMenu');
+    if (menu) menu.classList.toggle('open');
+  };
+
+  window.hxHandleUserPerfSession = function(userObj) {
+    if (!userObj) {
+      updatePerfWidgetVisibility(false);
+      const modal = document.getElementById('hxPerfModalBackdrop');
+      if (modal) modal.classList.remove('open');
+      return;
+    }
+
+    updatePerfWidgetVisibility(true);
+    const stored = readStoredPerfConfig(userObj);
+
+    if (stored.tier && stored.promptShown) {
+      pendingSelectedTier = stored.tier;
+      syncPerfVisualState(stored.tier);
+      return;
+    }
+
+    const detection = detectDeviceSpecsAndRecommend();
+    autoRecommendedTier = detection.recommended;
+    pendingSelectedTier = stored.tier || detection.recommended;
+    syncPerfVisualState(pendingSelectedTier);
+
+    const msgEl = document.getElementById('hxPerfRecommendationMsg');
+    const specsEl = document.getElementById('hxPerfSpecsSummary');
+    if (msgEl) {
+      const recName = `${PERF_TIERS[autoRecommendedTier].ar} (${PERF_TIERS[autoRecommendedTier].en})`;
+      msgEl.textContent = `حسب مواصفات جهازك اخترنا لك مستوى (${recName})، بتحب تكمل معه ولا تختار أنت اللي بدك إياه؟`;
+    }
+    if (specsEl) {
+      specsEl.textContent = detection.specsText;
+    }
+
+    const modal = document.getElementById('hxPerfModalBackdrop');
+    if (modal) modal.classList.add('open');
+  };
+
+  document.addEventListener('click', function(e) {
+    const widget = document.getElementById('hxPerfWidget');
+    const menu = document.getElementById('hxPerfQuickMenu');
+    if (widget && menu && menu.classList.contains('open') && !widget.contains(e.target)) {
+      menu.classList.remove('open');
+    }
+  });
+
+  // Apply saved/default tier early before first paint
+  const initialStored = readStoredPerfConfig(null);
+  syncPerfVisualState(initialStored.tier || 'balanced');
+})();
+</script>
+
 <script id="hx-welcome-bridge">
 (function(){
   var ov=document.getElementById('hxWelcomeOverlay');
