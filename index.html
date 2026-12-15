@@ -2046,10 +2046,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <span>الكونسبت ثلاثي الأبعاد</span>
 </button></div></div><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="walls" data-exec-nav="true" onclick="switchView('walls')" type="button">
 <i class="fa-solid fa-trowel-bricks text-sky-300"></i>
-<span>Wall Builder</span>
-</button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="bimStructural" data-exec-nav="true" onclick="switchView('bimStructural')" type="button">
-<i class="fa-solid fa-cubes-stacked text-sky-300"></i>
-<span>BIM Structural</span>
+<span>التنفيذية</span>
 </button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="simulation" onclick="switchView('simulation')" type="button">
 <i class="fa-solid fa-wind text-sky-300"></i>
 <span>Simulations</span>
@@ -2483,8 +2480,20 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="map" id="view-map"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="designlab" id="view-designlab"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="concept" id="view-concept"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">مختبر الكونسبت جاهز للتحميل عند فتحه</h2><p class="text-sm text-slate-600 mt-2">سيتم تجهيز الأداة ومكتبة الأشجار والأشخاص عند اختيارها.</p></div></section>
-<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="walls" id="view-walls"><iframe data-hamido-tool-frame loading="lazy" title="Wall Builder" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#060e21"></iframe></section>
-<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="bimStructural" id="view-bimStructural"><iframe data-hamido-tool-frame loading="lazy" title="BIM Structural" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#060e21"></iframe></section>
+<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="walls" id="view-walls">
+  <div class="flex flex-wrap items-center justify-center gap-3 mb-5 p-3 rounded-2xl border border-white/10 bg-slate-900/60">
+    <button type="button" id="executionWallBtn" onclick="switchExecutionTool('walls')" class="px-6 py-3 rounded-xl font-black text-sm border border-sky-300/50 bg-sky-500/20 text-white shadow-lg transition-all" aria-pressed="false">
+      <i class="fa-solid fa-trowel-bricks ml-2 text-sky-300"></i>Wall Builder
+    </button>
+    <button type="button" id="executionBimBtn" onclick="switchExecutionTool('bimStructural')" class="px-6 py-3 rounded-xl font-black text-sm border border-white/15 bg-white/5 text-blue-100 hover:bg-white/10 transition-all" aria-pressed="false">
+      <i class="fa-solid fa-cubes-stacked ml-2 text-emerald-300"></i>BIM Structural
+    </button>
+  </div>
+  <div class="rounded-2xl overflow-hidden border border-white/10 bg-[#060e21]">
+    <iframe data-execution-tool-frame loading="lazy" title="أدوات التنفيذ" style="display:block;width:100%;height:calc(100vh - 240px);min-height:680px;border:0;background:#060e21"></iframe>
+  </div>
+  <p class="text-center text-xs text-blue-200/70 mt-3">اختر الأداة التي تريد استخدامها؛ ستظهر أداة واحدة فقط في مساحة العمل.</p>
+</section>
 <div id="dl-print-area"></div>
 </main>
 <!-- ======================================================================
@@ -2847,7 +2856,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
        ======================================================================== */
     const HAMEDO_VALID_VIEWS = new Set([
       'auth', 'home', 'library', 'scale', 'terms', 'calc', 'admin',
-      'bubble', 'simulation', 'map', 'designlab', 'concept', 'walls', 'bimStructural', 'ai'
+      'bubble', 'simulation', 'map', 'designlab', 'concept', 'walls', 'ai'
     ]);
     const HAMEDO_CURRENT_VIEW_KEY = 'hamedo_current_view';
     const HAMEDO_ACTIVE_USER_KEY = 'hamedo_active_user';
@@ -2998,6 +3007,39 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       return new URL(`tools/${filename}`, HAMIDO_ASSET_BASE).href;
     }
 
+    // The Execution section hosts both tools in one shared iframe.
+    // Each tool is requested only after its own button is clicked.
+    async function switchExecutionTool(toolName) {
+      if (toolName !== 'walls' && toolName !== 'bimStructural') return;
+      const section = document.getElementById('view-walls');
+      const frame = section && section.querySelector('[data-execution-tool-frame]');
+      const wallButton = document.getElementById('executionWallBtn');
+      const bimButton = document.getElementById('executionBimBtn');
+      if (!section || !frame) return;
+
+      const selectedButton = toolName === 'walls' ? wallButton : bimButton;
+      const otherButton = toolName === 'walls' ? bimButton : wallButton;
+      if (selectedButton) {
+        selectedButton.classList.add('bg-sky-500/20', 'border-sky-300/50', 'text-white', 'shadow-lg');
+        selectedButton.classList.remove('bg-white/5', 'border-white/15', 'text-blue-100');
+        selectedButton.setAttribute('aria-pressed', 'true');
+      }
+      if (otherButton) {
+        otherButton.classList.remove('bg-sky-500/20', 'border-sky-300/50', 'text-white', 'shadow-lg');
+        otherButton.classList.add('bg-white/5', 'border-white/15', 'text-blue-100');
+        otherButton.setAttribute('aria-pressed', 'false');
+      }
+
+      const filename = toolName === 'walls' ? 'wall-builder.html' : 'bim-structural.html';
+      const nextUrl = hamidoToolAssetUrl(filename);
+      if (frame.src !== nextUrl) {
+        frame.title = toolName === 'walls' ? 'Wall Builder' : 'BIM Structural';
+        frame.src = nextUrl;
+      }
+      section.dataset.activeExecutionTool = toolName;
+    }
+    window.switchExecutionTool = switchExecutionTool;
+
     const HAMIDO_LAZY_TOOL_ASSETS = {
       library:   { html: 'library.html' },
       scale:     { html: 'scale.html' },
@@ -3006,8 +3048,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       admin:     { html: 'admin.html', js: 'admin.js' },
       bubble:    { html: 'bubble.html', css: 'bubble.css', js: 'bubble.js' },
       simulation:  { frame: 'simulation.html' },
-      walls:     { frame: 'wall-builder.html' },
-      bimStructural: { frame: 'bim-structural.html' },
+      walls:     {},
       ai:        { frame: 'ai-chat.html' },
       map:       { html: 'map.html', js: 'map.js' },
       designlab: { html: 'designlab.html', css: 'designlab.css', js: 'designlab.js' },
