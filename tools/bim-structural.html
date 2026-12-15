@@ -475,6 +475,10 @@
         <i class="fa-solid fa-border-all text-emerald-400"></i>
         <span>2. المسقط الإنشائي</span>
       </button>
+      <label id="baySelectToggleWrap" style="display:none;align-items:center;gap:6px;padding:6px 10px;border:1px solid #475569;border-radius:7px;background:#0f172a;color:#cbd5e1;font-weight:700;font-size:11px;cursor:pointer" title="عند التفعيل يمكن اختيار الباكيات/البلاطات المفردة بين الجوائز">
+        <input type="checkbox" id="enableIndividualBaySelection" style="accent-color:#38bdf8;width:14px;height:14px" onchange="structuralBaySelectionEnabled=this.checked;S.selected=null;renderAll()" />
+        <span>تحديد البلاطات بشكل منفرد</span>
+      </label>
       <button type="button" class="nav-btn" id="mode_found" onclick="setMode('found')">
         <i class="fa-solid fa-layer-group text-amber-400"></i>
         <span>3. الأساسات والشناجات</span>
@@ -3872,7 +3876,40 @@
        5. التحديث الرئيسي وتحديث اللوحات
        ========================================================================= */
     let rafId = 0;
-    function renderAll() { if(S.mode!=='3d')S._multiStoreyModelDirty=true; if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; renderNow(); }); }
+    // Autosave project data locally; transient gesture/render state is deliberately excluded.
+    const BIM_AUTOSAVE_KEY = 'bimCadStudio.autosave.v1';
+    let bimAutosaveTimer = null;
+    function scheduleBIMAutosave() {
+      if (bimAutosaveTimer) clearTimeout(bimAutosaveTimer);
+      bimAutosaveTimer = setTimeout(() => {
+        try {
+          const keep = ['mode','tool','storeyHeight','activeStorey','storeys','multiCols','projectStructuralType','paperWhite','slab3DOpacity','slabs','openings','bayOverrides','cols','walls','hist','img','cal','bsel','aligning','clip','noBeams','noAuto','beamRoleOverrides','linkA','genSlabs','ubeams','msel','outline','filletKind','guides','counters','v','orbit','dpi','sectionZoom','beamRoleOverrides'];
+          const data = {};
+          keep.forEach(k => { if (S[k] !== undefined) data[k] = S[k]; });
+          data.savedAt = Date.now();
+          localStorage.setItem(BIM_AUTOSAVE_KEY, JSON.stringify(data));
+          const status = $('statusMsg');
+          if (status && !status.dataset.autosaveBase) status.dataset.autosaveBase = status.textContent || '';
+        } catch (err) { console.warn('BIM autosave failed:', err); }
+      }, 650);
+    }
+    function restoreBIMAutosave() {
+      try {
+        const raw = localStorage.getItem(BIM_AUTOSAVE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        const allowed = ['mode','tool','storeyHeight','activeStorey','storeys','multiCols','projectStructuralType','paperWhite','slab3DOpacity','slabs','openings','bayOverrides','cols','walls','hist','img','cal','bsel','aligning','clip','noBeams','noAuto','beamRoleOverrides','linkA','genSlabs','ubeams','msel','outline','filletKind','guides','counters','v','orbit','dpi','sectionZoom'];
+        allowed.forEach(k => { if (data[k] !== undefined) S[k] = data[k]; });
+        // Always clear incomplete interactions on reload.
+        S.draft = S.drag = S.pan = S.editAction = S.pendWall = null;
+        S.pendPts = []; S.openingDraft = S.openingStart = null; S.openingDragging = false;
+        S.filletPreview = null; S.sel2 = null; S.pick2 = false; S.hover = null;
+        S._multiStoreyModelDirty = true; S._3dModelCache = null; S._threePickMeshes = [];
+        return true;
+      } catch (err) { console.warn('BIM autosave restore failed:', err); return false; }
+    }
+
+    function renderAll() { if(S.mode!=='3d')S._multiStoreyModelDirty=true; scheduleBIMAutosave(); if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; renderNow(); }); }
 
     function renderNow() {
       const vb = mainSvg.viewBox.baseVal;
@@ -4147,12 +4184,14 @@
         }
       }
 
-      // اختر الباكية بين الجوائز مباشرةً قبل اختيار المستطيل الأصلي الكبير.
+      // اختيار الباكية الفردية اختياري؛ افتراضياً تُحدد البلاطة الأصلية كاملة.
+      if (S.mode === 'struct' && structuralBaySelectionEnabled) {
       for (let i = (S._lastBays || []).length - 1; i >= 0; i--) {
         const bay = S._lastBays[i];
         if (p.x >= bay.x - 0.02 && p.x <= bay.x2 + 0.02 && p.y >= bay.y - 0.02 && p.y <= bay.y2 + 0.02 && pointPassesCurveRules(p, bay.curveRules || [])) {
           return { kind: 'bay', item: bay };
         }
+      }
       }
       for (let i = S.slabs.length - 1; i >= 0; i--) {
         const a = S.slabs[i];
@@ -4667,6 +4706,18 @@
       }
     });
 
+    function recoverDrawingGesture() {
+      S.draft = null; S.drag = null; S.pan = null; S.editAction = null;
+      S.pendWall = null; S.pendPts = []; S.linkA = null;
+      S.openingDraft = null; S.openingStart = null; S.openingDragging = false;
+      S.filletPreview = null; S.filletKind = null; S.pick2 = false; S.sel2 = null;
+      S.orbit.dragging = false; S.orbit.panning = false; S._3dPointerStart = null;
+      S.guides = []; mainSvg.style.cursor = '';
+      renderAll(); setTool(S.tool || 'slab');
+    }
+    mainSvg.addEventListener('pointercancel', recoverDrawingGesture);
+    mainSvg.addEventListener('lostpointercapture', recoverDrawingGesture);
+
     mainSvg.addEventListener('pointerup', (e) => {
       const start3d=S._3dPointerStart;S._3dPointerStart=null;
       if(S.mode==='3d'&&start3d&&start3d.button===0&&Math.hypot(e.clientX-start3d.x,e.clientY-start3d.y)<5){
@@ -4830,6 +4881,9 @@
       S.draft = null; S.drag = null; S.pendWall = null; S.pendPts = [];
       S.openingDraft = null; S.openingStart = null; S.openingDragging = false;
       S.filletPreview = null; S.filletKind = null; S.editAction = null;
+      S.pan = null; S.openingDragging = false; S.linkA = null; S.pick2 = false; S.sel2 = null; S.aligning = false;
+      S.orbit.dragging = false; S.orbit.panning = false; S._3dPointerStart = null;
+      mainSvg.style.cursor = ''; 
       const last = S.hist.pop();
       if (!last) { S._multiStoreyModelDirty = true; renderAll(); return; }
       if (last.k === 'slabs') { S.slabs = S.slabs.filter(x => !last.ids.includes(x.id)); S.genSlabs = []; }
@@ -4856,7 +4910,7 @@
       S._multiStoreyModelDirty = true;
       S._3dModelCache = null;
       S._threePickMeshes = [];
-      renderAll();
+      renderAll(); setTool(S.tool || 'slab');
     }
 
     function clearWorkspace() {
@@ -4867,7 +4921,8 @@
       S.cols = []; S.multiCols = []; S.walls = []; S.ubeams = []; S.outline = null; S.msel = []; S.noBeams = []; S.noAuto = []; S.bsel = []; S.hist = []; S.cal = [];
       S.counters = { s: 0, c: 0, w: 0, b: 0, o: 0 };
       $('calibModal').classList.remove('open');
-      renderAll();
+      S.pan = null; S.linkA = null; S.pick2 = false; S.sel2 = null; S.aligning = false; S.orbit.dragging = false; S.orbit.panning = false;
+      renderAll(); setTool('slab');
     }
 
     function set3DSlabOpacity(val) {
@@ -4899,7 +4954,10 @@
       document.head.appendChild(script);
     }
 
+    let structuralBaySelectionEnabled = false;
     function setMode(m) {
+      const bayToggle = $('baySelectToggleWrap');
+      if (bayToggle) bayToggle.style.display = m === 'struct' ? 'inline-flex' : 'none';
       if(m==='3d')S._multiStoreyModelDirty=true;
       S.mode = m;
       if (m === '3d') ensureThree3D();
@@ -7107,9 +7165,12 @@
     makePanelDraggable('bimOutputsPanel','bimOutputsDragHandle');
     ['input','change'].forEach(evt=>document.addEventListener(evt,e=>{if(e.target&&e.target.closest&&e.target.closest('#bimParamsPanel'))S._multiStoreyModelDirty=true;}));
     syncBeamWidthInputs();
+    const restoredBIM = restoreBIMAutosave();
     fitToView();
-    setMode('exec');
-    setTool('slab');
+    setMode(restoredBIM && ['exec','struct','found','3d','nodes'].includes(S.mode) ? S.mode : 'exec');
+    setTool(restoredBIM && ['select','slab','opening','column','wall','beam','link','pan','calib'].includes(S.tool) ? S.tool : 'slab');
+    if (restoredBIM) showToast('تم استرجاع آخر حفظ تلقائي للمشروع.');
+    window.addEventListener('beforeunload', () => { try { const raw=localStorage.getItem(BIM_AUTOSAVE_KEY); if(raw) localStorage.setItem(BIM_AUTOSAVE_KEY,raw); } catch(e){} });
   </script>
 </body>
 </html>
