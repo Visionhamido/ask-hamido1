@@ -5058,9 +5058,6 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     setHamidoPresence(!!(firebaseUserIsValid && !window.hamidoIsAdmin));
     if (typeof loadFavorites === 'function' && firebaseUserIsValid) loadFavorites();
   });
-    if (typeof window.hxHandleUserPerfSession === "function") {
-      window.hxHandleUserPerfSession(firebaseUserIsValid ? userObj : null);
-    }
 </script>
 
 <div id="printArea"></div>
