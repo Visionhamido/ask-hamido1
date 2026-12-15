@@ -697,6 +697,19 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
       height: min(68vh, 480px);
     }
   }
+
+  #hxAiPopupQuotaBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px;
+    background: rgba(15, 23, 42, 0.78);
+    border-top: 1px solid rgba(147, 197, 253, 0.14);
+    font-size: 10px;
+    color: #93c5fd;
+    flex-shrink: 0;
+  }
 </style>
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white"><div id="hxWelcomeOverlay" style="position:fixed;inset:0;z-index:9999;background:#060910"><iframe id="hxWelcomeFrame" srcdoc="&lt;!DOCTYPE html&gt;
@@ -5760,6 +5773,7 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     <button type="button" id="hxAiPopupRemoveImg" style="border:0;background:none;color:#fda4af;font-size:11px;font-weight:800;cursor:pointer">إزالة</button>
   </div>
 
+  <div id="hxAiPopupQuotaBar"><span id="hxAiQuotaText">الرسائل اليومية: 0/35 • الصور: 0/6</span><span style="color:#67e8f9">حماية الحصة</span></div>
   <form id="hxAiPopupForm">
     <input type="file" id="hxAiPopupFile" accept="image/*" style="display:none" />
     <button type="button" id="hxAiPopupAttachBtn" title="إرفاق صورة" style="width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#7dd3fc;cursor:pointer;display:grid;place-items:center;flex-shrink:0">
@@ -5781,6 +5795,9 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
 <script id="hamido-floating-ai-drawer-script">
 (function() {
   const AI_POPUP_ENDPOINT = 'https://syria-tiles.visionhamido.workers.dev/ai-chat';
+  const DAILY_MSG_LIMIT = 35;
+  const DAILY_IMG_LIMIT = 6;
+
   const popup = document.getElementById('hxAiQuickPopup');
   const btn = document.getElementById('hxAiFloatingBtn');
   const closeBtn = document.getElementById('hxAiPopupClose');
@@ -5794,10 +5811,50 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   const attachBar = document.getElementById('hxAiPopupAttachBar');
   const thumbEl = document.getElementById('hxAiPopupThumb');
   const removeImgBtn = document.getElementById('hxAiPopupRemoveImg');
+  const quotaTextEl = document.getElementById('hxAiQuotaText');
 
   let popupHistory = [];
   let popupImgBase64 = null;
   let popupImgMime = 'image/jpeg';
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getUsageToday() {
+    const today = getTodayKey();
+    const storageKey = `hx_ai_usage_${today}`;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          msgs: Number(parsed.msgs) || 0,
+          imgs: Number(parsed.imgs) || 0
+        };
+      }
+    } catch (e) {}
+    return { msgs: 0, imgs: 0 };
+  }
+
+  function saveUsageToday(usage) {
+    const today = getTodayKey();
+    const storageKey = `hx_ai_usage_${today}`;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        msgs: Number(usage.msgs) || 0,
+        imgs: Number(usage.imgs) || 0
+      }));
+    } catch (e) {}
+    renderQuotaStatus();
+  }
+
+  function renderQuotaStatus() {
+    if (!quotaTextEl) return;
+    const u = getUsageToday();
+    quotaTextEl.textContent = `الرسائل اليومية: ${u.msgs}/${DAILY_MSG_LIMIT} • الصور: ${u.imgs}/${DAILY_IMG_LIMIT}`;
+  }
 
   function appendPopupMsg(role, text, imgUrl) {
     if (!bodyEl) return null;
@@ -5823,6 +5880,7 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !popup.classList.contains('open');
     popup.classList.toggle('open', shouldOpen);
     if (btn) btn.setAttribute('aria-expanded', String(shouldOpen));
+    renderQuotaStatus();
     if (shouldOpen && inputEl) {
       setTimeout(() => inputEl.focus(), 50);
     }
@@ -5840,21 +5898,35 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   }
 
   if (attachBtn && fileEl) {
-    attachBtn.addEventListener('click', () => fileEl.click());
+    attachBtn.addEventListener('click', () => {
+      const u = getUsageToday();
+      if (u.imgs >= DAILY_IMG_LIMIT) {
+        appendPopupMsg('bot', `وصلت للحد اليومي المسموح لإرفاق الصور (${DAILY_IMG_LIMIT} صور يومياً)، لكن يمكنك المتابعة بالأسئلة النصية.`);
+        return;
+      }
+      fileEl.click();
+    });
+
     fileEl.addEventListener('change', (e) => {
       const f = e.target.files?.[0];
       if (!f || !f.type.startsWith('image/')) return;
+      const u = getUsageToday();
+      if (u.imgs >= DAILY_IMG_LIMIT) {
+        fileEl.value = '';
+        appendPopupMsg('bot', `وصلت للحد اليومي لإرفاق الصور (${DAILY_IMG_LIMIT} صور يومياً).`);
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 800;
+          const maxDim = 760;
           const s = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
           const c = document.createElement('canvas');
           c.width = Math.round(img.naturalWidth * s);
           c.height = Math.round(img.naturalHeight * s);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          const dataUrl = c.toDataURL('image/jpeg', 0.85);
+          const dataUrl = c.toDataURL('image/jpeg', 0.82);
           popupImgBase64 = dataUrl.split(',')[1];
           popupImgMime = 'image/jpeg';
           if (thumbEl) thumbEl.src = dataUrl;
@@ -5885,9 +5957,20 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     formEl.addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = inputEl.value.trim();
-      if (!text && !popupImgBase64) return;
+      const hasImg = !!popupImgBase64;
+      if (!text && !hasImg) return;
 
-      const imgUrl = popupImgBase64 ? `data:${popupImgMime};base64,${popupImgBase64}` : null;
+      const u = getUsageToday();
+      if (u.msgs >= DAILY_MSG_LIMIT) {
+        appendPopupMsg('bot', `وصلت للحد اليومي للرسائل (${DAILY_MSG_LIMIT} رسالة باليوم) للحفاظ على استمرارية الخدمة للطلاب. جرّب غداً.`);
+        return;
+      }
+      if (hasImg && u.imgs >= DAILY_IMG_LIMIT) {
+        appendPopupMsg('bot', `وصلت للحد اليومي للصور (${DAILY_IMG_LIMIT} صور باليوم). أزل الصورة وأرسل سؤالك نصياً أو جرّب غداً.`);
+        return;
+      }
+
+      const imgUrl = hasImg ? `data:${popupImgMime};base64,${popupImgBase64}` : null;
       const payloadImg = popupImgBase64;
       const payloadMime = popupImgMime;
 
@@ -5914,6 +5997,11 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
         const data = await res.json();
         if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
 
+        saveUsageToday({
+          msgs: u.msgs + 1,
+          imgs: u.imgs + (hasImg ? 1 : 0)
+        });
+
         if (replyTarget) replyTarget.textContent = data.reply;
         popupHistory.push({ role: 'user', text: text || '[صورة مرفقة]' });
         popupHistory.push({ role: 'model', text: data.reply });
@@ -5931,6 +6019,8 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
       window.toggleFloatingAiPopup(false);
     }
   });
+
+  renderQuotaStatus();
 })();
 </script>
 </body>
