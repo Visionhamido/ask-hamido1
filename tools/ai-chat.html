@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مساعد AI — اسأل حاميدو</title>
+  <title>AI Chat — اسأل حاميدو</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,13 +50,18 @@
         <i class="fa-solid fa-robot text-lg"></i>
       </div>
       <div>
-        <h1 class="text-base sm:text-lg font-black text-white">مساعد AI</h1>
+        <h1 class="text-base sm:text-lg font-black text-white">AI Chat</h1>
         <p class="text-[11px] text-blue-200/80">اسأل أي سؤال معماري أو هندسي أو عام — مع إمكانية إرفاق صورة</p>
       </div>
     </div>
-    <button id="clearChatBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/25 border border-white/15 text-xs font-extrabold text-slate-200 hover:text-rose-200 transition cursor-pointer">
-      <i class="fa-solid fa-trash-can ml-1"></i>محادثة جديدة
-    </button>
+    <div class="flex items-center gap-3">
+      <span id="quotaBadge" class="hidden sm:inline-block px-3 py-1 rounded-xl bg-sky-500/15 border border-sky-400/25 text-[11px] font-bold text-sky-200">
+        الرسائل: 0/35 • الصور: 0/6
+      </span>
+      <button id="clearChatBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/25 border border-white/15 text-xs font-extrabold text-slate-200 hover:text-rose-200 transition cursor-pointer">
+        <i class="fa-solid fa-trash-can ml-1"></i>محادثة جديدة
+      </button>
+    </div>
   </header>
 
   <!-- Chat Messages -->
@@ -90,6 +95,9 @@
 
   <script>
     const ENDPOINT = 'https://syria-tiles.visionhamido.workers.dev/ai-chat';
+    const DAILY_MSG_LIMIT = 35;
+    const DAILY_IMG_LIMIT = 6;
+
     const chatBox = document.getElementById('chatBox');
     const chatForm = document.getElementById('chatForm');
     const promptInput = document.getElementById('promptInput');
@@ -100,10 +108,45 @@
     const imgPreviewBar = document.getElementById('imgPreviewBar');
     const imgPreviewThumb = document.getElementById('imgPreviewThumb');
     const removeImgBtn = document.getElementById('removeImgBtn');
+    const quotaBadge = document.getElementById('quotaBadge');
 
     let history = [];
     let attachedBase64 = null;
     let attachedMime = 'image/jpeg';
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getUsageToday() {
+      const storageKey = `hx_ai_usage_${getTodayKey()}`;
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { msgs: Number(parsed.msgs) || 0, imgs: Number(parsed.imgs) || 0 };
+        }
+      } catch (e) {}
+      return { msgs: 0, imgs: 0 };
+    }
+
+    function saveUsageToday(usage) {
+      const storageKey = `hx_ai_usage_${getTodayKey()}`;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({
+          msgs: Number(usage.msgs) || 0,
+          imgs: Number(usage.imgs) || 0
+        }));
+      } catch (e) {}
+      renderQuotaBadge();
+    }
+
+    function renderQuotaBadge() {
+      if (!quotaBadge) return;
+      const u = getUsageToday();
+      quotaBadge.textContent = `الرسائل: ${u.msgs}/${DAILY_MSG_LIMIT} • الصور: ${u.imgs}/${DAILY_IMG_LIMIT}`;
+    }
 
     function appendBubble(role, text, imgDataUrl = null) {
       const wrap = document.createElement('div');
@@ -127,21 +170,35 @@
       return p;
     }
 
-    attachBtn.addEventListener('click', () => fileInput.click());
+    attachBtn.addEventListener('click', () => {
+      const u = getUsageToday();
+      if (u.imgs >= DAILY_IMG_LIMIT) {
+        appendBubble('ai', `وصلت للحد اليومي لإرفاق الصور (${DAILY_IMG_LIMIT} صور يومياً)، لكن يمكنك المتابعة بالأسئلة النصية.`);
+        return;
+      }
+      fileInput.click();
+    });
+
     fileInput.addEventListener('change', (e) => {
       const f = e.target.files?.[0];
       if (!f || !f.type.startsWith('image/')) return;
+      const u = getUsageToday();
+      if (u.imgs >= DAILY_IMG_LIMIT) {
+        fileInput.value = '';
+        appendBubble('ai', `وصلت للحد اليومي لإرفاق الصور (${DAILY_IMG_LIMIT} صور يومياً).`);
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 900;
+          const maxDim = 800;
           const s = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
           const c = document.createElement('canvas');
           c.width = Math.round(img.naturalWidth * s);
           c.height = Math.round(img.naturalHeight * s);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          const dataUrl = c.toDataURL('image/jpeg', 0.88);
+          const dataUrl = c.toDataURL('image/jpeg', 0.82);
           attachedBase64 = dataUrl.split(',')[1];
           attachedMime = 'image/jpeg';
           imgPreviewThumb.src = dataUrl;
@@ -173,9 +230,20 @@
     chatForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = promptInput.value.trim();
-      if (!text && !attachedBase64) return;
+      const hasImg = !!attachedBase64;
+      if (!text && !hasImg) return;
 
-      const currentImgUrl = attachedBase64 ? `data:${attachedMime};base64,${attachedBase64}` : null;
+      const u = getUsageToday();
+      if (u.msgs >= DAILY_MSG_LIMIT) {
+        appendBubble('ai', `وصلت للحد اليومي للرسائل (${DAILY_MSG_LIMIT} رسالة باليوم). جرّب غداً.`);
+        return;
+      }
+      if (hasImg && u.imgs >= DAILY_IMG_LIMIT) {
+        appendBubble('ai', `وصلت للحد اليومي للصور (${DAILY_IMG_LIMIT} صور باليوم). أزل الصورة وأرسل سؤالك نصياً أو جرّب غداً.`);
+        return;
+      }
+
+      const currentImgUrl = hasImg ? `data:${attachedMime};base64,${attachedBase64}` : null;
       const payloadImg = attachedBase64;
       const payloadMime = attachedMime;
 
@@ -202,6 +270,11 @@
         const data = await res.json();
         if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
 
+        saveUsageToday({
+          msgs: u.msgs + 1,
+          imgs: u.imgs + (hasImg ? 1 : 0)
+        });
+
         replyEl.textContent = data.reply;
         history.push({ role: 'user', text: text || '[صورة مرفقة]' });
         history.push({ role: 'model', text: data.reply });
@@ -212,6 +285,8 @@
         chatBox.scrollTop = chatBox.scrollHeight;
       }
     });
+
+    renderQuotaBadge();
   </script>
 </body>
 </html>
