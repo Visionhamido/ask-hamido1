@@ -1,7 +1,5 @@
 {
-  "name": "ask-hamido1",
-  "compatibility_date": "2025-01-01",
-  "assets": {
-    "directory": "./"
-  }
+  "name": "syria-tiles",
+  "main": "worker.js",
+  "compatibility_date": "2025-01-01"
 }
