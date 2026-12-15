@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Morph3D SDF — Code-to-3D Raymarching & Mesh Studio</title>
+  <title>Morph3D AI-SDF — Image to Mathematical 3D & Mesh Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -67,6 +67,10 @@
       transform: translateY(-1px);
       box-shadow: 0 10px 26px rgba(14, 165, 233, 0.42);
     }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
 
     .pill-btn {
       border: 1px solid rgba(147, 197, 253, 0.22);
@@ -85,14 +89,19 @@
       box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
     }
 
+    .dropzone {
+      border: 2px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(15, 41, 100, 0.32);
+      transition: all 0.2s ease;
+    }
+    .dropzone.dragover, .dropzone:hover {
+      border-color: #38bdf8;
+      background: rgba(29, 78, 216, 0.26);
+    }
+
     input[type="range"] {
       accent-color: #38bdf8;
       cursor: pointer;
-    }
-
-    select {
-      background-color: #0b1b3f;
-      color: #f8fafc;
     }
 
     .mono { font-family: 'JetBrains Mono', monospace; }
@@ -100,7 +109,7 @@
     #stageWrap {
       width: 100%;
       height: 100%;
-      min-height: 480px;
+      min-height: 490px;
       position: relative;
       border-radius: 18px;
       overflow: hidden;
@@ -116,12 +125,8 @@
       display: block;
     }
 
-    #sdfCanvas {
-      cursor: grab;
-    }
-    #sdfCanvas:active {
-      cursor: grabbing;
-    }
+    #sdfCanvas { cursor: grab; }
+    #sdfCanvas:active { cursor: grabbing; }
 
     .code-box {
       direction: ltr;
@@ -134,16 +139,6 @@
       color: #bae6fd;
       overflow: auto;
       white-space: pre;
-    }
-
-    .prim-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(147, 197, 253, 0.16);
-      transition: all 0.16s ease;
-    }
-    .prim-card.selected {
-      background: rgba(37, 99, 235, 0.22);
-      border-color: #38bdf8;
     }
 
     ::-webkit-scrollbar { width: 7px; height: 7px; }
@@ -160,163 +155,103 @@
     <header class="glass-panel rounded-2xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-900 flex items-center justify-center text-white shadow-lg border border-white/25">
-          <i class="fa-solid fa-code text-xl"></i>
+          <i class="fa-solid fa-wand-magic-sparkles text-xl"></i>
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg sm:text-xl font-black tracking-tight text-white mono">Morph3D</h1>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-400/20 text-sky-300 border border-sky-400/35 mono">
-              SDF CODE-TO-3D
-            </span>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">
-              100% محلي • بدون API
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-400/20 text-emerald-300 border border-emerald-400/35 mono">
+              AI IMAGE → SDF CODE → 3D
             </span>
           </div>
           <p class="text-xs text-blue-200/80">
-            مجسمات ثلاثية الأبعاد مبنية كمعادلات رياضية خالصة (بدون بوليغونز — Raymarching SDF) مع تحويلها بضغطة زر إلى Mesh حقيقي
+            ارفع صورة ليفهمها الذكاء الاصطناعي ويبنيها كمعادلات رياضية 360° (0 Polygons) ثم حوّلها وصدّرها كـ 3D حقيقي
           </p>
         </div>
       </div>
 
-      <!-- Mode Switch: Pure SDF Code vs Polygon Mesh -->
+      <!-- View Switch -->
       <div class="flex items-center gap-1.5 bg-slate-950/65 p-1 rounded-xl border border-white/10">
         <button id="viewSdfBtn" type="button" class="pill-btn active px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">
-          <i class="fa-solid fa-infinity ml-1"></i>عرض الكود الرياضي (0 Polygons)
+          <i class="fa-solid fa-infinity ml-1"></i>معادلات رياضية (0 Polygons)
         </button>
         <button id="convertMeshBtn" type="button" class="pill-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">
-          <i class="fa-solid fa-cubes ml-1"></i>تحويل إلى 3D Mesh (Marching Cubes)
+          <i class="fa-solid fa-cubes ml-1"></i>تحويل إلى 3D Mesh
         </button>
       </div>
     </header>
 
     <!-- Main Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-      <!-- Right Sidebar: Presets, Primitives & Inspector -->
+      <!-- Right Sidebar: Image Upload, AI Prompt, Export -->
       <aside class="lg:col-span-4 glass-panel rounded-2xl p-4 flex flex-col gap-3.5">
-        <!-- 1. Architectural SDF Presets -->
+        <!-- 1. Image Upload -->
         <div>
           <label class="block text-xs font-extrabold text-sky-300 mb-2">
-            <i class="fa-solid fa-sparkles ml-1"></i>1. قوالب كتل رياضية جاهزة (Presets)
+            <i class="fa-solid fa-image ml-1"></i>1. ارفع صورة العنصر (أو لصق Ctrl+V)
           </label>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-preset="pavilion" class="preset-btn pill-btn active py-2 px-2.5 rounded-xl text-[11px] font-extrabold cursor-pointer">
-              🏛️ جناح عضوي (Zaha)
-            </button>
-            <button type="button" data-preset="arch" class="preset-btn pill-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold cursor-pointer">
-              🚪 قوس مفرّغ (Carved)
-            </button>
-            <button type="button" data-preset="tower" class="preset-btn pill-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold cursor-pointer">
-              🏢 برج متدرج (Mass)
-            </button>
-            <button type="button" data-preset="chair" class="preset-btn pill-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold cursor-pointer">
-              🪑 مقعد منحوت (Sculpt)
-            </button>
+          <div id="dropzone" class="dropzone rounded-xl p-3 text-center cursor-pointer relative">
+            <input id="fileInput" type="file" accept="image/*" class="hidden" />
+            <div id="uploadEmpty" class="py-3">
+              <i class="fa-solid fa-cloud-arrow-up text-2xl text-sky-400 mb-1.5"></i>
+              <p class="text-xs font-bold text-white">اضغط لاختيار صورة أو أسقطها هنا</p>
+              <p class="text-[10px] text-blue-200/70 mt-0.5">كنباية، كرسي، مبنى، قوس، سيارة، أو أي عنصر</p>
+            </div>
+            <img id="previewImg" class="hidden w-full max-h-44 object-contain rounded-lg mx-auto" alt="Preview" />
           </div>
         </div>
 
-        <!-- 2. Scene Primitives List -->
-        <div class="pt-2 border-t border-white/10">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold text-sky-300">
-              <i class="fa-solid fa-layer-group ml-1"></i>2. كتل المعادلة (<span id="primCount">0</span>/12)
-            </span>
-            <button id="addPrimBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/35 text-[11px] font-extrabold cursor-pointer">
-              <i class="fa-solid fa-plus ml-1"></i>إضافة كتلة
-            </button>
-          </div>
-          <div id="primList" class="space-y-1.5 max-h-40 overflow-y-auto pl-1"></div>
+        <!-- Optional Note to AI -->
+        <div>
+          <label for="userHintInput" class="block text-[11px] font-bold text-slate-300 mb-1">
+            ملاحظة إضافية للذكاء الاصطناعي (اختياري)
+          </label>
+          <input id="userHintInput" type="text" placeholder="مثال: ركّز على القوس والأعمدة، أو اجعلها مجوفة من الداخل..." class="w-full px-3 py-2 rounded-xl bg-slate-950/70 border border-white/15 text-xs text-white focus:outline-none focus:border-sky-400" />
         </div>
 
-        <!-- 3. Selected Primitive Inspector -->
-        <div id="inspectorBox" class="space-y-2.5 pt-2 border-t border-white/10">
+        <!-- Generate Button -->
+        <button id="generateBtn" type="button" disabled class="w-full btn-primary py-3 px-4 rounded-xl text-sm font-black text-white flex items-center justify-center gap-2 cursor-pointer">
+          <i id="genIcon" class="fa-solid fa-wand-magic-sparkles"></i>
+          <span id="genBtnText">تحليل الصورة وبناء المعادلات الرياضية</span>
+        </button>
+
+        <!-- AI Result Summary -->
+        <div id="aiSummaryBox" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-400/30 space-y-1">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-sky-300">
-              <i class="fa-solid fa-sliders ml-1"></i>3. خصائص الكتلة المحددة
-            </span>
-            <button id="deletePrimBtn" type="button" class="text-[11px] font-bold text-rose-400 hover:text-rose-300 cursor-pointer">
-              <i class="fa-solid fa-trash ml-1"></i>حذف
-            </button>
+            <span id="aiObjName" class="text-xs font-black text-emerald-300">—</span>
+            <span id="aiPrimCount" class="text-[10px] mono px-2 py-0.5 rounded bg-white/10 text-sky-200">0 parts</span>
           </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] font-bold text-slate-300 mb-1">الشكل (Shape)</label>
-              <select id="primTypeSel" class="w-full text-xs font-bold px-2.5 py-1.5 rounded-lg border border-sky-400/30">
-                <option value="0">مكعب ناعم (Box)</option>
-                <option value="1">كرة (Sphere)</option>
-                <option value="2">أسطوانة (Cylinder)</option>
-                <option value="3">حلقة (Torus)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-slate-300 mb-1">العملية (Boolean Op)</label>
-              <select id="primOpSel" class="w-full text-xs font-bold px-2.5 py-1.5 rounded-lg border border-sky-400/30">
-                <option value="0">دمج ناعم (Smooth Union)</option>
-                <option value="1">تفريغ / نحت (Subtract)</option>
-                <option value="2">تقاطع (Intersect)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Position X Y Z -->
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <div class="flex justify-between text-[10px] font-bold"><span>X</span><span id="posXVal" class="mono text-sky-300">0.0</span></div>
-              <input id="posX" type="range" min="-1.5" max="1.5" step="0.05" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-[10px] font-bold"><span>Y</span><span id="posYVal" class="mono text-sky-300">0.0</span></div>
-              <input id="posY" type="range" min="-1.2" max="1.5" step="0.05" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-[10px] font-bold"><span>Z</span><span id="posZVal" class="mono text-sky-300">0.0</span></div>
-              <input id="posZ" type="range" min="-1.5" max="1.5" step="0.05" class="w-full" />
-            </div>
-          </div>
-
-          <!-- Scale X Y Z -->
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <div class="flex justify-between text-[10px] font-bold"><span>عرض</span><span id="sclXVal" class="mono text-sky-300">0.5</span></div>
-              <input id="sclX" type="range" min="0.1" max="1.6" step="0.05" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-[10px] font-bold"><span>ارتفاع</span><span id="sclYVal" class="mono text-sky-300">0.5</span></div>
-              <input id="sclY" type="range" min="0.1" max="1.6" step="0.05" class="w-full" />
-            </div>
-            <div>
-              <div class="flex justify-between text-[10px] font-bold"><span>عمق</span><span id="sclZVal" class="mono text-sky-300">0.5</span></div>
-              <input id="sclZ" type="range" min="0.1" max="1.6" step="0.05" class="w-full" />
-            </div>
-          </div>
-
-          <!-- Smooth Blend Factor -->
-          <div>
-            <div class="flex justify-between text-[10px] font-bold mb-0.5">
-              <span class="text-slate-300">نعومة الاندماج (Smooth Blend k)</span>
-              <span id="blendVal" class="mono text-sky-300">0.20</span>
-            </div>
-            <input id="blendSlider" type="range" min="0.01" max="0.65" step="0.01" class="w-full" />
-          </div>
+          <p id="aiObjDesc" class="text-[11px] text-blue-100/85 leading-relaxed"></p>
         </div>
 
-        <!-- 4. Mesh Conversion & Export -->
-        <div class="pt-2 border-t border-white/10 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-sky-300">
-              <i class="fa-solid fa-download ml-1"></i>4. تحويل وتصدير 3D حقيقي
-            </span>
-            <span class="text-[10px] text-slate-400 mono">Marching Cubes</span>
+        <!-- 2. Fine-Tune & Mesh Conversion -->
+        <div class="space-y-2.5 pt-2 border-t border-white/10">
+          <div class="text-xs font-extrabold text-sky-300">
+            <i class="fa-solid fa-sliders ml-1"></i>2. ضبط التحويل إلى 3D Mesh
           </div>
 
           <div>
-            <div class="flex justify-between text-[10px] font-bold mb-0.5">
-              <span class="text-slate-300">دقة شبكة التحويل (Voxel Resolution)</span>
-              <span id="voxelVal" class="mono text-sky-300">52</span>
+            <div class="flex justify-between text-[11px] font-bold mb-0.5">
+              <span class="text-slate-300">دقة شبكة التحويل (Marching Cubes)</span>
+              <span id="voxelVal" class="mono text-sky-300">56</span>
             </div>
-            <input id="voxelSlider" type="range" min="28" max="76" step="4" value="52" class="w-full" />
+            <input id="voxelSlider" type="range" min="32" max="80" step="4" value="56" class="w-full" />
           </div>
 
+          <div>
+            <div class="flex justify-between text-[11px] font-bold mb-0.5">
+              <span class="text-slate-300">نعومة دمج الكتل (Global Blend)</span>
+              <span id="blendMultVal" class="mono text-sky-300">1.0x</span>
+            </div>
+            <input id="blendMultSlider" type="range" min="0.1" max="2.0" step="0.1" value="1.0" class="w-full" />
+          </div>
+        </div>
+
+        <!-- 3. Export -->
+        <div class="pt-2 border-t border-white/10 space-y-2 mt-auto">
+          <div class="text-xs font-extrabold text-sky-300">
+            <i class="fa-solid fa-download ml-1"></i>3. تصدير المجسم ثلاثي الأبعاد
+          </div>
           <div class="grid grid-cols-2 gap-2">
             <button id="exportGlbBtn" type="button" class="btn-primary py-2.5 px-3 rounded-xl text-xs font-black text-white flex items-center justify-center gap-2 cursor-pointer">
               <i class="fa-solid fa-cube text-sm"></i>
@@ -330,10 +265,9 @@
         </div>
       </aside>
 
-      <!-- Left Main Stage: Raymarching Viewport + Live SDF Code -->
+      <!-- Left Main Stage: Raymarching SDF + Live Code -->
       <section class="lg:col-span-8 flex flex-col gap-3">
         <div class="glass-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3 flex-1">
-          <!-- Stage Toolbar -->
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span id="stageModeTag" class="px-3 py-1 rounded-lg bg-sky-500/20 border border-sky-400/35 text-xs font-extrabold text-sky-200 mono">
@@ -348,7 +282,7 @@
               <button id="wireframeBtn" type="button" class="hidden pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
                 <i class="fa-solid fa-border-all ml-1"></i>شبكي
               </button>
-              <button id="autoRotateBtn" type="button" class="pill-btn active px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="دوران تلقائي">
+              <button id="autoRotateBtn" type="button" class="pill-btn active px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="دوران 360° تلقائي">
                 <i class="fa-solid fa-rotate"></i>
               </button>
               <button id="copyCodeBtn" type="button" class="pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
@@ -357,7 +291,7 @@
             </div>
           </div>
 
-          <!-- Dual Stage: WebGL2 Raymarching Canvas OR Three.js Mesh Viewport -->
+          <!-- Dual Stage -->
           <div id="stageWrap" class="flex-1">
             <canvas id="sdfCanvas"></canvas>
             <div id="meshContainer" class="hidden"></div>
@@ -368,11 +302,11 @@
           </div>
         </div>
 
-        <!-- Live Mathematical SDF Code Panel -->
+        <!-- Live GLSL SDF Code -->
         <div class="glass-panel rounded-2xl p-3 sm:p-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-extrabold text-sky-300">
-              <i class="fa-solid fa-terminal ml-1"></i>الكود الرياضي الحي للمجسم (Live GLSL SDF Function — بدون بوليغونز)
+              <i class="fa-solid fa-terminal ml-1"></i>الكود الرياضي المولّد بالذكاء الاصطناعي (Live GLSL SDF — 0 Polygons)
             </span>
             <span class="text-[10px] text-slate-400 mono">float map(vec3 p)</span>
           </div>
@@ -393,46 +327,21 @@
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
 
-    // =========================================================================
-    // DATA MODEL: SDF PRIMITIVES (MAX 12)
-    // type: 0=Box, 1=Sphere, 2=Cylinder, 3=Torus
-    // op:   0=SmoothUnion, 1=Subtract, 2=Intersect
-    // =========================================================================
-    const PRESETS = {
-      pavilion: [
-        { name: 'القاعدة العضوية', type: 0, op: 0, pos: [0, -0.55, 0], scl: [1.35, 0.14, 0.95], k: 0.12 },
-        { name: 'القبة المعمارية', type: 1, op: 0, pos: [0, -0.1, 0], scl: [0.95, 0.72, 0.78], k: 0.35 },
-        { name: 'تجويف المدخل', type: 2, op: 1, pos: [0, -0.25, 0.25], scl: [0.42, 0.85, 0.85], k: 0.18 },
-        { name: 'تجويف جانبي', type: 1, op: 1, pos: [0.75, -0.15, 0], scl: [0.42, 0.42, 0.42], k: 0.16 },
-        { name: 'جناح علوي', type: 3, op: 0, pos: [0, 0.32, 0], scl: [0.68, 0.16, 0.68], k: 0.25 }
-      ],
-      arch: [
-        { name: 'جسم البوابة', type: 0, op: 0, pos: [0, 0.1, 0], scl: [1.05, 1.15, 0.38], k: 0.08 },
-        { name: 'تاج علوي', type: 0, op: 0, pos: [0, 1.25, 0], scl: [1.22, 0.16, 0.48], k: 0.06 },
-        { name: 'تفريغ القوس السفلي', type: 0, op: 1, pos: [0, -0.45, 0], scl: [0.52, 0.65, 0.65], k: 0.04 },
-        { name: 'تفريغ قمة القوس', type: 1, op: 1, pos: [0, 0.18, 0], scl: [0.52, 0.52, 0.52], k: 0.04 }
-      ],
-      tower: [
-        { name: 'البوديوم', type: 0, op: 0, pos: [0, -0.65, 0], scl: [1.1, 0.32, 0.95], k: 0.14 },
-        { name: 'البرج الرئيسي', type: 0, op: 0, pos: [-0.15, 0.25, 0], scl: [0.58, 1.05, 0.58], k: 0.22 },
-        { name: 'البرج الثانوي', type: 2, op: 0, pos: [0.42, -0.05, 0.15], scl: [0.38, 0.78, 0.38], k: 0.24 },
-        { name: 'شرفة مفرّغة', type: 0, op: 1, pos: [-0.45, 0.45, 0.35], scl: [0.45, 0.25, 0.45], k: 0.08 }
-      ],
-      chair: [
-        { name: 'قاعدة المقعد', type: 1, op: 0, pos: [0, -0.25, 0], scl: [0.78, 0.55, 0.78], k: 0.2 },
-        { name: 'مسند الظهر', type: 1, op: 0, pos: [0, 0.32, -0.28], scl: [0.72, 0.68, 0.45], k: 0.32 },
-        { name: 'تجويف الجلوس', type: 1, op: 1, pos: [0, 0.28, 0.28], scl: [0.66, 0.52, 0.62], k: 0.18 },
-        { name: 'تفريغ القاعدة', type: 2, op: 1, pos: [0, -0.78, 0], scl: [0.55, 0.25, 0.55], k: 0.12 }
-      ]
-    };
-
-    const TYPE_NAMES = ['Box', 'Sphere', 'Cylinder', 'Torus'];
-    const OP_NAMES = ['Smooth Union', 'Subtract', 'Intersect'];
+    // رابط الـ Cloudflare Worker الخاص بك
+    const WORKER_ENDPOINT = 'https://ask-hamido1.visionhamido.workers.dev/morph3d';
+    const MAX_PRIMS = 16;
 
     const state = {
-      primitives: [],
-      selectedIdx: 0,
-      mode: 'sdf', // 'sdf' | 'mesh'
+      imageBase64: null,
+      imageMime: 'image/jpeg',
+      // Default showcase SDF (architectural pavilion)
+      primitives: [
+        { name: 'Base', type: 0, op: 0, pos: [0, -0.55, 0], scl: [1.25, 0.12, 0.85], k: 0.12, color: [0.85, 0.90, 0.96] },
+        { name: 'Dome', type: 1, op: 0, pos: [0, -0.05, 0], scl: [0.88, 0.68, 0.72], k: 0.30, color: [0.92, 0.95, 0.99] },
+        { name: 'Opening', type: 2, op: 1, pos: [0, -0.22, 0.25], scl: [0.40, 0.80, 0.80], k: 0.16, color: [0.22, 0.68, 0.98] }
+      ],
+      blendMult: 1.0,
+      mode: 'sdf',
       autoRotate: true,
       yaw: 0.55,
       pitch: 0.32,
@@ -444,20 +353,22 @@
     const el = {
       viewSdfBtn: document.getElementById('viewSdfBtn'),
       convertMeshBtn: document.getElementById('convertMeshBtn'),
-      primCount: document.getElementById('primCount'),
-      addPrimBtn: document.getElementById('addPrimBtn'),
-      primList: document.getElementById('primList'),
-      deletePrimBtn: document.getElementById('deletePrimBtn'),
-      primTypeSel: document.getElementById('primTypeSel'),
-      primOpSel: document.getElementById('primOpSel'),
-      posX: document.getElementById('posX'), posXVal: document.getElementById('posXVal'),
-      posY: document.getElementById('posY'), posYVal: document.getElementById('posYVal'),
-      posZ: document.getElementById('posZ'), posZVal: document.getElementById('posZVal'),
-      sclX: document.getElementById('sclX'), sclXVal: document.getElementById('sclXVal'),
-      sclY: document.getElementById('sclY'), sclYVal: document.getElementById('sclYVal'),
-      sclZ: document.getElementById('sclZ'), sclZVal: document.getElementById('sclZVal'),
-      blendSlider: document.getElementById('blendSlider'), blendVal: document.getElementById('blendVal'),
-      voxelSlider: document.getElementById('voxelSlider'), voxelVal: document.getElementById('voxelVal'),
+      dropzone: document.getElementById('dropzone'),
+      fileInput: document.getElementById('fileInput'),
+      uploadEmpty: document.getElementById('uploadEmpty'),
+      previewImg: document.getElementById('previewImg'),
+      userHintInput: document.getElementById('userHintInput'),
+      generateBtn: document.getElementById('generateBtn'),
+      genIcon: document.getElementById('genIcon'),
+      genBtnText: document.getElementById('genBtnText'),
+      aiSummaryBox: document.getElementById('aiSummaryBox'),
+      aiObjName: document.getElementById('aiObjName'),
+      aiPrimCount: document.getElementById('aiPrimCount'),
+      aiObjDesc: document.getElementById('aiObjDesc'),
+      voxelSlider: document.getElementById('voxelSlider'),
+      voxelVal: document.getElementById('voxelVal'),
+      blendMultSlider: document.getElementById('blendMultSlider'),
+      blendMultVal: document.getElementById('blendMultVal'),
       exportGlbBtn: document.getElementById('exportGlbBtn'),
       exportObjBtn: document.getElementById('exportObjBtn'),
       stageModeTag: document.getElementById('stageModeTag'),
@@ -479,11 +390,21 @@
       el.toast.classList.add(isError ? 'border-rose-500/60' : 'border-sky-400/40');
       if (isError) el.toast.classList.add('text-rose-200');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 3400);
+      toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 4200);
+    }
+
+    function hexToRgb01(hex) {
+      const clean = String(hex || '#dbeafe').replace('#', '');
+      if (clean.length !== 6) return [0.85, 0.90, 0.96];
+      return [
+        parseInt(clean.slice(0, 2), 16) / 255,
+        parseInt(clean.slice(2, 4), 16) / 255,
+        parseInt(clean.slice(4, 6), 16) / 255
+      ];
     }
 
     // =========================================================================
-    // 1. REAL-TIME WEBGL RAYMARCHING ENGINE (0 POLYGONS — PURE MATH)
+    // 1. REAL-TIME WEBGL RAYMARCHING ENGINE (16 COLORED SDF PRIMITIVES)
     // =========================================================================
     const gl = el.sdfCanvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
     const vsSrc = `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
@@ -492,16 +413,16 @@
       uniform vec2 uRes;
       uniform vec3 uCamPos;
       uniform int uCount;
-      uniform vec4 uPosType[12]; // xyz = pos, w = type (0:Box,1:Sphere,2:Cyl,3:Torus)
-      uniform vec4 uSclOp[12];   // xyz = scale, w = op (0:smin,1:sub,2:inter)
-      uniform float uBlend[12];
+      uniform vec4 uPosType[16];
+      uniform vec4 uSclOp[16];
+      uniform vec4 uColBlend[16]; // rgb = color, w = blend k
 
       float sdRoundBox(vec3 p, vec3 b, float r) {
         vec3 q = abs(p) - b + r;
         return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
       }
       float sdSphere(vec3 p, vec3 s) {
-        vec3 q = p / s;
+        vec3 q = p / max(s, vec3(0.01));
         return (length(q) - 1.0) * min(s.x, min(s.y, s.z));
       }
       float sdCylinder(vec3 p, vec3 s) {
@@ -513,42 +434,43 @@
         return length(q) - s.y;
       }
 
-      float smin(float a, float b, float k) {
-        float h = clamp(0.5 + 0.5 * (b - a) / max(k, 0.001), 0.0, 1.0);
-        return mix(b, a, h) - k * h * (1.0 - h);
-      }
-      float smax(float a, float b, float k) {
-        return -smin(-a, -b, k);
-      }
-
-      float map(vec3 p) {
+      vec4 mapColor(vec3 p) {
         float d = 1e5;
-        for (int i = 0; i < 12; i++) {
+        vec3 col = vec3(0.86, 0.91, 0.98);
+        for (int i = 0; i < 16; i++) {
           if (i >= uCount) break;
           vec3 q = p - uPosType[i].xyz;
           float t = uPosType[i].w;
-          vec3 s = uSclOp[i].xyz;
+          vec3 s = max(uSclOp[i].xyz, vec3(0.02));
           float op = uSclOp[i].w;
-          float k = uBlend[i];
+          vec3 pc = uColBlend[i].rgb;
+          float k = max(uColBlend[i].w, 0.002);
 
           float dp = 1e5;
-          if (t < 0.5) dp = sdRoundBox(q, s, min(0.08, min(s.x, min(s.y, s.z)) * 0.25));
+          if (t < 0.5) dp = sdRoundBox(q, s, min(0.06, min(s.x, min(s.y, s.z)) * 0.25));
           else if (t < 1.5) dp = sdSphere(q, s);
           else if (t < 2.5) dp = sdCylinder(q, s);
           else dp = sdTorus(q, s);
 
           if (i == 0) {
             d = dp;
+            col = pc;
           } else if (op < 0.5) {
-            d = smin(d, dp, k);
+            float h = clamp(0.5 + 0.5 * (dp - d) / k, 0.0, 1.0);
+            d = mix(dp, d, h) - k * h * (1.0 - h);
+            col = mix(pc, col, h);
           } else if (op < 1.5) {
-            d = smax(d, -dp, k);
+            float h = clamp(0.5 - 0.5 * (d + dp) / k, 0.0, 1.0);
+            d = mix(d, -dp, h) + k * h * (1.0 - h);
           } else {
-            d = smax(d, dp, k);
+            float h = clamp(0.5 - 0.5 * (dp - d) / k, 0.0, 1.0);
+            d = mix(dp, d, h) + k * h * (1.0 - h);
           }
         }
-        return d;
+        return vec4(col, d);
       }
+
+      float map(vec3 p) { return mapColor(p).w; }
 
       vec3 calcNormal(vec3 p) {
         vec2 e = vec2(0.002, -0.002);
@@ -572,46 +494,38 @@
       }
 
       float softShadow(vec3 ro, vec3 rd) {
-        float res = 1.0;
-        float t = 0.04;
-        for (int i = 0; i < 28; i++) {
+        float res = 1.0, t = 0.04;
+        for (int i = 0; i < 24; i++) {
           float h = map(ro + rd * t);
           res = min(res, 10.0 * h / t);
           t += clamp(h, 0.02, 0.2);
           if (res < 0.01 || t > 5.0) break;
         }
-        return clamp(res, 0.2, 1.0);
+        return clamp(res, 0.25, 1.0);
       }
 
       void main() {
         vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
         vec3 ro = uCamPos;
-        vec3 ta = vec3(0.0, 0.0, 0.0);
-        vec3 ww = normalize(ta - ro);
+        vec3 ww = normalize(-ro);
         vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
         vec3 vv = cross(uu, ww);
         vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.55 * ww);
 
-        // Background radial studio gradient
-        vec3 bg = mix(vec3(0.02, 0.05, 0.13), vec3(0.07, 0.17, 0.39), clamp(1.0 - length(uv) * 0.9, 0.0, 1.0));
-        vec3 col = bg;
+        vec3 col = mix(vec3(0.02, 0.05, 0.13), vec3(0.07, 0.17, 0.39), clamp(1.0 - length(uv) * 0.9, 0.0, 1.0));
 
-        // Subtle architectural floor plane at y = -1.0
         float tFloor = (-1.0 - ro.y) / rd.y;
         if (tFloor > 0.0 && tFloor < 16.0) {
           vec3 fp = ro + rd * tFloor;
           vec2 g = abs(fract(fp.xz * 2.0 - 0.5) - 0.5) / 0.03;
           float line = 1.0 - min(min(g.x, g.y), 1.0);
-          float fade = exp(-0.08 * tFloor * tFloor);
-          col = mix(col, vec3(0.18, 0.52, 0.85), line * 0.22 * fade);
+          col = mix(col, vec3(0.18, 0.52, 0.85), line * 0.22 * exp(-0.08 * tFloor * tFloor));
         }
 
-        // Raymarch SDF
         float t = 0.0;
         bool hit = false;
         for (int i = 0; i < 96; i++) {
-          vec3 p = ro + rd * t;
-          float d = map(p);
+          float d = map(ro + rd * t);
           if (d < 0.0015) { hit = true; break; }
           t += d;
           if (t > 14.0) break;
@@ -620,48 +534,40 @@
         if (hit) {
           vec3 p = ro + rd * t;
           vec3 n = calcNormal(p);
+          vec3 baseCol = mapColor(p).rgb;
           vec3 l1 = normalize(vec3(2.4, 3.6, 2.8));
           vec3 l2 = normalize(vec3(-2.5, 1.5, -2.0));
-
           float ao = calcAO(p, n);
           float sh = softShadow(p + n * 0.004, l1);
           float diff1 = max(dot(n, l1), 0.0) * sh;
           float diff2 = max(dot(n, l2), 0.0) * 0.35;
           float fres = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
-          vec3 h1 = normalize(l1 - rd);
-          float spec = pow(max(dot(n, h1), 0.0), 42.0) * sh;
+          float spec = pow(max(dot(n, normalize(l1 - rd)), 0.0), 38.0) * sh;
 
-          // Architectural porcelain/clay + royal-blue rim lighting
-          vec3 baseCol = vec3(0.86, 0.91, 0.98);
-          col = baseCol * (0.24 * ao + 0.78 * diff1)
-              + vec3(0.22, 0.68, 0.98) * diff2 * ao
-              + vec3(0.35, 0.78, 1.0) * fres * 0.42
-              + vec3(1.0) * spec * 0.35;
+          col = baseCol * (0.28 * ao + 0.78 * diff1)
+              + baseCol * diff2 * ao * 0.5
+              + vec3(0.35, 0.78, 1.0) * fres * 0.32
+              + vec3(1.0) * spec * 0.28;
         }
 
-        col = pow(clamp(col, 0.0, 1.0), vec3(0.4545));
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(0.4545)), 1.0);
       }
     `;
 
-    function compileShader(type, src) {
+    function compile(type, src) {
       const s = gl.createShader(type);
       gl.shaderSource(s, src);
       gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-        console.error(gl.getShaderInfoLog(s));
-      }
       return s;
     }
-
     const prog = gl.createProgram();
-    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
-    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
     gl.linkProgram(prog);
     gl.useProgram(prog);
 
-    const quadBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    const qBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, qBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const aPos = gl.getAttribLocation(prog, 'aPos');
     gl.enableVertexAttribArray(aPos);
@@ -673,33 +579,31 @@
       count: gl.getUniformLocation(prog, 'uCount'),
       posType: gl.getUniformLocation(prog, 'uPosType'),
       sclOp: gl.getUniformLocation(prog, 'uSclOp'),
-      blend: gl.getUniformLocation(prog, 'uBlend')
+      colBlend: gl.getUniformLocation(prog, 'uColBlend')
     };
 
     function syncShaderUniforms() {
-      const n = Math.min(12, state.primitives.length);
-      const posType = new Float32Array(12 * 4);
-      const sclOp = new Float32Array(12 * 4);
-      const blend = new Float32Array(12);
+      const n = Math.min(MAX_PRIMS, state.primitives.length);
+      const posType = new Float32Array(MAX_PRIMS * 4);
+      const sclOp = new Float32Array(MAX_PRIMS * 4);
+      const colBlend = new Float32Array(MAX_PRIMS * 4);
       for (let i = 0; i < n; i++) {
         const pr = state.primitives[i];
         posType[i * 4] = pr.pos[0]; posType[i * 4 + 1] = pr.pos[1]; posType[i * 4 + 2] = pr.pos[2]; posType[i * 4 + 3] = pr.type;
         sclOp[i * 4] = pr.scl[0];   sclOp[i * 4 + 1] = pr.scl[1];   sclOp[i * 4 + 2] = pr.scl[2];   sclOp[i * 4 + 3] = pr.op;
-        blend[i] = pr.k;
+        const c = pr.color || [0.85, 0.90, 0.96];
+        colBlend[i * 4] = c[0]; colBlend[i * 4 + 1] = c[1]; colBlend[i * 4 + 2] = c[2];
+        colBlend[i * 4 + 3] = Math.max(0.005, pr.k * state.blendMult);
       }
       gl.useProgram(prog);
       gl.uniform1i(uLoc.count, n);
       gl.uniform4fv(uLoc.posType, posType);
       gl.uniform4fv(uLoc.sclOp, sclOp);
-      gl.uniform1fv(uLoc.blend, blend);
+      gl.uniform4fv(uLoc.colBlend, colBlend);
     }
 
-    // Orbit interaction on SDF canvas
     let dragging = false, lastX = 0, lastY = 0;
-    el.sdfCanvas.addEventListener('pointerdown', (e) => {
-      dragging = true; lastX = e.clientX; lastY = e.clientY;
-      el.sdfCanvas.setPointerCapture(e.pointerId);
-    });
+    el.sdfCanvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; el.sdfCanvas.setPointerCapture(e.pointerId); });
     el.sdfCanvas.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       state.yaw -= (e.clientX - lastX) * 0.008;
@@ -713,7 +617,7 @@
     }, { passive: false });
 
     // =========================================================================
-    // 2. THREE.JS MESH VIEWPORT + MARCHING CUBES CONVERTER (SDF -> POLYGONS)
+    // 2. THREE.JS MESH CONVERTER (MARCHING CUBES)
     // =========================================================================
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 100);
@@ -731,63 +635,55 @@
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-
     scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.8));
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.45);
     dirLight.position.set(3, 5, 4);
     scene.add(dirLight);
-
     const gridHelper = new THREE.GridHelper(6, 20, 0x38bdf8, 0x1e3a8a);
     gridHelper.position.y = -1.0;
     gridHelper.material.opacity = 0.25;
     gridHelper.material.transparent = true;
     scene.add(gridHelper);
 
-    // JavaScript Mirror of the EXACT GLSL SDF Math for Marching Cubes Sampling
     function jsSmin(a, b, k) {
-      const h = Math.max(0, Math.min(1, 0.5 + 0.5 * (b - a) / Math.max(k, 0.001)));
+      const h = Math.max(0, Math.min(1, 0.5 + 0.5 * (b - a) / Math.max(k, 0.002)));
       return b * (1 - h) + a * h - k * h * (1 - h);
     }
     function jsSmax(a, b, k) { return -jsSmin(-a, -b, k); }
 
     function evalSdfJS(px, py, pz) {
       let d = 1e5;
-      const list = state.primitives;
-      for (let i = 0; i < list.length; i++) {
-        const pr = list[i];
+      for (let i = 0; i < state.primitives.length; i++) {
+        const pr = state.primitives[i];
         const qx = px - pr.pos[0], qy = py - pr.pos[1], qz = pz - pr.pos[2];
-        const sx = pr.scl[0], sy = pr.scl[1], sz = pr.scl[2];
+        const sx = Math.max(0.02, pr.scl[0]), sy = Math.max(0.02, pr.scl[1]), sz = Math.max(0.02, pr.scl[2]);
+        const k = Math.max(0.005, pr.k * state.blendMult);
         let dp = 1e5;
 
         if (pr.type === 0) {
-          const r = Math.min(0.08, Math.min(sx, sy, sz) * 0.25);
-          const ax = Math.abs(qx) - sx + r;
-          const ay = Math.abs(qy) - sy + r;
-          const az = Math.abs(qz) - sz + r;
-          const mx = Math.max(ax, 0), my = Math.max(ay, 0), mz = Math.max(az, 0);
-          dp = Math.hypot(mx, my, mz) + Math.min(Math.max(ax, ay, az), 0) - r;
+          const r = Math.min(0.06, Math.min(sx, sy, sz) * 0.25);
+          const ax = Math.abs(qx) - sx + r, ay = Math.abs(qy) - sy + r, az = Math.abs(qz) - sz + r;
+          dp = Math.hypot(Math.max(ax, 0), Math.max(ay, 0), Math.max(az, 0)) + Math.min(Math.max(ax, ay, az), 0) - r;
         } else if (pr.type === 1) {
           dp = (Math.hypot(qx / sx, qy / sy, qz / sz) - 1.0) * Math.min(sx, sy, sz);
         } else if (pr.type === 2) {
-          const dx = Math.hypot(qx, qz) - sx;
-          const dy = Math.abs(qy) - sy;
+          const dx = Math.hypot(qx, qz) - sx, dy = Math.abs(qy) - sy;
           dp = Math.min(Math.max(dx, dy), 0) + Math.hypot(Math.max(dx, 0), Math.max(dy, 0));
         } else {
-          const dx = Math.hypot(qx, qz) - sx;
-          dp = Math.hypot(dx, qy) - sy;
+          dp = Math.hypot(Math.hypot(qx, qz) - sx, qy) - sy;
         }
 
         if (i === 0) d = dp;
-        else if (pr.op === 0) d = jsSmin(d, dp, pr.k);
-        else if (pr.op === 1) d = jsSmax(d, -dp, pr.k);
-        else d = jsSmax(d, dp, pr.k);
+        else if (pr.op === 0) d = jsSmin(d, dp, k);
+        else if (pr.op === 1) d = jsSmax(d, -dp, k);
+        else d = jsSmax(d, dp, k);
       }
       return d;
     }
 
     function convertSdfToMesh() {
       const res = parseInt(el.voxelSlider.value, 10);
-      const bound = 2.0; // World space [-2, +2]
+      const bound = 2.0;
 
       if (state.generatedMesh) {
         scene.remove(state.generatedMesh);
@@ -796,17 +692,16 @@
         state.generatedMesh = null;
       }
 
+      const mainCol = state.primitives[0]?.color || [0.85, 0.90, 0.96];
       const mat = new THREE.MeshStandardMaterial({
-        color: 0xdbeafe,
-        roughness: 0.42,
+        color: new THREE.Color(mainCol[0], mainCol[1], mainCol[2]),
+        roughness: 0.45,
         metalness: 0.12,
         wireframe: state.wireframe
       });
 
-      const mc = new MarchingCubes(res, mat, false, false, 180000);
+      const mc = new MarchingCubes(res, mat, false, false, 200000);
       mc.isolation = 0.0;
-      mc.scale.set(bound, bound, bound);
-
       const field = mc.field;
       let idx = 0;
       for (let z = 0; z < res; z++) {
@@ -815,112 +710,136 @@
           const wy = (y / (res - 1) * 2 - 1) * bound;
           for (let x = 0; x < res; x++) {
             const wx = (x / (res - 1) * 2 - 1) * bound;
-            // MarchingCubes extracts surface where field > isolation (so negate SDF)
             field[idx++] = -evalSdfJS(wx, wy, wz);
           }
         }
       }
-
       mc.update();
 
-      // Bake into a clean standalone BufferGeometry so GLTF/OBJ exporters export exact triangles
       const bakedGeo = mc.generateBufferGeometry();
       bakedGeo.scale(bound, bound, bound);
       bakedGeo.computeVertexNormals();
 
-      const cleanMesh = new THREE.Mesh(bakedGeo, mat);
-      cleanMesh.name = 'Morph3D_SDF_BakedMesh';
-      scene.add(cleanMesh);
-      state.generatedMesh = cleanMesh;
+      const mesh = new THREE.Mesh(bakedGeo, mat);
+      mesh.name = 'Morph3D_AI_SDF_Mesh';
+      scene.add(mesh);
+      state.generatedMesh = mesh;
 
       const tris = bakedGeo.attributes.position ? Math.round(bakedGeo.attributes.position.count / 3) : 0;
       el.meshStatsTag.textContent = `${tris.toLocaleString()} triangles`;
       el.meshStatsTag.classList.remove('hidden');
-      return cleanMesh;
+      return mesh;
     }
 
-    // =========================================================================
-    // LIVE GLSL CODE GENERATOR (DISPLAYED ON SCREEN)
-    // =========================================================================
     function updateLiveCodeBox() {
-      const lines = ['// Morph3D Pure Mathematical SDF (0 Polygons)', 'float map(vec3 p) {'];
+      const lines = ['// AI-Generated Mathematical SDF (0 Polygons)', 'float map(vec3 p) {'];
       state.primitives.forEach((pr, i) => {
-        const pStr = `vec3(${pr.pos.map(v => v.toFixed(2)).join(', ')})`;
-        const sStr = `vec3(${pr.scl.map(v => v.toFixed(2)).join(', ')})`;
-        const fn = ['sdRoundBox', 'sdSphere', 'sdCylinder', 'sdTorus'][pr.type];
+        const pStr = `vec3(${pr.pos.map(v => Number(v).toFixed(2)).join(', ')})`;
+        const sStr = `vec3(${pr.scl.map(v => Number(v).toFixed(2)).join(', ')})`;
+        const fn = ['sdRoundBox', 'sdSphere', 'sdCylinder', 'sdTorus'][pr.type] || 'sdRoundBox';
         const call = pr.type === 0 ? `${fn}(p - ${pStr}, ${sStr}, 0.05)` : `${fn}(p - ${pStr}, ${sStr})`;
-        if (i === 0) {
-          lines.push(`  float d = ${call}; // ${pr.name}`);
-        } else if (pr.op === 0) {
-          lines.push(`  d = smin(d, ${call}, ${pr.k.toFixed(2)}); // + ${pr.name}`);
-        } else if (pr.op === 1) {
-          lines.push(`  d = smax(d, -${call}, ${pr.k.toFixed(2)}); // - ${pr.name}`);
-        } else {
-          lines.push(`  d = smax(d, ${call}, ${pr.k.toFixed(2)}); // ∩ ${pr.name}`);
-        }
+        const kStr = (pr.k * state.blendMult).toFixed(2);
+        if (i === 0) lines.push(`  float d = ${call}; // ${pr.name || 'Base'}`);
+        else if (pr.op === 0) lines.push(`  d = smin(d, ${call}, ${kStr}); // + ${pr.name || 'Part'}`);
+        else if (pr.op === 1) lines.push(`  d = smax(d, -${call}, ${kStr}); // - ${pr.name || 'Cut'}`);
+        else lines.push(`  d = smax(d, ${call}, ${kStr}); // ∩ ${pr.name || 'Clip'}`);
       });
       lines.push('  return d;', '}');
       el.liveCodeBox.textContent = lines.join('\n');
     }
 
     // =========================================================================
-    // UI RENDERING & INSPECTOR BINDING
+    // 3. CALL CLOUDFLARE WORKER (GEMINI VISION -> SDF EQUATIONS)
     // =========================================================================
-    function renderPrimitiveList() {
-      el.primCount.textContent = String(state.primitives.length);
-      el.primList.innerHTML = state.primitives.map((pr, idx) => {
-        const opTag = pr.op === 0 ? '+ دمج' : (pr.op === 1 ? '− تفريغ' : '∩ تقاطع');
-        const opColor = pr.op === 0 ? 'text-emerald-300' : (pr.op === 1 ? 'text-rose-300' : 'text-amber-300');
-        return `
-          <button type="button" data-idx="${idx}" class="prim-card ${idx === state.selectedIdx ? 'selected' : ''} w-full px-3 py-2 rounded-xl flex items-center justify-between text-right cursor-pointer">
-            <div class="truncate">
-              <div class="text-xs font-extrabold text-white truncate">${pr.name}</div>
-              <div class="text-[10px] text-slate-400 mono">${TYPE_NAMES[pr.type]}</div>
-            </div>
-            <span class="text-[10px] font-extrabold ${opColor} shrink-0">${opTag}</span>
-          </button>
-        `;
-      }).join('');
+    async function analyzeImageWithAI() {
+      if (!state.imageBase64) return;
+      el.generateBtn.disabled = true;
+      el.genIcon.className = 'fa-solid fa-spinner fa-spin';
+      el.genBtnText.textContent = 'جارٍ قراءة الصورة وكتابة المعادلات الرياضية...';
 
-      el.primList.querySelectorAll('[data-idx]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.selectedIdx = parseInt(btn.dataset.idx, 10);
-          renderPrimitiveList();
-          syncInspector();
+      try {
+        const res = await fetch(WORKER_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageBase64: state.imageBase64,
+            mimeType: state.imageMime,
+            hint: el.userHintInput.value.trim()
+          })
         });
-      });
-    }
 
-    function syncInspector() {
-      const pr = state.primitives[state.selectedIdx];
-      if (!pr) return;
-      el.primTypeSel.value = String(pr.type);
-      el.primOpSel.value = String(pr.op);
-      el.posX.value = pr.pos[0]; el.posXVal.textContent = pr.pos[0].toFixed(2);
-      el.posY.value = pr.pos[1]; el.posYVal.textContent = pr.pos[1].toFixed(2);
-      el.posZ.value = pr.pos[2]; el.posZVal.textContent = pr.pos[2].toFixed(2);
-      el.sclX.value = pr.scl[0]; el.sclXVal.textContent = pr.scl[0].toFixed(2);
-      el.sclY.value = pr.scl[1]; el.sclYVal.textContent = pr.scl[1].toFixed(2);
-      el.sclZ.value = pr.scl[2]; el.sclZVal.textContent = pr.scl[2].toFixed(2);
-      el.blendSlider.value = pr.k; el.blendVal.textContent = pr.k.toFixed(2);
-    }
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
 
-    function onSceneMutated() {
-      syncShaderUniforms();
-      updateLiveCodeBox();
-      if (state.mode === 'mesh') convertSdfToMesh();
-    }
+        if (!Array.isArray(data.primitives) || data.primitives.length === 0) {
+          throw new Error('لم يُرجع الذكاء الاصطناعي معادلات صالحة.');
+        }
 
-    function loadPreset(key) {
-      state.primitives = JSON.parse(JSON.stringify(PRESETS[key] || PRESETS.pavilion));
-      state.selectedIdx = 0;
-      renderPrimitiveList();
-      syncInspector();
-      onSceneMutated();
+        state.primitives = data.primitives.slice(0, MAX_PRIMS).map((p) => ({
+          name: String(p.name || 'Part'),
+          type: Math.max(0, Math.min(3, Number(p.type) || 0)),
+          op: Math.max(0, Math.min(2, Number(p.op) || 0)),
+          pos: [Number(p.pos?.[0]) || 0, Number(p.pos?.[1]) || 0, Number(p.pos?.[2]) || 0],
+          scl: [Math.max(0.04, Number(p.scl?.[0]) || 0.3), Math.max(0.04, Number(p.scl?.[1]) || 0.3), Math.max(0.04, Number(p.scl?.[2]) || 0.3)],
+          k: Math.max(0.01, Math.min(0.45, Number(p.k) || 0.08)),
+          color: hexToRgb01(p.color)
+        }));
+
+        el.aiObjName.textContent = data.name || 'مجسم ثلاثي الأبعاد';
+        el.aiObjDesc.textContent = data.description || 'تم بناء المعادلات الرياضية 360° بنجاح.';
+        el.aiPrimCount.textContent = `${state.primitives.length} معادلات`;
+        el.aiSummaryBox.classList.remove('hidden');
+
+        syncShaderUniforms();
+        updateLiveCodeBox();
+        if (state.mode === 'mesh') convertSdfToMesh();
+        showToast('تم تحويل الصورة إلى معادلات رياضية 3D بنجاح!');
+      } catch (err) {
+        console.error(err);
+        showToast(`خطأ في التحليل: ${err.message}`, true);
+      } finally {
+        el.generateBtn.disabled = false;
+        el.genIcon.className = 'fa-solid fa-wand-magic-sparkles';
+        el.genBtnText.textContent = 'تحليل الصورة وبناء المعادلات الرياضية';
+      }
     }
 
     // =========================================================================
-    // RENDER LOOP & RESIZE
+    // IMAGE UPLOAD (RESIZED TO MAX 768PX FOR FAST API UPLOAD)
+    // =========================================================================
+    function handleFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('يرجى اختيار ملف صورة صالح.', true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 768;
+          const s = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * s);
+          c.height = Math.round(img.naturalHeight * s);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/jpeg', 0.88);
+          state.imageBase64 = dataUrl.split(',')[1];
+          state.imageMime = 'image/jpeg';
+
+          el.previewImg.src = dataUrl;
+          el.previewImg.classList.remove('hidden');
+          el.uploadEmpty.classList.add('hidden');
+          el.generateBtn.disabled = false;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // RENDER LOOP, RESIZE & EXPORTERS
     // =========================================================================
     function handleResize() {
       const rect = el.stageWrap.getBoundingClientRect();
@@ -929,7 +848,6 @@
       el.sdfCanvas.width = Math.round(rect.width * dpr);
       el.sdfCanvas.height = Math.round(rect.height * dpr);
       gl.viewport(0, 0, el.sdfCanvas.width, el.sdfCanvas.height);
-
       camera.aspect = rect.width / rect.height;
       camera.updateProjectionMatrix();
       renderer.setSize(rect.width, rect.height, false);
@@ -937,7 +855,7 @@
     new ResizeObserver(handleResize).observe(el.stageWrap);
     handleResize();
 
-    function loop() {
+    (function loop() {
       requestAnimationFrame(loop);
       if (state.mode === 'sdf') {
         if (state.autoRotate && !dragging) state.yaw += 0.006;
@@ -954,12 +872,8 @@
         controls.update();
         renderer.render(scene, camera);
       }
-    }
-    loop();
+    })();
 
-    // =========================================================================
-    // MODE SWITCHING & EXPORTERS
-    // =========================================================================
     function switchMode(mode) {
       state.mode = mode;
       const isSdf = mode === 'sdf';
@@ -968,14 +882,12 @@
       el.sdfCanvas.classList.toggle('hidden', !isSdf);
       el.meshContainer.classList.toggle('hidden', isSdf);
       el.wireframeBtn.classList.toggle('hidden', isSdf);
-
       if (isSdf) {
         el.stageModeTag.textContent = 'RAYMARCHED SDF • 0 POLYGONS';
         el.meshStatsTag.classList.add('hidden');
       } else {
         el.stageModeTag.textContent = 'BAKED 3D MESH (MARCHING CUBES)';
         convertSdfToMesh();
-        showToast('تم تحويل الكود الرياضي إلى مجسم 3D Mesh حقيقي!');
       }
     }
 
@@ -990,126 +902,52 @@
 
     el.exportGlbBtn.addEventListener('click', () => {
       const mesh = state.generatedMesh || convertSdfToMesh();
-      new GLTFExporter().parse(
-        mesh,
-        (res) => {
-          downloadBlob(new Blob([res], { type: 'model/gltf-binary' }), 'Morph3D-SDF-model.glb');
-          showToast('تم تصدير المجسم بصيغة .GLB بنجاح!');
-        },
-        (err) => { console.error(err); showToast('حدث خطأ أثناء التصدير.', true); },
-        { binary: true }
-      );
+      new GLTFExporter().parse(mesh, (res) => {
+        downloadBlob(new Blob([res], { type: 'model/gltf-binary' }), 'Morph3D-AI-SDF.glb');
+        showToast('تم تصدير المجسم بصيغة .GLB بنجاح!');
+      }, (err) => { console.error(err); showToast('خطأ في التصدير.', true); }, { binary: true });
     });
 
     el.exportObjBtn.addEventListener('click', () => {
       const mesh = state.generatedMesh || convertSdfToMesh();
-      const obj = new OBJExporter().parse(mesh);
-      downloadBlob(new Blob([obj], { type: 'text/plain;charset=utf-8' }), 'Morph3D-SDF-model.obj');
+      downloadBlob(new Blob([new OBJExporter().parse(mesh)], { type: 'text/plain;charset=utf-8' }), 'Morph3D-AI-SDF.obj');
       showToast('تم تصدير المجسم بصيغة .OBJ بنجاح!');
     });
 
-    // =========================================================================
-    // EVENTS
-    // =========================================================================
+    // Events
+    el.dropzone.addEventListener('click', () => el.fileInput.click());
+    el.fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+    el.dropzone.addEventListener('dragover', (e) => { e.preventDefault(); el.dropzone.classList.add('dragover'); });
+    el.dropzone.addEventListener('dragleave', () => el.dropzone.classList.remove('dragover'));
+    el.dropzone.addEventListener('drop', (e) => { e.preventDefault(); el.dropzone.classList.remove('dragover'); handleFile(e.dataTransfer.files[0]); });
+    window.addEventListener('paste', (e) => {
+      for (const item of (e.clipboardData?.items || [])) {
+        if (item.type.startsWith('image/')) { handleFile(item.getAsFile()); break; }
+      }
+    });
+
+    el.generateBtn.addEventListener('click', analyzeImageWithAI);
     el.viewSdfBtn.addEventListener('click', () => switchMode('sdf'));
     el.convertMeshBtn.addEventListener('click', () => switchMode('mesh'));
-
-    document.querySelectorAll('.preset-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        loadPreset(btn.dataset.preset);
-      });
-    });
-
-    el.addPrimBtn.addEventListener('click', () => {
-      if (state.primitives.length >= 12) {
-        showToast('الحد الأقصى هو 12 كتلة للحفاظ على سلاسة العرض.', true);
-        return;
-      }
-      state.primitives.push({
-        name: `كتلة #${state.primitives.length + 1}`,
-        type: 1,
-        op: 0,
-        pos: [0.3, 0.2, 0],
-        scl: [0.42, 0.42, 0.42],
-        k: 0.22
-      });
-      state.selectedIdx = state.primitives.length - 1;
-      renderPrimitiveList();
-      syncInspector();
-      onSceneMutated();
-    });
-
-    el.deletePrimBtn.addEventListener('click', () => {
-      if (state.primitives.length <= 1) {
-        showToast('يجب بقاء كتلة واحدة على الأقل.', true);
-        return;
-      }
-      state.primitives.splice(state.selectedIdx, 1);
-      state.selectedIdx = Math.max(0, state.selectedIdx - 1);
-      renderPrimitiveList();
-      syncInspector();
-      onSceneMutated();
-    });
-
-    function bindControl(input, updater) {
-      input.addEventListener('input', () => {
-        const pr = state.primitives[state.selectedIdx];
-        if (!pr) return;
-        updater(pr);
-        syncInspector();
-        renderPrimitiveList();
-        onSceneMutated();
-      });
-    }
-
-    el.primTypeSel.addEventListener('change', () => {
-      const pr = state.primitives[state.selectedIdx];
-      if (!pr) return;
-      pr.type = parseInt(el.primTypeSel.value, 10);
-      renderPrimitiveList();
-      onSceneMutated();
-    });
-    el.primOpSel.addEventListener('change', () => {
-      const pr = state.primitives[state.selectedIdx];
-      if (!pr) return;
-      pr.op = parseInt(el.primOpSel.value, 10);
-      renderPrimitiveList();
-      onSceneMutated();
-    });
-
-    bindControl(el.posX, (pr) => pr.pos[0] = parseFloat(el.posX.value));
-    bindControl(el.posY, (pr) => pr.pos[1] = parseFloat(el.posY.value));
-    bindControl(el.posZ, (pr) => pr.pos[2] = parseFloat(el.posZ.value));
-    bindControl(el.sclX, (pr) => pr.scl[0] = parseFloat(el.sclX.value));
-    bindControl(el.sclY, (pr) => pr.scl[1] = parseFloat(el.sclY.value));
-    bindControl(el.sclZ, (pr) => pr.scl[2] = parseFloat(el.sclZ.value));
-    bindControl(el.blendSlider, (pr) => pr.k = parseFloat(el.blendSlider.value));
-
-    el.voxelSlider.addEventListener('input', () => {
-      el.voxelVal.textContent = el.voxelSlider.value;
+    el.voxelSlider.addEventListener('input', () => { el.voxelVal.textContent = el.voxelSlider.value; if (state.mode === 'mesh') convertSdfToMesh(); });
+    el.blendMultSlider.addEventListener('input', () => {
+      state.blendMult = parseFloat(el.blendMultSlider.value);
+      el.blendMultVal.textContent = `${state.blendMult.toFixed(1)}x`;
+      syncShaderUniforms();
+      updateLiveCodeBox();
       if (state.mode === 'mesh') convertSdfToMesh();
     });
-
     el.wireframeBtn.addEventListener('click', () => {
       state.wireframe = !state.wireframe;
       el.wireframeBtn.classList.toggle('active', state.wireframe);
       if (state.generatedMesh) state.generatedMesh.material.wireframe = state.wireframe;
     });
+    el.autoRotateBtn.addEventListener('click', () => { state.autoRotate = !state.autoRotate; el.autoRotateBtn.classList.toggle('active', state.autoRotate); });
+    el.copyCodeBtn.addEventListener('click', () => { navigator.clipboard?.writeText(el.liveCodeBox.textContent); showToast('تم نسخ كود SDF إلى الحافظة!'); });
 
-    el.autoRotateBtn.addEventListener('click', () => {
-      state.autoRotate = !state.autoRotate;
-      el.autoRotateBtn.classList.toggle('active', state.autoRotate);
-    });
-
-    el.copyCodeBtn.addEventListener('click', () => {
-      navigator.clipboard?.writeText(el.liveCodeBox.textContent);
-      showToast('تم نسخ الكود الرياضي (GLSL SDF) إلى الحافظة!');
-    });
-
-    // Boot
-    loadPreset('pavilion');
+    // Initial render
+    syncShaderUniforms();
+    updateLiveCodeBox();
   </script>
 </body>
 </html>
