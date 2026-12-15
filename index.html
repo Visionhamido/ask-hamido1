@@ -2481,6 +2481,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="designlab" id="view-designlab"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="concept" id="view-concept"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">مختبر الكونسبت جاهز للتحميل عند فتحه</h2><p class="text-sm text-slate-600 mt-2">سيتم تجهيز الأداة ومكتبة الأشجار والأشخاص عند اختيارها.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="walls" id="view-walls"><iframe data-hamido-tool-frame loading="lazy" title="تفاصيل الجدران والطبقات" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#060e21"></iframe></section>
+<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="bimStructural" id="view-bimStructural"><iframe data-hamido-tool-frame loading="lazy" title="BIM Structural" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#0f172a"></iframe></section>
 <div id="dl-print-area"></div>
 </main>
 <!-- ======================================================================
@@ -2843,7 +2844,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
        ======================================================================== */
     const HAMEDO_VALID_VIEWS = new Set([
       'auth', 'home', 'library', 'scale', 'terms', 'calc', 'admin',
-      'bubble', 'simulation', 'map', 'designlab', 'concept', 'walls', 'ai'
+      'bubble', 'simulation', 'map', 'designlab', 'concept', 'walls', 'bimStructural', 'ai'
     ]);
     const HAMEDO_CURRENT_VIEW_KEY = 'hamedo_current_view';
     const HAMEDO_ACTIVE_USER_KEY = 'hamedo_active_user';
@@ -3003,6 +3004,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       bubble:    { html: 'bubble.html', css: 'bubble.css', js: 'bubble.js' },
       simulation:  { frame: 'simulation.html' },
       walls:     { frame: 'wall-builder.html' },
+      bimStructural: { frame: 'bim-structural.html' },
       ai:        { frame: 'ai-chat.html' },
       map:       { html: 'map.html', js: 'map.js' },
       designlab: { html: 'designlab.html', css: 'designlab.css', js: 'designlab.js' },
@@ -5020,6 +5022,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       'view-designlab': 'مختبر التصميم',
       'view-concept': 'مختبر الكونسبت ثلاثي الأبعاد',
       'view-walls': 'التنفيذية: تفاصيل الجدران',
+      'view-bimStructural': 'BIM Structural',
       'view-ai': 'مساعد الذكاء الاصطناعي'
     };
     return (labels[active?.id] || 'داخل الموقع').slice(0, 80);
