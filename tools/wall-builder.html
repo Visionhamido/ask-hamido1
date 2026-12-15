@@ -119,6 +119,17 @@
       animation: slideUpToast 0.25s ease forwards;
     }
   </style>
+
+  <style>
+    .bim-structural-launch{isolation:isolate;min-height:34px}
+    .bim-structural-sweep{position:absolute;inset:0 auto 0 -45%;width:38%;z-index:-1;background:linear-gradient(90deg,transparent,rgba(167,139,250,.34),transparent);transform:skewX(-18deg);opacity:0;pointer-events:none}
+    .bim-structural-loading{display:none;font-size:9px;color:#c4b5fd;white-space:nowrap}
+    .bim-structural-launch.is-prefetching .bim-structural-loading{display:inline}
+    .bim-structural-launch.is-prefetching .bim-structural-sweep{opacity:1;animation:bimStructuralSweep 1.15s linear infinite}
+    .bim-structural-launch.is-prefetching{border-color:#a78bfa;box-shadow:0 0 0 1px rgba(167,139,250,.18),0 0 16px rgba(139,92,246,.16)}
+    @keyframes bimStructuralSweep{from{left:-45%}to{left:115%}}
+    @media(prefers-reduced-motion:reduce){.bim-structural-launch.is-prefetching .bim-structural-sweep{animation:none}}
+  </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -145,6 +156,11 @@
         <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 shadow-sm flex items-center gap-1.5 transition">
           <span>🧱</span>
           <span>Wall Builder</span>
+        </button>
+        <button id="bim-structural-launch" type="button" class="bim-structural-launch px-3 py-1.5 rounded-lg text-xs font-bold text-slate-100 bg-slate-800 border border-violet-500/50 hover:bg-violet-900/60 hover:border-violet-300 flex items-center gap-1.5 transition relative overflow-hidden" aria-label="فتح BIM Structural">
+          <span class="bim-structural-sweep" aria-hidden="true"></span>
+          <span>🏗️</span><span>BIM Structural</span>
+          <span class="bim-structural-loading" aria-hidden="true">جارٍ التحضير…</span>
         </button>
 
       </div>
@@ -274,8 +290,14 @@
               🔄 إعادة الزاوية
             </button>
             <button type="button" id="export-png-btn" class="px-2.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-sm transition">
-              📸 صدّر PNG عالية الدقة
+              📸 صدّر صورة العرض الحالي
             </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="export-obj-btn" class="px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-sm transition">🧊 تصدير 3D بصيغة OBJ</button>
+            <button type="button" id="export-plan-png-btn" class="px-2.5 py-2 rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shadow-sm transition">🗺️ تصدير المسقط PNG</button>
+            <button type="button" id="export-section-png-btn" class="col-span-2 px-2.5 py-2 rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shadow-sm transition">📐 تصدير المقطع PNG</button>
+          </div>
           </div>
         </div>
 
@@ -362,6 +384,14 @@
   </div>
 
   <!-- Toast -->
+    <div id="export-progress" class="hidden fixed inset-0 z-[100] bg-slate-950/65 backdrop-blur-sm items-center justify-center p-4" role="status" aria-live="polite">
+      <div class="w-full max-w-md rounded-2xl border border-sky-400/40 bg-[#07152e] p-5 shadow-2xl">
+        <div class="flex items-center justify-between gap-3 mb-3"><strong id="export-progress-title" class="text-sm text-white">جاري تجهيز التصدير</strong><span id="export-progress-percent" class="text-xs font-mono text-sky-300">0%</span></div>
+        <div class="h-2.5 rounded-full bg-slate-700 overflow-hidden"><div id="export-progress-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-150"></div></div>
+        <p id="export-progress-note" class="mt-3 text-xs text-slate-300">يرجى الانتظار، التصدير قيد المعالجة…</p>
+      </div>
+    </div>
+
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#060e21] text-white border border-sky-400/50 px-4 py-2 rounded-xl shadow-2xl text-xs font-bold"></div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
@@ -947,6 +977,14 @@
       explodeVal: document.getElementById('explode-val'),
       resetCamBtn: document.getElementById('reset-cam-btn'),
       exportPngBtn: document.getElementById('export-png-btn'),
+      exportObjBtn: document.getElementById('export-obj-btn'),
+      exportPlanPngBtn: document.getElementById('export-plan-png-btn'),
+      exportSectionPngBtn: document.getElementById('export-section-png-btn'),
+      exportProgress: document.getElementById('export-progress'),
+      exportProgressTitle: document.getElementById('export-progress-title'),
+      exportProgressPercent: document.getElementById('export-progress-percent'),
+      exportProgressFill: document.getElementById('export-progress-fill'),
+      exportProgressNote: document.getElementById('export-progress-note'),
       toggleCalloutsBtn: document.getElementById('toggle-callouts-btn'),
       cutawayBtn: document.getElementById('cutaway-btn'),
       viewport: document.getElementById('viewport-container'),
@@ -2913,6 +2951,86 @@
       });
     }
 
+    function setExportProgress(show, title='جاري تجهيز التصدير', percent=0, note='يرجى الانتظار، التصدير قيد المعالجة…') {
+      if (!els.exportProgress) return;
+      els.exportProgress.classList.toggle('hidden', !show);
+      els.exportProgress.classList.toggle('flex', !!show);
+      els.exportProgressTitle.textContent = title;
+      els.exportProgressPercent.textContent = `${Math.max(0, Math.min(100, Math.round(percent)))}%`;
+      els.exportProgressFill.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+      els.exportProgressNote.textContent = note;
+    }
+    const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+    async function exportModelOBJ() {
+      if (!modelGroup) { showToast('لا يوجد نموذج ثلاثي الأبعاد للتصدير'); return; }
+      setExportProgress(true, 'تصدير النموذج ثلاثي الأبعاد OBJ', 2, 'جاري جمع المجسمات وتحويلها إلى ملف OBJ…');
+      await nextFrame();
+      try {
+        const meshes=[];
+        modelGroup.updateMatrixWorld(true);
+        modelGroup.traverse(o => { if (o.isMesh && o.geometry) meshes.push(o); });
+        if (!meshes.length) throw new Error('empty model');
+        let output='# Wall Builder BIM export\n# Geometry only - OBJ\n', vertexOffset=1;
+        for (let i=0;i<meshes.length;i++) {
+          const mesh=meshes[i], geom=mesh.geometry;
+          const pos=geom.attributes.position;
+          if (!pos) continue;
+          const matrix=mesh.matrixWorld;
+          output+=`\no ${String(mesh.name || `Element_${i+1}`).replace(/\s+/g,'_')}\n`;
+          for(let v=0;v<pos.count;v++) {
+            const pt=new THREE.Vector3().fromBufferAttribute(pos,v).applyMatrix4(matrix);
+            output+=`v ${pt.x.toFixed(5)} ${pt.y.toFixed(5)} ${pt.z.toFixed(5)}\n`;
+          }
+          const index=geom.index;
+          if(index) {
+            for(let f=0;f<index.count;f+=3) output+=`f ${index.getX(f)+vertexOffset} ${index.getX(f+1)+vertexOffset} ${index.getX(f+2)+vertexOffset}\n`;
+          } else {
+            for(let f=0;f<pos.count;f+=3) output+=`f ${f+vertexOffset} ${f+1+vertexOffset} ${f+2+vertexOffset}\n`;
+          }
+          vertexOffset+=pos.count;
+          setExportProgress(true,'تصدير النموذج ثلاثي الأبعاد OBJ', 5+90*(i+1)/meshes.length, `معالجة المجسم ${i+1} من ${meshes.length}…`);
+          if(i%8===7) await nextFrame();
+        }
+        setExportProgress(true,'إنهاء ملف OBJ',98,'جاري إنشاء الملف وتجهيزه للتنزيل…'); await nextFrame();
+        downloadBlob(new Blob([output],{type:'text/plain;charset=utf-8'}),`wall-builder-${state.presetId||'model'}.obj`);
+        setExportProgress(true,'اكتمل التصدير',100,'تم إنشاء ملف OBJ بنجاح.');
+        await new Promise(r=>setTimeout(r,650)); setExportProgress(false); showToast('تم تصدير النموذج ثلاثي الأبعاد بصيغة OBJ');
+      } catch(err) { setExportProgress(false); console.error(err); showToast('تعذر تصدير OBJ؛ تحقق من وجود نموذج ثلاثي الأبعاد'); }
+    }
+    async function export2DViewAsPNG(mode) {
+      const previous=state.viewMode;
+      setExportProgress(true, mode==='plan'?'تصدير المسقط PNG':'تصدير المقطع PNG', 5, 'جاري تجهيز الرسم ثنائي الأبعاد…');
+      await nextFrame();
+      try {
+        state.viewMode=mode; refreshView();
+        await nextFrame();
+        const svgEl=document.getElementById('arch-svg');
+        if(!svgEl) throw new Error('SVG not found');
+        const xml=new XMLSerializer().serializeToString(svgEl);
+        const svgBlob=new Blob([xml],{type:'image/svg+xml;charset=utf-8'});
+        const url=URL.createObjectURL(svgBlob);
+        const img=new Image();
+        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
+        setExportProgress(true, mode==='plan'?'تصدير المسقط PNG':'تصدير المقطع PNG',70,'جاري تحويل الرسم إلى صورة عالية الدقة…'); await nextFrame();
+        const canvas=document.createElement('canvas'); canvas.width=3240; canvas.height=1920;
+        const ctx=canvas.getContext('2d'); ctx.fillStyle='#f8f7f3'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        URL.revokeObjectURL(url);
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+        if(!blob) throw new Error('PNG encoding failed');
+        setExportProgress(true,'إنهاء الصورة',96,'جاري حفظ الصورة…'); await nextFrame();
+        downloadBlob(blob,`wall-builder-${mode}-${state.presetId||'detail'}.png`);
+        setExportProgress(true,'اكتمل التصدير',100,'تم إنشاء الصورة بنجاح.'); await new Promise(r=>setTimeout(r,500));
+      } catch(err) { console.error(err); showToast('تعذر تصدير الصورة'); }
+      finally { state.viewMode=previous; refreshView(); setExportProgress(false); }
+      if(state.viewMode===previous) showToast(mode==='plan'?'تم تصدير المسقط PNG بدقة عالية':'تم تصدير المقطع PNG بدقة عالية');
+    }
+
     function bindEvents() {
       els.presetSelect.addEventListener('change', e => loadPreset(e.target.value));
 
@@ -3150,6 +3268,10 @@
         rebuild3D();
       });
 
+      els.exportObjBtn?.addEventListener('click', exportModelOBJ);
+      els.exportPlanPngBtn?.addEventListener('click', () => export2DViewAsPNG('plan'));
+      els.exportSectionPngBtn?.addEventListener('click', () => export2DViewAsPNG('section'));
+
       // High-Res PNG Export (composites WebGL canvas + 3D SVG callout overlay!)
       els.exportPngBtn.addEventListener('click', () => {
         try {
@@ -3224,6 +3346,29 @@
     });
 
   })();
+  </script>
+
+  <script>
+    (() => {
+      const button = document.getElementById('bim-structural-launch');
+      if (!button) return;
+      const send = (type) => {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type, view: 'bimStructural' }, window.location.origin);
+        }
+      };
+      const start = () => { button.classList.add('is-prefetching'); send('hamido-prefetch-tool'); };
+      const stop = () => { button.classList.remove('is-prefetching'); send('hamido-cancel-prefetch-tool'); };
+      button.addEventListener('pointerenter', start);
+      button.addEventListener('pointerleave', stop);
+      button.addEventListener('focus', start);
+      button.addEventListener('blur', stop);
+      button.addEventListener('click', () => { button.classList.remove('is-prefetching'); send('hamido-switch-tool'); });
+      window.addEventListener('message', event => {
+        if (event.origin !== window.location.origin || !event.data || event.data.type !== 'hamido-tool-prefetch-ready' || event.data.view !== 'bimStructural') return;
+        button.classList.remove('is-prefetching');
+      });
+    })();
   </script>
 </body>
 </html>
