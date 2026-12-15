@@ -722,7 +722,7 @@
 
       <!-- بارامترات العناصر الإنشائية -->
       <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2.5" id="bimParamsPanel">
-        <div class="flex items-center justify-between gap-2 mb-2"><div class="font-bold text-xs text-sky-400"><i class="fa-solid fa-sliders ml-1"></i>بارامترات العناصر (BIM Inputs)</div><button type="button" class="panel-toggle" onclick="togglePanel('bimParamsPanel')" aria-label="طي بارامترات العناصر">−</button></div>
+        <div class="flex items-center justify-between gap-2 mb-2"><div class="font-bold text-xs text-sky-400"><i class="fa-solid fa-sliders ml-1"></i>بارامترات العناصر (BIM Inputs)</div><div class="flex items-center gap-1"><button type="button" onclick="saveBIMManual()" class="text-[10px] font-bold bg-emerald-700 hover:bg-emerald-600 text-white px-2 py-1 rounded" title="حفظ المشروع يدوياً"><i class="fa-solid fa-floppy-disk ml-1"></i>حفظ المشروع</button><button type="button" class="panel-toggle" onclick="togglePanel('bimParamsPanel')" aria-label="طي بارامترات العناصر">−</button></div></div>
         <div class="panel-content grid grid-cols-2 gap-2">
           <div>
             <label class="block text-[10.5px] text-slate-400 mb-0.5">عرض العمود b (سم)</label>
@@ -3876,40 +3876,41 @@
        5. التحديث الرئيسي وتحديث اللوحات
        ========================================================================= */
     let rafId = 0;
-    // Autosave project data locally; transient gesture/render state is deliberately excluded.
-    const BIM_AUTOSAVE_KEY = 'bimCadStudio.autosave.v1';
-    let bimAutosaveTimer = null;
-    function scheduleBIMAutosave() {
-      if (bimAutosaveTimer) clearTimeout(bimAutosaveTimer);
-      bimAutosaveTimer = setTimeout(() => {
-        try {
-          const keep = ['mode','tool','storeyHeight','activeStorey','storeys','multiCols','projectStructuralType','paperWhite','slab3DOpacity','slabs','openings','bayOverrides','cols','walls','hist','img','cal','bsel','aligning','clip','noBeams','noAuto','beamRoleOverrides','linkA','genSlabs','ubeams','msel','outline','filletKind','guides','counters','v','orbit','dpi','sectionZoom','beamRoleOverrides'];
-          const data = {};
-          keep.forEach(k => { if (S[k] !== undefined) data[k] = S[k]; });
-          data.savedAt = Date.now();
-          localStorage.setItem(BIM_AUTOSAVE_KEY, JSON.stringify(data));
-          const status = $('statusMsg');
-          if (status && !status.dataset.autosaveBase) status.dataset.autosaveBase = status.textContent || '';
-        } catch (err) { console.warn('BIM autosave failed:', err); }
-      }, 650);
-    }
-    function restoreBIMAutosave() {
+    // Manual project save: data is written only when the user presses Save.
+    const BIM_MANUAL_SAVE_KEY = 'bimCadStudio.manualSave.v1';
+    function saveBIMManual() {
       try {
-        const raw = localStorage.getItem(BIM_AUTOSAVE_KEY);
+        if (typeof saveActiveStorey === 'function') saveActiveStorey();
+        const keep = ['mode','tool','storeyHeight','activeStorey','storeys','multiCols','projectStructuralType','paperWhite','slab3DOpacity','slabs','openings','bayOverrides','cols','walls','hist','img','cal','bsel','aligning','clip','noBeams','noAuto','beamRoleOverrides','linkA','genSlabs','ubeams','msel','outline','filletKind','guides','counters','v','orbit','dpi','sectionZoom'];
+        const data = {};
+        keep.forEach(k => { if (S[k] !== undefined) data[k] = S[k]; });
+        data.savedAt = Date.now();
+        localStorage.setItem(BIM_MANUAL_SAVE_KEY, JSON.stringify(data));
+        showToast('تم حفظ المشروع بنجاح. الحفظ يتم فقط عند الضغط على الزر.');
+        return true;
+      } catch (err) {
+        console.warn('BIM manual save failed:', err);
+        showToast('تعذر حفظ المشروع. تحقق من مساحة التخزين المتاحة.');
+        return false;
+      }
+    }
+    function restoreBIMManualSave() {
+      try {
+        const raw = localStorage.getItem(BIM_MANUAL_SAVE_KEY);
         if (!raw) return false;
         const data = JSON.parse(raw);
         const allowed = ['mode','tool','storeyHeight','activeStorey','storeys','multiCols','projectStructuralType','paperWhite','slab3DOpacity','slabs','openings','bayOverrides','cols','walls','hist','img','cal','bsel','aligning','clip','noBeams','noAuto','beamRoleOverrides','linkA','genSlabs','ubeams','msel','outline','filletKind','guides','counters','v','orbit','dpi','sectionZoom'];
         allowed.forEach(k => { if (data[k] !== undefined) S[k] = data[k]; });
-        // Always clear incomplete interactions on reload.
+        // Clear incomplete interactions on reload.
         S.draft = S.drag = S.pan = S.editAction = S.pendWall = null;
         S.pendPts = []; S.openingDraft = S.openingStart = null; S.openingDragging = false;
         S.filletPreview = null; S.sel2 = null; S.pick2 = false; S.hover = null;
         S._multiStoreyModelDirty = true; S._3dModelCache = null; S._threePickMeshes = [];
         return true;
-      } catch (err) { console.warn('BIM autosave restore failed:', err); return false; }
+      } catch (err) { console.warn('BIM manual save restore failed:', err); return false; }
     }
 
-    function renderAll() { if(S.mode!=='3d')S._multiStoreyModelDirty=true; scheduleBIMAutosave(); if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; renderNow(); }); }
+    function renderAll() { if(S.mode!=='3d')S._multiStoreyModelDirty=true; if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; renderNow(); }); }
 
     function renderNow() {
       const vb = mainSvg.viewBox.baseVal;
@@ -4421,8 +4422,18 @@
       renderAll();
     }
 
+    function clearTransientInteractionsAfterDelete() {
+      S.draft = null; S.drag = null; S.pan = null; S.editAction = null;
+      S.pendWall = null; S.pendPts = []; S.linkA = null;
+      S.openingDraft = null; S.openingStart = null; S.openingDragging = false;
+      S.filletPreview = null; S.filletKind = null; S.pick2 = false; S.sel2 = null;
+      S.orbit.dragging = false; S.orbit.panning = false; S._3dPointerStart = null;
+      S.guides = [];
+      if (mainSvg) mainSvg.style.cursor = '';
+    }
     function deleteSelectedElement() {
       if (!S.selected) return;
+      clearTransientInteractionsAfterDelete();
       if(S.selected.type==='3dmodel'){
         S._3dDeletedModelKeys=S._3dDeletedModelKeys||new Set();
         S._3dDeletedModelKeys.add(S.selected.key);
@@ -4715,8 +4726,9 @@
       S.guides = []; mainSvg.style.cursor = '';
       renderAll(); setTool(S.tool || 'slab');
     }
+    // lostpointercapture fires normally after each completed pointerup; do not clear
+    // multi-click wall/beam shape state on that normal lifecycle event.
     mainSvg.addEventListener('pointercancel', recoverDrawingGesture);
-    mainSvg.addEventListener('lostpointercapture', recoverDrawingGesture);
 
     mainSvg.addEventListener('pointerup', (e) => {
       const start3d=S._3dPointerStart;S._3dPointerStart=null;
@@ -7165,12 +7177,11 @@
     makePanelDraggable('bimOutputsPanel','bimOutputsDragHandle');
     ['input','change'].forEach(evt=>document.addEventListener(evt,e=>{if(e.target&&e.target.closest&&e.target.closest('#bimParamsPanel'))S._multiStoreyModelDirty=true;}));
     syncBeamWidthInputs();
-    const restoredBIM = restoreBIMAutosave();
+    const restoredBIM = restoreBIMManualSave();
     fitToView();
     setMode(restoredBIM && ['exec','struct','found','3d','nodes'].includes(S.mode) ? S.mode : 'exec');
     setTool(restoredBIM && ['select','slab','opening','column','wall','beam','link','pan','calib'].includes(S.tool) ? S.tool : 'slab');
-    if (restoredBIM) showToast('تم استرجاع آخر حفظ تلقائي للمشروع.');
-    window.addEventListener('beforeunload', () => { try { const raw=localStorage.getItem(BIM_AUTOSAVE_KEY); if(raw) localStorage.setItem(BIM_AUTOSAVE_KEY,raw); } catch(e){} });
+    if (restoredBIM) showToast('تم استرجاع آخر نسخة حفظتها يدوياً.');
   </script>
 </body>
 </html>
