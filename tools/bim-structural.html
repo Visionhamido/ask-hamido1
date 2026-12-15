@@ -7110,6 +7110,174 @@
     fitToView();
     setMode('exec');
     setTool('slab');
+
+    /* =========================================================================
+       الحفظ التلقائي المحلي (Auto-Save via localStorage)
+       ========================================================================= */
+    const AUTOSAVE_KEY = 'bim_cad_studio_v3_autosave_v1';
+    let _autoSaveTimer = null;
+    let _isRestoringSave = false;
+
+    const AUTOSAVE_FIELD_IDS = [
+      'slab3DOpacityRange', 'exportScaleSelect', 'storeyHeightInput',
+      'projectStructuralType', 'storeyStructuralRole', 'columnTopStorey',
+      'polygonSides', 'filletR', 'openingRibWidth', 'bgOpacityRange',
+      'inColW', 'inColD', 'inBeamType', 'inBeamW', 'inSolidPart',
+      'inCantLen', 'inCantLoad', 'inVoidW', 'inVoidL', 'inRibW',
+      'inStiffW', 'inStiffSpan', 'inFloors', 'inSoil', 'inFloorH',
+      'inGroundT', 'inSandT', 'inMortarT', 'inTileT', 'inSkirtH',
+      'inShowFinish', 'secAxis', 'blockShape', 'secIn3D',
+      'sectionCutSlider', 'sectionShowRebar', 'sectionShowLayerTags'
+    ];
+
+    function collectFormState() {
+      const vals = {};
+      AUTOSAVE_FIELD_IDS.forEach(id => {
+        const el = $(id);
+        if (!el) return;
+        vals[id] = el.type === 'checkbox' ? !!el.checked : el.value;
+      });
+      return vals;
+    }
+
+    function applyFormState(vals) {
+      if (!vals || typeof vals !== 'object') return;
+      AUTOSAVE_FIELD_IDS.forEach(id => {
+        if (!Object.prototype.hasOwnProperty.call(vals, id)) return;
+        const el = $(id);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = !!vals[id];
+        else el.value = vals[id];
+      });
+      if (typeof syncBeamWidthInputs === 'function') syncBeamWidthInputs();
+      const opRange = $('slab3DOpacityRange');
+      const opVal = $('slab3DOpacityVal');
+      if (opRange && opVal) opVal.textContent = `${opRange.value}%`;
+    }
+
+    function saveWorkspaceToLocal() {
+      if (_isRestoringSave) return;
+      try {
+        if (typeof saveActiveStorey === 'function') saveActiveStorey();
+        const payload = {
+          savedAt: Date.now(),
+          mode: S.mode || 'exec',
+          tool: S.tool || 'slab',
+          paperWhite: !!S.paperWhite,
+          slab3DOpacity: S.slab3DOpacity,
+          storeyHeight: S.storeyHeight,
+          activeStorey: S.activeStorey,
+          projectStructuralType: S.projectStructuralType || 'normal',
+          storeyStructuralRole: S.storeyStructuralRole || 'typical',
+          storeys: cloneData(S.storeys || []),
+          storey: currentStoreyData(),
+          multiCols: cloneData(S.multiCols || []),
+          selected: cloneData(S.selected || null),
+          view: cloneData(S.v || { s: 36, x: 140, y: 110 }),
+          orbit: cloneData(S.orbit || {}),
+          sectionZoom: S.sectionZoom || 2.0,
+          form: collectFormState()
+        };
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.warn('Auto-save skipped:', err);
+      }
+    }
+
+    function scheduleAutoSave(delay = 250) {
+      if (_isRestoringSave) return;
+      clearTimeout(_autoSaveTimer);
+      _autoSaveTimer = setTimeout(saveWorkspaceToLocal, delay);
+    }
+
+    function restoreWorkspaceFromLocal() {
+      try {
+        const raw = localStorage.getItem(AUTOSAVE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return false;
+
+        _isRestoringSave = true;
+        applyFormState(data.form);
+
+        if (typeof data.storeyHeight === 'number' && data.storeyHeight >= 2.4) {
+          S.storeyHeight = data.storeyHeight;
+        }
+        if (typeof data.slab3DOpacity === 'number') {
+          S.slab3DOpacity = Math.max(0, Math.min(1, data.slab3DOpacity));
+        }
+        S.paperWhite = !!data.paperWhite;
+        if ($('paperThemeLabel')) {
+          $('paperThemeLabel').textContent = S.paperWhite ? 'ورقة تنفيذية بيضاء' : 'مخطط هندسي داكن';
+        }
+        S.projectStructuralType = data.projectStructuralType || 'normal';
+        S.storeyStructuralRole = data.storeyStructuralRole || 'typical';
+
+        if (Array.isArray(data.storeys) && data.storeys.length) {
+          S.storeys = cloneData(data.storeys);
+          S.activeStorey = data.activeStorey || S.storeys[0].level || 1;
+          const activeObj = S.storeys.find(f => f.level === S.activeStorey) || S.storeys[0];
+          S.activeStorey = activeObj.level;
+          loadStoreyData(activeObj.data || data.storey || {});
+        } else if (data.storey) {
+          loadStoreyData(data.storey);
+        }
+
+        S.multiCols = Array.isArray(data.multiCols) ? cloneData(data.multiCols) : [];
+        S.selected = data.selected ? cloneData(data.selected) : null;
+        if (data.view && typeof data.view.s === 'number') S.v = cloneData(data.view);
+        if (data.orbit && typeof data.orbit.zoom === 'number') S.orbit = { ...S.orbit, ...cloneData(data.orbit) };
+        if (typeof data.sectionZoom === 'number') {
+          S.sectionZoom = data.sectionZoom;
+          if (typeof updateSectionZoom === 'function') updateSectionZoom();
+        }
+
+        if (typeof refreshStoreyUI === 'function') refreshStoreyUI();
+        if (data.mode && ['exec', 'struct', 'found', '3d', 'nodes'].includes(data.mode)) {
+          setMode(data.mode);
+        }
+        if (data.tool && typeof setTool === 'function') {
+          setTool(data.tool);
+        }
+
+        S._multiStoreyModelDirty = true;
+        _isRestoringSave = false;
+        renderAll();
+        showToast('تم استعادة آخر حفظ تلقائي للمشروع.');
+        return true;
+      } catch (err) {
+        _isRestoringSave = false;
+        console.warn('Auto-save restore failed:', err);
+        return false;
+      }
+    }
+
+    const _origRenderNow = renderNow;
+    renderNow = function(...args) {
+      const res = _origRenderNow.apply(this, args);
+      if (!_isRestoringSave && !S.drag && !S.editAction && !S.openingDragging && !S.pan && !(S.orbit && (S.orbit.dragging || S.orbit.panning))) {
+        scheduleAutoSave(250);
+      }
+      return res;
+    };
+
+    const _origClearWorkspace = clearWorkspace;
+    clearWorkspace = function(...args) {
+      const res = _origClearWorkspace.apply(this, args);
+      try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {}
+      return res;
+    };
+
+    ['input', 'change'].forEach(evt => {
+      document.addEventListener(evt, () => scheduleAutoSave(200), true);
+    });
+    window.addEventListener('beforeunload', saveWorkspaceToLocal);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveWorkspaceToLocal();
+    });
+
+    restoreWorkspaceFromLocal();
+
   </script>
 </body>
 </html>
