@@ -2046,7 +2046,10 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <span>الكونسبت ثلاثي الأبعاد</span>
 </button></div></div><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="walls" data-exec-nav="true" onclick="switchView('walls')" type="button">
 <i class="fa-solid fa-trowel-bricks text-sky-300"></i>
-<span>التنفيذية</span>
+<span>Wall Builder</span>
+</button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="bimStructural" data-exec-nav="true" onclick="switchView('bimStructural')" type="button">
+<i class="fa-solid fa-cubes-stacked text-sky-300"></i>
+<span>BIM Structural</span>
 </button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white hover:bg-white/15 border border-transparent flex items-center gap-2 cursor-pointer" data-nav="simulation" onclick="switchView('simulation')" type="button">
 <i class="fa-solid fa-wind text-sky-300"></i>
 <span>Simulations</span>
@@ -2480,7 +2483,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="map" id="view-map"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="designlab" id="view-designlab"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">الأداة جاهزة للتحميل عند فتحها</h2><p class="text-sm text-slate-600 mt-2">سيتم تحميل مكونات هذا القسم عند اختياره فقط.</p></div></section>
 <section aria-live="polite" class="view-section lazy-view" data-lazy-tool="concept" id="view-concept"><div class="glass-card rounded-3xl p-8 text-center max-w-2xl mx-auto my-8"><div class="text-3xl text-blue-600 mb-3">◌</div><h2 class="text-lg font-black text-slate-900">مختبر الكونسبت جاهز للتحميل عند فتحه</h2><p class="text-sm text-slate-600 mt-2">سيتم تجهيز الأداة ومكتبة الأشجار والأشخاص عند اختيارها.</p></div></section>
-<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="walls" id="view-walls"><iframe data-hamido-tool-frame loading="lazy" title="تفاصيل الجدران والطبقات" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#060e21"></iframe></section>
+<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="walls" id="view-walls"><iframe data-hamido-tool-frame loading="lazy" title="Wall Builder" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#060e21"></iframe></section>
+<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="bimStructural" id="view-bimStructural"><iframe data-hamido-tool-frame loading="lazy" title="BIM Structural" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#060e21"></iframe></section>
 <div id="dl-print-area"></div>
 </main>
 <!-- ======================================================================
