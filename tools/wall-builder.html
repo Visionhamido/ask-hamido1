@@ -150,21 +150,7 @@
       </div>
     </div>
 
-    <!-- Tool Switcher -->
     <div class="flex items-center gap-2 flex-wrap">
-      <div class="flex items-center bg-[#0b1736] p-1 rounded-xl border border-sky-900/60">
-        <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 shadow-sm flex items-center gap-1.5 transition">
-          <span>🧱</span>
-          <span>Wall Builder</span>
-        </button>
-        <button id="bim-structural-launch" type="button" class="bim-structural-launch px-3 py-1.5 rounded-lg text-xs font-bold text-slate-100 bg-slate-800 border border-violet-500/50 hover:bg-violet-900/60 hover:border-violet-300 flex items-center gap-1.5 transition relative overflow-hidden" aria-label="فتح BIM Structural">
-          <span class="bim-structural-sweep" aria-hidden="true"></span>
-          <span>🏗️</span><span>BIM Structural</span>
-          <span class="bim-structural-loading" aria-hidden="true">جارٍ التحضير…</span>
-        </button>
-
-      </div>
-
       <button id="mobile-sidebar-btn" type="button" class="lg:hidden px-3 py-1.5 rounded-xl bg-[#0f1f45] hover:bg-sky-900 border border-sky-800 text-xs font-bold text-slate-100">
         ⚙️ الطبقات
       </button>
@@ -3413,27 +3399,5 @@
   })();
   </script>
 
-  <script>
-    (() => {
-      const button = document.getElementById('bim-structural-launch');
-      if (!button) return;
-      const send = (type) => {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type, view: 'bimStructural' }, window.location.origin);
-        }
-      };
-      const start = () => { button.classList.add('is-prefetching'); send('hamido-prefetch-tool'); };
-      const stop = () => { button.classList.remove('is-prefetching'); send('hamido-cancel-prefetch-tool'); };
-      button.addEventListener('pointerenter', start);
-      button.addEventListener('pointerleave', stop);
-      button.addEventListener('focus', start);
-      button.addEventListener('blur', stop);
-      button.addEventListener('click', () => { button.classList.remove('is-prefetching'); send('hamido-switch-tool'); });
-      window.addEventListener('message', event => {
-        if (event.origin !== window.location.origin || !event.data || event.data.type !== 'hamido-tool-prefetch-ready' || event.data.view !== 'bimStructural') return;
-        button.classList.remove('is-prefetching');
-      });
-    })();
-  </script>
 </body>
 </html>
