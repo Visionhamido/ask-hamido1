@@ -4564,6 +4564,10 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
               <div class="text-[10px] text-slate-400">${escapeHTML(r.date)}</div>
             </div>
           `).join('');
+
+      if (typeof window.hxMountAdminAiToggle === 'function') {
+        window.hxMountAdminAiToggle();
+      }
     }
 
     /* ========================================================================
@@ -5793,6 +5797,7 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   const AI_POPUP_ENDPOINT = 'https://syria-tiles.visionhamido.workers.dev/ai-chat';
   const DAILY_MSG_LIMIT = 20;
   const DAILY_IMG_LIMIT = 3;
+  const LOCAL_AI_VISIBILITY_KEY = 'hx_floating_ai_enabled';
 
   const popup = document.getElementById('hxAiQuickPopup');
   const btn = document.getElementById('hxAiFloatingBtn');
@@ -5812,6 +5817,129 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   let popupHistory = [];
   let popupImgBase64 = null;
   let popupImgMime = 'image/jpeg';
+  let floatingAiEnabled = true;
+
+  function readLocalAiEnabled() {
+    try {
+      const val = localStorage.getItem(LOCAL_AI_VISIBILITY_KEY);
+      if (val === 'false') return false;
+      if (val === 'true') return true;
+    } catch (e) {}
+    return true;
+  }
+
+  function writeLocalAiEnabled(enabled) {
+    try {
+      localStorage.setItem(LOCAL_AI_VISIBILITY_KEY, String(!!enabled));
+    } catch (e) {}
+  }
+
+  function applyFloatingAiVisibility(enabled) {
+    floatingAiEnabled = !!enabled;
+    writeLocalAiEnabled(floatingAiEnabled);
+
+    if (btn) {
+      btn.style.display = floatingAiEnabled ? 'inline-flex' : 'none';
+    }
+    if (!floatingAiEnabled && popup) {
+      popup.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    const statusBadge = document.getElementById('hxAdminAiStatusBadge');
+    const toggleBtn = document.getElementById('hxAdminAiToggleBtn');
+    if (statusBadge) {
+      statusBadge.textContent = floatingAiEnabled ? 'ظاهر للطلاب حالياً' : 'مخفي عن الطلاب حالياً';
+      statusBadge.className = floatingAiEnabled
+        ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-200'
+        : 'px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-200';
+    }
+    if (toggleBtn) {
+      toggleBtn.innerHTML = floatingAiEnabled
+        ? '<i class="fa-solid fa-eye-slash ml-1.5"></i><span>إخفاء الزر العائم عن الطلاب</span>'
+        : '<i class="fa-solid fa-eye ml-1.5"></i><span>إظهار الزر العائم للطلاب</span>';
+      toggleBtn.className = floatingAiEnabled
+        ? 'px-4 py-2.5 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer flex items-center gap-1.5'
+        : 'px-4 py-2.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer flex items-center gap-1.5';
+    }
+  }
+
+  async function syncFloatingAiSettingFromFirestore() {
+    if (!window.db || !window.fb || !window.fb.doc || !window.fb.getDoc) {
+      applyFloatingAiVisibility(readLocalAiEnabled());
+      return;
+    }
+    try {
+      const ref = window.fb.doc(window.db, 'site_settings', 'floating_ai');
+      const snap = await window.fb.getDoc(ref);
+      if (snap.exists() && typeof snap.data()?.enabled === 'boolean') {
+        applyFloatingAiVisibility(snap.data().enabled);
+      } else {
+        applyFloatingAiVisibility(readLocalAiEnabled());
+      }
+    } catch (e) {
+      applyFloatingAiVisibility(readLocalAiEnabled());
+    }
+  }
+
+  window.hxToggleFloatingAiByAdmin = async function() {
+    if (window.hamidoIsAdmin !== true) {
+      if (typeof showToast === 'function') {
+        showToast('هذا الخيار متاح للمشرف فقط.', 'error');
+      }
+      return;
+    }
+    const nextState = !floatingAiEnabled;
+    applyFloatingAiVisibility(nextState);
+
+    if (window.db && window.fb && window.fb.doc && window.fb.setDoc) {
+      try {
+        const ref = window.fb.doc(window.db, 'site_settings', 'floating_ai');
+        await window.fb.setDoc(ref, {
+          enabled: nextState,
+          updatedAt: window.fb.serverTimestamp ? window.fb.serverTimestamp() : new Date().toISOString()
+        }, { merge: true });
+      } catch (e) {
+        console.warn('تعذّر حفظ حالة زر المساعد في Firestore:', e);
+      }
+    }
+
+    if (typeof showToast === 'function') {
+      showToast(nextState ? 'تم إظهار زر مساعد AI للطلاب.' : 'تم إخفاء زر مساعد AI عن الطلاب.', 'info');
+    }
+  };
+
+  window.hxMountAdminAiToggle = function() {
+    if (window.hamidoIsAdmin !== true) return;
+    const adminSec = document.getElementById('view-admin');
+    if (!adminSec) return;
+
+    let card = document.getElementById('hxAdminFloatingAiCard');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'hxAdminFloatingAiCard';
+      card.className = 'glass-card rounded-3xl p-6 mb-6 border border-blue-200/80 flex flex-wrap items-center justify-between gap-4';
+      card.innerHTML = `
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-robot text-blue-600 text-base"></i>
+            <h3 class="text-base sm:text-lg font-black text-slate-900">التحكم بزر مساعد AI العائم للطلاب</h3>
+            <span id="hxAdminAiStatusBadge" class="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-200">ظاهر للطلاب حالياً</span>
+          </div>
+          <p class="text-xs text-slate-600 font-semibold">أظهر الزر العائم عندما يكون الإقبال خفيفاً، وأخفه عند زيادة عدد الطلاب لحماية الحصة المجانية.</p>
+        </div>
+        <button id="hxAdminAiToggleBtn" type="button" onclick="window.hxToggleFloatingAiByAdmin()"></button>
+      `;
+
+      const targetContainer = adminSec.querySelector('.max-w-7xl, .space-y-6, .grid') || adminSec.firstElementChild;
+      if (targetContainer && targetContainer.parentNode) {
+        targetContainer.parentNode.insertBefore(card, targetContainer);
+      } else {
+        adminSec.prepend(card);
+      }
+    }
+    applyFloatingAiVisibility(floatingAiEnabled);
+  };
 
   function getTodayKey() {
     const d = new Date();
@@ -5872,7 +6000,7 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   }
 
   window.toggleFloatingAiPopup = function(forceOpen) {
-    if (!popup) return;
+    if (!floatingAiEnabled || !popup) return;
     const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !popup.classList.contains('open');
     popup.classList.toggle('open', shouldOpen);
     if (btn) btn.setAttribute('aria-expanded', String(shouldOpen));
@@ -5952,6 +6080,7 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
 
     formEl.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!floatingAiEnabled) return;
       const text = inputEl.value.trim();
       const hasImg = !!popupImgBase64;
       if (!text && !hasImg) return;
@@ -6016,7 +6145,13 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     }
   });
 
+  applyFloatingAiVisibility(readLocalAiEnabled());
   renderQuotaStatus();
+  if (typeof whenFirebase === 'function') {
+    whenFirebase(8000).then(syncFloatingAiSettingFromFirestore).catch(() => {});
+  } else {
+    window.addEventListener('hamedo-firebase-ready', syncFloatingAiSettingFromFirestore, { once: true });
+  }
 })();
 </script>
 </body>
