@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Morph3D Pro 360° — Dual-View AI Image to 3D Studio</title>
+  <title>Morph3D BIM — Semantic & Parametric AI to 3D Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,7 +52,7 @@
     }
 
     .glass-panel {
-      background: rgba(11, 23, 54, 0.80);
+      background: rgba(11, 23, 54, 0.82);
       backdrop-filter: blur(18px) saturate(150%);
       -webkit-backdrop-filter: blur(18px) saturate(150%);
       border: 1px solid rgba(147, 197, 253, 0.22);
@@ -81,15 +81,24 @@
       border-color: #38bdf8;
       background: rgba(29, 78, 216, 0.26);
     }
-    .dropzone.has-img {
-      border-style: solid;
-      border-color: rgba(56, 189, 248, 0.7);
-    }
 
     input[type="range"] {
       accent-color: #38bdf8;
       cursor: pointer;
     }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      width: 100%;
+      height: 30px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 6px; }
 
     select {
       background-color: #0b1b3f;
@@ -101,7 +110,7 @@
     #viewport {
       width: 100%;
       height: 100%;
-      min-height: 520px;
+      min-height: 540px;
       position: relative;
       border-radius: 18px;
       overflow: hidden;
@@ -133,17 +142,6 @@
       box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
     }
 
-    .checker-bg {
-      background-image:
-        linear-gradient(45deg, #1e293b 25%, transparent 25%),
-        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #1e293b 75%),
-        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
-      background-size: 12px 12px;
-      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
-      background-color: #0f172a;
-    }
-
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #060e21; }
     ::-webkit-scrollbar-thumb { background: #1d4ed8; border-radius: 99px; }
@@ -163,214 +161,180 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg sm:text-xl font-black tracking-tight text-white mono">Morph3D</h1>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400/20 text-amber-300 border border-amber-400/35 mono">
-              PRO 360°
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-400/20 text-emerald-300 border border-emerald-400/35 mono">
+              BIM PARAMETRIC AI
             </span>
-            <span id="modeStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/35">
-              وجه واحد (Single)
-            </span>
-            <span id="runtimeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 mono">
-              Checking GPU...
+            <span id="runtimeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/30 mono">
+              In-Browser CLIP AI
             </span>
           </div>
           <p class="text-xs text-blue-200/80">
-            ارفع صورة أمامية (وخلفية اختيارياً) لبناء مجسم 3D مزدوج الوجه 360° بذكاء اصطناعي يعمل بالكامل داخل متصفحك
+            يتعرّف على العنصر في الصورة بالذكاء الاصطناعي ويستخرج نسبه وألوانه واتجاهه ليبني مجسم 3D هندسي نظيف 360° (نظام BIM)
           </p>
         </div>
       </div>
 
-      <!-- AI Model Quality Selector -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <label for="modelTierSelect" class="text-[11px] font-extrabold text-sky-300">
-          <i class="fa-solid fa-brain ml-1"></i>محرك العمق:
-        </label>
-        <select id="modelTierSelect" class="text-xs font-bold px-3 py-2 rounded-xl border border-sky-400/35 focus:outline-none focus:border-sky-400 cursor-pointer">
-          <option value="base" selected>جودة عالية — Depth Anything Base (~100MB • مقترح)</option>
-          <option value="large">أقصى دقة — Depth Anything Large (~335MB • للأجهزة القوية)</option>
-          <option value="small">سريع وخفيف — Depth Anything Small (~25MB)</option>
-          <option value="fast">نحت فوري محلي (0MB • بدون تحميل)</option>
-        </select>
+      <!-- Detection Badge -->
+      <div id="detectionPill" class="hidden flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs font-extrabold text-emerald-200">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="detectionText">تم التعرف على: كنباية (92%)</span>
       </div>
     </header>
 
     <!-- Main Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-      <!-- Right Sidebar: Dual Upload & Controls -->
+      <!-- Right Sidebar: Image AI Analysis & Parametric Controls -->
       <aside class="lg:col-span-4 glass-panel rounded-2xl p-4 flex flex-col gap-3.5">
-        <!-- Dual Upload Boxes (Front + Back) -->
+        <!-- 1. Image Upload & AI Recognition -->
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <label class="text-xs font-extrabold text-sky-300">
-              <i class="fa-solid fa-images ml-1"></i>1. صور العنصر (أمامي + خلفي 360°)
-            </label>
-            <button type="button" id="loadDualSampleBtn" class="px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-[10px] font-extrabold text-amber-200 border border-amber-400/30 cursor-pointer">
-              <i class="fa-solid fa-sparkles ml-1"></i>عيّنة 360° جاهزة
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <!-- Front Slot -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-[11px] font-bold">
-                <span class="text-sky-200">الواجهة الأمامية *</span>
-                <button id="clearFrontBtn" type="button" class="hidden text-[10px] text-rose-300 hover:text-rose-200 cursor-pointer">مسح</button>
-              </div>
-              <div id="frontDropzone" class="dropzone rounded-xl p-2 text-center cursor-pointer relative aspect-square flex flex-col items-center justify-center overflow-hidden checker-bg">
-                <input id="frontFileInput" type="file" accept="image/*" class="hidden" />
-                <canvas id="frontPreview" class="w-full h-full object-contain hidden"></canvas>
-                <div id="frontPlaceholder" class="p-2 pointer-events-none">
-                  <i class="fa-solid fa-camera text-xl text-sky-400 mb-1"></i>
-                  <p class="text-[11px] font-bold text-white">صورة من قدام</p>
-                  <p class="text-[9px] text-blue-200/70">أسقط أو اضغط</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Back Slot -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-[11px] font-bold">
-                <span class="text-emerald-300">الواجهة الخلفية (اختياري)</span>
-                <button id="clearBackBtn" type="button" class="hidden text-[10px] text-rose-300 hover:text-rose-200 cursor-pointer">مسح</button>
-              </div>
-              <div id="backDropzone" class="dropzone rounded-xl p-2 text-center cursor-pointer relative aspect-square flex flex-col items-center justify-center overflow-hidden checker-bg">
-                <input id="backFileInput" type="file" accept="image/*" class="hidden" />
-                <canvas id="backPreview" class="w-full h-full object-contain hidden"></canvas>
-                <div id="backPlaceholder" class="p-2 pointer-events-none">
-                  <i class="fa-solid fa-rotate text-xl text-emerald-400 mb-1"></i>
-                  <p class="text-[11px] font-bold text-white">صورة من ورا</p>
-                  <p class="text-[9px] text-blue-200/70">لتكوين مجسم 360°</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- AI Background Removal & Dual Alignment Options -->
-        <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/25 space-y-2">
-          <label class="flex items-center justify-between gap-2 cursor-pointer">
-            <div class="flex items-center gap-2">
-              <input id="removeBgChk" type="checkbox" checked class="accent-sky-400 w-4 h-4 cursor-pointer" />
-              <div>
-                <div class="text-xs font-extrabold text-white">عزل الخلفية بالـ AI (RMBG-1.4)</div>
-                <div class="text-[10px] text-blue-200/75">يقص الخلفية ويطابق حدود الوجهين تلقائياً</div>
-              </div>
-            </div>
-            <span id="bgStatusBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/10 text-sky-200 mono">ON</span>
+          <label class="block text-xs font-extrabold text-sky-300 mb-2">
+            <i class="fa-solid fa-wand-magic-sparkles ml-1"></i>1. ارفع صورة العنصر لتحليلها بالذكاء الاصطناعي
           </label>
-
-          <div id="cutoutThresholdRow" class="pt-1.5 border-t border-white/10 space-y-1.5">
-            <div>
-              <div class="flex justify-between text-[10px] font-bold mb-0.5">
-                <span class="text-slate-300">حساسية قص الحواف (Cutout)</span>
-                <span id="cutoutThreshVal" class="mono text-sky-300">0.45</span>
-              </div>
-              <input id="cutoutThreshSlider" type="range" min="0.10" max="0.90" step="0.05" value="0.45" class="w-full" />
+          <div id="dropzone" class="dropzone rounded-xl p-3 text-center cursor-pointer relative flex items-center gap-3">
+            <input id="fileInput" type="file" accept="image/*" class="hidden" />
+            <div class="w-16 h-16 rounded-xl bg-slate-950/70 border border-white/10 shrink-0 overflow-hidden flex items-center justify-center">
+              <img id="previewImg" class="w-full h-full object-cover hidden" alt="Preview" />
+              <i id="previewIcon" class="fa-solid fa-camera text-xl text-sky-400"></i>
             </div>
-
-            <div class="grid grid-cols-2 gap-1.5 pt-0.5">
-              <label class="flex items-center gap-1.5 text-[10px] font-bold text-slate-200 cursor-pointer">
-                <input id="autoAlignChk" type="checkbox" checked class="accent-sky-400 w-3.5 h-3.5" />
-                <span>محاذاة تلقائية للوجهين</span>
-              </label>
-              <label class="flex items-center gap-1.5 text-[10px] font-bold text-slate-200 cursor-pointer">
-                <input id="mirrorBackChk" type="checkbox" checked class="accent-sky-400 w-3.5 h-3.5" />
-                <span>عكس أفقي للخلفية</span>
-              </label>
+            <div class="text-right flex-1 min-w-0">
+              <p class="text-xs font-extrabold text-white truncate">اضغط لرفع صورة أو اسحبها (Ctrl+V)</p>
+              <p id="imgMetaText" class="text-[10px] text-blue-200/75 mt-0.5">يحدد نوع العنصر، النسب، الألوان، والاتجاه تلقائياً</p>
             </div>
           </div>
-        </div>
 
-        <!-- Generate Button & Progress -->
-        <div>
-          <button id="generateBtn" type="button" disabled class="w-full btn-primary py-3 px-4 rounded-xl text-sm font-black text-white flex items-center justify-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span id="generateBtnText">توليد مجسم 3D احترافي</span>
-          </button>
-
-          <div id="progressWrap" class="hidden mt-2.5 p-2.5 rounded-xl bg-slate-950/75 border border-sky-400/30">
-            <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
-              <span id="progressLabel" class="text-sky-200 truncate">جارٍ تجهيز النماذج...</span>
+          <!-- Progress Bar for AI Model -->
+          <div id="progressWrap" class="hidden mt-2 p-2.5 rounded-xl bg-slate-950/75 border border-sky-400/30">
+            <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+              <span id="progressLabel" class="text-sky-200 truncate">جارٍ تحميل نموذج الرؤية الذكية...</span>
               <span id="progressPct" class="mono text-sky-400">0%</span>
             </div>
-            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
               <div id="progressBar" class="h-full bg-gradient-to-l from-sky-400 to-blue-600 transition-all duration-150" style="width: 0%"></div>
             </div>
-            <p class="text-[10px] text-slate-400 mt-1.5">
-              تُحمّل ملفات الذكاء الاصطناعي أول مرة فقط وتُحفظ تلقائياً في كاش المتصفح.
-            </p>
+            <p class="text-[10px] text-slate-400 mt-1">يُحمّل نموذج CLIP أول مرة فقط ويُحفظ تلقائياً في المتصفح.</p>
           </div>
         </div>
 
-        <!-- 3D Geometry Controls -->
+        <!-- 2. BIM Object Type Selector (Auto-selected by AI or Manual) -->
+        <div class="space-y-2 pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between">
+            <label for="objectTypeSelect" class="text-xs font-extrabold text-sky-300">
+              <i class="fa-solid fa-shapes ml-1"></i>2. نوع المجسم الهندسي (BIM Block)
+            </label>
+            <span id="orientBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/10 text-sky-200">الاتجاه: أمامي</span>
+          </div>
+
+          <select id="objectTypeSelect" class="w-full text-xs font-extrabold px-3 py-2.5 rounded-xl border border-sky-400/35 focus:outline-none focus:border-sky-400 cursor-pointer">
+            <optgroup label="أثاث وتصميم داخلي (Interior)">
+              <option value="sofa" selected>🛋️ كنباية / أريكة (Sofa)</option>
+              <option value="chair">🪑 كرسي / فوتيه (Armchair)</option>
+              <option value="table">🍽️ طاولة (Dining / Coffee Table)</option>
+              <option value="desk">💻 مكتب عمل (Office Desk)</option>
+              <option value="bed">🛏️ سرير (Bed)</option>
+              <option value="shelf">📚 خزانة / مكتبة (Bookshelf / Cabinet)</option>
+            </optgroup>
+            <optgroup label="عناصر معمارية (Architectural)">
+              <option value="building">🏢 مبنى / كتلة معمارية (Building Mass)</option>
+              <option value="stairs">🪜 درج معماري (Staircase)</option>
+              <option value="arch">🏛️ قوس / بوابة معمارية (Arch Portal)</option>
+              <option value="column">🗿 عمود معماري (Classical Column)</option>
+            </optgroup>
+          </select>
+
+          <!-- Top AI Confidence Chips -->
+          <div id="aiCandidates" class="hidden flex flex-wrap gap-1.5 pt-0.5"></div>
+        </div>
+
+        <!-- 3. Parametric Dimensions & Details (Real-World Meters) -->
         <div class="space-y-2.5 pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">
+              <i class="fa-solid fa-ruler-combined ml-1"></i>3. الأبعاد والتفاصيل البارامترية (بالمتر)
+            </span>
+            <button id="resetParamsBtn" type="button" class="text-[10px] font-bold text-sky-300 hover:underline cursor-pointer">أبعاد قياسية</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <div class="flex justify-between text-[10px] font-bold mb-0.5">
+                <span class="text-slate-300">العرض</span>
+                <span id="widthVal" class="mono text-sky-300">2.20m</span>
+              </div>
+              <input id="widthSlider" type="range" min="0.4" max="12" step="0.05" value="2.20" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] font-bold mb-0.5">
+                <span class="text-slate-300">العمق</span>
+                <span id="depthVal" class="mono text-sky-300">0.90m</span>
+              </div>
+              <input id="depthSlider" type="range" min="0.35" max="10" step="0.05" value="0.90" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] font-bold mb-0.5">
+                <span class="text-slate-300">الارتفاع</span>
+                <span id="heightVal" class="mono text-sky-300">0.85m</span>
+              </div>
+              <input id="heightSlider" type="range" min="0.35" max="18" step="0.05" value="0.85" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Dynamic Count Slider (Seats / Floors / Steps / Shelves) -->
+          <div id="countControlWrap">
+            <div class="flex justify-between text-[11px] font-bold mb-0.5">
+              <span id="countLabel" class="text-slate-300">عدد المقاعد (Seats)</span>
+              <span id="countVal" class="mono text-sky-300">3</span>
+            </div>
+            <input id="countSlider" type="range" min="1" max="12" step="1" value="3" class="w-full" />
+          </div>
+
+          <!-- Orientation Angle -->
+          <div>
+            <div class="flex justify-between text-[11px] font-bold mb-0.5">
+              <span class="text-slate-300">اتجاه دوران المجسم (Orientation)</span>
+              <span id="rotVal" class="mono text-sky-300">0°</span>
+            </div>
+            <input id="rotSlider" type="range" min="-180" max="180" step="5" value="0" class="w-full" />
+          </div>
+
+          <!-- Style Toggle -->
+          <label class="flex items-center gap-2 text-[11px] font-bold text-slate-200 bg-white/5 px-3 py-2 rounded-xl border border-white/10 cursor-pointer">
+            <input id="extraDetailChk" type="checkbox" checked class="accent-sky-400 w-4 h-4" />
+            <span id="extraDetailLabel">إضافة وسائد ومساند جانبية (تفاصيل إضافية)</span>
+          </label>
+        </div>
+
+        <!-- 4. Extracted Colors & Material Finish -->
+        <div class="space-y-2 pt-2 border-t border-white/10">
           <div class="text-xs font-extrabold text-sky-300">
-            <i class="fa-solid fa-sliders ml-1"></i>2. ضبط المجسم والدمج
+            <i class="fa-solid fa-palette ml-1"></i>4. الألوان المستخرجة من الصورة والخامة
           </div>
-
-          <div>
-            <div class="flex justify-between text-[11px] font-bold mb-0.5">
-              <span class="text-slate-300">قوة العمق والبروز (Depth)</span>
-              <span id="depthVal" class="mono text-sky-300">0.50</span>
-            </div>
-            <input id="depthSlider" type="range" min="0.05" max="1.6" step="0.05" value="0.50" class="w-full" />
-          </div>
-
-          <div>
-            <div class="flex justify-between text-[11px] font-bold mb-0.5">
-              <span class="text-slate-300">سماكة القلب الوسطي (Core Thickness)</span>
-              <span id="thicknessVal" class="mono text-sky-300">0.08</span>
-            </div>
-            <input id="thicknessSlider" type="range" min="0.00" max="0.45" step="0.02" value="0.08" class="w-full" />
-          </div>
-
-          <div>
-            <div class="flex justify-between text-[11px] font-bold mb-0.5">
-              <span class="text-slate-300">دقة الشبكة (Resolution)</span>
-              <span id="resVal" class="mono text-sky-300">224</span>
-            </div>
-            <input id="resSlider" type="range" min="96" max="352" step="32" value="224" class="w-full" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-3 gap-2">
             <div>
-              <div class="flex justify-between text-[10px] font-bold mb-0.5">
-                <span class="text-slate-300">تنعيم حواف</span>
-                <span id="smoothVal" class="mono text-sky-300">2</span>
-              </div>
-              <input id="smoothSlider" type="range" min="0" max="5" step="1" value="2" class="w-full" />
+              <div class="text-[10px] font-bold text-slate-300 mb-1">اللون الأساسي</div>
+              <input id="colorPrimary" type="color" value="#3b82f6" />
             </div>
             <div>
-              <div class="flex justify-between text-[10px] font-bold mb-0.5">
-                <span class="text-slate-300">Normal Map</span>
-                <span id="normalVal" class="mono text-sky-300">1.3</span>
-              </div>
-              <input id="normalSlider" type="range" min="0" max="3.5" step="0.1" value="1.3" class="w-full" />
+              <div class="text-[10px] font-bold text-slate-300 mb-1">لون ثانوي/وسائد</div>
+              <input id="colorSecondary" type="color" value="#e2e8f0" />
             </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 pt-0.5">
-            <label class="flex items-center gap-2 text-[11px] font-bold text-slate-200 bg-white/5 px-2.5 py-1.5 rounded-xl border border-white/10 cursor-pointer">
-              <input id="solidVolumeChk" type="checkbox" checked class="accent-sky-400 w-4 h-4" />
-              <span>إغلاق الحواف (Watertight)</span>
-            </label>
-            <label class="flex items-center gap-2 text-[11px] font-bold text-slate-200 bg-white/5 px-2.5 py-1.5 rounded-xl border border-white/10 cursor-pointer">
-              <input id="invertDepthChk" type="checkbox" class="accent-sky-400 w-4 h-4" />
-              <span>عكس العمق</span>
-            </label>
+            <div>
+              <div class="text-[10px] font-bold text-slate-300 mb-1">القاعدة/الأرجل</div>
+              <input id="colorBase" type="color" value="#334155" />
+            </div>
           </div>
         </div>
 
-        <!-- Export Actions -->
+        <!-- 5. Export Actions -->
         <div class="pt-2 border-t border-white/10 space-y-2">
           <div class="text-xs font-extrabold text-sky-300">
-            <i class="fa-solid fa-download ml-1"></i>3. تصدير المجسم ثلاثي الأبعاد
+            <i class="fa-solid fa-download ml-1"></i>5. تصدير المجسم (جاهز لـ Blender / SketchUp / Revit)
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button id="exportGlbBtn" type="button" disabled class="pill-btn py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-              <i class="fa-solid fa-cube text-sky-400 text-sm"></i>
+            <button id="exportGlbBtn" type="button" class="btn-primary py-2.5 px-3 rounded-xl text-xs font-black text-white flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-cube text-sm"></i>
               <span class="mono">تصدير .GLB</span>
             </button>
-            <button id="exportObjBtn" type="button" disabled class="pill-btn py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <button id="exportObjBtn" type="button" class="pill-btn py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer">
               <i class="fa-solid fa-shapes text-emerald-400 text-sm"></i>
               <span class="mono">تصدير .OBJ</span>
             </button>
@@ -378,19 +342,19 @@
         </div>
       </aside>
 
-      <!-- Left Main Stage: 3D Interactive Viewport -->
+      <!-- Left Main Stage: 3D BIM Viewport -->
       <section class="lg:col-span-8 glass-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
         <!-- Material & Camera Toolbar -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-mat="textured" class="mat-btn pill-btn active px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-              <i class="fa-solid fa-palette ml-1"></i>خامة الصورتين
+            <button type="button" data-mat="realistic" class="mat-btn pill-btn active px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              <i class="fa-solid fa-swatchbook ml-1"></i>خامات واقعية
             </button>
             <button type="button" data-mat="clay" class="mat-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-              <i class="fa-solid fa-monument ml-1"></i>صلصال معماري
+              <i class="fa-solid fa-monument ml-1"></i>ماكيت أبيض (BIM)
             </button>
-            <button type="button" data-mat="metal" class="mat-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-              <i class="fa-solid fa-gem ml-1"></i>معدني استوديو
+            <button type="button" data-mat="blueprint" class="mat-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              <i class="fa-solid fa-compass-drafting ml-1"></i>مخطط هندسي
             </button>
             <button type="button" data-mat="wireframe" class="mat-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
               <i class="fa-solid fa-border-all ml-1"></i>شبكي
@@ -398,10 +362,11 @@
           </div>
 
           <div class="flex items-center gap-1.5">
-            <button id="viewFrontBtn" type="button" class="pill-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer" title="منظور أمامي">أمام</button>
-            <button id="viewBackBtn" type="button" class="pill-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer" title="منظور خلفي">خلف</button>
-            <button id="toggleGridBtn" type="button" class="pill-btn active px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="إظهار / إخفاء الشبكة">
-              <i class="fa-solid fa-table-cells"></i>
+            <button id="viewIsoBtn" type="button" class="pill-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">منظور</button>
+            <button id="viewFrontBtn" type="button" class="pill-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">أمام</button>
+            <button id="viewTopBtn" type="button" class="pill-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">مسقط</button>
+            <button id="toggleBBoxBtn" type="button" class="pill-btn active px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="إظهار / إخفاء حدود الأبعاد">
+              <i class="fa-solid fa-vector-square"></i>
             </button>
             <button id="autoRotateBtn" type="button" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="دوران 360° تلقائي">
               <i class="fa-solid fa-rotate"></i>
@@ -411,22 +376,15 @@
 
         <!-- 3D Canvas -->
         <div id="viewport" class="flex-1">
-          <div id="viewportEmpty" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 pointer-events-none z-10">
-            <div class="w-16 h-16 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 text-3xl mb-3">
-              <i class="fa-solid fa-cubes"></i>
-            </div>
-            <h2 class="text-base sm:text-lg font-black text-white">استوديو Morph3D Pro 360°</h2>
-            <p class="text-xs text-blue-200/75 max-w-md mt-1 leading-relaxed">
-              ارفع صورة العنصر من الأمام (وصورته من الخلف إن وجدت)، ليقوم الذكاء الاصطناعي بعزل الخلفية ومحاذاة الوجهين وبناء مجسم 3D كامل قابل للدوران 360° والتصدير.
-            </p>
+          <!-- Dimensions & Mesh Stats Overlay -->
+          <div id="meshStats" class="absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-white/15 text-[11px] mono text-sky-200 backdrop-blur-md">
+            2.20m × 0.90m × 0.85m
           </div>
 
-          <!-- Stats Overlay -->
-          <div id="meshStats" class="hidden absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/75 border border-white/15 text-[11px] mono text-sky-200 backdrop-blur-md">
-            0 verts • 0 tris
+          <div class="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/70 border border-sky-400/25 text-[10px] font-bold text-sky-200">
+            <i class="fa-solid fa-cube ml-1"></i>المقياس الحقيقي: 1 وحدة = 1 متر (BIM Scale)
           </div>
 
-          <!-- Interaction Hint -->
           <div class="absolute bottom-3 right-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 text-[10px] font-bold text-slate-300 pointer-events-none">
             اسحب للدوران 360° • عجلة الماوس للتكبير • كليك يمين للتحريك
           </div>
@@ -442,94 +400,164 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
 
     // =========================================================================
-    // STATE
+    // BIM OBJECT CATALOG & ZERO-SHOT CLIP LABELS
     // =========================================================================
-    const DEPTH_MODELS = {
-      small: { id: 'onnx-community/depth-anything-v2-small', label: 'Small' },
-      base:  { id: 'onnx-community/depth-anything-v2-base',  label: 'Base' },
-      large: { id: 'onnx-community/depth-anything-v2-large', label: 'Large' }
+    const BIM_PRESETS = {
+      sofa: {
+        ar: 'كنباية / أريكة',
+        clipPrompt: 'a photo of a sofa or couch',
+        w: 2.2, d: 0.9, h: 0.85,
+        wRange: [1.0, 4.2], dRange: [0.65, 1.4], hRange: [0.65, 1.2],
+        countLabel: 'عدد المقاعد (Seats)', countMin: 1, countMax: 5, countDefault: 3,
+        extraLabel: 'إضافة وسائد ديكور ومساند جانبية',
+        colors: ['#3b6ea5', '#cbd5e1', '#27272a']
+      },
+      chair: {
+        ar: 'كرسي / فوتيه',
+        clipPrompt: 'a photo of a chair or armchair',
+        w: 0.75, d: 0.72, h: 0.92,
+        wRange: [0.45, 1.2], dRange: [0.45, 1.1], hRange: [0.7, 1.3],
+        countLabel: 'عدد شرائح الظهر (Back Style)', countMin: 1, countMax: 4, countDefault: 1,
+        extraLabel: 'إضافة مساند ذراعين (Armrests)',
+        colors: ['#475569', '#e2e8f0', '#78350f']
+      },
+      table: {
+        ar: 'طاولة',
+        clipPrompt: 'a photo of a dining table or coffee table',
+        w: 1.8, d: 0.95, h: 0.76,
+        wRange: [0.6, 3.6], dRange: [0.5, 1.8], hRange: [0.35, 1.1],
+        countLabel: 'نمط الأرجل (1: أربعة أرجل • 2: قاعدتين • 3: دائرية)', countMin: 1, countMax: 3, countDefault: 1,
+        extraLabel: 'إضافة إطار سفلي داعم (Apron)',
+        colors: ['#92400e', '#d97706', '#1e293b']
+      },
+      desk: {
+        ar: 'مكتب عمل',
+        clipPrompt: 'a photo of an office desk or study desk',
+        w: 1.6, d: 0.75, h: 0.76,
+        wRange: [0.9, 2.6], dRange: [0.55, 1.1], hRange: [0.68, 0.95],
+        countLabel: 'عدد الأدراج (Drawers)', countMin: 1, countMax: 4, countDefault: 3,
+        extraLabel: 'إضافة لوح خلفي وشاشة ديكور',
+        colors: ['#b45309', '#e2e8f0', '#1e293b']
+      },
+      bed: {
+        ar: 'سرير',
+        clipPrompt: 'a photo of a bed in a bedroom',
+        w: 1.8, d: 2.1, h: 1.1,
+        wRange: [0.9, 2.4], dRange: [1.8, 2.4], hRange: [0.75, 1.6],
+        countLabel: 'عدد الوسائد (Pillows)', countMin: 1, countMax: 4, countDefault: 2,
+        extraLabel: 'إضافة لحاف مطوي وطاولات جانبية',
+        colors: ['#475569', '#f8fafc', '#1e293b']
+      },
+      shelf: {
+        ar: 'خزانة / مكتبة',
+        clipPrompt: 'a photo of a bookshelf, wardrobe, or cabinet',
+        w: 1.4, d: 0.42, h: 2.1,
+        wRange: [0.5, 3.2], dRange: [0.28, 0.8], hRange: [0.8, 3.0],
+        countLabel: 'عدد الرفوف (Shelves)', countMin: 2, countMax: 8, countDefault: 5,
+        extraLabel: 'إضافة أبواب سفلية مغلقة',
+        colors: ['#78350f', '#cbd5e1', '#1e293b']
+      },
+      building: {
+        ar: 'مبنى / كتلة معمارية',
+        clipPrompt: 'a photo of a modern building, house, or architecture facade',
+        w: 8.0, d: 6.0, h: 10.5,
+        wRange: [3.0, 16.0], dRange: [3.0, 14.0], hRange: [3.2, 24.0],
+        countLabel: 'عدد الطوابق (Floors)', countMin: 1, countMax: 8, countDefault: 3,
+        extraLabel: 'إضافة شرفات وتفاصيل نوافذ زجاجية',
+        colors: ['#e2e8f0', '#38bdf8', '#334155']
+      },
+      stairs: {
+        ar: 'درج معماري',
+        clipPrompt: 'a photo of stairs or a staircase',
+        w: 1.25, d: 3.4, h: 2.8,
+        wRange: [0.8, 3.0], dRange: [1.5, 6.0], hRange: [1.0, 4.8],
+        countLabel: 'عدد الدرجات (Steps)', countMin: 4, countMax: 22, countDefault: 12,
+        extraLabel: 'إضافة درابزين جانبي (Handrail)',
+        colors: ['#cbd5e1', '#94a3b8', '#1e293b']
+      },
+      arch: {
+        ar: 'قوس / بوابة معمارية',
+        clipPrompt: 'a photo of an architectural arch, gateway, or doorway',
+        w: 3.2, d: 0.7, h: 3.8,
+        wRange: [1.4, 7.0], dRange: [0.3, 2.0], hRange: [2.0, 7.0],
+        countLabel: 'عدد الأعمدة الجانبية (Columns)', countMin: 0, countMax: 4, countDefault: 2,
+        extraLabel: 'إضافة تاج علوي وإطار بارز (Cornice)',
+        colors: ['#e2e8f0', '#94a3b8', '#475569']
+      },
+      column: {
+        ar: 'عمود معماري',
+        clipPrompt: 'a photo of a classical architectural column or pillar',
+        w: 0.7, d: 0.7, h: 3.6,
+        wRange: [0.3, 1.8], dRange: [0.3, 1.8], hRange: [1.5, 8.0],
+        countLabel: 'عدد الأخاديد (Flutes)', countMin: 8, countMax: 24, countDefault: 16,
+        extraLabel: 'إضافة قاعدة وتاج كلاسيكي',
+        colors: ['#f1f5f9', '#cbd5e1', '#64748b']
+      }
     };
 
-    function createSideState() {
-      return {
-        rawImg: null,          // Original HTMLImageElement
-        alignedCanvas: null,   // Canonical aligned canvas (color)
-        depthData: null,       // Float32Array (0..1)
-        depthW: 0,
-        depthH: 0,
-        maskData: null,        // Float32Array (0..1)
-        maskW: 0,
-        maskH: 0,
-        colorTexture: null,
-        normalTexture: null
-      };
-    }
-
     const state = {
-      materialMode: 'textured',
-      front: createSideState(),
-      back: createSideState(),
-      transformersLib: null,
-      depthPipelines: {},
-      rmbgModel: null,
-      rmbgProcessor: null,
-      aiDevice: 'wasm',
+      type: 'sofa',
+      w: 2.2,
+      d: 0.9,
+      h: 0.85,
+      count: 3,
+      rotY: 0,
+      extraDetail: true,
+      materialMode: 'realistic',
+      colors: { primary: '#3b6ea5', secondary: '#cbd5e1', base: '#27272a' },
+      showBBox: true,
+      autoRotate: false,
+      classifier: null,
       meshGroup: null,
-      autoRotate: false
+      bboxHelper: null
     };
 
     const el = {
-      modeStatusBadge: document.getElementById('modeStatusBadge'),
       runtimeBadge: document.getElementById('runtimeBadge'),
-      modelTierSelect: document.getElementById('modelTierSelect'),
-      loadDualSampleBtn: document.getElementById('loadDualSampleBtn'),
-      frontDropzone: document.getElementById('frontDropzone'),
-      frontFileInput: document.getElementById('frontFileInput'),
-      frontPreview: document.getElementById('frontPreview'),
-      frontPlaceholder: document.getElementById('frontPlaceholder'),
-      clearFrontBtn: document.getElementById('clearFrontBtn'),
-      backDropzone: document.getElementById('backDropzone'),
-      backFileInput: document.getElementById('backFileInput'),
-      backPreview: document.getElementById('backPreview'),
-      backPlaceholder: document.getElementById('backPlaceholder'),
-      clearBackBtn: document.getElementById('clearBackBtn'),
-      removeBgChk: document.getElementById('removeBgChk'),
-      bgStatusBadge: document.getElementById('bgStatusBadge'),
-      cutoutThresholdRow: document.getElementById('cutoutThresholdRow'),
-      cutoutThreshSlider: document.getElementById('cutoutThreshSlider'),
-      cutoutThreshVal: document.getElementById('cutoutThreshVal'),
-      autoAlignChk: document.getElementById('autoAlignChk'),
-      mirrorBackChk: document.getElementById('mirrorBackChk'),
-      generateBtn: document.getElementById('generateBtn'),
-      generateBtnText: document.getElementById('generateBtnText'),
+      detectionPill: document.getElementById('detectionPill'),
+      detectionText: document.getElementById('detectionText'),
+      dropzone: document.getElementById('dropzone'),
+      fileInput: document.getElementById('fileInput'),
+      previewImg: document.getElementById('previewImg'),
+      previewIcon: document.getElementById('previewIcon'),
+      imgMetaText: document.getElementById('imgMetaText'),
       progressWrap: document.getElementById('progressWrap'),
       progressLabel: document.getElementById('progressLabel'),
       progressPct: document.getElementById('progressPct'),
       progressBar: document.getElementById('progressBar'),
+      objectTypeSelect: document.getElementById('objectTypeSelect'),
+      orientBadge: document.getElementById('orientBadge'),
+      aiCandidates: document.getElementById('aiCandidates'),
+      resetParamsBtn: document.getElementById('resetParamsBtn'),
+      widthSlider: document.getElementById('widthSlider'),
+      widthVal: document.getElementById('widthVal'),
       depthSlider: document.getElementById('depthSlider'),
       depthVal: document.getElementById('depthVal'),
-      thicknessSlider: document.getElementById('thicknessSlider'),
-      thicknessVal: document.getElementById('thicknessVal'),
-      resSlider: document.getElementById('resSlider'),
-      resVal: document.getElementById('resVal'),
-      smoothSlider: document.getElementById('smoothSlider'),
-      smoothVal: document.getElementById('smoothVal'),
-      normalSlider: document.getElementById('normalSlider'),
-      normalVal: document.getElementById('normalVal'),
-      solidVolumeChk: document.getElementById('solidVolumeChk'),
-      invertDepthChk: document.getElementById('invertDepthChk'),
+      heightSlider: document.getElementById('heightSlider'),
+      heightVal: document.getElementById('heightVal'),
+      countLabel: document.getElementById('countLabel'),
+      countSlider: document.getElementById('countSlider'),
+      countVal: document.getElementById('countVal'),
+      rotSlider: document.getElementById('rotSlider'),
+      rotVal: document.getElementById('rotVal'),
+      extraDetailChk: document.getElementById('extraDetailChk'),
+      extraDetailLabel: document.getElementById('extraDetailLabel'),
+      colorPrimary: document.getElementById('colorPrimary'),
+      colorSecondary: document.getElementById('colorSecondary'),
+      colorBase: document.getElementById('colorBase'),
       exportGlbBtn: document.getElementById('exportGlbBtn'),
       exportObjBtn: document.getElementById('exportObjBtn'),
       viewport: document.getElementById('viewport'),
-      viewportEmpty: document.getElementById('viewportEmpty'),
       meshStats: document.getElementById('meshStats'),
+      viewIsoBtn: document.getElementById('viewIsoBtn'),
       viewFrontBtn: document.getElementById('viewFrontBtn'),
-      viewBackBtn: document.getElementById('viewBackBtn'),
-      toggleGridBtn: document.getElementById('toggleGridBtn'),
+      viewTopBtn: document.getElementById('viewTopBtn'),
+      toggleBBoxBtn: document.getElementById('toggleBBoxBtn'),
       autoRotateBtn: document.getElementById('autoRotateBtn'),
       toast: document.getElementById('toast')
     };
@@ -552,78 +580,57 @@
       el.progressBar.style.width = `${clamped}%`;
     }
 
-    function updateModeBadges() {
-      const hasFront = !!state.front.rawImg;
-      const hasBack = !!state.back.rawImg;
-      el.generateBtn.disabled = !hasFront;
-      if (hasFront && hasBack) {
-        el.modeStatusBadge.textContent = 'مزدوج 360° (أمام + خلف)';
-        el.modeStatusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35';
-        el.generateBtnText.textContent = 'توليد مجسم 360° (أمامي + خلفي)';
-      } else {
-        el.modeStatusBadge.textContent = 'وجه واحد (Single)';
-        el.modeStatusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/35';
-        el.generateBtnText.textContent = 'توليد مجسم 3D احترافي';
-      }
-    }
-
-    // =========================================================================
-    // DETECT WEBGPU / WASM
-    // =========================================================================
-    async function detectRuntime() {
-      if (navigator.gpu) {
-        try {
-          const adapter = await navigator.gpu.requestAdapter();
-          if (adapter) {
-            state.aiDevice = 'webgpu';
-            el.runtimeBadge.textContent = 'WebGPU Active';
-            return;
-          }
-        } catch (e) {}
-      }
-      state.aiDevice = 'wasm';
-      el.runtimeBadge.textContent = 'WASM CPU';
-    }
-    detectRuntime();
-
     // =========================================================================
     // THREE.JS STUDIO VIEWPORT
     // =========================================================================
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 100);
-    camera.position.set(0.65, 0.35, 2.45);
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 150);
+    camera.position.set(2.6, 1.9, 3.2);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.viewport.appendChild(renderer.domElement);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.65;
+    scene.environmentIntensity = 0.6;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
-    controls.minDistance = 0.5;
-    controls.maxDistance = 8.5;
 
-    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.8));
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.75));
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-    keyLight.position.set(2.8, 3.6, 4.2);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    keyLight.position.set(6, 10, 7);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 40;
+    const dCam = 10;
+    keyLight.shadow.camera.left = -dCam; keyLight.shadow.camera.right = dCam;
+    keyLight.shadow.camera.top = dCam; keyLight.shadow.camera.bottom = -dCam;
     scene.add(keyLight);
 
-    // Back key light so the rear face looks equally crisp when orbiting 360°
-    const backKeyLight = new THREE.DirectionalLight(0xe0f2fe, 1.15);
-    backKeyLight.position.set(-2.5, 2.8, -4.0);
-    scene.add(backKeyLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+    rimLight.position.set(-6, 5, -6);
+    scene.add(rimLight);
 
-    const gridHelper = new THREE.GridHelper(6, 24, 0x38bdf8, 0x1e3a8a);
-    gridHelper.position.y = -0.92;
+    // Architectural Ground Plane + Grid
+    const floorGeo = new THREE.PlaneGeometry(40, 40);
+    const floorMat = new THREE.ShadowMaterial({ opacity: 0.35 });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.receiveShadow = true;
+    scene.add(floorMesh);
+
+    const gridHelper = new THREE.GridHelper(24, 24, 0x38bdf8, 0x1e3a8a);
     gridHelper.material.opacity = 0.25;
     gridHelper.material.transparent = true;
     scene.add(gridHelper);
@@ -641,802 +648,682 @@
     (function animate() {
       requestAnimationFrame(animate);
       controls.autoRotate = state.autoRotate;
-      controls.autoRotateSpeed = 1.8;
+      controls.autoRotateSpeed = 1.6;
       controls.update();
       renderer.render(scene, camera);
     })();
 
     // =========================================================================
-    // TRANSFORMERS.JS LOADERS
+    // MATERIALS FACTORY
     // =========================================================================
-    async function getTransformers() {
-      if (state.transformersLib) return state.transformersLib;
-      setProgress('جارٍ تحميل محرك Transformers.js...', 4);
-      const lib = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0');
-      lib.env.allowLocalModels = false;
-      lib.env.useBrowserCache = true;
-      state.transformersLib = lib;
-      return lib;
+    function makeMaterials() {
+      const m = state.materialMode;
+      if (m === 'clay') {
+        const clay = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.78, metalness: 0.04 });
+        const clayDark = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.82, metalness: 0.05 });
+        return { primary: clay, secondary: clay, base: clayDark, glass: clayDark };
+      }
+      if (m === 'blueprint') {
+        const bpMain = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45, metalness: 0.2 });
+        const bpAcc = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.3 });
+        const bpDark = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.4 });
+        return { primary: bpMain, secondary: bpAcc, base: bpDark, glass: bpAcc };
+      }
+      if (m === 'wireframe') {
+        const wf = new THREE.MeshStandardMaterial({ color: 0x38bdf8, wireframe: true });
+        return { primary: wf, secondary: wf, base: wf, glass: wf };
+      }
+      // Realistic PBR using extracted photo colors
+      return {
+        primary: new THREE.MeshStandardMaterial({ color: state.colors.primary, roughness: 0.68, metalness: 0.08 }),
+        secondary: new THREE.MeshStandardMaterial({ color: state.colors.secondary, roughness: 0.72, metalness: 0.05 }),
+        base: new THREE.MeshStandardMaterial({ color: state.colors.base, roughness: 0.42, metalness: 0.45 }),
+        glass: new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.72 })
+      };
     }
 
-    async function loadDepthPipeline(tier) {
-      if (state.depthPipelines[tier]) return state.depthPipelines[tier];
-      const { pipeline } = await getTransformers();
-      const info = DEPTH_MODELS[tier] || DEPTH_MODELS.base;
-      const progressCb = (data) => {
-        if (data && data.status === 'progress' && typeof data.progress === 'number') {
-          const fileLabel = data.file ? data.file.split('/').pop() : 'model';
-          setProgress(`تحميل Depth Anything ${info.label} (${fileLabel})...`, Math.max(5, data.progress));
-        }
-      };
+    function addPart(group, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      mesh.rotation.set(rx, ry, rz);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      return mesh;
+    }
 
-      try {
-        setProgress(`تجهيز Depth Anything ${info.label} (${state.aiDevice.toUpperCase()})...`, 10);
-        state.depthPipelines[tier] = await pipeline('depth-estimation', info.id, {
-          device: state.aiDevice,
-          dtype: 'q8',
-          progress_callback: progressCb
-        });
-      } catch (err) {
-        if (state.aiDevice === 'webgpu') {
-          state.aiDevice = 'wasm';
-          el.runtimeBadge.textContent = 'WASM Fallback';
-          state.depthPipelines[tier] = await pipeline('depth-estimation', info.id, {
-            device: 'wasm',
-            dtype: 'q8',
-            progress_callback: progressCb
-          });
+    // =========================================================================
+    // PARAMETRIC BIM 3D GENERATORS (CLEAN SOLID GEOMETRY)
+    // =========================================================================
+    function buildSofa(g, w, d, h, seats, extra, mats) {
+      const legH = Math.min(0.18, h * 0.2);
+      const baseH = h * 0.16;
+      const seatH = h * 0.22;
+      const armW = extra ? Math.min(0.22, w * 0.12) : 0.04;
+      const backT = Math.min(0.22, d * 0.24);
+      const innerW = Math.max(0.4, w - armW * 2);
+
+      // 4 Legs
+      const legGeo = new THREE.CylinderGeometry(0.028, 0.02, legH, 12);
+      const lx = w / 2 - 0.09, lz = d / 2 - 0.09;
+      [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([x, z]) => {
+        addPart(g, legGeo, mats.base, x, legH / 2, z);
+      });
+
+      // Lower chassis frame
+      addPart(g, new RoundedBoxGeometry(w, baseH, d, 3, 0.03), mats.primary, 0, legH + baseH / 2, 0);
+
+      // Backrest
+      const backH = h - legH - baseH;
+      addPart(g, new RoundedBoxGeometry(w, backH, backT, 3, 0.04), mats.primary, 0, legH + baseH + backH / 2, -d / 2 + backT / 2);
+
+      // Armrests
+      if (extra) {
+        const armH = h * 0.42;
+        const armGeo = new RoundedBoxGeometry(armW, armH, d, 3, 0.04);
+        addPart(g, armGeo, mats.primary, -w / 2 + armW / 2, legH + baseH + armH / 2 - 0.02, 0);
+        addPart(g, armGeo, mats.primary, w / 2 - armW / 2, legH + baseH + armH / 2 - 0.02, 0);
+      }
+
+      // Seat cushions + Back cushions
+      const n = Math.max(1, seats);
+      const cW = innerW / n - 0.015;
+      const seatD = d - backT;
+      const seatGeo = new RoundedBoxGeometry(cW, seatH, seatD, 4, 0.045);
+      const backCushH = backH * 0.85;
+      const backCushGeo = new RoundedBoxGeometry(cW, backCushH, 0.14, 4, 0.05);
+
+      for (let i = 0; i < n; i++) {
+        const cx = -innerW / 2 + (i + 0.5) * (innerW / n);
+        addPart(g, seatGeo, mats.primary, cx, legH + baseH + seatH / 2, backT / 2);
+        addPart(g, backCushGeo, mats.secondary, cx, legH + baseH + seatH + backCushH / 2 - 0.06, -d / 2 + backT + 0.07, -0.14);
+      }
+
+      // Accent throw pillows
+      if (extra) {
+        const pilGeo = new RoundedBoxGeometry(0.28, 0.28, 0.1, 4, 0.04);
+        addPart(g, pilGeo, mats.secondary, -innerW / 2 + 0.16, legH + baseH + seatH + 0.14, -0.05, -0.15, 0.35, 0.08);
+        addPart(g, pilGeo, mats.secondary, innerW / 2 - 0.16, legH + baseH + seatH + 0.14, -0.05, -0.15, -0.35, -0.08);
+      }
+    }
+
+    function buildChair(g, w, d, h, slats, extra, mats) {
+      const seatY = h * 0.46;
+      const seatT = 0.08;
+      const legGeo = new THREE.CylinderGeometry(0.024, 0.018, seatY, 12);
+      const lx = w / 2 - 0.06, lz = d / 2 - 0.06;
+      [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([x, z]) => {
+        addPart(g, legGeo, mats.base, x, seatY / 2, z);
+      });
+
+      // Seat cushion
+      addPart(g, new RoundedBoxGeometry(w, seatT, d, 4, 0.03), mats.primary, 0, seatY + seatT / 2, 0);
+
+      // Backrest posts & slats
+      const backH = h - seatY;
+      const postGeo = new THREE.CylinderGeometry(0.022, 0.022, backH, 10);
+      addPart(g, postGeo, mats.base, -lx, seatY + backH / 2, -lz, -0.08);
+      addPart(g, postGeo, mats.base, lx, seatY + backH / 2, -lz, -0.08);
+
+      const n = Math.max(1, slats);
+      if (n === 1) {
+        addPart(g, new RoundedBoxGeometry(w * 0.92, backH * 0.72, 0.07, 4, 0.03), mats.secondary, 0, seatY + backH * 0.62, -d / 2 + 0.04, -0.08);
+      } else {
+        const slatH = (backH * 0.65) / n;
+        for (let i = 0; i < n; i++) {
+          const sy = seatY + backH * 0.32 + i * (slatH * 1.15);
+          addPart(g, new RoundedBoxGeometry(w * 0.9, slatH * 0.75, 0.04, 2, 0.01), mats.secondary, 0, sy, -d / 2 + 0.04, -0.08);
+        }
+      }
+
+      if (extra) {
+        const armY = seatY + backH * 0.38;
+        const armGeo = new RoundedBoxGeometry(0.06, 0.045, d * 0.88, 3, 0.015);
+        addPart(g, armGeo, mats.base, -w / 2 + 0.03, armY, 0);
+        addPart(g, armGeo, mats.base, w / 2 - 0.03, armY, 0);
+        const supGeo = new THREE.CylinderGeometry(0.016, 0.016, armY - seatY, 10);
+        addPart(g, supGeo, mats.base, -w / 2 + 0.03, (armY + seatY) / 2, d / 2 - 0.08);
+        addPart(g, supGeo, mats.base, w / 2 - 0.03, (armY + seatY) / 2, d / 2 - 0.08);
+      }
+    }
+
+    function buildTable(g, w, d, h, style, extra, mats) {
+      const topT = Math.min(0.08, Math.max(0.035, h * 0.06));
+      if (style === 3) {
+        // Round table
+        const rad = Math.min(w, d) / 2;
+        addPart(g, new THREE.CylinderGeometry(rad, rad, topT, 36), mats.primary, 0, h - topT / 2, 0);
+        addPart(g, new THREE.CylinderGeometry(rad * 0.14, rad * 0.18, h - topT, 20), mats.base, 0, (h - topT) / 2, 0);
+        addPart(g, new THREE.CylinderGeometry(rad * 0.55, rad * 0.6, 0.04, 28), mats.base, 0, 0.02, 0);
+      } else {
+        addPart(g, new RoundedBoxGeometry(w, topT, d, 3, 0.015), mats.primary, 0, h - topT / 2, 0);
+        if (extra) {
+          addPart(g, new THREE.BoxGeometry(w - 0.16, 0.07, d - 0.16), mats.secondary, 0, h - topT - 0.035, 0);
+        }
+        if (style === 2) {
+          // Two architectural slab pedestals
+          const slabGeo = new RoundedBoxGeometry(0.08, h - topT, d * 0.78, 2, 0.01);
+          addPart(g, slabGeo, mats.base, -w / 2 + 0.22, (h - topT) / 2, 0);
+          addPart(g, slabGeo, mats.base, w / 2 - 0.22, (h - topT) / 2, 0);
         } else {
-          throw err;
+          // 4 tapered legs
+          const legH = h - topT;
+          const legGeo = new THREE.BoxGeometry(0.06, legH, 0.06);
+          const lx = w / 2 - 0.08, lz = d / 2 - 0.08;
+          [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([x, z]) => {
+            addPart(g, legGeo, mats.base, x, legH / 2, z);
+          });
         }
       }
-      return state.depthPipelines[tier];
     }
 
-    async function loadRmbgModel() {
-      if (state.rmbgModel && state.rmbgProcessor) {
-        return { model: state.rmbgModel, processor: state.rmbgProcessor };
+    function buildDesk(g, w, d, h, drawers, extra, mats) {
+      const topT = 0.05;
+      addPart(g, new RoundedBoxGeometry(w, topT, d, 3, 0.01), mats.primary, 0, h - topT / 2, 0);
+
+      // Left frame legs
+      const legH = h - topT;
+      addPart(g, new THREE.BoxGeometry(0.05, legH, d - 0.08), mats.base, -w / 2 + 0.05, legH / 2, 0);
+
+      // Right drawer pedestal
+      const pedW = Math.min(0.45, w * 0.32);
+      const pedX = w / 2 - pedW / 2 - 0.02;
+      addPart(g, new THREE.BoxGeometry(pedW, legH, d - 0.06), mats.base, pedX, legH / 2, 0);
+
+      const n = Math.max(1, drawers);
+      const drH = (legH - 0.08) / n;
+      for (let i = 0; i < n; i++) {
+        const dy = 0.04 + (i + 0.5) * drH;
+        addPart(g, new RoundedBoxGeometry(pedW - 0.03, drH - 0.02, 0.025, 2, 0.005), mats.secondary, pedX, dy, (d - 0.06) / 2 + 0.01);
       }
-      const { AutoModel, AutoProcessor } = await getTransformers();
-      const progressCb = (data) => {
-        if (data && data.status === 'progress' && typeof data.progress === 'number') {
-          const fileLabel = data.file ? data.file.split('/').pop() : 'rmbg';
-          setProgress(`تحميل عازل الخلفية RMBG-1.4 (${fileLabel})...`, Math.max(5, data.progress));
-        }
-      };
 
-      setProgress('تجهيز نموذج عزل الخلفية RMBG-1.4...', 8);
-      const model = await AutoModel.from_pretrained('briaai/RMBG-1.4', {
-        config: { model_type: 'custom' },
-        progress_callback: progressCb
-      });
-      const processor = await AutoProcessor.from_pretrained('briaai/RMBG-1.4', {
-        config: {
-          do_normalize: true,
-          do_pad: false,
-          do_rescale: true,
-          do_resize: true,
-          image_mean: [0.5, 0.5, 0.5],
-          feature_extractor_type: 'ImageFeatureExtractor',
-          image_std: [1, 1, 1],
-          resample: 2,
-          rescale_factor: 0.00392156862745098,
-          size: { width: 1024, height: 1024 }
-        }
-      });
+      if (extra) {
+        // Modesty panel + architectural monitor accent
+        addPart(g, new THREE.BoxGeometry(w - pedW - 0.1, legH * 0.55, 0.03), mats.secondary, -pedW / 2, h - topT - legH * 0.3, -d / 2 + 0.06);
+        addPart(g, new THREE.BoxGeometry(0.55, 0.34, 0.025), mats.base, -0.1, h + 0.25, -d / 2 + 0.16);
+        addPart(g, new THREE.BoxGeometry(0.06, 0.12, 0.04), mats.base, -0.1, h + 0.06, -d / 2 + 0.16);
+      }
+    }
 
-      state.rmbgModel = model;
-      state.rmbgProcessor = processor;
-      return { model, processor };
+    function buildBed(g, w, d, h, pillows, extra, mats) {
+      const frameH = 0.28;
+      const matH = 0.22;
+      // Headboard
+      addPart(g, new RoundedBoxGeometry(w + 0.08, h, 0.1, 3, 0.02), mats.primary, 0, h / 2, -d / 2 + 0.05);
+      // Base platform
+      addPart(g, new RoundedBoxGeometry(w + 0.06, frameH, d, 2, 0.015), mats.base, 0, frameH / 2 + 0.06, 0);
+      // Mattress
+      addPart(g, new RoundedBoxGeometry(w - 0.04, matH, d - 0.14, 4, 0.04), mats.secondary, 0, frameH + 0.06 + matH / 2, 0.05);
+
+      // Pillows
+      const n = Math.max(1, pillows);
+      const pW = Math.min(0.65, (w - 0.2) / n - 0.05);
+      const pGeo = new RoundedBoxGeometry(pW, 0.14, 0.36, 4, 0.05);
+      for (let i = 0; i < n; i++) {
+        const px = -(w - 0.2) / 2 + (i + 0.5) * ((w - 0.2) / n);
+        addPart(g, pGeo, mats.secondary, px, frameH + 0.06 + matH + 0.07, -d / 2 + 0.32, 0.2);
+      }
+
+      if (extra) {
+        // Duvet blanket
+        addPart(g, new RoundedBoxGeometry(w, 0.09, d * 0.62, 4, 0.03), mats.primary, 0, frameH + 0.06 + matH + 0.02, d * 0.18);
+        // Nightstands
+        const nsGeo = new RoundedBoxGeometry(0.42, 0.45, 0.38, 2, 0.015);
+        addPart(g, nsGeo, mats.base, -w / 2 - 0.3, 0.225, -d / 2 + 0.22);
+        addPart(g, nsGeo, mats.base, w / 2 + 0.3, 0.225, -d / 2 + 0.22);
+      }
+    }
+
+    function buildShelf(g, w, d, h, shelves, extra, mats) {
+      const t = 0.035;
+      // Side walls + Back + Top + Bottom
+      addPart(g, new THREE.BoxGeometry(t, h, d), mats.primary, -w / 2 + t / 2, h / 2, 0);
+      addPart(g, new THREE.BoxGeometry(t, h, d), mats.primary, w / 2 - t / 2, h / 2, 0);
+      addPart(g, new THREE.BoxGeometry(w, h, 0.02), mats.base, 0, h / 2, -d / 2 + 0.01);
+      addPart(g, new THREE.BoxGeometry(w, t, d), mats.primary, 0, h - t / 2, 0);
+      addPart(g, new THREE.BoxGeometry(w, t, d), mats.primary, 0, t / 2, 0);
+
+      const n = Math.max(2, shelves);
+      const step = (h - t * 2) / n;
+      for (let i = 1; i < n; i++) {
+        addPart(g, new THREE.BoxGeometry(w - t * 2, 0.028, d - 0.02), mats.primary, 0, t + i * step, 0.01);
+      }
+
+      if (extra) {
+        // Lower closed cabinet doors
+        const doorH = Math.min(h * 0.35, step * 1.5);
+        addPart(g, new RoundedBoxGeometry(w / 2 - t - 0.01, doorH, 0.025, 2, 0.005), mats.secondary, -w / 4 + t / 2, t + doorH / 2, d / 2 + 0.01);
+        addPart(g, new RoundedBoxGeometry(w / 2 - t - 0.01, doorH, 0.025, 2, 0.005), mats.secondary, w / 4 - t / 2, t + doorH / 2, d / 2 + 0.01);
+      }
+    }
+
+    function buildBuilding(g, w, d, h, floors, extra, mats) {
+      const fCount = Math.max(1, floors);
+      const fH = h / fCount;
+      // Plinth / Ground base
+      addPart(g, new THREE.BoxGeometry(w + 0.5, 0.35, d + 0.5), mats.base, 0, 0.175, 0);
+      // Main architectural mass
+      addPart(g, new THREE.BoxGeometry(w, h, d), mats.primary, 0, h / 2 + 0.35, 0);
+      // Roof parapet
+      const paraH = 0.45;
+      addPart(g, new THREE.BoxGeometry(w + 0.15, paraH, 0.2), mats.base, 0, h + 0.35 + paraH / 2, d / 2);
+      addPart(g, new THREE.BoxGeometry(w + 0.15, paraH, 0.2), mats.base, 0, h + 0.35 + paraH / 2, -d / 2);
+      addPart(g, new THREE.BoxGeometry(0.2, paraH, d), mats.base, -w / 2, h + 0.35 + paraH / 2, 0);
+      addPart(g, new THREE.BoxGeometry(0.2, paraH, d), mats.base, w / 2, h + 0.35 + paraH / 2, 0);
+
+      // Floor slabs & windows on all 4 facades
+      const colsFront = Math.max(2, Math.round(w / 2.2));
+      const colsSide = Math.max(2, Math.round(d / 2.2));
+      const winH = fH * 0.52;
+
+      for (let f = 0; f < fCount; f++) {
+        const yBase = 0.35 + f * fH;
+        // Slab band
+        if (extra && f > 0) {
+          addPart(g, new THREE.BoxGeometry(w + 0.32, 0.22, d + 0.32), mats.base, 0, yBase, 0);
+        }
+        // Front & Back windows
+        const winW = (w * 0.72) / colsFront;
+        const winGeoF = new THREE.BoxGeometry(winW * 0.75, winH, 0.08);
+        for (let c = 0; c < colsFront; c++) {
+          const wx = -w * 0.36 + (c + 0.5) * winW;
+          addPart(g, winGeoF, mats.glass, wx, yBase + fH * 0.52, d / 2 + 0.02);
+          addPart(g, winGeoF, mats.glass, wx, yBase + fH * 0.52, -d / 2 - 0.02);
+        }
+        // Left & Right windows
+        const winWS = (d * 0.72) / colsSide;
+        const winGeoS = new THREE.BoxGeometry(0.08, winH, winWS * 0.75);
+        for (let c = 0; c < colsSide; c++) {
+          const wz = -d * 0.36 + (c + 0.5) * winWS;
+          addPart(g, winGeoS, mats.glass, w / 2 + 0.02, yBase + fH * 0.52, wz);
+          addPart(g, winGeoS, mats.glass, -w / 2 - 0.02, yBase + fH * 0.52, wz);
+        }
+      }
+    }
+
+    function buildStairs(g, w, d, h, steps, extra, mats) {
+      const n = Math.max(3, steps);
+      const riser = h / n;
+      const tread = d / n;
+
+      for (let i = 0; i < n; i++) {
+        const sh = (i + 1) * riser;
+        const sz = -d / 2 + (i + 0.5) * tread;
+        addPart(g, new THREE.BoxGeometry(w, sh, tread + 0.01), mats.primary, 0, sh / 2, sz);
+        // Tread nosing
+        addPart(g, new THREE.BoxGeometry(w + 0.02, 0.035, tread + 0.03), mats.secondary, 0, sh + 0.015, sz - 0.01);
+      }
+
+      if (extra) {
+        const railH = 0.92;
+        const angle = Math.atan2(h, d);
+        const railLen = Math.hypot(h, d);
+        [-w / 2 + 0.04, w / 2 - 0.04].forEach((rx) => {
+          addPart(g, new THREE.BoxGeometry(0.045, 0.05, railLen), mats.base, rx, h / 2 + railH, 0, -angle);
+          const posts = Math.max(3, Math.floor(n / 3));
+          for (let p = 0; p <= posts; p++) {
+            const t = p / posts;
+            const py = t * h + railH / 2;
+            const pz = -d / 2 + t * d;
+            addPart(g, new THREE.CylinderGeometry(0.018, 0.018, railH, 8), mats.base, rx, py, pz);
+          }
+        });
+      }
+    }
+
+    function buildArch(g, w, d, h, colCount, extra, mats) {
+      const openW = w * 0.52;
+      const pierW = (w - openW) / 2;
+      const springY = Math.max(h * 0.45, h - openW / 2 - 0.35);
+
+      // Left & Right Piers
+      addPart(g, new THREE.BoxGeometry(pierW, springY, d), mats.primary, -w / 2 + pierW / 2, springY / 2, 0);
+      addPart(g, new THREE.BoxGeometry(pierW, springY, d), mats.primary, w / 2 - pierW / 2, springY / 2, 0);
+
+      // Arch Extruded Spandrel
+      const shape = new THREE.Shape();
+      shape.moveTo(-w / 2, springY);
+      shape.lineTo(-w / 2, h);
+      shape.lineTo(w / 2, h);
+      shape.lineTo(w / 2, springY);
+      shape.lineTo(openW / 2, springY);
+      shape.absarc(0, springY, openW / 2, 0, Math.PI, false);
+      shape.closePath();
+
+      const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false });
+      extrudeGeo.translate(0, 0, -d / 2);
+      addPart(g, extrudeGeo, mats.primary, 0, 0, 0);
+
+      if (extra) {
+        // Crown cornice & plinths
+        addPart(g, new THREE.BoxGeometry(w + 0.3, 0.24, d + 0.26), mats.secondary, 0, h + 0.12, 0);
+        addPart(g, new THREE.BoxGeometry(pierW + 0.16, 0.22, d + 0.16), mats.base, -w / 2 + pierW / 2, 0.11, 0);
+        addPart(g, new THREE.BoxGeometry(pierW + 0.16, 0.22, d + 0.16), mats.base, w / 2 - pierW / 2, 0.11, 0);
+      }
+
+      if (colCount >= 2) {
+        const cRad = Math.min(0.14, pierW * 0.22);
+        const cGeo = new THREE.CylinderGeometry(cRad * 0.9, cRad, springY, 18);
+        const cx = w / 2 - pierW / 2;
+        addPart(g, cGeo, mats.secondary, -cx, springY / 2, d / 2 + cRad * 0.6);
+        addPart(g, cGeo, mats.secondary, cx, springY / 2, d / 2 + cRad * 0.6);
+        if (colCount >= 4) {
+          addPart(g, cGeo, mats.secondary, -cx, springY / 2, -d / 2 - cRad * 0.6);
+          addPart(g, cGeo, mats.secondary, cx, springY / 2, -d / 2 - cRad * 0.6);
+        }
+      }
+    }
+
+    function buildColumn(g, w, d, h, flutes, extra, mats) {
+      const r = Math.min(w, d) / 2;
+      const baseH = extra ? h * 0.1 : 0;
+      const capH = extra ? h * 0.1 : 0;
+      const shaftH = h - baseH - capH;
+
+      addPart(g, new THREE.CylinderGeometry(r * 0.82, r * 0.95, shaftH, Math.max(8, flutes)), mats.primary, 0, baseH + shaftH / 2, 0);
+
+      if (extra) {
+        // Plinth & Torus Base
+        addPart(g, new THREE.BoxGeometry(w * 1.25, baseH * 0.55, d * 1.25), mats.base, 0, baseH * 0.275, 0);
+        addPart(g, new THREE.CylinderGeometry(r * 1.05, r * 1.12, baseH * 0.45, 24), mats.secondary, 0, baseH * 0.775, 0);
+        // Echinus & Abacus Capital
+        addPart(g, new THREE.CylinderGeometry(r * 1.15, r * 0.85, capH * 0.55, 24), mats.secondary, 0, h - capH + capH * 0.275, 0);
+        addPart(g, new THREE.BoxGeometry(w * 1.3, capH * 0.45, d * 1.3), mats.base, 0, h - capH * 0.225, 0);
+      }
     }
 
     // =========================================================================
-    // IMAGE PROCESSING: MASK + AUTO-ALIGN + DEPTH FOR A SINGLE SIDE
+    // REBUILD SCENE
     // =========================================================================
-    async function computeMaskForCanvas(canvas) {
-      const { RawImage } = await getTransformers();
-      const { model, processor } = await loadRmbgModel();
-      const rawImg = await RawImage.fromURL(canvas.toDataURL('image/jpeg', 0.94));
-      const { pixel_values } = await processor(rawImg);
-      const { output } = await model({ input: pixel_values });
-      const maskImg = await RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(canvas.width, canvas.height);
-
-      const maskFloat = new Float32Array(canvas.width * canvas.height);
-      const mData = maskImg.data;
-      const mCh = maskImg.channels || 1;
-      for (let i = 0; i < maskFloat.length; i++) {
-        maskFloat[i] = mData[i * mCh] / 255;
+    function rebuildModel(autoFrame = false) {
+      if (state.meshGroup) {
+        scene.remove(state.meshGroup);
+        state.meshGroup.traverse((o) => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) o.material.dispose();
+        });
       }
-      return maskFloat;
+      if (state.bboxHelper) {
+        scene.remove(state.bboxHelper);
+        state.bboxHelper.dispose();
+        state.bboxHelper = null;
+      }
+
+      const group = new THREE.Group();
+      group.name = `Morph3D_BIM_${state.type}`;
+      const mats = makeMaterials();
+      const { w, d, h, count, extraDetail } = state;
+
+      switch (state.type) {
+        case 'sofa': buildSofa(group, w, d, h, count, extraDetail, mats); break;
+        case 'chair': buildChair(group, w, d, h, count, extraDetail, mats); break;
+        case 'table': buildTable(group, w, d, h, count, extraDetail, mats); break;
+        case 'desk': buildDesk(group, w, d, h, count, extraDetail, mats); break;
+        case 'bed': buildBed(group, w, d, h, count, extraDetail, mats); break;
+        case 'shelf': buildShelf(group, w, d, h, count, extraDetail, mats); break;
+        case 'building': buildBuilding(group, w, d, h, count, extraDetail, mats); break;
+        case 'stairs': buildStairs(group, w, d, h, count, extraDetail, mats); break;
+        case 'arch': buildArch(group, w, d, h, count, extraDetail, mats); break;
+        case 'column': buildColumn(group, w, d, h, count, extraDetail, mats); break;
+      }
+
+      group.rotation.y = THREE.MathUtils.degToRad(state.rotY);
+      scene.add(group);
+      state.meshGroup = group;
+
+      if (state.showBBox) {
+        state.bboxHelper = new THREE.BoxHelper(group, 0x38bdf8);
+        state.bboxHelper.material.opacity = 0.45;
+        state.bboxHelper.material.transparent = true;
+        scene.add(state.bboxHelper);
+      }
+
+      // Update stats
+      let tris = 0;
+      group.traverse((o) => {
+        if (o.isMesh && o.geometry) {
+          tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3;
+        }
+      });
+      el.meshStats.textContent = `${w.toFixed(2)}m × ${d.toFixed(2)}m × ${h.toFixed(2)}m • ${Math.round(tris).toLocaleString()} tris`;
+
+      if (autoFrame) frameCameraToModel();
     }
 
-    function computeBoundingBox(mask, w, h, thresh) {
-      let minX = w, minY = h, maxX = -1, maxY = -1;
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          if (mask[y * w + x] >= thresh) {
+    function frameCameraToModel(view = 'iso') {
+      if (!state.meshGroup) return;
+      const box = new THREE.Box3().setFromObject(state.meshGroup);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z, 1);
+      const dist = maxDim * 1.95;
+
+      controls.target.copy(center);
+      if (view === 'front') {
+        camera.position.set(center.x, center.y + size.y * 0.1, center.z + dist);
+      } else if (view === 'top') {
+        camera.position.set(center.x, center.y + dist * 1.15, center.z + 0.01);
+      } else {
+        camera.position.set(center.x + dist * 0.72, center.y + dist * 0.48, center.z + dist * 0.82);
+      }
+      controls.update();
+    }
+
+    // =========================================================================
+    // SYNC UI SLIDERS TO PRESET
+    // =========================================================================
+    function applyPreset(type, customColors = null, aspectHint = null, rotHint = null) {
+      const p = BIM_PRESETS[type] || BIM_PRESETS.sofa;
+      state.type = type;
+      el.objectTypeSelect.value = type;
+
+      el.widthSlider.min = p.wRange[0]; el.widthSlider.max = p.wRange[1];
+      el.depthSlider.min = p.dRange[0]; el.depthSlider.max = p.dRange[1];
+      el.heightSlider.min = p.hRange[0]; el.heightSlider.max = p.hRange[1];
+      el.countSlider.min = p.countMin; el.countSlider.max = p.countMax;
+
+      let targetW = p.w;
+      let targetH = p.h;
+      let targetCount = p.countDefault;
+
+      // Adapt parametric proportions to match the uploaded photo's aspect ratio
+      if (aspectHint && isFinite(aspectHint)) {
+        const clampedAspect = Math.max(0.45, Math.min(2.6, aspectHint));
+        if (type === 'sofa') {
+          targetW = Math.min(p.wRange[1], Math.max(p.wRange[0], p.h * clampedAspect * 1.15));
+          targetCount = Math.min(5, Math.max(1, Math.round(targetW / 0.72)));
+        } else if (type === 'building') {
+          targetH = Math.min(p.hRange[1], Math.max(p.hRange[0], p.w / clampedAspect));
+          targetCount = Math.min(8, Math.max(1, Math.round(targetH / 3.2)));
+        } else if (type === 'shelf' || type === 'arch') {
+          targetW = Math.min(p.wRange[1], Math.max(p.wRange[0], p.h * clampedAspect));
+        }
+      }
+
+      state.w = Number(targetW.toFixed(2));
+      state.d = p.d;
+      state.h = Number(targetH.toFixed(2));
+      state.count = targetCount;
+      state.rotY = rotHint !== null ? rotHint : 0;
+
+      const cols = customColors || p.colors;
+      state.colors = { primary: cols[0], secondary: cols[1], base: cols[2] };
+
+      el.widthSlider.value = state.w; el.widthVal.textContent = `${state.w.toFixed(2)}m`;
+      el.depthSlider.value = state.d; el.depthVal.textContent = `${state.d.toFixed(2)}m`;
+      el.heightSlider.value = state.h; el.heightVal.textContent = `${state.h.toFixed(2)}m`;
+      el.countLabel.textContent = p.countLabel;
+      el.countSlider.value = state.count; el.countVal.textContent = String(state.count);
+      el.rotSlider.value = state.rotY; el.rotVal.textContent = `${state.rotY}°`;
+      el.extraDetailLabel.textContent = p.extraLabel;
+
+      el.colorPrimary.value = state.colors.primary;
+      el.colorSecondary.value = state.colors.secondary;
+      el.colorBase.value = state.colors.base;
+
+      rebuildModel(true);
+    }
+
+    // =========================================================================
+    // IMAGE COLOR, PROPORTION & ORIENTATION ANALYZER + CLIP ZERO-SHOT AI
+    // =========================================================================
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    }
+
+    function analyzeImageGeometryAndColors(img) {
+      const c = document.createElement('canvas');
+      const s = 128;
+      c.width = s; c.height = s;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, s, s);
+      const data = ctx.getImageData(0, 0, s, s).data;
+
+      // Estimate background color from 4 corners
+      const cornerIdx = [0, (s - 1) * 4, (s * (s - 1)) * 4, (s * s - 1) * 4];
+      let bgR = 0, bgG = 0, bgB = 0;
+      cornerIdx.forEach((i) => { bgR += data[i]; bgG += data[i + 1]; bgB += data[i + 2]; });
+      bgR /= 4; bgG /= 4; bgB /= 4;
+
+      let minX = s, maxX = 0, minY = s, maxY = 0;
+      let leftMass = 0, rightMass = 0;
+      const topColors = [], midColors = [], botColors = [];
+
+      for (let y = 0; y < s; y++) {
+        for (let x = 0; x < s; x++) {
+          const i = (y * s + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
+          if (dist > 34) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
             if (y > maxY) maxY = y;
+            if (x < s / 2) leftMass++; else rightMass++;
+            if (y < s * 0.42) topColors.push([r, g, b]);
+            else if (y < s * 0.78) midColors.push([r, g, b]);
+            else botColors.push([r, g, b]);
           }
         }
       }
-      if (maxX <= minX || maxY <= minY) return { x: 0, y: 0, w, h };
-      return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
-    }
 
-    // Aligns a side's image & mask into a canonical square/aspect canvas so Front & Back match 1:1
-    function createAlignedCanvasAndMask(img, rawMask, rawW, rawH, targetSize, autoAlign, mirrorX, thresh) {
-      const outCanvas = document.createElement('canvas');
-      outCanvas.width = targetSize;
-      outCanvas.height = targetSize;
-      const ctx = outCanvas.getContext('2d');
-
-      const outMaskCanvas = document.createElement('canvas');
-      outMaskCanvas.width = targetSize;
-      outMaskCanvas.height = targetSize;
-      const mCtx = outMaskCanvas.getContext('2d');
-
-      // Put rawMask onto a temp canvas for clean bilinear resampling
-      let tmpMaskCanvas = null;
-      if (rawMask) {
-        tmpMaskCanvas = document.createElement('canvas');
-        tmpMaskCanvas.width = rawW;
-        tmpMaskCanvas.height = rawH;
-        const tCtx = tmpMaskCanvas.getContext('2d');
-        const id = tCtx.createImageData(rawW, rawH);
-        for (let i = 0; i < rawMask.length; i++) {
-          const b = Math.round(rawMask[i] * 255);
-          id.data[i * 4] = b; id.data[i * 4 + 1] = b; id.data[i * 4 + 2] = b; id.data[i * 4 + 3] = 255;
-        }
-        tCtx.putImageData(id, 0, 0);
-      }
-
-      const bbox = (rawMask && autoAlign) ? computeBoundingBox(rawMask, rawW, rawH, thresh) : { x: 0, y: 0, w: rawW, h: rawH };
-      const pad = targetSize * 0.06;
-      const avail = targetSize - pad * 2;
-      const fitScale = Math.min(avail / bbox.w, avail / bbox.h);
-      const drawW = bbox.w * fitScale;
-      const drawH = bbox.h * fitScale;
-      const dx = (targetSize - drawW) / 2;
-      const dy = (targetSize - drawH) / 2;
-
-      // Draw color
-      ctx.save();
-      if (mirrorX) {
-        ctx.translate(targetSize, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(img, bbox.x * (img.naturalWidth / rawW), bbox.y * (img.naturalHeight / rawH), bbox.w * (img.naturalWidth / rawW), bbox.h * (img.naturalHeight / rawH), dx, dy, drawW, drawH);
-      ctx.restore();
-
-      // Draw mask
-      let alignedMask = null;
-      if (tmpMaskCanvas) {
-        mCtx.fillStyle = '#000000';
-        mCtx.fillRect(0, 0, targetSize, targetSize);
-        mCtx.save();
-        if (mirrorX) {
-          mCtx.translate(targetSize, 0);
-          mCtx.scale(-1, 1);
-        }
-        mCtx.drawImage(tmpMaskCanvas, bbox.x, bbox.y, bbox.w, bbox.h, dx, dy, drawW, drawH);
-        mCtx.restore();
-
-        const mPixels = mCtx.getImageData(0, 0, targetSize, targetSize).data;
-        alignedMask = new Float32Array(targetSize * targetSize);
-        for (let i = 0; i < alignedMask.length; i++) {
-          alignedMask[i] = mPixels[i * 4] / 255;
-        }
-      }
-
-      return { canvas: outCanvas, mask: alignedMask };
-    }
-
-    async function computeDepthForCanvas(canvas, mask, tier, thresh) {
-      const w = canvas.width;
-      const h = canvas.height;
-      if (tier === 'fast') {
-        const pixels = canvas.getContext('2d').getImageData(0, 0, w, h).data;
-        const floatDepth = new Float32Array(w * h);
-        for (let i = 0; i < w * h; i++) {
-          floatDepth[i] = (0.299 * pixels[i * 4] + 0.587 * pixels[i * 4 + 1] + 0.114 * pixels[i * 4 + 2]) / 255;
-        }
-        return { data: floatDepth, w, h };
-      }
-
-      const estimator = await loadDepthPipeline(tier);
-      const result = await estimator(canvas.toDataURL('image/jpeg', 0.94));
-      const depthImg = result.depth;
-      const dw = depthImg.width;
-      const dh = depthImg.height;
-      const raw = depthImg.data;
-      const ch = depthImg.channels || 1;
-
-      const floatDepth = new Float32Array(dw * dh);
-      let minV = Infinity, maxV = -Infinity;
-      for (let y = 0; y < dh; y++) {
-        const my = mask ? Math.min(h - 1, Math.floor((y / dh) * h)) : 0;
-        for (let x = 0; x < dw; x++) {
-          const idx = y * dw + x;
-          const v = raw[idx * ch];
-          floatDepth[idx] = v;
-          let inside = true;
-          if (mask) {
-            const mx = Math.min(w - 1, Math.floor((x / dw) * w));
-            inside = mask[my * w + mx] >= thresh;
-          }
-          if (inside) {
-            if (v < minV) minV = v;
-            if (v > maxV) maxV = v;
-          }
-        }
-      }
-      if (!isFinite(minV) || maxV - minV < 1e-5) { minV = 0; maxV = 255; }
-      const range = Math.max(1e-5, maxV - minV);
-      for (let i = 0; i < floatDepth.length; i++) {
-        floatDepth[i] = Math.max(0, Math.min(1, (floatDepth[i] - minV) / range));
-      }
-      return { data: floatDepth, w: dw, h: dh };
-    }
-
-    async function processSide(sideState, labelAr, mirrorX) {
-      const img = sideState.rawImg;
-      const tier = el.modelTierSelect.value;
-      const useRmbg = el.removeBgChk.checked;
-      const autoAlign = el.autoAlignChk.checked;
-      const thresh = parseFloat(el.cutoutThreshSlider.value);
-
-      // Step A: Prepare initial working canvas
-      const maxWork = tier === 'large' ? 896 : 768;
-      const scale = Math.min(1, maxWork / Math.max(img.naturalWidth, img.naturalHeight));
-      const rw = Math.max(64, Math.round(img.naturalWidth * scale));
-      const rh = Math.max(64, Math.round(img.naturalHeight * scale));
-      const rawCanvas = document.createElement('canvas');
-      rawCanvas.width = rw;
-      rawCanvas.height = rh;
-      rawCanvas.getContext('2d').drawImage(img, 0, 0, rw, rh);
-
-      // Step B: AI Background Removal
-      let rawMask = null;
-      if (useRmbg) {
-        setProgress(`عزل خلفية ${labelAr} بالذكاء الاصطناعي...`, 40);
-        try {
-          rawMask = await computeMaskForCanvas(rawCanvas);
-        } catch (err) {
-          console.warn('RMBG failed:', err);
-          showToast('تعذّر تشغيل عازل الخلفية — سيتم المتابعة بدون قص.', true);
-        }
-      }
-
-      // Step C: Align & Normalize (Mirror X if Back side)
-      const isDual = !!(state.front.rawImg && state.back.rawImg);
-      const targetSize = isDual ? 768 : Math.max(rw, rh);
-      let finalCanvas, finalMask, finalW, finalH;
-
-      if (isDual || (rawMask && autoAlign)) {
-        const aligned = createAlignedCanvasAndMask(img, rawMask, rw, rh, targetSize, autoAlign, mirrorX, thresh);
-        finalCanvas = aligned.canvas;
-        finalMask = aligned.mask;
-        finalW = targetSize;
-        finalH = targetSize;
-      } else {
-        finalCanvas = rawCanvas;
-        finalMask = rawMask;
-        finalW = rw;
-        finalH = rh;
-      }
-
-      // Step D: Depth Estimation
-      setProgress(`تحليل عمق ${labelAr}...`, 80);
-      const depthRes = await computeDepthForCanvas(finalCanvas, finalMask, tier, thresh);
-
-      sideState.alignedCanvas = finalCanvas;
-      sideState.maskData = finalMask;
-      sideState.maskW = finalW;
-      sideState.maskH = finalH;
-      sideState.depthData = depthRes.data;
-      sideState.depthW = depthRes.w;
-      sideState.depthH = depthRes.h;
-
-      if (sideState.colorTexture) sideState.colorTexture.dispose();
-      const tex = new THREE.CanvasTexture(finalCanvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      tex.needsUpdate = true;
-      sideState.colorTexture = tex;
-
-      rebuildNormalMapForSide(sideState);
-    }
-
-    async function runFullPipeline() {
-      if (!state.front.rawImg) return;
-      el.generateBtn.disabled = true;
-      el.generateBtnText.textContent = 'جارٍ التحليل وبناء المجسم...';
-
-      try {
-        await processSide(state.front, 'الواجهة الأمامية', false);
-        renderSlotPreview('front');
-
-        if (state.back.rawImg) {
-          const mirrorBack = el.mirrorBackChk.checked;
-          await processSide(state.back, 'الواجهة الخلفية', mirrorBack);
-          renderSlotPreview('back');
-        }
-
-        el.progressWrap.classList.add('hidden');
-        rebuildMesh();
-        el.exportGlbBtn.disabled = false;
-        el.exportObjBtn.disabled = false;
-
-        if (state.back.rawImg) {
-          showToast('تم بناء مجسم 360° (أمامي + خلفي) بنجاح! اسحب لتدويره.');
-        } else {
-          showToast('تم بناء المجسم ثلاثي الأبعاد بنجاح!');
-        }
-      } catch (err) {
-        console.error(err);
-        el.progressWrap.classList.add('hidden');
-        showToast('تعذّر إكمال التحليل — جرّب نموذجاً أصغر أو تحقق من الاتصال.', true);
-      } finally {
-        el.generateBtn.disabled = false;
-        updateModeBadges();
-      }
-    }
-
-    // =========================================================================
-    // FILTERING & NORMAL MAPS
-    // =========================================================================
-    function sampleBilinear(src, sw, sh, u, v) {
-      const sx = Math.min(sw - 1, Math.max(0, u * (sw - 1)));
-      const sy = Math.min(sh - 1, Math.max(0, v * (sh - 1)));
-      const x0 = Math.floor(sx), x1 = Math.min(sw - 1, x0 + 1);
-      const y0 = Math.floor(sy), y1 = Math.min(sh - 1, y0 + 1);
-      const fx = sx - x0, fy = sy - y0;
-      const d00 = src[y0 * sw + x0], d10 = src[y0 * sw + x1];
-      const d01 = src[y1 * sw + x0], d11 = src[y1 * sw + x1];
-      return (d00 + (d10 - d00) * fx) * (1 - fy) + (d01 + (d11 - d01) * fx) * fy;
-    }
-
-    function applyBilateralFilter(grid, cols, rows, passes) {
-      if (passes <= 0) return grid;
-      let current = grid;
-      const twoSigmaR2 = 2 * 0.085 * 0.085;
-      for (let p = 0; p < passes; p++) {
-        const next = new Float32Array(cols * rows);
-        for (let y = 0; y < rows; y++) {
-          for (let x = 0; x < cols; x++) {
-            const center = current[y * cols + x];
-            let sum = 0, wSum = 0;
-            for (let dy = -1; dy <= 1; dy++) {
-              const ny = y + dy;
-              if (ny < 0 || ny >= rows) continue;
-              for (let dx = -1; dx <= 1; dx++) {
-                const nx = x + dx;
-                if (nx < 0 || nx >= cols) continue;
-                const val = current[ny * cols + nx];
-                const diff = val - center;
-                const sp = (dx === 0 && dy === 0) ? 1.0 : ((dx === 0 || dy === 0) ? 0.65 : 0.4);
-                const w = sp * Math.exp(-(diff * diff) / twoSigmaR2);
-                sum += val * w;
-                wSum += w;
-              }
-            }
-            next[y * cols + x] = wSum > 0 ? (sum / wSum) : center;
-          }
-        }
-        current = next;
-      }
-      return current;
-    }
-
-    function rebuildNormalMapForSide(sideState) {
-      if (!sideState.depthData) return;
-      if (sideState.normalTexture) sideState.normalTexture.dispose();
-
-      const w = Math.min(512, sideState.depthW);
-      const h = Math.min(512, sideState.depthH);
-      const invert = el.invertDepthChk.checked;
-      const strength = 5.5;
-      const data = new Uint8Array(w * h * 4);
-
-      const getD = (x, y) => {
-        const u = Math.min(1, Math.max(0, x / (w - 1)));
-        const v = Math.min(1, Math.max(0, y / (h - 1)));
-        const val = sampleBilinear(sideState.depthData, sideState.depthW, sideState.depthH, u, v);
-        return invert ? (1 - val) : val;
+      const avg = (arr, fallback) => {
+        if (!arr.length) return fallback;
+        let r = 0, g = 0, b = 0;
+        for (const p of arr) { r += p[0]; g += p[1]; b += p[2]; }
+        return rgbToHex(r / arr.length, g / arr.length, b / arr.length);
       };
 
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const tl = getD(x - 1, y - 1), t = getD(x, y - 1), tr = getD(x + 1, y - 1);
-          const l  = getD(x - 1, y),                          r  = getD(x + 1, y);
-          const bl = getD(x - 1, y + 1), b = getD(x, y + 1), br = getD(x + 1, y + 1);
-          const dx = (tr + 2 * r + br) - (tl + 2 * l + bl);
-          const dy = (bl + 2 * b + br) - (tl + 2 * t + tr);
-          let nx = -dx * strength, ny = dy * strength, nz = 1.0;
-          const len = Math.hypot(nx, ny, nz) || 1;
-          nx /= len; ny /= len; nz /= len;
-          const dstY = h - 1 - y;
-          const idx = (dstY * w + x) * 4;
-          data[idx] = Math.round((nx * 0.5 + 0.5) * 255);
-          data[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
-          data[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
-          data[idx + 3] = 255;
-        }
-      }
+      const bw = Math.max(16, maxX - minX);
+      const bh = Math.max(16, maxY - minY);
+      const aspect = (bw / bh) * (img.naturalWidth / img.naturalHeight);
 
-      const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
-      tex.needsUpdate = true;
-      sideState.normalTexture = tex;
-    }
+      // Estimate slight orientation from horizontal mass asymmetry
+      const totalMass = Math.max(1, leftMass + rightMass);
+      const asym = (rightMass - leftMass) / totalMass;
+      let rotY = 0;
+      let orientLabel = 'أمامي';
+      if (asym > 0.14) { rotY = -25; orientLabel = 'مائل لليمين'; }
+      else if (asym < -0.14) { rotY = 25; orientLabel = 'مائل لليسار'; }
 
-    // =========================================================================
-    // DUAL-SIDED 360° & SINGLE-SIDED MESH BUILDER
-    // =========================================================================
-    function createSideMaterial(sideState) {
-      const nScale = parseFloat(el.normalSlider.value);
-      const normalOpts = (sideState.normalTexture && nScale > 0 && state.materialMode !== 'wireframe')
-        ? { normalMap: sideState.normalTexture, normalScale: new THREE.Vector2(nScale, nScale) }
-        : {};
-
-      if (state.materialMode === 'textured' && sideState.colorTexture) {
-        return new THREE.MeshStandardMaterial({
-          map: sideState.colorTexture,
-          roughness: 0.58,
-          metalness: 0.08,
-          side: THREE.DoubleSide,
-          ...normalOpts
-        });
-      }
-      if (state.materialMode === 'clay') {
-        return new THREE.MeshStandardMaterial({
-          color: 0xe2e8f0,
-          roughness: 0.72,
-          metalness: 0.06,
-          side: THREE.DoubleSide,
-          ...normalOpts
-        });
-      }
-      if (state.materialMode === 'metal') {
-        return new THREE.MeshStandardMaterial({
-          color: 0x38bdf8,
-          roughness: 0.24,
-          metalness: 0.82,
-          side: THREE.DoubleSide,
-          ...normalOpts
-        });
-      }
-      return new THREE.MeshStandardMaterial({ color: 0x38bdf8, wireframe: true });
-    }
-
-    function rebuildMesh() {
-      if (!state.front.depthData) return;
-
-      if (state.meshGroup) {
-        scene.remove(state.meshGroup);
-        state.meshGroup.traverse((obj) => {
-          if (obj.geometry) obj.geometry.dispose();
-          if (obj.material) obj.material.dispose();
-        });
-      }
-
-      const isDual = !!(state.back.depthData);
-      const refW = state.front.alignedCanvas ? state.front.alignedCanvas.width : state.front.rawImg.naturalWidth;
-      const refH = state.front.alignedCanvas ? state.front.alignedCanvas.height : state.front.rawImg.naturalHeight;
-      const aspect = refW / refH;
-      const width = aspect >= 1 ? 1.65 : 1.65 * aspect;
-      const height = aspect >= 1 ? 1.65 / aspect : 1.65;
-
-      const maxSeg = parseInt(el.resSlider.value, 10);
-      const segX = aspect >= 1 ? maxSeg : Math.max(48, Math.round(maxSeg * aspect));
-      const segY = aspect >= 1 ? Math.max(48, Math.round(maxSeg / aspect)) : maxSeg;
-      const cols = segX + 1;
-      const rows = segY + 1;
-
-      const depthScale = parseFloat(el.depthSlider.value);
-      const coreThickness = parseFloat(el.thicknessSlider.value);
-      const smoothPasses = parseInt(el.smoothSlider.value, 10);
-      const invert = el.invertDepthChk.checked;
-      const solidVolume = el.solidVolumeChk.checked;
-      const useCutout = !!(state.front.maskData && el.removeBgChk.checked);
-      const cutoutThresh = parseFloat(el.cutoutThreshSlider.value);
-
-      // Sample Front depth & unified silhouette mask
-      let frontDepth = new Float32Array(cols * rows);
-      let backDepth = isDual ? new Float32Array(cols * rows) : null;
-      const maskGrid = new Uint8Array(cols * rows);
-
-      for (let y = 0; y < rows; y++) {
-        const v = y / segY;
-        for (let x = 0; x < cols; x++) {
-          const u = x / segX;
-          const idx = y * cols + x;
-
-          let df = sampleBilinear(state.front.depthData, state.front.depthW, state.front.depthH, u, v);
-          if (invert) df = 1.0 - df;
-          frontDepth[idx] = df;
-
-          if (isDual) {
-            let db = sampleBilinear(state.back.depthData, state.back.depthW, state.back.depthH, u, v);
-            if (invert) db = 1.0 - db;
-            backDepth[idx] = db;
-          }
-
-          if (useCutout) {
-            const mf = sampleBilinear(state.front.maskData, state.front.maskW, state.front.maskH, u, v);
-            let mb = 0;
-            if (isDual && state.back.maskData) {
-              mb = sampleBilinear(state.back.maskData, state.back.maskW, state.back.maskH, u, v);
-            }
-            // Union of silhouettes keeps both front & back details intact
-            maskGrid[idx] = (mf >= cutoutThresh || mb >= cutoutThresh) ? 1 : 0;
-          } else {
-            maskGrid[idx] = 1;
-          }
-        }
-      }
-
-      frontDepth = applyBilateralFilter(frontDepth, cols, rows, smoothPasses);
-      if (isDual) backDepth = applyBilateralFilter(backDepth, cols, rows, smoothPasses);
-
-      // Build Front & Back position buffers
-      const frontPos = new Float32Array(cols * rows * 3);
-      const backPos = new Float32Array(cols * rows * 3);
-      const uvs = new Float32Array(cols * rows * 2);
-      const halfCore = coreThickness * 0.5;
-
-      for (let y = 0; y < rows; y++) {
-        const v = y / segY;
-        const py = (0.5 - v) * height;
-        for (let x = 0; x < cols; x++) {
-          const u = x / segX;
-          const px = (u - 0.5) * width;
-          const idx = y * cols + x;
-
-          const fz = halfCore + frontDepth[idx] * depthScale;
-          const bz = isDual
-            ? -(halfCore + backDepth[idx] * depthScale)
-            : -halfCore - 0.06;
-
-          frontPos[idx * 3] = px; frontPos[idx * 3 + 1] = py; frontPos[idx * 3 + 2] = fz;
-          backPos[idx * 3]  = px; backPos[idx * 3 + 1]  = py; backPos[idx * 3 + 2]  = bz;
-
-          uvs[idx * 2] = u;
-          uvs[idx * 2 + 1] = 1.0 - v;
-        }
-      }
-
-      // Valid quads
-      const quadValid = new Uint8Array(segX * segY);
-      const frontIndices = [];
-      const backIndices = [];
-      let validCount = 0;
-
-      for (let y = 0; y < segY; y++) {
-        for (let x = 0; x < segX; x++) {
-          const tl = y * cols + x, tr = tl + 1, bl = tl + cols, br = bl + 1;
-          if (!useCutout || (maskGrid[tl] && maskGrid[tr] && maskGrid[bl] && maskGrid[br])) {
-            quadValid[y * segX + x] = 1;
-            validCount++;
-            frontIndices.push(tl, bl, tr, tr, bl, br);
-            // Reverse winding for back face so normals face -Z
-            backIndices.push(tr, bl, tl, br, bl, tr);
-          }
-        }
-      }
-
-      if (validCount === 0) {
-        for (let y = 0; y < segY; y++) {
-          for (let x = 0; x < segX; x++) {
-            const tl = y * cols + x, tr = tl + 1, bl = tl + cols, br = bl + 1;
-            quadValid[y * segX + x] = 1;
-            frontIndices.push(tl, bl, tr, tr, bl, br);
-            backIndices.push(tr, bl, tl, br, bl, tr);
-          }
-        }
-      }
-
-      const group = new THREE.Group();
-
-      // 1. Front Surface Mesh
-      const frontGeo = new THREE.BufferGeometry();
-      frontGeo.setAttribute('position', new THREE.BufferAttribute(frontPos, 3));
-      frontGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-      frontGeo.setIndex(frontIndices);
-      frontGeo.computeVertexNormals();
-
-      const frontMesh = new THREE.Mesh(frontGeo, createSideMaterial(state.front));
-      frontMesh.name = 'Morph3D_Front';
-      group.add(frontMesh);
-
-      let totalVerts = cols * rows;
-      let totalTris = frontIndices.length / 3;
-
-      // 2. Back Surface Mesh (if Dual-Sided)
-      if (isDual) {
-        const backGeo = new THREE.BufferGeometry();
-        backGeo.setAttribute('position', new THREE.BufferAttribute(backPos, 3));
-        backGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-        backGeo.setIndex(backIndices);
-        backGeo.computeVertexNormals();
-
-        const backMesh = new THREE.Mesh(backGeo, createSideMaterial(state.back));
-        backMesh.name = 'Morph3D_Back';
-        group.add(backMesh);
-
-        totalVerts += cols * rows;
-        totalTris += backIndices.length / 3;
-      }
-
-      // 3. Watertight Boundary Seam Stitching (Connects Front & Back edges cleanly)
-      if (solidVolume) {
-        const seamPositions = [];
-        const pushQuad = (a, b, c, d) => {
-          seamPositions.push(...a, ...b, ...c, ...a, ...c, ...d);
-        };
-        const ptF = (idx) => [frontPos[idx * 3], frontPos[idx * 3 + 1], frontPos[idx * 3 + 2]];
-        const ptB = (idx) => [backPos[idx * 3], backPos[idx * 3 + 1], backPos[idx * 3 + 2]];
-        const isValid = (qx, qy) => (qx >= 0 && qx < segX && qy >= 0 && qy < segY && quadValid[qy * segX + qx] === 1);
-
-        for (let y = 0; y < segY; y++) {
-          for (let x = 0; x < segX; x++) {
-            if (!isValid(x, y)) continue;
-            const tl = y * cols + x, tr = tl + 1, bl = tl + cols, br = bl + 1;
-
-            if (!isDual) {
-              // Single-sided backplate
-              pushQuad(ptB(tr), ptB(br), ptB(bl), ptB(tl));
-            }
-            if (!isValid(x, y - 1)) pushQuad(ptF(tl), ptF(tr), ptB(tr), ptB(tl));
-            if (!isValid(x, y + 1)) pushQuad(ptF(br), ptF(bl), ptB(bl), ptB(br));
-            if (!isValid(x - 1, y)) pushQuad(ptF(bl), ptF(tl), ptB(tl), ptB(bl));
-            if (!isValid(x + 1, y)) pushQuad(ptF(tr), ptF(br), ptB(br), ptB(tr));
-          }
-        }
-
-        if (seamPositions.length > 0) {
-          const seamGeo = new THREE.BufferGeometry();
-          seamGeo.setAttribute('position', new THREE.Float32BufferAttribute(seamPositions, 3));
-          seamGeo.computeVertexNormals();
-
-          const seamMat = new THREE.MeshStandardMaterial({
-            color: state.materialMode === 'clay' ? 0xcbd5e1 : (state.materialMode === 'metal' ? 0x1d4ed8 : 0x1e293b),
-            roughness: state.materialMode === 'metal' ? 0.32 : 0.72,
-            metalness: state.materialMode === 'metal' ? 0.72 : 0.12,
-            wireframe: state.materialMode === 'wireframe'
-          });
-          const seamMesh = new THREE.Mesh(seamGeo, seamMat);
-          seamMesh.name = 'Morph3D_Seam';
-          group.add(seamMesh);
-
-          totalVerts += seamPositions.length / 3;
-          totalTris += seamPositions.length / 9;
-        }
-      }
-
-      if (!isDual) group.position.z = -depthScale * 0.35;
-      scene.add(group);
-      state.meshGroup = group;
-
-      el.viewportEmpty.classList.add('hidden');
-      el.meshStats.classList.remove('hidden');
-      el.meshStats.textContent = `${isDual ? '360° DUAL • ' : ''}${Math.round(totalVerts).toLocaleString()} verts • ${Math.round(totalTris).toLocaleString()} tris`;
-    }
-
-    // =========================================================================
-    // SLOT PREVIEW & IMAGE LOADING
-    // =========================================================================
-    function renderSlotPreview(which) {
-      const side = state[which];
-      const canvas = which === 'front' ? el.frontPreview : el.backPreview;
-      const placeholder = which === 'front' ? el.frontPlaceholder : el.backPlaceholder;
-      const dropzone = which === 'front' ? el.frontDropzone : el.backDropzone;
-      const clearBtn = which === 'front' ? el.clearFrontBtn : el.clearBackBtn;
-
-      if (!side.rawImg) {
-        canvas.classList.add('hidden');
-        placeholder.classList.remove('hidden');
-        dropzone.classList.remove('has-img');
-        clearBtn.classList.add('hidden');
-        return;
-      }
-
-      const src = side.alignedCanvas || side.rawImg;
-      const w = src.width || src.naturalWidth;
-      const h = src.height || src.naturalHeight;
-      canvas.width = 256;
-      canvas.height = 256;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, 256, 256);
-
-      const scale = Math.min(256 / w, 256 / h);
-      const dw = w * scale, dh = h * scale;
-      ctx.drawImage(src, (256 - dw) / 2, (256 - dh) / 2, dw, dh);
-
-      canvas.classList.remove('hidden');
-      placeholder.classList.add('hidden');
-      dropzone.classList.add('has-img');
-      clearBtn.classList.remove('hidden');
-    }
-
-    function loadSideImage(which, url, autoRun = false) {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        state[which].rawImg = img;
-        state[which].alignedCanvas = null;
-        state[which].depthData = null;
-        state[which].maskData = null;
-        renderSlotPreview(which);
-        updateModeBadges();
-        if (autoRun && state.front.rawImg) runFullPipeline();
+      return {
+        aspect,
+        rotY,
+        orientLabel,
+        colors: [
+          avg(midColors, '#3b6ea5'),
+          avg(topColors, '#e2e8f0'),
+          avg(botColors, '#334155')
+        ]
       };
-      img.src = url;
     }
 
-    function handleSideFile(which, file) {
+    async function loadClipClassifier() {
+      if (state.classifier) return state.classifier;
+      setProgress('جارٍ تحميل محرك الرؤية الذكية (Transformers.js)...', 6);
+      const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0');
+      env.allowLocalModels = false;
+      env.useBrowserCache = true;
+
+      state.classifier = await pipeline('zero-shot-image-classification', 'Xenova/clip-vit-base-patch32', {
+        progress_callback: (data) => {
+          if (data && data.status === 'progress' && typeof data.progress === 'number') {
+            const name = data.file ? data.file.split('/').pop() : 'clip';
+            setProgress(`تحميل نموذج الفهم البصري (${name})...`, Math.max(8, data.progress));
+          }
+        }
+      });
+      return state.classifier;
+    }
+
+    async function handleImageFile(file) {
       if (!file || !file.type.startsWith('image/')) {
         showToast('يرجى اختيار ملف صورة صالح.', true);
         return;
       }
-      const reader = new FileReader();
-      reader.onload = (e) => loadSideImage(which, e.target.result, false);
-      reader.readAsDataURL(file);
-    }
 
-    // Built-in Dual 360° Architectural Sample (Front + Back of a classical pavilion arch)
-    function createDualSampleUrls() {
-      const draw = (isBack) => {
-        const c = document.createElement('canvas');
-        c.width = 512; c.height = 512;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#060e21';
-        ctx.fillRect(0, 0, 512, 512);
+      const dataUrl = await new Promise((res) => {
+        const reader = new FileReader();
+        reader.onload = (e) => res(e.target.result);
+        reader.readAsDataURL(file);
+      });
 
-        // Main stone arch body
-        ctx.fillStyle = isBack ? '#cbd5e1' : '#f1f5f9';
-        ctx.fillRect(96, 70, 320, 380);
+      const img = await new Promise((res) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.src = dataUrl;
+      });
 
-        // Pediment triangle
-        ctx.fillStyle = isBack ? '#94a3b8' : '#e2e8f0';
-        ctx.beginPath();
-        ctx.moveTo(76, 76);
-        ctx.lineTo(256, 20);
-        ctx.lineTo(436, 76);
-        ctx.closePath();
-        ctx.fill();
+      el.previewImg.src = dataUrl;
+      el.previewImg.classList.remove('hidden');
+      el.previewIcon.classList.add('hidden');
+      el.imgMetaText.textContent = `${img.naturalWidth}×${img.naturalHeight} • جارٍ التحليل...`;
 
-        // Central opening / window
-        ctx.fillStyle = isBack ? '#1e3a8a' : '#0c4a6e';
-        ctx.beginPath();
-        ctx.moveTo(176, 450);
-        ctx.lineTo(176, 230);
-        ctx.arc(256, 230, 80, Math.PI, 0, false);
-        ctx.lineTo(336, 450);
-        ctx.closePath();
-        ctx.fill();
+      // Instant visual feature extraction (colors, proportions, orientation)
+      const visual = analyzeImageGeometryAndColors(img);
+      el.orientBadge.textContent = `الاتجاه: ${visual.orientLabel}`;
 
-        // Distinct detail on Front vs Back so user clearly sees 360° difference
-        if (!isBack) {
-          ctx.fillStyle = '#38bdf8';
-          ctx.beginPath();
-          ctx.arc(256, 130, 26, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(118, 120, 36, 330);
-          ctx.fillRect(358, 120, 36, 330);
-        } else {
-          ctx.fillStyle = '#f59e0b';
-          ctx.fillRect(216, 110, 80, 32);
-          ctx.fillStyle = '#64748b';
-          ctx.fillRect(122, 140, 28, 310);
-          ctx.fillRect(362, 140, 28, 310);
-        }
-        return c.toDataURL('image/png');
-      };
-      return { front: draw(false), back: draw(true) };
+      try {
+        const classifier = await loadClipClassifier();
+        setProgress('جارٍ التعرف على العنصر وتحديد أوجهه...', 94);
+
+        const keys = Object.keys(BIM_PRESETS);
+        const labels = keys.map((k) => BIM_PRESETS[k].clipPrompt);
+        const results = await classifier(dataUrl, labels);
+
+        el.progressWrap.classList.add('hidden');
+
+        // Map top results back to BIM keys
+        const promptToKey = Object.fromEntries(keys.map((k) => [BIM_PRESETS[k].clipPrompt, k]));
+        const best = results[0];
+        const bestKey = promptToKey[best.label] || 'sofa';
+        const pct = Math.round(best.score * 100);
+
+        el.detectionPill.classList.remove('hidden');
+        el.detectionText.textContent = `تم التعرف على: ${BIM_PRESETS[bestKey].ar} (${pct}%)`;
+        el.imgMetaText.textContent = `تم التحليل بنجاح • ${BIM_PRESETS[bestKey].ar}`;
+
+        // Show top 3 clickable AI suggestions
+        el.aiCandidates.innerHTML = results.slice(0, 3).map((r) => {
+          const k = promptToKey[r.label];
+          const p = Math.round(r.score * 100);
+          return `<button type="button" data-pick="${k}" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${k === bestKey ? 'bg-sky-500/25 border-sky-400 text-white' : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'}">${BIM_PRESETS[k].ar} (${p}%)</button>`;
+        }).join('');
+        el.aiCandidates.classList.remove('hidden');
+        el.aiCandidates.querySelectorAll('[data-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            applyPreset(btn.dataset.pick, visual.colors, visual.aspect, visual.rotY);
+          });
+        });
+
+        applyPreset(bestKey, visual.colors, visual.aspect, visual.rotY);
+        showToast(`تم بناء مجسم (${BIM_PRESETS[bestKey].ar}) بألوان ونسب صورتك!`);
+      } catch (err) {
+        console.error(err);
+        el.progressWrap.classList.add('hidden');
+        applyPreset(state.type, visual.colors, visual.aspect, visual.rotY);
+        showToast('تعذّر تحميل نموذج CLIP — تم تطبيق ألوان ونسب الصورة على المجسم المختار.', true);
+      }
     }
 
     // =========================================================================
@@ -1456,10 +1343,10 @@
       new GLTFExporter().parse(
         state.meshGroup,
         (result) => {
-          downloadBlob(new Blob([result], { type: 'model/gltf-binary' }), 'Morph3D-360-model.glb');
+          downloadBlob(new Blob([result], { type: 'model/gltf-binary' }), `Morph3D-BIM-${state.type}.glb`);
           showToast('تم تصدير المجسم بصيغة .GLB بنجاح!');
         },
-        (err) => { console.error(err); showToast('حدث خطأ أثناء تصدير GLB.', true); },
+        (err) => { console.error(err); showToast('حدث خطأ أثناء التصدير.', true); },
         { binary: true }
       );
     });
@@ -1467,108 +1354,93 @@
     el.exportObjBtn.addEventListener('click', () => {
       if (!state.meshGroup) return;
       const objText = new OBJExporter().parse(state.meshGroup);
-      downloadBlob(new Blob([objText], { type: 'text/plain;charset=utf-8' }), 'Morph3D-360-model.obj');
+      downloadBlob(new Blob([objText], { type: 'text/plain;charset=utf-8' }), `Morph3D-BIM-${state.type}.obj`);
       showToast('تم تصدير المجسم بصيغة .OBJ بنجاح!');
     });
 
     // =========================================================================
     // UI EVENTS
     // =========================================================================
-    function bindDropzone(which, dropEl, inputEl, clearEl) {
-      dropEl.addEventListener('click', () => inputEl.click());
-      inputEl.addEventListener('change', (e) => handleSideFile(which, e.target.files[0]));
-      dropEl.addEventListener('dragover', (e) => { e.preventDefault(); dropEl.classList.add('dragover'); });
-      dropEl.addEventListener('dragleave', () => dropEl.classList.remove('dragover'));
-      dropEl.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropEl.classList.remove('dragover');
-        handleSideFile(which, e.dataTransfer.files[0]);
-      });
-      clearEl.addEventListener('click', () => {
-        state[which] = createSideState();
-        inputEl.value = '';
-        renderSlotPreview(which);
-        updateModeBadges();
-        if (state.front.depthData) rebuildMesh();
-      });
-    }
-
-    bindDropzone('front', el.frontDropzone, el.frontFileInput, el.clearFrontBtn);
-    bindDropzone('back', el.backDropzone, el.backFileInput, el.clearBackBtn);
-
-    el.loadDualSampleBtn.addEventListener('click', () => {
-      const samples = createDualSampleUrls();
-      loadSideImage('front', samples.front, false);
-      loadSideImage('back', samples.back, true);
+    el.dropzone.addEventListener('click', () => el.fileInput.click());
+    el.fileInput.addEventListener('change', (e) => handleImageFile(e.target.files[0]));
+    el.dropzone.addEventListener('dragover', (e) => { e.preventDefault(); el.dropzone.classList.add('dragover'); });
+    el.dropzone.addEventListener('dragleave', () => el.dropzone.classList.remove('dragover'));
+    el.dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.dropzone.classList.remove('dragover');
+      handleImageFile(e.dataTransfer.files[0]);
+    });
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          handleImageFile(item.getAsFile());
+          break;
+        }
+      }
     });
 
-    el.generateBtn.addEventListener('click', runFullPipeline);
+    el.objectTypeSelect.addEventListener('change', () => applyPreset(el.objectTypeSelect.value));
+    el.resetParamsBtn.addEventListener('click', () => applyPreset(state.type));
 
-    el.removeBgChk.addEventListener('change', () => {
-      const on = el.removeBgChk.checked;
-      el.bgStatusBadge.textContent = on ? 'ON' : 'OFF';
-      el.cutoutThresholdRow.classList.toggle('hidden', !on);
-      if (state.front.depthData) rebuildMesh();
-    });
-
-    el.cutoutThreshSlider.addEventListener('input', () => {
-      el.cutoutThreshVal.textContent = parseFloat(el.cutoutThreshSlider.value).toFixed(2);
-      if (state.front.depthData) rebuildMesh();
+    el.widthSlider.addEventListener('input', () => {
+      state.w = parseFloat(el.widthSlider.value);
+      el.widthVal.textContent = `${state.w.toFixed(2)}m`;
+      rebuildModel(false);
     });
     el.depthSlider.addEventListener('input', () => {
-      el.depthVal.textContent = parseFloat(el.depthSlider.value).toFixed(2);
-      rebuildMesh();
+      state.d = parseFloat(el.depthSlider.value);
+      el.depthVal.textContent = `${state.d.toFixed(2)}m`;
+      rebuildModel(false);
     });
-    el.thicknessSlider.addEventListener('input', () => {
-      el.thicknessVal.textContent = parseFloat(el.thicknessSlider.value).toFixed(2);
-      rebuildMesh();
+    el.heightSlider.addEventListener('input', () => {
+      state.h = parseFloat(el.heightSlider.value);
+      el.heightVal.textContent = `${state.h.toFixed(2)}m`;
+      rebuildModel(false);
     });
-    el.resSlider.addEventListener('input', () => {
-      el.resVal.textContent = el.resSlider.value;
-      rebuildMesh();
+    el.countSlider.addEventListener('input', () => {
+      state.count = parseInt(el.countSlider.value, 10);
+      el.countVal.textContent = String(state.count);
+      rebuildModel(false);
     });
-    el.smoothSlider.addEventListener('input', () => {
-      el.smoothVal.textContent = el.smoothSlider.value;
-      rebuildMesh();
+    el.rotSlider.addEventListener('input', () => {
+      state.rotY = parseInt(el.rotSlider.value, 10);
+      el.rotVal.textContent = `${state.rotY}°`;
+      rebuildModel(false);
     });
-    el.normalSlider.addEventListener('input', () => {
-      el.normalVal.textContent = parseFloat(el.normalSlider.value).toFixed(1);
-      rebuildMesh();
+    el.extraDetailChk.addEventListener('change', () => {
+      state.extraDetail = el.extraDetailChk.checked;
+      rebuildModel(false);
     });
-    el.solidVolumeChk.addEventListener('change', rebuildMesh);
-    el.invertDepthChk.addEventListener('change', () => {
-      rebuildNormalMapForSide(state.front);
-      if (state.back.depthData) rebuildNormalMapForSide(state.back);
-      rebuildMesh();
-    });
+
+    el.colorPrimary.addEventListener('input', () => { state.colors.primary = el.colorPrimary.value; rebuildModel(false); });
+    el.colorSecondary.addEventListener('input', () => { state.colors.secondary = el.colorSecondary.value; rebuildModel(false); });
+    el.colorBase.addEventListener('input', () => { state.colors.base = el.colorBase.value; rebuildModel(false); });
 
     document.querySelectorAll('.mat-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.mat-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         state.materialMode = btn.dataset.mat;
-        rebuildMesh();
+        rebuildModel(false);
       });
     });
 
-    el.viewFrontBtn.addEventListener('click', () => {
-      camera.position.set(0, 0.15, 2.45);
-      controls.target.set(0, 0, 0);
-      controls.update();
-    });
-    el.viewBackBtn.addEventListener('click', () => {
-      camera.position.set(0, 0.15, -2.45);
-      controls.target.set(0, 0, 0);
-      controls.update();
-    });
-    el.toggleGridBtn.addEventListener('click', () => {
-      gridHelper.visible = !gridHelper.visible;
-      el.toggleGridBtn.classList.toggle('active', gridHelper.visible);
+    el.viewIsoBtn.addEventListener('click', () => frameCameraToModel('iso'));
+    el.viewFrontBtn.addEventListener('click', () => frameCameraToModel('front'));
+    el.viewTopBtn.addEventListener('click', () => frameCameraToModel('top'));
+    el.toggleBBoxBtn.addEventListener('click', () => {
+      state.showBBox = !state.showBBox;
+      el.toggleBBoxBtn.classList.toggle('active', state.showBBox);
+      rebuildModel(false);
     });
     el.autoRotateBtn.addEventListener('click', () => {
       state.autoRotate = !state.autoRotate;
       el.autoRotateBtn.classList.toggle('active', state.autoRotate);
     });
+
+    // Initial render
+    applyPreset('sofa');
   </script>
 </body>
 </html>
