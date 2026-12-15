@@ -121,6 +121,14 @@
   </style>
 
   <style>
+    .bim-structural-launch{isolation:isolate;min-height:34px}
+    .bim-structural-sweep{position:absolute;inset:0 auto 0 -45%;width:38%;z-index:-1;background:linear-gradient(90deg,transparent,rgba(167,139,250,.34),transparent);transform:skewX(-18deg);opacity:0;pointer-events:none}
+    .bim-structural-loading{display:none;font-size:9px;color:#c4b5fd;white-space:nowrap}
+    .bim-structural-launch.is-prefetching .bim-structural-loading{display:inline}
+    .bim-structural-launch.is-prefetching .bim-structural-sweep{opacity:1;animation:bimStructuralSweep 1.15s linear infinite}
+    .bim-structural-launch.is-prefetching{border-color:#a78bfa;box-shadow:0 0 0 1px rgba(167,139,250,.18),0 0 16px rgba(139,92,246,.16)}
+    @keyframes bimStructuralSweep{from{left:-45%}to{left:115%}}
+    @media(prefers-reduced-motion:reduce){.bim-structural-launch.is-prefetching .bim-structural-sweep{animation:none}}
   </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
@@ -142,10 +150,25 @@
       </div>
     </div>
 
-    <!-- Mobile sidebar control only; the BIM Structural switcher is intentionally omitted. -->
-    <button id="mobile-sidebar-btn" type="button" class="lg:hidden px-3 py-1.5 rounded-xl bg-[#0f1f45] hover:bg-sky-900 border border-sky-800 text-xs font-bold text-slate-100">
-      ⚙️ الطبقات
-    </button>
+    <!-- Tool Switcher -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center bg-[#0b1736] p-1 rounded-xl border border-sky-900/60">
+        <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 shadow-sm flex items-center gap-1.5 transition">
+          <span>🧱</span>
+          <span>Wall Builder</span>
+        </button>
+        <button id="bim-structural-launch" type="button" class="bim-structural-launch px-3 py-1.5 rounded-lg text-xs font-bold text-slate-100 bg-slate-800 border border-violet-500/50 hover:bg-violet-900/60 hover:border-violet-300 flex items-center gap-1.5 transition relative overflow-hidden" aria-label="فتح BIM Structural">
+          <span class="bim-structural-sweep" aria-hidden="true"></span>
+          <span>🏗️</span><span>BIM Structural</span>
+          <span class="bim-structural-loading" aria-hidden="true">جارٍ التحضير…</span>
+        </button>
+
+      </div>
+
+      <button id="mobile-sidebar-btn" type="button" class="lg:hidden px-3 py-1.5 rounded-xl bg-[#0f1f45] hover:bg-sky-900 border border-sky-800 text-xs font-bold text-slate-100">
+        ⚙️ الطبقات
+      </button>
+    </div>
   </header>
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
@@ -3390,6 +3413,27 @@
   })();
   </script>
 
-
+  <script>
+    (() => {
+      const button = document.getElementById('bim-structural-launch');
+      if (!button) return;
+      const send = (type) => {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type, view: 'bimStructural' }, window.location.origin);
+        }
+      };
+      const start = () => { button.classList.add('is-prefetching'); send('hamido-prefetch-tool'); };
+      const stop = () => { button.classList.remove('is-prefetching'); send('hamido-cancel-prefetch-tool'); };
+      button.addEventListener('pointerenter', start);
+      button.addEventListener('pointerleave', stop);
+      button.addEventListener('focus', start);
+      button.addEventListener('blur', stop);
+      button.addEventListener('click', () => { button.classList.remove('is-prefetching'); send('hamido-switch-tool'); });
+      window.addEventListener('message', event => {
+        if (event.origin !== window.location.origin || !event.data || event.data.type !== 'hamido-tool-prefetch-ready' || event.data.view !== 'bimStructural') return;
+        button.classList.remove('is-prefetching');
+      });
+    })();
+  </script>
 </body>
 </html>
