@@ -241,9 +241,9 @@
           <div>
             <div class="flex justify-between text-[11px] font-bold mb-0.5">
               <span class="text-slate-300">نعومة دمج الكتل (Global Blend)</span>
-              <span id="blendMultVal" class="mono text-sky-300">1.0x</span>
+              <span id="blendMultVal" class="mono text-sky-300">0.5x</span>
             </div>
-            <input id="blendMultSlider" type="range" min="0.1" max="2.0" step="0.1" value="1.0" class="w-full" />
+            <input id="blendMultSlider" type="range" min="0.1" max="2.0" step="0.1" value="0.5" class="w-full" />
           </div>
         </div>
 
@@ -328,7 +328,7 @@
     import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
 
     // رابط الـ Cloudflare Worker الخاص بك
-    const WORKER_ENDPOINT = 'https://syria-tiles.visionhamido.workers.dev/morph3d';
+    const WORKER_ENDPOINT = 'https://ask-hamido1.visionhamido.workers.dev/morph3d';
     const MAX_PRIMS = 16;
 
     const state = {
@@ -340,7 +340,7 @@
         { name: 'Dome', type: 1, op: 0, pos: [0, -0.05, 0], scl: [0.88, 0.68, 0.72], k: 0.30, color: [0.92, 0.95, 0.99] },
         { name: 'Opening', type: 2, op: 1, pos: [0, -0.22, 0.25], scl: [0.40, 0.80, 0.80], k: 0.16, color: [0.22, 0.68, 0.98] }
       ],
-      blendMult: 1.0,
+      blendMult: 0.5,
       mode: 'sdf',
       autoRotate: true,
       yaw: 0.55,
@@ -441,13 +441,13 @@
           if (i >= uCount) break;
           vec3 q = p - uPosType[i].xyz;
           float t = uPosType[i].w;
-          vec3 s = max(uSclOp[i].xyz, vec3(0.02));
+          vec3 s = max(uSclOp[i].xyz, vec3(0.015));
           float op = uSclOp[i].w;
           vec3 pc = uColBlend[i].rgb;
-          float k = max(uColBlend[i].w, 0.002);
+          float k = max(uColBlend[i].w, 0.001);
 
           float dp = 1e5;
-          if (t < 0.5) dp = sdRoundBox(q, s, min(0.06, min(s.x, min(s.y, s.z)) * 0.25));
+          if (t < 0.5) dp = sdRoundBox(q, s, min(0.025, min(s.x, min(s.y, s.z)) * 0.12));
           else if (t < 1.5) dp = sdSphere(q, s);
           else if (t < 2.5) dp = sdCylinder(q, s);
           else dp = sdTorus(q, s);
@@ -456,15 +456,19 @@
             d = dp;
             col = pc;
           } else if (op < 0.5) {
-            float h = clamp(0.5 + 0.5 * (dp - d) / k, 0.0, 1.0);
-            d = mix(dp, d, h) - k * h * (1.0 - h);
-            col = mix(pc, col, h);
+            // Smooth union for organic/cushions when k > 0.015, crisp union otherwise
+            if (k <= 0.015) {
+              if (dp < d) { d = dp; col = pc; }
+            } else {
+              float h = clamp(0.5 + 0.5 * (dp - d) / k, 0.0, 1.0);
+              d = mix(dp, d, h) - k * h * (1.0 - h);
+              col = mix(pc, col, h);
+            }
           } else if (op < 1.5) {
-            float h = clamp(0.5 - 0.5 * (d + dp) / k, 0.0, 1.0);
-            d = mix(d, -dp, h) + k * h * (1.0 - h);
+            // Crisp subtraction so cuts/recesses don't melt neighboring geometry
+            d = max(d, -dp);
           } else {
-            float h = clamp(0.5 - 0.5 * (dp - d) / k, 0.0, 1.0);
-            d = mix(dp, d, h) + k * h * (1.0 - h);
+            d = max(d, dp);
           }
         }
         return vec4(col, d);
@@ -674,9 +678,9 @@
         }
 
         if (i === 0) d = dp;
-        else if (pr.op === 0) d = jsSmin(d, dp, k);
-        else if (pr.op === 1) d = jsSmax(d, -dp, k);
-        else d = jsSmax(d, dp, k);
+        else if (pr.op === 0) d = k <= 0.015 ? Math.min(d, dp) : jsSmin(d, dp, k);
+        else if (pr.op === 1) d = Math.max(d, -dp);
+        else d = Math.max(d, dp);
       }
       return d;
     }
