@@ -121,14 +121,6 @@
   </style>
 
   <style>
-    .bim-structural-launch{isolation:isolate;min-height:34px}
-    .bim-structural-sweep{position:absolute;inset:0 auto 0 -45%;width:38%;z-index:-1;background:linear-gradient(90deg,transparent,rgba(167,139,250,.34),transparent);transform:skewX(-18deg);opacity:0;pointer-events:none}
-    .bim-structural-loading{display:none;font-size:9px;color:#c4b5fd;white-space:nowrap}
-    .bim-structural-launch.is-prefetching .bim-structural-loading{display:inline}
-    .bim-structural-launch.is-prefetching .bim-structural-sweep{opacity:1;animation:bimStructuralSweep 1.15s linear infinite}
-    .bim-structural-launch.is-prefetching{border-color:#a78bfa;box-shadow:0 0 0 1px rgba(167,139,250,.18),0 0 16px rgba(139,92,246,.16)}
-    @keyframes bimStructuralSweep{from{left:-45%}to{left:115%}}
-    @media(prefers-reduced-motion:reduce){.bim-structural-launch.is-prefetching .bim-structural-sweep{animation:none}}
   </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
@@ -150,25 +142,10 @@
       </div>
     </div>
 
-    <!-- Tool Switcher -->
-    <div class="flex items-center gap-2 flex-wrap">
-      <div class="flex items-center bg-[#0b1736] p-1 rounded-xl border border-sky-900/60">
-        <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 shadow-sm flex items-center gap-1.5 transition">
-          <span>🧱</span>
-          <span>Wall Builder</span>
-        </button>
-        <button id="bim-structural-launch" type="button" class="bim-structural-launch px-3 py-1.5 rounded-lg text-xs font-bold text-slate-100 bg-slate-800 border border-violet-500/50 hover:bg-violet-900/60 hover:border-violet-300 flex items-center gap-1.5 transition relative overflow-hidden" aria-label="فتح BIM Structural">
-          <span class="bim-structural-sweep" aria-hidden="true"></span>
-          <span>🏗️</span><span>BIM Structural</span>
-          <span class="bim-structural-loading" aria-hidden="true">جارٍ التحضير…</span>
-        </button>
-
-      </div>
-
-      <button id="mobile-sidebar-btn" type="button" class="lg:hidden px-3 py-1.5 rounded-xl bg-[#0f1f45] hover:bg-sky-900 border border-sky-800 text-xs font-bold text-slate-100">
-        ⚙️ الطبقات
-      </button>
-    </div>
+    <!-- Mobile sidebar control only; the BIM Structural switcher is intentionally omitted. -->
+    <button id="mobile-sidebar-btn" type="button" class="lg:hidden px-3 py-1.5 rounded-xl bg-[#0f1f45] hover:bg-sky-900 border border-sky-800 text-xs font-bold text-slate-100">
+      ⚙️ الطبقات
+    </button>
   </header>
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
@@ -3335,6 +3312,63 @@
     }
 
     // =========================================================================
+    // AUTO-SAVE: Wall Builder project state (local to this browser/device)
+    // =========================================================================
+    const WALL_BUILDER_SAVE_KEY = 'hamido_wall_builder_autosave_v1';
+    let wallBuilderSaveTimer = null;
+    function wallBuilderSnapshot() {
+      const controls = {};
+      document.querySelectorAll('input,select,textarea').forEach(el => {
+        if (!el.id || el.type === 'file' || el.type === 'password') return;
+        controls[el.id] = el.type === 'checkbox' || el.type === 'radio'
+          ? { checked: el.checked, value: el.value }
+          : el.value;
+      });
+      return { version: 1, savedAt: Date.now(), state: {
+        presetId: state.presetId, layers: state.layers, history: state.history,
+        selectedLayerIdx: state.selectedLayerIdx, selectMode: state.selectMode,
+        unit: state.unit, viewMode: state.viewMode, renderStyle: state.renderStyle,
+        showCallouts3D: state.showCallouts3D, cutaway: state.cutaway,
+        explodeMm: state.explodeMm, facadeOrient: state.facadeOrient,
+        substructure: state.substructure, gypsumStyle: state.gypsumStyle,
+        hourdiDirection: state.hourdiDirection, hourdiSupport: state.hourdiSupport,
+        wallLayerCount: state.wallLayerCount, zCut: state.zCut, yCut: state.yCut
+      }, controls };
+    }
+    function saveWallBuilderNow() {
+      try { localStorage.setItem(WALL_BUILDER_SAVE_KEY, JSON.stringify(wallBuilderSnapshot())); }
+      catch (err) { console.warn('Wall Builder auto-save skipped:', err); }
+    }
+    function scheduleWallBuilderSave() {
+      clearTimeout(wallBuilderSaveTimer);
+      wallBuilderSaveTimer = setTimeout(saveWallBuilderNow, 350);
+    }
+    function restoreWallBuilderSave() {
+      try {
+        const raw = localStorage.getItem(WALL_BUILDER_SAVE_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || saved.version !== 1 || !saved.state) return false;
+        const restoredState = saved.state;
+        loadPreset(restoredState.presetId || 'glass_mesh_aramid');
+        Object.assign(state, restoredState);
+        Object.entries(saved.controls || {}).forEach(([id, value]) => {
+          const el = document.getElementById(id); if (!el) return;
+          if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!value.checked;
+          else if (value && typeof value === 'object' && 'value' in value) el.value = value.value;
+          else el.value = value;
+        });
+        return true;
+      } catch (err) { console.warn('Wall Builder restore failed:', err); return false; }
+    }
+    document.addEventListener('input', scheduleWallBuilderSave, true);
+    document.addEventListener('change', scheduleWallBuilderSave, true);
+    document.addEventListener('click', () => setTimeout(scheduleWallBuilderSave, 0), true);
+    window.addEventListener('pagehide', saveWallBuilderNow);
+    window.addEventListener('beforeunload', saveWallBuilderNow);
+    setInterval(saveWallBuilderNow, 2500);
+
+    // =========================================================================
     // 13. BOOTSTRAP
     // =========================================================================
     window.addEventListener('load', () => {
@@ -3343,32 +3377,19 @@
       initThree();
       bindEvents();
       loadPreset('glass_mesh_aramid');
+      if (restoreWallBuilderSave()) {
+        els.presetSelect.value = state.presetId;
+        els.explodeSlider.value = state.explodeMm;
+        els.explodeVal.textContent = `${state.explodeMm} مم`;
+        updateGypsumButtons(); updateHourdiButtons();
+        renderLayersList(); refreshView();
+        showToast('تمت استعادة آخر جلسة محفوظة تلقائياً');
+      }
     });
 
   })();
   </script>
 
-  <script>
-    (() => {
-      const button = document.getElementById('bim-structural-launch');
-      if (!button) return;
-      const send = (type) => {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type, view: 'bimStructural' }, window.location.origin);
-        }
-      };
-      const start = () => { button.classList.add('is-prefetching'); send('hamido-prefetch-tool'); };
-      const stop = () => { button.classList.remove('is-prefetching'); send('hamido-cancel-prefetch-tool'); };
-      button.addEventListener('pointerenter', start);
-      button.addEventListener('pointerleave', stop);
-      button.addEventListener('focus', start);
-      button.addEventListener('blur', stop);
-      button.addEventListener('click', () => { button.classList.remove('is-prefetching'); send('hamido-switch-tool'); });
-      window.addEventListener('message', event => {
-        if (event.origin !== window.location.origin || !event.data || event.data.type !== 'hamido-tool-prefetch-ready' || event.data.view !== 'bimStructural') return;
-        button.classList.remove('is-prefetching');
-      });
-    })();
-  </script>
+
 </body>
 </html>
