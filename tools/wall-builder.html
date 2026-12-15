@@ -119,17 +119,6 @@
       animation: slideUpToast 0.25s ease forwards;
     }
   </style>
-
-  <style>
-    .bim-structural-launch{isolation:isolate;min-height:34px}
-    .bim-structural-sweep{position:absolute;inset:0 auto 0 -45%;width:38%;z-index:-1;background:linear-gradient(90deg,transparent,rgba(167,139,250,.34),transparent);transform:skewX(-18deg);opacity:0;pointer-events:none}
-    .bim-structural-loading{display:none;font-size:9px;color:#c4b5fd;white-space:nowrap}
-    .bim-structural-launch.is-prefetching .bim-structural-loading{display:inline}
-    .bim-structural-launch.is-prefetching .bim-structural-sweep{opacity:1;animation:bimStructuralSweep 1.15s linear infinite}
-    .bim-structural-launch.is-prefetching{border-color:#a78bfa;box-shadow:0 0 0 1px rgba(167,139,250,.18),0 0 16px rgba(139,92,246,.16)}
-    @keyframes bimStructuralSweep{from{left:-45%}to{left:115%}}
-    @media(prefers-reduced-motion:reduce){.bim-structural-launch.is-prefetching .bim-structural-sweep{animation:none}}
-  </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -150,7 +139,20 @@
       </div>
     </div>
 
+    <!-- Tool Switcher -->
     <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center bg-[#0b1736] p-1 rounded-xl border border-sky-900/60">
+        <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 shadow-sm flex items-center gap-1.5 transition">
+          <span>🧱</span>
+          <span>Wall Builder</span>
+        </button>
+        <a href="./parking.html" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-1.5 transition" title="الانتقال إلى أداة باركينغ">
+          <span>🅿️</span>
+          <span>باركينغ</span>
+          <span class="prefetch-dot"></span>
+        </a>
+      </div>
+
       <button id="mobile-sidebar-btn" type="button" class="lg:hidden px-3 py-1.5 rounded-xl bg-[#0f1f45] hover:bg-sky-900 border border-sky-800 text-xs font-bold text-slate-100">
         ⚙️ الطبقات
       </button>
@@ -276,14 +278,8 @@
               🔄 إعادة الزاوية
             </button>
             <button type="button" id="export-png-btn" class="px-2.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-sm transition">
-              📸 صدّر صورة العرض الحالي
+              📸 صدّر PNG عالية الدقة
             </button>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="export-obj-btn" class="px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-sm transition">🧊 تصدير 3D بصيغة OBJ</button>
-            <button type="button" id="export-plan-png-btn" class="px-2.5 py-2 rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shadow-sm transition">🗺️ تصدير المسقط PNG</button>
-            <button type="button" id="export-section-png-btn" class="col-span-2 px-2.5 py-2 rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white shadow-sm transition">📐 تصدير المقطع PNG</button>
-          </div>
           </div>
         </div>
 
@@ -300,16 +296,15 @@
           <button type="button" data-view="3d" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 transition">🧊 منظور 3D (BIM)</button>
           <button type="button" data-view="section" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">📐 مقطع 2D</button>
           <button type="button" data-view="plan" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">🗺️ مسقط أفقي 2D</button>
-          <button type="button" id="hourdi-plan-tab" data-view="hourdiPlan" class="view-tab hidden px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">▦ مسقط بلاطة الهوردي</button>
         </div>
 
         <!-- 3D Render Styles (5 Styles) + Callout Toggle + Cutaway Toggle -->
         <div id="render-controls-bar" class="pointer-events-auto flex flex-wrap items-center gap-1.5">
           <div class="flex items-center bg-[#060e21]/92 backdrop-blur-md p-1 rounded-xl border border-sky-900/70 shadow-xl flex-wrap">
             <button type="button" data-style="color" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🎨 ألوان</button>
-            <button type="button" data-style="bimShadow" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-500 text-white transition">☀️ مظلّل</button>
-            <button type="button" data-style="hatch" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">📐 مهشّر</button>
-            <button type="button" data-style="rhino" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🧊 رماديات</button>
+            <button type="button" data-style="bimShadow" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-500 text-white transition">☀️ BIM ظلال حادة</button>
+            <button type="button" data-style="hatch" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">📐 معماري مهشّر</button>
+            <button type="button" data-style="rhino" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🧊 رماديات Rhino</button>
             <button type="button" data-style="ink" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🖋️ قلم حبر</button>
           </div>
 
@@ -370,14 +365,6 @@
   </div>
 
   <!-- Toast -->
-    <div id="export-progress" class="hidden fixed inset-0 z-[100] bg-slate-950/65 backdrop-blur-sm items-center justify-center p-4" role="status" aria-live="polite">
-      <div class="w-full max-w-md rounded-2xl border border-sky-400/40 bg-[#07152e] p-5 shadow-2xl">
-        <div class="flex items-center justify-between gap-3 mb-3"><strong id="export-progress-title" class="text-sm text-white">جاري تجهيز التصدير</strong><span id="export-progress-percent" class="text-xs font-mono text-sky-300">0%</span></div>
-        <div class="h-2.5 rounded-full bg-slate-700 overflow-hidden"><div id="export-progress-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-150"></div></div>
-        <p id="export-progress-note" class="mt-3 text-xs text-slate-300">يرجى الانتظار، التصدير قيد المعالجة…</p>
-      </div>
-    </div>
-
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#060e21] text-white border border-sky-400/50 px-4 py-2 rounded-xl shadow-2xl text-xs font-bold"></div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
@@ -963,20 +950,11 @@
       explodeVal: document.getElementById('explode-val'),
       resetCamBtn: document.getElementById('reset-cam-btn'),
       exportPngBtn: document.getElementById('export-png-btn'),
-      exportObjBtn: document.getElementById('export-obj-btn'),
-      exportPlanPngBtn: document.getElementById('export-plan-png-btn'),
-      exportSectionPngBtn: document.getElementById('export-section-png-btn'),
-      exportProgress: document.getElementById('export-progress'),
-      exportProgressTitle: document.getElementById('export-progress-title'),
-      exportProgressPercent: document.getElementById('export-progress-percent'),
-      exportProgressFill: document.getElementById('export-progress-fill'),
-      exportProgressNote: document.getElementById('export-progress-note'),
       toggleCalloutsBtn: document.getElementById('toggle-callouts-btn'),
       cutawayBtn: document.getElementById('cutaway-btn'),
       viewport: document.getElementById('viewport-container'),
       callout3d: document.getElementById('callout3d'),
       svgContainer: document.getElementById('svg-container'),
-      hourdiPlanTab: document.getElementById('hourdi-plan-tab'),
       renderControlsBar: document.getElementById('render-controls-bar'),
       ink2dControlsBar: document.getElementById('ink2d-controls-bar'),
       cutPlaneLabel: document.getElementById('cut-plane-label'),
@@ -1081,16 +1059,7 @@
         ctx.fillStyle = stroke;
         ctx.lineWidth = 1.1;
 
-        if (type === 'concrete') {
-          // Reinforced concrete: clean 45-degree diagonal hatch.
-          for (let i = -s; i < s * 2; i += 16) {
-            ctx.beginPath();
-            ctx.moveTo(i, s);
-            ctx.lineTo(i + s, 0);
-            ctx.stroke();
-          }
-        } else if (type === 'lean') {
-          // Lean/plain concrete: sparse aggregate marks, not the reinforced-concrete hatch.
+        if (type === 'concrete' || type === 'lean') {
           for (let i = 0; i < 10; i++) {
             const rx = (i * 29) % (s - 12) + 4;
             const ry = (i * 43) % (s - 12) + 4;
@@ -1469,12 +1438,10 @@
       const isHatch = state.renderStyle === 'hatch';
       const edgeCol = isInk ? 0x0f172a : (isHatch ? 0x1e293b : (state.renderStyle === 'rhino' ? 0x475569 : 0x334155));
       const edgeOp = isInk ? 0.96 : (isHatch ? 0.75 : (el.opts.transparent ? 0.55 : 0.32));
-      if (!(el.opts && el.opts.noEdges)) {
-        const edges = new THREE.EdgesGeometry(geo, 22);
-        mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: edgeCol, transparent: true, opacity: edgeOp })));
-      }
+      const edges = new THREE.EdgesGeometry(geo, 22);
+      mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: edgeCol, transparent: true, opacity: edgeOp })));
 
-      if (isInk && !(el.opts && (el.opts.smallDetail || el.opts.noEdges)) && el.w > 5 && el.h > 14 && el.d > 14) {
+      if (isInk && !(el.opts && el.opts.smallDetail) && el.w > 5 && el.h > 14 && el.d > 14) {
         addInkOvershootLines(mesh, el.w, el.h, el.d);
       }
 
@@ -1997,119 +1964,93 @@
           const isTwoWay = state.hourdiDirection === 'twoway';
           const isCantilever = state.hourdiSupport === 'cantilever';
           const slabBim = {
-            name: isTwoWay ? 'بلاطة هوردي باتجاهين (جوفر) — بلوكات مكعبة 40×40 وأعصاب شبكية' : 'بلاطة هوردي باتجاه واحد — بلوكات 40×40 متكررة وأعصاب طولية',
+            name: isTwoWay ? 'بلاطة هوردي باتجاهين (جوفر) — بلوكات 40×40 وأعصاب شبكية' : 'بلاطة هوردي باتجاه واحد — بلوكات 40 سم وأعصاب طولية',
             ifc: 'IfcSlab', t: 25, layerIdx: 4, role: 'سقف إنشائي'
           };
-          const ribBim = { name: isTwoWay ? 'أعصاب جوفر متعامدة بعرض 20 سم — خرسانة مسلحة متصلة' : 'أعصاب هوردي طولية بعرض 20 سم — خرسانة مسلحة متصلة', ifc: 'IfcBeam', t: 20, layerIdx: 4, role: 'أعصاب إنشائية' };
-          const blockBim = {
-            name: isTwoWay ? 'بلوك هوردي مكعب 40×40 سم بين الأعصاب' : (isCantilever ? 'بلوك هوردي شبه منحرف للظفر — القاعدة الصغرى للأعلى' : 'بلوك هوردي متوازي مستطيلات 40×40 سم'),
-            ifc: 'IfcBuildingElementProxy', t: 40, layerIdx: 4, role: 'بلوك هوردي'
-          };
-          const rebarBim = { name: 'حديد تسليح الهوردي العلوي والسفلي ضمن الأعصاب فقط', ifc: 'IfcReinforcingBar', t: 1.6, layerIdx: 4, role: 'تسليح' };
+          const ribBim = { name: isTwoWay ? 'أعصاب جوفر متعامدة بعرض 20 سم' : 'أعصاب هوردي طولية بعرض 20 سم', ifc: 'IfcBeam', t: 20, layerIdx: 4, role: 'أعصاب إنشائية' };
+          const blockBim = { name: isCantilever ? 'بلوك هوردي شبه منحرف — القاعدة الصغرى للأعلى (تسليح علوي)' : 'بلوك هوردي شبه منحرف — القاعدة الصغرى للأسفل (تسليح سفلي)', ifc: 'IfcBuildingElementProxy', t: 40, layerIdx: 4, role: 'قالب مفرغ / بلوكة هوردي' };
+          const rebarBim = { name: isCantilever ? 'حديد رئيسي علوي للظفر + حديد توزيع' : 'حديد رئيسي سفلي للبحور المستندة + حديد توزيع', ifc: 'IfcReinforcingBar', t: 1.6, layerIdx: 4, role: 'تسليح' };
 
-          // Reinforced-concrete topping, drop beams and ribs all share the same RC hatch/material.
+          // Structural topping slab above the hollow blocks and ribs.
           pushBox(W, 14, D, 0, 183, 0, '#a8b0b9', slabBim, { hatchKey: 'concrete' });
-          pushBox(30, 36, D, -W / 2 + 55, 158, 0, '#a8b0b9', { ...ribBim, name: 'جائز ساقط / كمرة حاملة مسلحة' }, { hatchKey: 'concrete' });
-          pushBox(30, 36, D, W / 2 - 15, 158, 0, '#a8b0b9', { ...ribBim, name: 'كمرة نهاية واستناد مسلحة' }, { hatchKey: 'concrete' });
+          pushBox(30, 36, D, -W / 2 + 55, 158, 0, '#a8b0b9', { ...ribBim, name: 'جائز ساقط / كمرة حاملة' }, { hatchKey: 'concrete' });
+          pushBox(30, 36, D, W / 2 - 15, 158, 0, '#a8b0b9', { ...ribBim, name: 'كمرة نهاية واستناد البلاطة' }, { hatchKey: 'concrete' });
 
-          // 60 cm structural module = 40 cm block + 20 cm reinforced-concrete rib.
-          const ribWidth = 40;   // 20 cm at SCALE=2
-          const blockSize = 80;  // 40 cm at SCALE=2
-          const ribLines = [-120, 0, 120];
-          const ribOpts = { hatchKey: 'concrete', noEdges: true, mergeGroup: 'hourdi-ribs' };
+          // Module = 60 cm: 40 cm hollow block + 20 cm rib. All dimensions are converted by SCALE.
+          const ribWidth = 40; // 20 cm
+          const blockWidth = 80; // 40 cm
+          const ribZs = [-120, 0, 120];
+          const ribXs = [-120, 0, 120];
+          const taper = isCantilever ? 0.88 : 0.88;
 
-          // Main parallel ribs. Their touching/crossing faces are deliberately not outlined separately.
-          ribLines.forEach(z => {
-            pushBox(W, 36, ribWidth, 0, 158, z, '#8492a6', ribBim, { ...ribOpts });
+          // One-way ribs run continuously in X; two-way waffle adds a perpendicular rib grid.
+          ribZs.forEach(z => {
+            pushBox(W, 36, ribWidth, 0, 158, z, '#8492a6', ribBim, { hatchKey: 'concrete' });
           });
+          if (isTwoWay) {
+            ribXs.forEach(x => {
+              pushBox(ribWidth, 36, D, x, 158, 0, '#8492a6', ribBim, { hatchKey: 'concrete' });
+            });
+          }
 
           if (isTwoWay) {
-            // Complete the orthogonal waffle grid without overlapping boxes: vertical ribs
-            // are split between the transverse ribs so the concrete reads as one joined network.
-            const clearSegments = [[-180, -140], [-100, -20], [20, 100], [140, 180]];
-            ribLines.forEach(x => {
-              clearSegments.forEach(([z0, z1]) => {
-                const segDepth = z1 - z0;
-                if (segDepth <= 0) return;
-                pushBox(ribWidth, 36, segDepth, x, 158, (z0 + z1) / 2, '#8492a6', ribBim, { ...ribOpts });
-              });
-            });
-
-            // Solid 40×40 cm square pods occupy every coffer cell; there are no empty holes.
-            // Keep the previously agreed tapered pod profile on a cantilever, but keep its
-            // plan module square and nominally 40×40 cm.
+            // Square 40×40 cm pods between the orthogonal ribs create the coffered/waffle pattern.
             const podCenters = [-60, 60];
             podCenters.forEach(x => podCenters.forEach(z => {
-              if (isCantilever) {
-                pushFrustum(
-                  blockSize * 0.88, blockSize * 0.88,
-                  blockSize, blockSize,
-                  34, x, 158, z, '#cbd5e1', blockBim, { hatchKey: 'hourdi' }
-                );
-              } else {
-                pushBox(blockSize, 34, blockSize, x, 158, z, '#cbd5e1', blockBim, { hatchKey: 'hourdi' });
-              }
+              const topW = blockWidth, topD = blockWidth;
+              const botW = blockWidth * taper, botD = blockWidth * taper;
+              pushFrustum(
+                isCantilever ? topW * taper : topW,
+                isCantilever ? topD * taper : topD,
+                isCantilever ? botW / taper : botW,
+                isCantilever ? botD / taper : botD,
+                34, x, 158, z, '#cbd5e1', blockBim, { hatchKey: 'hourdi' }
+              );
             }));
-
-            // Two-way reinforcement is present at BOTH faces and stays inside the concrete ribs.
-            // Simply supported: more upper bars. Cantilever: more lower bars.
-            const topCount = isCantilever ? 1 : 3;
-            const bottomCount = isCantilever ? 3 : 1;
-            const barOffsets = count => count === 3 ? [-12, 0, 12] : [0];
-            const topY = 171;
-            const bottomY = 145;
-            [
-              { y: topY, count: topCount, color: '#dc2626' },
-              { y: bottomY, count: bottomCount, color: '#ea580c' }
-            ].forEach(level => {
-              // Bars parallel to X, centred only within each X-running concrete rib.
-              ribLines.forEach(z => barOffsets(level.count).forEach(off => {
-                pushCyl(2.0, W - 52, 0, level.y, z + off, level.color, rebarBim,
-                  { z: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true, smallDetail: true });
-              }));
-              // Bars parallel to Z, centred only within each Z-running concrete rib.
-              ribLines.forEach(x => barOffsets(level.count).forEach(off => {
-                pushCyl(2.0, D - 52, x + off, level.y, 0, level.color, rebarBim,
-                  { x: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true, smallDetail: true });
-              }));
-            });
-
           } else {
-            // One-way: parallel ribs only. Install actual repeated solid blocks, not empty strips.
-            const blockCentersX = [-120, -40, 40, 120];
-            const blockCentersZ = [-60, 60];
-            blockCentersX.forEach(x => blockCentersZ.forEach(z => {
-              if (isCantilever) {
-                // Trapezoid cross-section retained for the cantilever; the narrow base is above.
-                pushFrustum(
-                  blockSize * 0.88, blockSize * 0.88,
-                  blockSize, blockSize,
-                  34, x, 158, z, '#cbd5e1', blockBim, { hatchKey: 'hourdi' }
-                );
-              } else {
-                pushBox(blockSize, 34, blockSize, x, 158, z, '#cbd5e1', blockBim, { hatchKey: 'hourdi' });
-              }
-            }));
+            // One-way blocks are long rectangular pods between parallel ribs, not a copied section profile.
+            [-60, 60].forEach(z => {
+              const length = W - 80;
+              const fullWidth = blockWidth;
+              const narrowWidth = fullWidth * taper;
+              // In a one-way slab the pod stays long in the span direction;
+              // only its cross-section tapers to place the narrow base at the rebar face.
+              pushFrustum(
+                length,
+                isCantilever ? narrowWidth : fullWidth,
+                length,
+                isCantilever ? fullWidth : narrowWidth,
+                34, 0, 158, z, '#cbd5e1', blockBim, { hatchKey: 'hourdi' }
+              );
+            });
+          }
 
-            // Main bars run inside the ribs, never across or through the hollow-block bodies.
-            const mainY = isCantilever ? 171 : 145;
-            ribLines.forEach(z => {
-              [-8, 0, 8].forEach(off => {
-                pushCyl(2.2, W - 42, 0, mainY, z + off, '#dc2626', rebarBim,
-                  { z: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true, smallDetail: true });
+          // Main reinforcement follows the structural support condition.
+          // Simply-supported spans: main bars at the bottom of ribs; cantilevers: main bars at the top.
+          const mainY = isCantilever ? 171 : 145;
+          const secondaryY = isCantilever ? 146 : 170;
+          const barOffset = 8;
+          ribZs.forEach(z => {
+            [-barOffset, barOffset].forEach(off => {
+              pushCyl(2.2, W - 42, 0, mainY, z + off, '#dc2626', rebarBim, { z: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true });
+            });
+          });
+          if (isTwoWay) {
+            ribXs.forEach(x => {
+              [-barOffset, barOffset].forEach(off => {
+                pushCyl(2.2, D - 42, x + off, mainY, 0, '#dc2626', rebarBim, { x: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true });
               });
             });
-            // Distribution reinforcement is safely placed in the solid upper topping layer.
-            for (let x = -W / 2 + 28; x <= W / 2 - 28; x += 48) {
-              pushCyl(1.4, D - 38, x, 181, 0, '#ea580c', rebarBim,
-                { x: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true, smallDetail: true });
-            }
+          }
+          // Distribution / top bars are shown perpendicular to the main bars.
+          for (let x = -W / 2 + 28; x <= W / 2 - 28; x += 48) {
+            pushCyl(1.4, D - 38, x, secondaryY, 0, '#ea580c', rebarBim, { x: Math.PI / 2 }, { hatchKey: 'rebar', darkInk: true, smallDetail: true });
           }
 
           anchors.push({ posFront: new THREE.Vector3(W / 2, 160, D / 2), posBack: new THREE.Vector3(W / 2, 160, -D / 2), text: slabBim.name, layerIdx: 4 });
           anchors.push({ posFront: new THREE.Vector3(35, 158, D / 2), posBack: new THREE.Vector3(35, 158, -D / 2), text: `${ribBim.name} — عرض 20 سم`, layerIdx: 4 });
-          anchors.push({ posFront: new THREE.Vector3(75, 158, 0), posBack: new THREE.Vector3(75, 158, -D / 2), text: `${blockBim.name} — ${isTwoWay ? '40×40 سم' : 'بلوكات متكررة 40×40 سم'}`, layerIdx: 4 });
-          anchors.push({ posFront: new THREE.Vector3(W / 2 - 12, isTwoWay ? 171 : (isCantilever ? 171 : 145), D / 2), posBack: new THREE.Vector3(W / 2 - 12, isTwoWay ? 171 : (isCantilever ? 171 : 145), -D / 2), text: isTwoWay ? (isCantilever ? 'تسليح سفلي أكثر مع تسليح علوي مستمر' : 'تسليح علوي أكثر مع تسليح سفلي مستمر') : rebarBim.name, layerIdx: 4 });
+          anchors.push({ posFront: new THREE.Vector3(75, 158, 0), posBack: new THREE.Vector3(75, 158, -D / 2), text: `${blockBim.name} — ${isTwoWay ? '40×40 سم' : 'بلوك طولي 40 سم'}`, layerIdx: 4 });
+          anchors.push({ posFront: new THREE.Vector3(W / 2 - 12, mainY, D / 2), posBack: new THREE.Vector3(W / 2 - 12, mainY, -D / 2), text: rebarBim.name, layerIdx: 4 });
         } else {
           pushBox(W, 38, D, 0, 171, 0, '#a8b0b9', { name: 'بلاطة بيتونية مصمتة', ifc: 'IfcSlab', t: 20, layerIdx: 3, role: 'سقف' }, { hatchKey: 'concrete' });
           anchors.push({ posFront: new THREE.Vector3(W / 2, 171, D / 2), posBack: new THREE.Vector3(W / 2, 171, -D / 2), text: 'بلاطة بيتونية مصمتة — 20 سم', layerIdx: 3 });
@@ -2403,14 +2344,15 @@
     // 10. 2D ARCHITECTURAL INK-PEN CAD HATCH PATTERNS
     // =========================================================================
     const INK_DEFS = `<defs>
-      <pattern id="ink-concrete" width="16" height="16" patternUnits="userSpaceOnUse">
-        <rect width="16" height="16" fill="#ffffff"/>
-        <path d="M-8 16L8 0M0 24L24 0M8 24L24 8" stroke="#0f172a" stroke-width="0.7"/>
-      </pattern>
-      <pattern id="ink-lean" width="24" height="24" patternUnits="userSpaceOnUse">
+      <pattern id="ink-concrete" width="24" height="24" patternUnits="userSpaceOnUse">
         <rect width="24" height="24" fill="#ffffff"/>
         <path d="M4 6l6 2-4 5zM15 15l6-2-2 6z" fill="none" stroke="#0f172a" stroke-width="0.7"/>
         <circle cx="17" cy="6" r="0.8" fill="#0f172a"/><circle cx="7" cy="18" r="0.8" fill="#0f172a"/>
+      </pattern>
+      <pattern id="ink-lean" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" fill="#ffffff"/>
+        <path d="M0 16L16 0" stroke="#475569" stroke-width="0.55" stroke-dasharray="3,2"/>
+        <circle cx="4" cy="4" r="0.7" fill="#0f172a"/><circle cx="12" cy="12" r="0.7" fill="#0f172a"/>
       </pattern>
       <pattern id="ink-block" width="10" height="10" patternUnits="userSpaceOnUse">
         <rect width="10" height="10" fill="#ffffff"/>
@@ -2546,9 +2488,7 @@
 
       const titleText = mode === 'section'
         ? `مقطع معماري 2D (قلم حبر) — قطع عند Z = ${Math.round(state.zCut / SCALE)} سم • ${preset.name}`
-        : (mode === 'hourdiPlan'
-          ? `مسقط بلاطة الهوردي 2D — منسوب القطع Y = ${Math.round(state.yCut / SCALE)} سم • ${preset.name}`
-          : `مسقط أفقي 2D (قلم حبر) — قطع عند ارتفاع Y = ${Math.round(state.yCut / SCALE)} سم • ${preset.name}`);
+        : `مسقط أفقي 2D (قلم حبر) — قطع عند ارتفاع Y = ${Math.round(state.yCut / SCALE)} سم • ${preset.name}`;
 
       const getProjectedPoints = el => {
         if (el.shape !== 'frustum') return null;
@@ -2576,7 +2516,7 @@
 
       // 1. Draw background projection elements (thin subtle ink lines behind cut plane)
       bgEls.forEach(el => {
-        if (el.hatch === 'air' || (el.opts && el.opts.mergeGroup === 'hourdi-ribs')) return;
+        if (el.hatch === 'air') return;
         const xA = mapX(el.x0), xB = mapX(el.x1);
         const yA = mapY(mode === 'section' ? el.y1 : el.z0);
         const yB = mapY(mode === 'section' ? el.y0 : el.z1);
@@ -2618,10 +2558,7 @@
           const fill = resolveInkFill(el.hatch);
           const sw = isLayerSelected ? 3.1 : ((el.opts && el.opts.smallDetail) ? 1.05 : 1.65);
           const stroke = isLayerSelected ? '#dc2626' : '#0f172a';
-          if (el.opts && el.opts.mergeGroup === 'hourdi-ribs' && !shapePoints) {
-            // Fill each rib prism without its own outline; one external union outline is drawn below.
-            svg += `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${fill}" stroke="none"${layerAttr}/>`;
-          } else if (shapePoints) {
+          if (shapePoints) {
             svg += `<path d="${polyPath}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${layerAttr}/>`;
           } else {
             svg += `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${layerAttr}/>`;
@@ -2633,7 +2570,7 @@
           }
 
           // Architectural Ink Corner Overshoot Ticks on primary elements
-          if (!(el.opts && (el.opts.smallDetail || el.opts.mergeGroup === 'hourdi-ribs')) && rw > 12 && rh > 18 && !shapePoints) {
+          if (!(el.opts && el.opts.smallDetail) && rw > 12 && rh > 18 && !shapePoints) {
             const ov = 4.5;
             svg += `<line x1="${(rx - ov).toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(rx + rw + ov).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#0f172a" stroke-width="0.7"/>`;
             svg += `<line x1="${(rx - ov).toFixed(1)}" y1="${(ry + rh).toFixed(1)}" x2="${(rx + rw + ov).toFixed(1)}" y2="${(ry + rh).toFixed(1)}" stroke="#0f172a" stroke-width="0.7"/>`;
@@ -2667,40 +2604,6 @@
           }
         }
       });
-
-      // Merge outlines for the connected reinforced-concrete hourdi rib network.
-      // Adjacent/intersecting ribs share one perimeter: no internal seam lines are drawn.
-      const mergedRibRects = [];
-      cutEls.forEach(el => {
-        if (!el.opts || el.opts.mergeGroup !== 'hourdi-ribs') return;
-        const xa = mapX(el.x0), xb = mapX(el.x1);
-        const ya = mapY(mode === 'section' ? el.y1 : el.z0);
-        const yb = mapY(mode === 'section' ? el.y0 : el.z1);
-        mergedRibRects.push({ x0: Math.min(xa, xb), x1: Math.max(xa, xb), y0: Math.min(ya, yb), y1: Math.max(ya, yb) });
-      });
-      if (mergedRibRects.length) {
-        const xs = [...new Set(mergedRibRects.flatMap(r => [r.x0, r.x1]).map(v => Math.round(v * 10) / 10))].sort((a, b) => a - b);
-        const ys = [...new Set(mergedRibRects.flatMap(r => [r.y0, r.y1]).map(v => Math.round(v * 10) / 10))].sort((a, b) => a - b);
-        const occupied = (i, j) => {
-          if (i < 0 || j < 0 || i >= xs.length - 1 || j >= ys.length - 1) return false;
-          const cx = (xs[i] + xs[i + 1]) / 2;
-          const cy = (ys[j] + ys[j + 1]) / 2;
-          return mergedRibRects.some(r => cx > r.x0 - 0.05 && cx < r.x1 + 0.05 && cy > r.y0 - 0.05 && cy < r.y1 + 0.05);
-        };
-        let perimeter = '';
-        for (let i = 0; i < xs.length - 1; i++) {
-          for (let j = 0; j < ys.length - 1; j++) {
-            if (!occupied(i, j)) continue;
-            const x0 = xs[i], x1 = xs[i + 1], y0 = ys[j], y1 = ys[j + 1];
-            if (!occupied(i - 1, j)) perimeter += `M ${x0} ${y0} L ${x0} ${y1} `;
-            if (!occupied(i + 1, j)) perimeter += `M ${x1} ${y0} L ${x1} ${y1} `;
-            if (!occupied(i, j - 1)) perimeter += `M ${x0} ${y0} L ${x1} ${y0} `;
-            if (!occupied(i, j + 1)) perimeter += `M ${x0} ${y1} L ${x1} ${y1} `;
-          }
-        }
-        const ribLayerSelected = mergedRibRects.length && state.selectedLayerIdx === 4;
-        svg += `<path d="${perimeter}" fill="none" stroke="${ribLayerSelected ? '#dc2626' : '#0f172a'}" stroke-width="${ribLayerSelected ? 3.1 : 1.65}" stroke-linejoin="round"/>`;
-      }
 
       // 3. Exterior / Interior Labels + Total Width Dimension Line
       const dimY = drawAreaY + drawAreaH + 26;
@@ -2818,7 +2721,7 @@
       els.undoBtn.disabled = true;
 
       // Smart default cut planes per preset so 2D Section & Plan slice key structural details
-      state.zCut = 0;
+      state.zCut = preset.mode === 'roof_hourdi' ? 50 : 0;
       state.yCut = preset.mode === 'foundation' ? 75 : (preset.mode.startsWith('roof_') ? 158 : 115);
 
       state.explodeMm = typeof preset.defaultExplode === 'number' ? preset.defaultExplode : 0;
@@ -2834,14 +2737,6 @@
       const isFacade = preset.mode.startsWith('facade');
       const isRoof = preset.mode.startsWith('roof_');
       const isHourdi = preset.mode === 'roof_hourdi';
-      els.hourdiPlanTab.classList.toggle('hidden', !isHourdi);
-      if (!isHourdi && state.viewMode === 'hourdiPlan') state.viewMode = '3d';
-      document.querySelectorAll('.view-tab').forEach(btn => {
-        const active = btn.dataset.view === state.viewMode;
-        btn.className = active
-          ? 'view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 transition'
-          : `view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition${btn.id === 'hourdi-plan-tab' ? ' hidden' : ''}`;
-      });
       els.facadeBox.classList.toggle('hidden', !isFacade);
       els.cutawayBtn.classList.toggle('hidden', !isFacade);
       els.gypsumBox.classList.toggle('hidden', !isRoof);
@@ -2937,86 +2832,6 @@
       });
     }
 
-    function setExportProgress(show, title='جاري تجهيز التصدير', percent=0, note='يرجى الانتظار، التصدير قيد المعالجة…') {
-      if (!els.exportProgress) return;
-      els.exportProgress.classList.toggle('hidden', !show);
-      els.exportProgress.classList.toggle('flex', !!show);
-      els.exportProgressTitle.textContent = title;
-      els.exportProgressPercent.textContent = `${Math.max(0, Math.min(100, Math.round(percent)))}%`;
-      els.exportProgressFill.style.width = `${Math.max(0, Math.min(100, percent))}%`;
-      els.exportProgressNote.textContent = note;
-    }
-    const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
-    function downloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-    }
-    async function exportModelOBJ() {
-      if (!modelGroup) { showToast('لا يوجد نموذج ثلاثي الأبعاد للتصدير'); return; }
-      setExportProgress(true, 'تصدير النموذج ثلاثي الأبعاد OBJ', 2, 'جاري جمع المجسمات وتحويلها إلى ملف OBJ…');
-      await nextFrame();
-      try {
-        const meshes=[];
-        modelGroup.updateMatrixWorld(true);
-        modelGroup.traverse(o => { if (o.isMesh && o.geometry) meshes.push(o); });
-        if (!meshes.length) throw new Error('empty model');
-        let output='# Wall Builder BIM export\n# Geometry only - OBJ\n', vertexOffset=1;
-        for (let i=0;i<meshes.length;i++) {
-          const mesh=meshes[i], geom=mesh.geometry;
-          const pos=geom.attributes.position;
-          if (!pos) continue;
-          const matrix=mesh.matrixWorld;
-          output+=`\no ${String(mesh.name || `Element_${i+1}`).replace(/\s+/g,'_')}\n`;
-          for(let v=0;v<pos.count;v++) {
-            const pt=new THREE.Vector3().fromBufferAttribute(pos,v).applyMatrix4(matrix);
-            output+=`v ${pt.x.toFixed(5)} ${pt.y.toFixed(5)} ${pt.z.toFixed(5)}\n`;
-          }
-          const index=geom.index;
-          if(index) {
-            for(let f=0;f<index.count;f+=3) output+=`f ${index.getX(f)+vertexOffset} ${index.getX(f+1)+vertexOffset} ${index.getX(f+2)+vertexOffset}\n`;
-          } else {
-            for(let f=0;f<pos.count;f+=3) output+=`f ${f+vertexOffset} ${f+1+vertexOffset} ${f+2+vertexOffset}\n`;
-          }
-          vertexOffset+=pos.count;
-          setExportProgress(true,'تصدير النموذج ثلاثي الأبعاد OBJ', 5+90*(i+1)/meshes.length, `معالجة المجسم ${i+1} من ${meshes.length}…`);
-          if(i%8===7) await nextFrame();
-        }
-        setExportProgress(true,'إنهاء ملف OBJ',98,'جاري إنشاء الملف وتجهيزه للتنزيل…'); await nextFrame();
-        downloadBlob(new Blob([output],{type:'text/plain;charset=utf-8'}),`wall-builder-${state.presetId||'model'}.obj`);
-        setExportProgress(true,'اكتمل التصدير',100,'تم إنشاء ملف OBJ بنجاح.');
-        await new Promise(r=>setTimeout(r,650)); setExportProgress(false); showToast('تم تصدير النموذج ثلاثي الأبعاد بصيغة OBJ');
-      } catch(err) { setExportProgress(false); console.error(err); showToast('تعذر تصدير OBJ؛ تحقق من وجود نموذج ثلاثي الأبعاد'); }
-    }
-    async function export2DViewAsPNG(mode) {
-      const previous=state.viewMode;
-      setExportProgress(true, mode==='plan'?'تصدير المسقط PNG':'تصدير المقطع PNG', 5, 'جاري تجهيز الرسم ثنائي الأبعاد…');
-      await nextFrame();
-      try {
-        state.viewMode=mode; refreshView();
-        await nextFrame();
-        const svgEl=document.getElementById('arch-svg');
-        if(!svgEl) throw new Error('SVG not found');
-        const xml=new XMLSerializer().serializeToString(svgEl);
-        const svgBlob=new Blob([xml],{type:'image/svg+xml;charset=utf-8'});
-        const url=URL.createObjectURL(svgBlob);
-        const img=new Image();
-        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
-        setExportProgress(true, mode==='plan'?'تصدير المسقط PNG':'تصدير المقطع PNG',70,'جاري تحويل الرسم إلى صورة عالية الدقة…'); await nextFrame();
-        const canvas=document.createElement('canvas'); canvas.width=3240; canvas.height=1920;
-        const ctx=canvas.getContext('2d'); ctx.fillStyle='#f8f7f3'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0,canvas.width,canvas.height);
-        URL.revokeObjectURL(url);
-        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-        if(!blob) throw new Error('PNG encoding failed');
-        setExportProgress(true,'إنهاء الصورة',96,'جاري حفظ الصورة…'); await nextFrame();
-        downloadBlob(blob,`wall-builder-${mode}-${state.presetId||'detail'}.png`);
-        setExportProgress(true,'اكتمل التصدير',100,'تم إنشاء الصورة بنجاح.'); await new Promise(r=>setTimeout(r,500));
-      } catch(err) { console.error(err); showToast('تعذر تصدير الصورة'); }
-      finally { state.viewMode=previous; refreshView(); setExportProgress(false); }
-      if(state.viewMode===previous) showToast(mode==='plan'?'تم تصدير المسقط PNG بدقة عالية':'تم تصدير المقطع PNG بدقة عالية');
-    }
-
     function bindEvents() {
       els.presetSelect.addEventListener('change', e => loadPreset(e.target.value));
 
@@ -3038,7 +2853,6 @@
       document.querySelectorAll('.view-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           state.viewMode = btn.dataset.view;
-          if (state.viewMode === 'hourdiPlan') state.yCut = 158;
           document.querySelectorAll('.view-tab').forEach(b => {
             b.className = b === btn
               ? 'view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 transition'
@@ -3254,10 +3068,6 @@
         rebuild3D();
       });
 
-      els.exportObjBtn?.addEventListener('click', exportModelOBJ);
-      els.exportPlanPngBtn?.addEventListener('click', () => export2DViewAsPNG('plan'));
-      els.exportSectionPngBtn?.addEventListener('click', () => export2DViewAsPNG('section'));
-
       // High-Res PNG Export (composites WebGL canvas + 3D SVG callout overlay!)
       els.exportPngBtn.addEventListener('click', () => {
         try {
@@ -3321,63 +3131,6 @@
     }
 
     // =========================================================================
-    // AUTO-SAVE: Wall Builder project state (local to this browser/device)
-    // =========================================================================
-    const WALL_BUILDER_SAVE_KEY = 'hamido_wall_builder_autosave_v1';
-    let wallBuilderSaveTimer = null;
-    function wallBuilderSnapshot() {
-      const controls = {};
-      document.querySelectorAll('input,select,textarea').forEach(el => {
-        if (!el.id || el.type === 'file' || el.type === 'password') return;
-        controls[el.id] = el.type === 'checkbox' || el.type === 'radio'
-          ? { checked: el.checked, value: el.value }
-          : el.value;
-      });
-      return { version: 1, savedAt: Date.now(), state: {
-        presetId: state.presetId, layers: state.layers, history: state.history,
-        selectedLayerIdx: state.selectedLayerIdx, selectMode: state.selectMode,
-        unit: state.unit, viewMode: state.viewMode, renderStyle: state.renderStyle,
-        showCallouts3D: state.showCallouts3D, cutaway: state.cutaway,
-        explodeMm: state.explodeMm, facadeOrient: state.facadeOrient,
-        substructure: state.substructure, gypsumStyle: state.gypsumStyle,
-        hourdiDirection: state.hourdiDirection, hourdiSupport: state.hourdiSupport,
-        wallLayerCount: state.wallLayerCount, zCut: state.zCut, yCut: state.yCut
-      }, controls };
-    }
-    function saveWallBuilderNow() {
-      try { localStorage.setItem(WALL_BUILDER_SAVE_KEY, JSON.stringify(wallBuilderSnapshot())); }
-      catch (err) { console.warn('Wall Builder auto-save skipped:', err); }
-    }
-    function scheduleWallBuilderSave() {
-      clearTimeout(wallBuilderSaveTimer);
-      wallBuilderSaveTimer = setTimeout(saveWallBuilderNow, 350);
-    }
-    function restoreWallBuilderSave() {
-      try {
-        const raw = localStorage.getItem(WALL_BUILDER_SAVE_KEY);
-        if (!raw) return false;
-        const saved = JSON.parse(raw);
-        if (!saved || saved.version !== 1 || !saved.state) return false;
-        const restoredState = saved.state;
-        loadPreset(restoredState.presetId || 'glass_mesh_aramid');
-        Object.assign(state, restoredState);
-        Object.entries(saved.controls || {}).forEach(([id, value]) => {
-          const el = document.getElementById(id); if (!el) return;
-          if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!value.checked;
-          else if (value && typeof value === 'object' && 'value' in value) el.value = value.value;
-          else el.value = value;
-        });
-        return true;
-      } catch (err) { console.warn('Wall Builder restore failed:', err); return false; }
-    }
-    document.addEventListener('input', scheduleWallBuilderSave, true);
-    document.addEventListener('change', scheduleWallBuilderSave, true);
-    document.addEventListener('click', () => setTimeout(scheduleWallBuilderSave, 0), true);
-    window.addEventListener('pagehide', saveWallBuilderNow);
-    window.addEventListener('beforeunload', saveWallBuilderNow);
-    setInterval(saveWallBuilderNow, 2500);
-
-    // =========================================================================
     // 13. BOOTSTRAP
     // =========================================================================
     window.addEventListener('load', () => {
@@ -3386,18 +3139,9 @@
       initThree();
       bindEvents();
       loadPreset('glass_mesh_aramid');
-      if (restoreWallBuilderSave()) {
-        els.presetSelect.value = state.presetId;
-        els.explodeSlider.value = state.explodeMm;
-        els.explodeVal.textContent = `${state.explodeMm} مم`;
-        updateGypsumButtons(); updateHourdiButtons();
-        renderLayersList(); refreshView();
-        showToast('تمت استعادة آخر جلسة محفوظة تلقائياً');
-      }
     });
 
   })();
   </script>
-
 </body>
 </html>
