@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Morph3D BIM — Semantic & Parametric AI to 3D Studio</title>
+  <title>Morph3D SDF — Code-to-3D Raymarching & Mesh Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
 
   <script type="importmap">
@@ -67,63 +67,6 @@
       transform: translateY(-1px);
       box-shadow: 0 10px 26px rgba(14, 165, 233, 0.42);
     }
-    .btn-primary:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .dropzone {
-      border: 2px dashed rgba(56, 189, 248, 0.45);
-      background: rgba(15, 41, 100, 0.32);
-      transition: all 0.2s ease;
-    }
-    .dropzone.dragover, .dropzone:hover {
-      border-color: #38bdf8;
-      background: rgba(29, 78, 216, 0.26);
-    }
-
-    input[type="range"] {
-      accent-color: #38bdf8;
-      cursor: pointer;
-    }
-
-    input[type="color"] {
-      -webkit-appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 8px;
-      width: 100%;
-      height: 30px;
-      background: transparent;
-      cursor: pointer;
-      padding: 2px;
-    }
-    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 6px; }
-
-    select {
-      background-color: #0b1b3f;
-      color: #f8fafc;
-    }
-
-    .mono { font-family: 'JetBrains Mono', monospace; }
-
-    #viewport {
-      width: 100%;
-      height: 100%;
-      min-height: 540px;
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 42%, #132c63 0%, #08132d 62%, #040917 100%);
-      border: 1px solid rgba(147, 197, 253, 0.22);
-    }
-
-    #viewport canvas {
-      display: block;
-      width: 100% !important;
-      height: 100% !important;
-      outline: none;
-    }
 
     .pill-btn {
       border: 1px solid rgba(147, 197, 253, 0.22);
@@ -142,6 +85,67 @@
       box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
     }
 
+    input[type="range"] {
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    select {
+      background-color: #0b1b3f;
+      color: #f8fafc;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    #stageWrap {
+      width: 100%;
+      height: 100%;
+      min-height: 480px;
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #132c63 0%, #08132d 62%, #040917 100%);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+    }
+
+    #sdfCanvas, #meshContainer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #sdfCanvas {
+      cursor: grab;
+    }
+    #sdfCanvas:active {
+      cursor: grabbing;
+    }
+
+    .code-box {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.55;
+      background: rgba(4, 10, 24, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #bae6fd;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .prim-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(147, 197, 253, 0.16);
+      transition: all 0.16s ease;
+    }
+    .prim-card.selected {
+      background: rgba(37, 99, 235, 0.22);
+      border-color: #38bdf8;
+    }
+
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #060e21; }
     ::-webkit-scrollbar-thumb { background: #1d4ed8; border-radius: 99px; }
@@ -156,179 +160,163 @@
     <header class="glass-panel rounded-2xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-900 flex items-center justify-center text-white shadow-lg border border-white/25">
-          <i class="fa-solid fa-cubes text-xl"></i>
+          <i class="fa-solid fa-code text-xl"></i>
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg sm:text-xl font-black tracking-tight text-white mono">Morph3D</h1>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-400/20 text-emerald-300 border border-emerald-400/35 mono">
-              BIM PARAMETRIC AI
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-400/20 text-sky-300 border border-sky-400/35 mono">
+              SDF CODE-TO-3D
             </span>
-            <span id="runtimeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/30 mono">
-              In-Browser CLIP AI
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">
+              100% محلي • بدون API
             </span>
           </div>
           <p class="text-xs text-blue-200/80">
-            يتعرّف على العنصر في الصورة بالذكاء الاصطناعي ويستخرج نسبه وألوانه واتجاهه ليبني مجسم 3D هندسي نظيف 360° (نظام BIM)
+            مجسمات ثلاثية الأبعاد مبنية كمعادلات رياضية خالصة (بدون بوليغونز — Raymarching SDF) مع تحويلها بضغطة زر إلى Mesh حقيقي
           </p>
         </div>
       </div>
 
-      <!-- Detection Badge -->
-      <div id="detectionPill" class="hidden flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-xs font-extrabold text-emerald-200">
-        <i class="fa-solid fa-circle-check text-emerald-400"></i>
-        <span id="detectionText">تم التعرف على: كنباية (92%)</span>
+      <!-- Mode Switch: Pure SDF Code vs Polygon Mesh -->
+      <div class="flex items-center gap-1.5 bg-slate-950/65 p-1 rounded-xl border border-white/10">
+        <button id="viewSdfBtn" type="button" class="pill-btn active px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">
+          <i class="fa-solid fa-infinity ml-1"></i>عرض الكود الرياضي (0 Polygons)
+        </button>
+        <button id="convertMeshBtn" type="button" class="pill-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">
+          <i class="fa-solid fa-cubes ml-1"></i>تحويل إلى 3D Mesh (Marching Cubes)
+        </button>
       </div>
     </header>
 
     <!-- Main Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-      <!-- Right Sidebar: Image AI Analysis & Parametric Controls -->
+      <!-- Right Sidebar: Presets, Primitives & Inspector -->
       <aside class="lg:col-span-4 glass-panel rounded-2xl p-4 flex flex-col gap-3.5">
-        <!-- 1. Image Upload & AI Recognition -->
+        <!-- 1. Architectural SDF Presets -->
         <div>
           <label class="block text-xs font-extrabold text-sky-300 mb-2">
-            <i class="fa-solid fa-wand-magic-sparkles ml-1"></i>1. ارفع صورة العنصر لتحليلها بالذكاء الاصطناعي
+            <i class="fa-solid fa-sparkles ml-1"></i>1. قوالب كتل رياضية جاهزة (Presets)
           </label>
-          <div id="dropzone" class="dropzone rounded-xl p-3 text-center cursor-pointer relative flex items-center gap-3">
-            <input id="fileInput" type="file" accept="image/*" class="hidden" />
-            <div class="w-16 h-16 rounded-xl bg-slate-950/70 border border-white/10 shrink-0 overflow-hidden flex items-center justify-center">
-              <img id="previewImg" class="w-full h-full object-cover hidden" alt="Preview" />
-              <i id="previewIcon" class="fa-solid fa-camera text-xl text-sky-400"></i>
-            </div>
-            <div class="text-right flex-1 min-w-0">
-              <p class="text-xs font-extrabold text-white truncate">اضغط لرفع صورة أو اسحبها (Ctrl+V)</p>
-              <p id="imgMetaText" class="text-[10px] text-blue-200/75 mt-0.5">يحدد نوع العنصر، النسب، الألوان، والاتجاه تلقائياً</p>
-            </div>
-          </div>
-
-          <!-- Progress Bar for AI Model -->
-          <div id="progressWrap" class="hidden mt-2 p-2.5 rounded-xl bg-slate-950/75 border border-sky-400/30">
-            <div class="flex items-center justify-between text-[11px] font-bold mb-1">
-              <span id="progressLabel" class="text-sky-200 truncate">جارٍ تحميل نموذج الرؤية الذكية...</span>
-              <span id="progressPct" class="mono text-sky-400">0%</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-              <div id="progressBar" class="h-full bg-gradient-to-l from-sky-400 to-blue-600 transition-all duration-150" style="width: 0%"></div>
-            </div>
-            <p class="text-[10px] text-slate-400 mt-1">يُحمّل نموذج CLIP أول مرة فقط ويُحفظ تلقائياً في المتصفح.</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-preset="pavilion" class="preset-btn pill-btn active py-2 px-2.5 rounded-xl text-[11px] font-extrabold cursor-pointer">
+              🏛️ جناح عضوي (Zaha)
+            </button>
+            <button type="button" data-preset="arch" class="preset-btn pill-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold cursor-pointer">
+              🚪 قوس مفرّغ (Carved)
+            </button>
+            <button type="button" data-preset="tower" class="preset-btn pill-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold cursor-pointer">
+              🏢 برج متدرج (Mass)
+            </button>
+            <button type="button" data-preset="chair" class="preset-btn pill-btn py-2 px-2.5 rounded-xl text-[11px] font-extrabold cursor-pointer">
+              🪑 مقعد منحوت (Sculpt)
+            </button>
           </div>
         </div>
 
-        <!-- 2. BIM Object Type Selector (Auto-selected by AI or Manual) -->
-        <div class="space-y-2 pt-2 border-t border-white/10">
-          <div class="flex items-center justify-between">
-            <label for="objectTypeSelect" class="text-xs font-extrabold text-sky-300">
-              <i class="fa-solid fa-shapes ml-1"></i>2. نوع المجسم الهندسي (BIM Block)
-            </label>
-            <span id="orientBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/10 text-sky-200">الاتجاه: أمامي</span>
+        <!-- 2. Scene Primitives List -->
+        <div class="pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-sky-300">
+              <i class="fa-solid fa-layer-group ml-1"></i>2. كتل المعادلة (<span id="primCount">0</span>/12)
+            </span>
+            <button id="addPrimBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/35 text-[11px] font-extrabold cursor-pointer">
+              <i class="fa-solid fa-plus ml-1"></i>إضافة كتلة
+            </button>
           </div>
-
-          <select id="objectTypeSelect" class="w-full text-xs font-extrabold px-3 py-2.5 rounded-xl border border-sky-400/35 focus:outline-none focus:border-sky-400 cursor-pointer">
-            <optgroup label="أثاث وتصميم داخلي (Interior)">
-              <option value="sofa" selected>🛋️ كنباية / أريكة (Sofa)</option>
-              <option value="chair">🪑 كرسي / فوتيه (Armchair)</option>
-              <option value="table">🍽️ طاولة (Dining / Coffee Table)</option>
-              <option value="desk">💻 مكتب عمل (Office Desk)</option>
-              <option value="bed">🛏️ سرير (Bed)</option>
-              <option value="shelf">📚 خزانة / مكتبة (Bookshelf / Cabinet)</option>
-            </optgroup>
-            <optgroup label="عناصر معمارية (Architectural)">
-              <option value="building">🏢 مبنى / كتلة معمارية (Building Mass)</option>
-              <option value="stairs">🪜 درج معماري (Staircase)</option>
-              <option value="arch">🏛️ قوس / بوابة معمارية (Arch Portal)</option>
-              <option value="column">🗿 عمود معماري (Classical Column)</option>
-            </optgroup>
-          </select>
-
-          <!-- Top AI Confidence Chips -->
-          <div id="aiCandidates" class="hidden flex flex-wrap gap-1.5 pt-0.5"></div>
+          <div id="primList" class="space-y-1.5 max-h-40 overflow-y-auto pl-1"></div>
         </div>
 
-        <!-- 3. Parametric Dimensions & Details (Real-World Meters) -->
-        <div class="space-y-2.5 pt-2 border-t border-white/10">
+        <!-- 3. Selected Primitive Inspector -->
+        <div id="inspectorBox" class="space-y-2.5 pt-2 border-t border-white/10">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-sky-300">
-              <i class="fa-solid fa-ruler-combined ml-1"></i>3. الأبعاد والتفاصيل البارامترية (بالمتر)
+              <i class="fa-solid fa-sliders ml-1"></i>3. خصائص الكتلة المحددة
             </span>
-            <button id="resetParamsBtn" type="button" class="text-[10px] font-bold text-sky-300 hover:underline cursor-pointer">أبعاد قياسية</button>
+            <button id="deletePrimBtn" type="button" class="text-[11px] font-bold text-rose-400 hover:text-rose-300 cursor-pointer">
+              <i class="fa-solid fa-trash ml-1"></i>حذف
+            </button>
           </div>
 
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-300 mb-1">الشكل (Shape)</label>
+              <select id="primTypeSel" class="w-full text-xs font-bold px-2.5 py-1.5 rounded-lg border border-sky-400/30">
+                <option value="0">مكعب ناعم (Box)</option>
+                <option value="1">كرة (Sphere)</option>
+                <option value="2">أسطوانة (Cylinder)</option>
+                <option value="3">حلقة (Torus)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-300 mb-1">العملية (Boolean Op)</label>
+              <select id="primOpSel" class="w-full text-xs font-bold px-2.5 py-1.5 rounded-lg border border-sky-400/30">
+                <option value="0">دمج ناعم (Smooth Union)</option>
+                <option value="1">تفريغ / نحت (Subtract)</option>
+                <option value="2">تقاطع (Intersect)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Position X Y Z -->
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <div class="flex justify-between text-[10px] font-bold mb-0.5">
-                <span class="text-slate-300">العرض</span>
-                <span id="widthVal" class="mono text-sky-300">2.20m</span>
-              </div>
-              <input id="widthSlider" type="range" min="0.4" max="12" step="0.05" value="2.20" class="w-full" />
+              <div class="flex justify-between text-[10px] font-bold"><span>X</span><span id="posXVal" class="mono text-sky-300">0.0</span></div>
+              <input id="posX" type="range" min="-1.5" max="1.5" step="0.05" class="w-full" />
             </div>
             <div>
-              <div class="flex justify-between text-[10px] font-bold mb-0.5">
-                <span class="text-slate-300">العمق</span>
-                <span id="depthVal" class="mono text-sky-300">0.90m</span>
-              </div>
-              <input id="depthSlider" type="range" min="0.35" max="10" step="0.05" value="0.90" class="w-full" />
+              <div class="flex justify-between text-[10px] font-bold"><span>Y</span><span id="posYVal" class="mono text-sky-300">0.0</span></div>
+              <input id="posY" type="range" min="-1.2" max="1.5" step="0.05" class="w-full" />
             </div>
             <div>
-              <div class="flex justify-between text-[10px] font-bold mb-0.5">
-                <span class="text-slate-300">الارتفاع</span>
-                <span id="heightVal" class="mono text-sky-300">0.85m</span>
-              </div>
-              <input id="heightSlider" type="range" min="0.35" max="18" step="0.05" value="0.85" class="w-full" />
+              <div class="flex justify-between text-[10px] font-bold"><span>Z</span><span id="posZVal" class="mono text-sky-300">0.0</span></div>
+              <input id="posZ" type="range" min="-1.5" max="1.5" step="0.05" class="w-full" />
             </div>
           </div>
 
-          <!-- Dynamic Count Slider (Seats / Floors / Steps / Shelves) -->
-          <div id="countControlWrap">
-            <div class="flex justify-between text-[11px] font-bold mb-0.5">
-              <span id="countLabel" class="text-slate-300">عدد المقاعد (Seats)</span>
-              <span id="countVal" class="mono text-sky-300">3</span>
+          <!-- Scale X Y Z -->
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <div class="flex justify-between text-[10px] font-bold"><span>عرض</span><span id="sclXVal" class="mono text-sky-300">0.5</span></div>
+              <input id="sclX" type="range" min="0.1" max="1.6" step="0.05" class="w-full" />
             </div>
-            <input id="countSlider" type="range" min="1" max="12" step="1" value="3" class="w-full" />
+            <div>
+              <div class="flex justify-between text-[10px] font-bold"><span>ارتفاع</span><span id="sclYVal" class="mono text-sky-300">0.5</span></div>
+              <input id="sclY" type="range" min="0.1" max="1.6" step="0.05" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] font-bold"><span>عمق</span><span id="sclZVal" class="mono text-sky-300">0.5</span></div>
+              <input id="sclZ" type="range" min="0.1" max="1.6" step="0.05" class="w-full" />
+            </div>
           </div>
 
-          <!-- Orientation Angle -->
+          <!-- Smooth Blend Factor -->
           <div>
-            <div class="flex justify-between text-[11px] font-bold mb-0.5">
-              <span class="text-slate-300">اتجاه دوران المجسم (Orientation)</span>
-              <span id="rotVal" class="mono text-sky-300">0°</span>
+            <div class="flex justify-between text-[10px] font-bold mb-0.5">
+              <span class="text-slate-300">نعومة الاندماج (Smooth Blend k)</span>
+              <span id="blendVal" class="mono text-sky-300">0.20</span>
             </div>
-            <input id="rotSlider" type="range" min="-180" max="180" step="5" value="0" class="w-full" />
-          </div>
-
-          <!-- Style Toggle -->
-          <label class="flex items-center gap-2 text-[11px] font-bold text-slate-200 bg-white/5 px-3 py-2 rounded-xl border border-white/10 cursor-pointer">
-            <input id="extraDetailChk" type="checkbox" checked class="accent-sky-400 w-4 h-4" />
-            <span id="extraDetailLabel">إضافة وسائد ومساند جانبية (تفاصيل إضافية)</span>
-          </label>
-        </div>
-
-        <!-- 4. Extracted Colors & Material Finish -->
-        <div class="space-y-2 pt-2 border-t border-white/10">
-          <div class="text-xs font-extrabold text-sky-300">
-            <i class="fa-solid fa-palette ml-1"></i>4. الألوان المستخرجة من الصورة والخامة
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <div class="text-[10px] font-bold text-slate-300 mb-1">اللون الأساسي</div>
-              <input id="colorPrimary" type="color" value="#3b82f6" />
-            </div>
-            <div>
-              <div class="text-[10px] font-bold text-slate-300 mb-1">لون ثانوي/وسائد</div>
-              <input id="colorSecondary" type="color" value="#e2e8f0" />
-            </div>
-            <div>
-              <div class="text-[10px] font-bold text-slate-300 mb-1">القاعدة/الأرجل</div>
-              <input id="colorBase" type="color" value="#334155" />
-            </div>
+            <input id="blendSlider" type="range" min="0.01" max="0.65" step="0.01" class="w-full" />
           </div>
         </div>
 
-        <!-- 5. Export Actions -->
+        <!-- 4. Mesh Conversion & Export -->
         <div class="pt-2 border-t border-white/10 space-y-2">
-          <div class="text-xs font-extrabold text-sky-300">
-            <i class="fa-solid fa-download ml-1"></i>5. تصدير المجسم (جاهز لـ Blender / SketchUp / Revit)
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">
+              <i class="fa-solid fa-download ml-1"></i>4. تحويل وتصدير 3D حقيقي
+            </span>
+            <span class="text-[10px] text-slate-400 mono">Marching Cubes</span>
           </div>
+
+          <div>
+            <div class="flex justify-between text-[10px] font-bold mb-0.5">
+              <span class="text-slate-300">دقة شبكة التحويل (Voxel Resolution)</span>
+              <span id="voxelVal" class="mono text-sky-300">52</span>
+            </div>
+            <input id="voxelSlider" type="range" min="28" max="76" step="4" value="52" class="w-full" />
+          </div>
+
           <div class="grid grid-cols-2 gap-2">
             <button id="exportGlbBtn" type="button" class="btn-primary py-2.5 px-3 rounded-xl text-xs font-black text-white flex items-center justify-center gap-2 cursor-pointer">
               <i class="fa-solid fa-cube text-sm"></i>
@@ -342,52 +330,53 @@
         </div>
       </aside>
 
-      <!-- Left Main Stage: 3D BIM Viewport -->
-      <section class="lg:col-span-8 glass-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
-        <!-- Material & Camera Toolbar -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-mat="realistic" class="mat-btn pill-btn active px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-              <i class="fa-solid fa-swatchbook ml-1"></i>خامات واقعية
-            </button>
-            <button type="button" data-mat="clay" class="mat-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-              <i class="fa-solid fa-monument ml-1"></i>ماكيت أبيض (BIM)
-            </button>
-            <button type="button" data-mat="blueprint" class="mat-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-              <i class="fa-solid fa-compass-drafting ml-1"></i>مخطط هندسي
-            </button>
-            <button type="button" data-mat="wireframe" class="mat-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-              <i class="fa-solid fa-border-all ml-1"></i>شبكي
-            </button>
+      <!-- Left Main Stage: Raymarching Viewport + Live SDF Code -->
+      <section class="lg:col-span-8 flex flex-col gap-3">
+        <div class="glass-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3 flex-1">
+          <!-- Stage Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="stageModeTag" class="px-3 py-1 rounded-lg bg-sky-500/20 border border-sky-400/35 text-xs font-extrabold text-sky-200 mono">
+                RAYMARCHED SDF • 0 POLYGONS
+              </span>
+              <span id="meshStatsTag" class="hidden px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-xs font-extrabold text-emerald-200 mono">
+                0 tris
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="wireframeBtn" type="button" class="hidden pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                <i class="fa-solid fa-border-all ml-1"></i>شبكي
+              </button>
+              <button id="autoRotateBtn" type="button" class="pill-btn active px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="دوران تلقائي">
+                <i class="fa-solid fa-rotate"></i>
+              </button>
+              <button id="copyCodeBtn" type="button" class="pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                <i class="fa-regular fa-copy ml-1"></i>نسخ كود SDF
+              </button>
+            </div>
           </div>
 
-          <div class="flex items-center gap-1.5">
-            <button id="viewIsoBtn" type="button" class="pill-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">منظور</button>
-            <button id="viewFrontBtn" type="button" class="pill-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">أمام</button>
-            <button id="viewTopBtn" type="button" class="pill-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">مسقط</button>
-            <button id="toggleBBoxBtn" type="button" class="pill-btn active px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="إظهار / إخفاء حدود الأبعاد">
-              <i class="fa-solid fa-vector-square"></i>
-            </button>
-            <button id="autoRotateBtn" type="button" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="دوران 360° تلقائي">
-              <i class="fa-solid fa-rotate"></i>
-            </button>
+          <!-- Dual Stage: WebGL2 Raymarching Canvas OR Three.js Mesh Viewport -->
+          <div id="stageWrap" class="flex-1">
+            <canvas id="sdfCanvas"></canvas>
+            <div id="meshContainer" class="hidden"></div>
+
+            <div class="absolute bottom-3 right-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 text-[10px] font-bold text-slate-300 pointer-events-none">
+              اسحب للدوران 360° • عجلة الماوس للتكبير
+            </div>
           </div>
         </div>
 
-        <!-- 3D Canvas -->
-        <div id="viewport" class="flex-1">
-          <!-- Dimensions & Mesh Stats Overlay -->
-          <div id="meshStats" class="absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-white/15 text-[11px] mono text-sky-200 backdrop-blur-md">
-            2.20m × 0.90m × 0.85m
+        <!-- Live Mathematical SDF Code Panel -->
+        <div class="glass-panel rounded-2xl p-3 sm:p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-sky-300">
+              <i class="fa-solid fa-terminal ml-1"></i>الكود الرياضي الحي للمجسم (Live GLSL SDF Function — بدون بوليغونز)
+            </span>
+            <span class="text-[10px] text-slate-400 mono">float map(vec3 p)</span>
           </div>
-
-          <div class="absolute top-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/70 border border-sky-400/25 text-[10px] font-bold text-sky-200">
-            <i class="fa-solid fa-cube ml-1"></i>المقياس الحقيقي: 1 وحدة = 1 متر (BIM Scale)
-          </div>
-
-          <div class="absolute bottom-3 right-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 text-[10px] font-bold text-slate-300 pointer-events-none">
-            اسحب للدوران 360° • عجلة الماوس للتكبير • كليك يمين للتحريك
-          </div>
+          <pre id="liveCodeBox" class="code-box rounded-xl p-3 max-h-44"></pre>
         </div>
       </section>
     </div>
@@ -400,165 +389,86 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
 
     // =========================================================================
-    // BIM OBJECT CATALOG & ZERO-SHOT CLIP LABELS
+    // DATA MODEL: SDF PRIMITIVES (MAX 12)
+    // type: 0=Box, 1=Sphere, 2=Cylinder, 3=Torus
+    // op:   0=SmoothUnion, 1=Subtract, 2=Intersect
     // =========================================================================
-    const BIM_PRESETS = {
-      sofa: {
-        ar: 'كنباية / أريكة',
-        clipPrompt: 'a photo of a sofa or couch',
-        w: 2.2, d: 0.9, h: 0.85,
-        wRange: [1.0, 4.2], dRange: [0.65, 1.4], hRange: [0.65, 1.2],
-        countLabel: 'عدد المقاعد (Seats)', countMin: 1, countMax: 5, countDefault: 3,
-        extraLabel: 'إضافة وسائد ديكور ومساند جانبية',
-        colors: ['#3b6ea5', '#cbd5e1', '#27272a']
-      },
-      chair: {
-        ar: 'كرسي / فوتيه',
-        clipPrompt: 'a photo of a chair or armchair',
-        w: 0.75, d: 0.72, h: 0.92,
-        wRange: [0.45, 1.2], dRange: [0.45, 1.1], hRange: [0.7, 1.3],
-        countLabel: 'عدد شرائح الظهر (Back Style)', countMin: 1, countMax: 4, countDefault: 1,
-        extraLabel: 'إضافة مساند ذراعين (Armrests)',
-        colors: ['#475569', '#e2e8f0', '#78350f']
-      },
-      table: {
-        ar: 'طاولة',
-        clipPrompt: 'a photo of a dining table or coffee table',
-        w: 1.8, d: 0.95, h: 0.76,
-        wRange: [0.6, 3.6], dRange: [0.5, 1.8], hRange: [0.35, 1.1],
-        countLabel: 'نمط الأرجل (1: أربعة أرجل • 2: قاعدتين • 3: دائرية)', countMin: 1, countMax: 3, countDefault: 1,
-        extraLabel: 'إضافة إطار سفلي داعم (Apron)',
-        colors: ['#92400e', '#d97706', '#1e293b']
-      },
-      desk: {
-        ar: 'مكتب عمل',
-        clipPrompt: 'a photo of an office desk or study desk',
-        w: 1.6, d: 0.75, h: 0.76,
-        wRange: [0.9, 2.6], dRange: [0.55, 1.1], hRange: [0.68, 0.95],
-        countLabel: 'عدد الأدراج (Drawers)', countMin: 1, countMax: 4, countDefault: 3,
-        extraLabel: 'إضافة لوح خلفي وشاشة ديكور',
-        colors: ['#b45309', '#e2e8f0', '#1e293b']
-      },
-      bed: {
-        ar: 'سرير',
-        clipPrompt: 'a photo of a bed in a bedroom',
-        w: 1.8, d: 2.1, h: 1.1,
-        wRange: [0.9, 2.4], dRange: [1.8, 2.4], hRange: [0.75, 1.6],
-        countLabel: 'عدد الوسائد (Pillows)', countMin: 1, countMax: 4, countDefault: 2,
-        extraLabel: 'إضافة لحاف مطوي وطاولات جانبية',
-        colors: ['#475569', '#f8fafc', '#1e293b']
-      },
-      shelf: {
-        ar: 'خزانة / مكتبة',
-        clipPrompt: 'a photo of a bookshelf, wardrobe, or cabinet',
-        w: 1.4, d: 0.42, h: 2.1,
-        wRange: [0.5, 3.2], dRange: [0.28, 0.8], hRange: [0.8, 3.0],
-        countLabel: 'عدد الرفوف (Shelves)', countMin: 2, countMax: 8, countDefault: 5,
-        extraLabel: 'إضافة أبواب سفلية مغلقة',
-        colors: ['#78350f', '#cbd5e1', '#1e293b']
-      },
-      building: {
-        ar: 'مبنى / كتلة معمارية',
-        clipPrompt: 'a photo of a modern building, house, or architecture facade',
-        w: 8.0, d: 6.0, h: 10.5,
-        wRange: [3.0, 16.0], dRange: [3.0, 14.0], hRange: [3.2, 24.0],
-        countLabel: 'عدد الطوابق (Floors)', countMin: 1, countMax: 8, countDefault: 3,
-        extraLabel: 'إضافة شرفات وتفاصيل نوافذ زجاجية',
-        colors: ['#e2e8f0', '#38bdf8', '#334155']
-      },
-      stairs: {
-        ar: 'درج معماري',
-        clipPrompt: 'a photo of stairs or a staircase',
-        w: 1.25, d: 3.4, h: 2.8,
-        wRange: [0.8, 3.0], dRange: [1.5, 6.0], hRange: [1.0, 4.8],
-        countLabel: 'عدد الدرجات (Steps)', countMin: 4, countMax: 22, countDefault: 12,
-        extraLabel: 'إضافة درابزين جانبي (Handrail)',
-        colors: ['#cbd5e1', '#94a3b8', '#1e293b']
-      },
-      arch: {
-        ar: 'قوس / بوابة معمارية',
-        clipPrompt: 'a photo of an architectural arch, gateway, or doorway',
-        w: 3.2, d: 0.7, h: 3.8,
-        wRange: [1.4, 7.0], dRange: [0.3, 2.0], hRange: [2.0, 7.0],
-        countLabel: 'عدد الأعمدة الجانبية (Columns)', countMin: 0, countMax: 4, countDefault: 2,
-        extraLabel: 'إضافة تاج علوي وإطار بارز (Cornice)',
-        colors: ['#e2e8f0', '#94a3b8', '#475569']
-      },
-      column: {
-        ar: 'عمود معماري',
-        clipPrompt: 'a photo of a classical architectural column or pillar',
-        w: 0.7, d: 0.7, h: 3.6,
-        wRange: [0.3, 1.8], dRange: [0.3, 1.8], hRange: [1.5, 8.0],
-        countLabel: 'عدد الأخاديد (Flutes)', countMin: 8, countMax: 24, countDefault: 16,
-        extraLabel: 'إضافة قاعدة وتاج كلاسيكي',
-        colors: ['#f1f5f9', '#cbd5e1', '#64748b']
-      }
+    const PRESETS = {
+      pavilion: [
+        { name: 'القاعدة العضوية', type: 0, op: 0, pos: [0, -0.55, 0], scl: [1.35, 0.14, 0.95], k: 0.12 },
+        { name: 'القبة المعمارية', type: 1, op: 0, pos: [0, -0.1, 0], scl: [0.95, 0.72, 0.78], k: 0.35 },
+        { name: 'تجويف المدخل', type: 2, op: 1, pos: [0, -0.25, 0.25], scl: [0.42, 0.85, 0.85], k: 0.18 },
+        { name: 'تجويف جانبي', type: 1, op: 1, pos: [0.75, -0.15, 0], scl: [0.42, 0.42, 0.42], k: 0.16 },
+        { name: 'جناح علوي', type: 3, op: 0, pos: [0, 0.32, 0], scl: [0.68, 0.16, 0.68], k: 0.25 }
+      ],
+      arch: [
+        { name: 'جسم البوابة', type: 0, op: 0, pos: [0, 0.1, 0], scl: [1.05, 1.15, 0.38], k: 0.08 },
+        { name: 'تاج علوي', type: 0, op: 0, pos: [0, 1.25, 0], scl: [1.22, 0.16, 0.48], k: 0.06 },
+        { name: 'تفريغ القوس السفلي', type: 0, op: 1, pos: [0, -0.45, 0], scl: [0.52, 0.65, 0.65], k: 0.04 },
+        { name: 'تفريغ قمة القوس', type: 1, op: 1, pos: [0, 0.18, 0], scl: [0.52, 0.52, 0.52], k: 0.04 }
+      ],
+      tower: [
+        { name: 'البوديوم', type: 0, op: 0, pos: [0, -0.65, 0], scl: [1.1, 0.32, 0.95], k: 0.14 },
+        { name: 'البرج الرئيسي', type: 0, op: 0, pos: [-0.15, 0.25, 0], scl: [0.58, 1.05, 0.58], k: 0.22 },
+        { name: 'البرج الثانوي', type: 2, op: 0, pos: [0.42, -0.05, 0.15], scl: [0.38, 0.78, 0.38], k: 0.24 },
+        { name: 'شرفة مفرّغة', type: 0, op: 1, pos: [-0.45, 0.45, 0.35], scl: [0.45, 0.25, 0.45], k: 0.08 }
+      ],
+      chair: [
+        { name: 'قاعدة المقعد', type: 1, op: 0, pos: [0, -0.25, 0], scl: [0.78, 0.55, 0.78], k: 0.2 },
+        { name: 'مسند الظهر', type: 1, op: 0, pos: [0, 0.32, -0.28], scl: [0.72, 0.68, 0.45], k: 0.32 },
+        { name: 'تجويف الجلوس', type: 1, op: 1, pos: [0, 0.28, 0.28], scl: [0.66, 0.52, 0.62], k: 0.18 },
+        { name: 'تفريغ القاعدة', type: 2, op: 1, pos: [0, -0.78, 0], scl: [0.55, 0.25, 0.55], k: 0.12 }
+      ]
     };
 
+    const TYPE_NAMES = ['Box', 'Sphere', 'Cylinder', 'Torus'];
+    const OP_NAMES = ['Smooth Union', 'Subtract', 'Intersect'];
+
     const state = {
-      type: 'sofa',
-      w: 2.2,
-      d: 0.9,
-      h: 0.85,
-      count: 3,
-      rotY: 0,
-      extraDetail: true,
-      materialMode: 'realistic',
-      colors: { primary: '#3b6ea5', secondary: '#cbd5e1', base: '#27272a' },
-      showBBox: true,
-      autoRotate: false,
-      classifier: null,
-      meshGroup: null,
-      bboxHelper: null
+      primitives: [],
+      selectedIdx: 0,
+      mode: 'sdf', // 'sdf' | 'mesh'
+      autoRotate: true,
+      yaw: 0.55,
+      pitch: 0.32,
+      dist: 4.2,
+      wireframe: false,
+      generatedMesh: null
     };
 
     const el = {
-      runtimeBadge: document.getElementById('runtimeBadge'),
-      detectionPill: document.getElementById('detectionPill'),
-      detectionText: document.getElementById('detectionText'),
-      dropzone: document.getElementById('dropzone'),
-      fileInput: document.getElementById('fileInput'),
-      previewImg: document.getElementById('previewImg'),
-      previewIcon: document.getElementById('previewIcon'),
-      imgMetaText: document.getElementById('imgMetaText'),
-      progressWrap: document.getElementById('progressWrap'),
-      progressLabel: document.getElementById('progressLabel'),
-      progressPct: document.getElementById('progressPct'),
-      progressBar: document.getElementById('progressBar'),
-      objectTypeSelect: document.getElementById('objectTypeSelect'),
-      orientBadge: document.getElementById('orientBadge'),
-      aiCandidates: document.getElementById('aiCandidates'),
-      resetParamsBtn: document.getElementById('resetParamsBtn'),
-      widthSlider: document.getElementById('widthSlider'),
-      widthVal: document.getElementById('widthVal'),
-      depthSlider: document.getElementById('depthSlider'),
-      depthVal: document.getElementById('depthVal'),
-      heightSlider: document.getElementById('heightSlider'),
-      heightVal: document.getElementById('heightVal'),
-      countLabel: document.getElementById('countLabel'),
-      countSlider: document.getElementById('countSlider'),
-      countVal: document.getElementById('countVal'),
-      rotSlider: document.getElementById('rotSlider'),
-      rotVal: document.getElementById('rotVal'),
-      extraDetailChk: document.getElementById('extraDetailChk'),
-      extraDetailLabel: document.getElementById('extraDetailLabel'),
-      colorPrimary: document.getElementById('colorPrimary'),
-      colorSecondary: document.getElementById('colorSecondary'),
-      colorBase: document.getElementById('colorBase'),
+      viewSdfBtn: document.getElementById('viewSdfBtn'),
+      convertMeshBtn: document.getElementById('convertMeshBtn'),
+      primCount: document.getElementById('primCount'),
+      addPrimBtn: document.getElementById('addPrimBtn'),
+      primList: document.getElementById('primList'),
+      deletePrimBtn: document.getElementById('deletePrimBtn'),
+      primTypeSel: document.getElementById('primTypeSel'),
+      primOpSel: document.getElementById('primOpSel'),
+      posX: document.getElementById('posX'), posXVal: document.getElementById('posXVal'),
+      posY: document.getElementById('posY'), posYVal: document.getElementById('posYVal'),
+      posZ: document.getElementById('posZ'), posZVal: document.getElementById('posZVal'),
+      sclX: document.getElementById('sclX'), sclXVal: document.getElementById('sclXVal'),
+      sclY: document.getElementById('sclY'), sclYVal: document.getElementById('sclYVal'),
+      sclZ: document.getElementById('sclZ'), sclZVal: document.getElementById('sclZVal'),
+      blendSlider: document.getElementById('blendSlider'), blendVal: document.getElementById('blendVal'),
+      voxelSlider: document.getElementById('voxelSlider'), voxelVal: document.getElementById('voxelVal'),
       exportGlbBtn: document.getElementById('exportGlbBtn'),
       exportObjBtn: document.getElementById('exportObjBtn'),
-      viewport: document.getElementById('viewport'),
-      meshStats: document.getElementById('meshStats'),
-      viewIsoBtn: document.getElementById('viewIsoBtn'),
-      viewFrontBtn: document.getElementById('viewFrontBtn'),
-      viewTopBtn: document.getElementById('viewTopBtn'),
-      toggleBBoxBtn: document.getElementById('toggleBBoxBtn'),
+      stageModeTag: document.getElementById('stageModeTag'),
+      meshStatsTag: document.getElementById('meshStatsTag'),
+      wireframeBtn: document.getElementById('wireframeBtn'),
       autoRotateBtn: document.getElementById('autoRotateBtn'),
+      copyCodeBtn: document.getElementById('copyCodeBtn'),
+      stageWrap: document.getElementById('stageWrap'),
+      sdfCanvas: document.getElementById('sdfCanvas'),
+      meshContainer: document.getElementById('meshContainer'),
+      liveCodeBox: document.getElementById('liveCodeBox'),
       toast: document.getElementById('toast')
     };
 
@@ -569,766 +479,506 @@
       el.toast.classList.add(isError ? 'border-rose-500/60' : 'border-sky-400/40');
       if (isError) el.toast.classList.add('text-rose-200');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 3800);
-    }
-
-    function setProgress(label, pct) {
-      el.progressWrap.classList.remove('hidden');
-      el.progressLabel.textContent = label;
-      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-      el.progressPct.textContent = `${clamped}%`;
-      el.progressBar.style.width = `${clamped}%`;
+      toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 3400);
     }
 
     // =========================================================================
-    // THREE.JS STUDIO VIEWPORT
+    // 1. REAL-TIME WEBGL RAYMARCHING ENGINE (0 POLYGONS — PURE MATH)
+    // =========================================================================
+    const gl = el.sdfCanvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
+    const vsSrc = `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
+    const fsSrc = `
+      precision highp float;
+      uniform vec2 uRes;
+      uniform vec3 uCamPos;
+      uniform int uCount;
+      uniform vec4 uPosType[12]; // xyz = pos, w = type (0:Box,1:Sphere,2:Cyl,3:Torus)
+      uniform vec4 uSclOp[12];   // xyz = scale, w = op (0:smin,1:sub,2:inter)
+      uniform float uBlend[12];
+
+      float sdRoundBox(vec3 p, vec3 b, float r) {
+        vec3 q = abs(p) - b + r;
+        return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+      }
+      float sdSphere(vec3 p, vec3 s) {
+        vec3 q = p / s;
+        return (length(q) - 1.0) * min(s.x, min(s.y, s.z));
+      }
+      float sdCylinder(vec3 p, vec3 s) {
+        vec2 d = abs(vec2(length(p.xz), p.y)) - vec2(s.x, s.y);
+        return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+      }
+      float sdTorus(vec3 p, vec3 s) {
+        vec2 q = vec2(length(p.xz) - s.x, p.y);
+        return length(q) - s.y;
+      }
+
+      float smin(float a, float b, float k) {
+        float h = clamp(0.5 + 0.5 * (b - a) / max(k, 0.001), 0.0, 1.0);
+        return mix(b, a, h) - k * h * (1.0 - h);
+      }
+      float smax(float a, float b, float k) {
+        return -smin(-a, -b, k);
+      }
+
+      float map(vec3 p) {
+        float d = 1e5;
+        for (int i = 0; i < 12; i++) {
+          if (i >= uCount) break;
+          vec3 q = p - uPosType[i].xyz;
+          float t = uPosType[i].w;
+          vec3 s = uSclOp[i].xyz;
+          float op = uSclOp[i].w;
+          float k = uBlend[i];
+
+          float dp = 1e5;
+          if (t < 0.5) dp = sdRoundBox(q, s, min(0.08, min(s.x, min(s.y, s.z)) * 0.25));
+          else if (t < 1.5) dp = sdSphere(q, s);
+          else if (t < 2.5) dp = sdCylinder(q, s);
+          else dp = sdTorus(q, s);
+
+          if (i == 0) {
+            d = dp;
+          } else if (op < 0.5) {
+            d = smin(d, dp, k);
+          } else if (op < 1.5) {
+            d = smax(d, -dp, k);
+          } else {
+            d = smax(d, dp, k);
+          }
+        }
+        return d;
+      }
+
+      vec3 calcNormal(vec3 p) {
+        vec2 e = vec2(0.002, -0.002);
+        return normalize(
+          e.xyy * map(p + e.xyy) +
+          e.yyx * map(p + e.yyx) +
+          e.yxy * map(p + e.yxy) +
+          e.xxx * map(p + e.xxx)
+        );
+      }
+
+      float calcAO(vec3 pos, vec3 nor) {
+        float occ = 0.0, sca = 1.0;
+        for (int i = 0; i < 5; i++) {
+          float h = 0.03 + 0.11 * float(i);
+          float d = map(pos + h * nor);
+          occ += (h - d) * sca;
+          sca *= 0.72;
+        }
+        return clamp(1.0 - 2.2 * occ, 0.15, 1.0);
+      }
+
+      float softShadow(vec3 ro, vec3 rd) {
+        float res = 1.0;
+        float t = 0.04;
+        for (int i = 0; i < 28; i++) {
+          float h = map(ro + rd * t);
+          res = min(res, 10.0 * h / t);
+          t += clamp(h, 0.02, 0.2);
+          if (res < 0.01 || t > 5.0) break;
+        }
+        return clamp(res, 0.2, 1.0);
+      }
+
+      void main() {
+        vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+        vec3 ro = uCamPos;
+        vec3 ta = vec3(0.0, 0.0, 0.0);
+        vec3 ww = normalize(ta - ro);
+        vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
+        vec3 vv = cross(uu, ww);
+        vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.55 * ww);
+
+        // Background radial studio gradient
+        vec3 bg = mix(vec3(0.02, 0.05, 0.13), vec3(0.07, 0.17, 0.39), clamp(1.0 - length(uv) * 0.9, 0.0, 1.0));
+        vec3 col = bg;
+
+        // Subtle architectural floor plane at y = -1.0
+        float tFloor = (-1.0 - ro.y) / rd.y;
+        if (tFloor > 0.0 && tFloor < 16.0) {
+          vec3 fp = ro + rd * tFloor;
+          vec2 g = abs(fract(fp.xz * 2.0 - 0.5) - 0.5) / 0.03;
+          float line = 1.0 - min(min(g.x, g.y), 1.0);
+          float fade = exp(-0.08 * tFloor * tFloor);
+          col = mix(col, vec3(0.18, 0.52, 0.85), line * 0.22 * fade);
+        }
+
+        // Raymarch SDF
+        float t = 0.0;
+        bool hit = false;
+        for (int i = 0; i < 96; i++) {
+          vec3 p = ro + rd * t;
+          float d = map(p);
+          if (d < 0.0015) { hit = true; break; }
+          t += d;
+          if (t > 14.0) break;
+        }
+
+        if (hit) {
+          vec3 p = ro + rd * t;
+          vec3 n = calcNormal(p);
+          vec3 l1 = normalize(vec3(2.4, 3.6, 2.8));
+          vec3 l2 = normalize(vec3(-2.5, 1.5, -2.0));
+
+          float ao = calcAO(p, n);
+          float sh = softShadow(p + n * 0.004, l1);
+          float diff1 = max(dot(n, l1), 0.0) * sh;
+          float diff2 = max(dot(n, l2), 0.0) * 0.35;
+          float fres = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+          vec3 h1 = normalize(l1 - rd);
+          float spec = pow(max(dot(n, h1), 0.0), 42.0) * sh;
+
+          // Architectural porcelain/clay + royal-blue rim lighting
+          vec3 baseCol = vec3(0.86, 0.91, 0.98);
+          col = baseCol * (0.24 * ao + 0.78 * diff1)
+              + vec3(0.22, 0.68, 0.98) * diff2 * ao
+              + vec3(0.35, 0.78, 1.0) * fres * 0.42
+              + vec3(1.0) * spec * 0.35;
+        }
+
+        col = pow(clamp(col, 0.0, 1.0), vec3(0.4545));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    function compileShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.error(gl.getShaderInfoLog(s));
+      }
+      return s;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uLoc = {
+      res: gl.getUniformLocation(prog, 'uRes'),
+      camPos: gl.getUniformLocation(prog, 'uCamPos'),
+      count: gl.getUniformLocation(prog, 'uCount'),
+      posType: gl.getUniformLocation(prog, 'uPosType'),
+      sclOp: gl.getUniformLocation(prog, 'uSclOp'),
+      blend: gl.getUniformLocation(prog, 'uBlend')
+    };
+
+    function syncShaderUniforms() {
+      const n = Math.min(12, state.primitives.length);
+      const posType = new Float32Array(12 * 4);
+      const sclOp = new Float32Array(12 * 4);
+      const blend = new Float32Array(12);
+      for (let i = 0; i < n; i++) {
+        const pr = state.primitives[i];
+        posType[i * 4] = pr.pos[0]; posType[i * 4 + 1] = pr.pos[1]; posType[i * 4 + 2] = pr.pos[2]; posType[i * 4 + 3] = pr.type;
+        sclOp[i * 4] = pr.scl[0];   sclOp[i * 4 + 1] = pr.scl[1];   sclOp[i * 4 + 2] = pr.scl[2];   sclOp[i * 4 + 3] = pr.op;
+        blend[i] = pr.k;
+      }
+      gl.useProgram(prog);
+      gl.uniform1i(uLoc.count, n);
+      gl.uniform4fv(uLoc.posType, posType);
+      gl.uniform4fv(uLoc.sclOp, sclOp);
+      gl.uniform1fv(uLoc.blend, blend);
+    }
+
+    // Orbit interaction on SDF canvas
+    let dragging = false, lastX = 0, lastY = 0;
+    el.sdfCanvas.addEventListener('pointerdown', (e) => {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      el.sdfCanvas.setPointerCapture(e.pointerId);
+    });
+    el.sdfCanvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      state.yaw -= (e.clientX - lastX) * 0.008;
+      state.pitch = Math.max(-1.1, Math.min(1.25, state.pitch + (e.clientY - lastY) * 0.008));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    el.sdfCanvas.addEventListener('pointerup', () => { dragging = false; });
+    el.sdfCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      state.dist = Math.max(2.0, Math.min(8.5, state.dist + e.deltaY * 0.003));
+    }, { passive: false });
+
+    // =========================================================================
+    // 2. THREE.JS MESH VIEWPORT + MARCHING CUBES CONVERTER (SDF -> POLYGONS)
     // =========================================================================
     const scene = new THREE.Scene();
-
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 150);
-    camera.position.set(2.6, 1.9, 3.2);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 100);
+    camera.position.set(2.4, 1.5, 3.2);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    el.viewport.appendChild(renderer.domElement);
+    el.meshContainer.appendChild(renderer.domElement);
 
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.6;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.65;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
 
-    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.75));
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.8));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.45);
+    dirLight.position.set(3, 5, 4);
+    scene.add(dirLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
-    keyLight.position.set(6, 10, 7);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
-    keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 40;
-    const dCam = 10;
-    keyLight.shadow.camera.left = -dCam; keyLight.shadow.camera.right = dCam;
-    keyLight.shadow.camera.top = dCam; keyLight.shadow.camera.bottom = -dCam;
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
-    rimLight.position.set(-6, 5, -6);
-    scene.add(rimLight);
-
-    // Architectural Ground Plane + Grid
-    const floorGeo = new THREE.PlaneGeometry(40, 40);
-    const floorMat = new THREE.ShadowMaterial({ opacity: 0.35 });
-    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-    floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.receiveShadow = true;
-    scene.add(floorMesh);
-
-    const gridHelper = new THREE.GridHelper(24, 24, 0x38bdf8, 0x1e3a8a);
+    const gridHelper = new THREE.GridHelper(6, 20, 0x38bdf8, 0x1e3a8a);
+    gridHelper.position.y = -1.0;
     gridHelper.material.opacity = 0.25;
     gridHelper.material.transparent = true;
     scene.add(gridHelper);
 
-    function resizeRenderer() {
-      const rect = el.viewport.getBoundingClientRect();
+    // JavaScript Mirror of the EXACT GLSL SDF Math for Marching Cubes Sampling
+    function jsSmin(a, b, k) {
+      const h = Math.max(0, Math.min(1, 0.5 + 0.5 * (b - a) / Math.max(k, 0.001)));
+      return b * (1 - h) + a * h - k * h * (1 - h);
+    }
+    function jsSmax(a, b, k) { return -jsSmin(-a, -b, k); }
+
+    function evalSdfJS(px, py, pz) {
+      let d = 1e5;
+      const list = state.primitives;
+      for (let i = 0; i < list.length; i++) {
+        const pr = list[i];
+        const qx = px - pr.pos[0], qy = py - pr.pos[1], qz = pz - pr.pos[2];
+        const sx = pr.scl[0], sy = pr.scl[1], sz = pr.scl[2];
+        let dp = 1e5;
+
+        if (pr.type === 0) {
+          const r = Math.min(0.08, Math.min(sx, sy, sz) * 0.25);
+          const ax = Math.abs(qx) - sx + r;
+          const ay = Math.abs(qy) - sy + r;
+          const az = Math.abs(qz) - sz + r;
+          const mx = Math.max(ax, 0), my = Math.max(ay, 0), mz = Math.max(az, 0);
+          dp = Math.hypot(mx, my, mz) + Math.min(Math.max(ax, ay, az), 0) - r;
+        } else if (pr.type === 1) {
+          dp = (Math.hypot(qx / sx, qy / sy, qz / sz) - 1.0) * Math.min(sx, sy, sz);
+        } else if (pr.type === 2) {
+          const dx = Math.hypot(qx, qz) - sx;
+          const dy = Math.abs(qy) - sy;
+          dp = Math.min(Math.max(dx, dy), 0) + Math.hypot(Math.max(dx, 0), Math.max(dy, 0));
+        } else {
+          const dx = Math.hypot(qx, qz) - sx;
+          dp = Math.hypot(dx, qy) - sy;
+        }
+
+        if (i === 0) d = dp;
+        else if (pr.op === 0) d = jsSmin(d, dp, pr.k);
+        else if (pr.op === 1) d = jsSmax(d, -dp, pr.k);
+        else d = jsSmax(d, dp, pr.k);
+      }
+      return d;
+    }
+
+    function convertSdfToMesh() {
+      const res = parseInt(el.voxelSlider.value, 10);
+      const bound = 2.0; // World space [-2, +2]
+
+      if (state.generatedMesh) {
+        scene.remove(state.generatedMesh);
+        state.generatedMesh.geometry.dispose();
+        state.generatedMesh.material.dispose();
+        state.generatedMesh = null;
+      }
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xdbeafe,
+        roughness: 0.42,
+        metalness: 0.12,
+        wireframe: state.wireframe
+      });
+
+      const mc = new MarchingCubes(res, mat, false, false, 180000);
+      mc.isolation = 0.0;
+      mc.scale.set(bound, bound, bound);
+
+      const field = mc.field;
+      let idx = 0;
+      for (let z = 0; z < res; z++) {
+        const wz = (z / (res - 1) * 2 - 1) * bound;
+        for (let y = 0; y < res; y++) {
+          const wy = (y / (res - 1) * 2 - 1) * bound;
+          for (let x = 0; x < res; x++) {
+            const wx = (x / (res - 1) * 2 - 1) * bound;
+            // MarchingCubes extracts surface where field > isolation (so negate SDF)
+            field[idx++] = -evalSdfJS(wx, wy, wz);
+          }
+        }
+      }
+
+      mc.update();
+
+      // Bake into a clean standalone BufferGeometry so GLTF/OBJ exporters export exact triangles
+      const bakedGeo = mc.generateBufferGeometry();
+      bakedGeo.scale(bound, bound, bound);
+      bakedGeo.computeVertexNormals();
+
+      const cleanMesh = new THREE.Mesh(bakedGeo, mat);
+      cleanMesh.name = 'Morph3D_SDF_BakedMesh';
+      scene.add(cleanMesh);
+      state.generatedMesh = cleanMesh;
+
+      const tris = bakedGeo.attributes.position ? Math.round(bakedGeo.attributes.position.count / 3) : 0;
+      el.meshStatsTag.textContent = `${tris.toLocaleString()} triangles`;
+      el.meshStatsTag.classList.remove('hidden');
+      return cleanMesh;
+    }
+
+    // =========================================================================
+    // LIVE GLSL CODE GENERATOR (DISPLAYED ON SCREEN)
+    // =========================================================================
+    function updateLiveCodeBox() {
+      const lines = ['// Morph3D Pure Mathematical SDF (0 Polygons)', 'float map(vec3 p) {'];
+      state.primitives.forEach((pr, i) => {
+        const pStr = `vec3(${pr.pos.map(v => v.toFixed(2)).join(', ')})`;
+        const sStr = `vec3(${pr.scl.map(v => v.toFixed(2)).join(', ')})`;
+        const fn = ['sdRoundBox', 'sdSphere', 'sdCylinder', 'sdTorus'][pr.type];
+        const call = pr.type === 0 ? `${fn}(p - ${pStr}, ${sStr}, 0.05)` : `${fn}(p - ${pStr}, ${sStr})`;
+        if (i === 0) {
+          lines.push(`  float d = ${call}; // ${pr.name}`);
+        } else if (pr.op === 0) {
+          lines.push(`  d = smin(d, ${call}, ${pr.k.toFixed(2)}); // + ${pr.name}`);
+        } else if (pr.op === 1) {
+          lines.push(`  d = smax(d, -${call}, ${pr.k.toFixed(2)}); // - ${pr.name}`);
+        } else {
+          lines.push(`  d = smax(d, ${call}, ${pr.k.toFixed(2)}); // ∩ ${pr.name}`);
+        }
+      });
+      lines.push('  return d;', '}');
+      el.liveCodeBox.textContent = lines.join('\n');
+    }
+
+    // =========================================================================
+    // UI RENDERING & INSPECTOR BINDING
+    // =========================================================================
+    function renderPrimitiveList() {
+      el.primCount.textContent = String(state.primitives.length);
+      el.primList.innerHTML = state.primitives.map((pr, idx) => {
+        const opTag = pr.op === 0 ? '+ دمج' : (pr.op === 1 ? '− تفريغ' : '∩ تقاطع');
+        const opColor = pr.op === 0 ? 'text-emerald-300' : (pr.op === 1 ? 'text-rose-300' : 'text-amber-300');
+        return `
+          <button type="button" data-idx="${idx}" class="prim-card ${idx === state.selectedIdx ? 'selected' : ''} w-full px-3 py-2 rounded-xl flex items-center justify-between text-right cursor-pointer">
+            <div class="truncate">
+              <div class="text-xs font-extrabold text-white truncate">${pr.name}</div>
+              <div class="text-[10px] text-slate-400 mono">${TYPE_NAMES[pr.type]}</div>
+            </div>
+            <span class="text-[10px] font-extrabold ${opColor} shrink-0">${opTag}</span>
+          </button>
+        `;
+      }).join('');
+
+      el.primList.querySelectorAll('[data-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedIdx = parseInt(btn.dataset.idx, 10);
+          renderPrimitiveList();
+          syncInspector();
+        });
+      });
+    }
+
+    function syncInspector() {
+      const pr = state.primitives[state.selectedIdx];
+      if (!pr) return;
+      el.primTypeSel.value = String(pr.type);
+      el.primOpSel.value = String(pr.op);
+      el.posX.value = pr.pos[0]; el.posXVal.textContent = pr.pos[0].toFixed(2);
+      el.posY.value = pr.pos[1]; el.posYVal.textContent = pr.pos[1].toFixed(2);
+      el.posZ.value = pr.pos[2]; el.posZVal.textContent = pr.pos[2].toFixed(2);
+      el.sclX.value = pr.scl[0]; el.sclXVal.textContent = pr.scl[0].toFixed(2);
+      el.sclY.value = pr.scl[1]; el.sclYVal.textContent = pr.scl[1].toFixed(2);
+      el.sclZ.value = pr.scl[2]; el.sclZVal.textContent = pr.scl[2].toFixed(2);
+      el.blendSlider.value = pr.k; el.blendVal.textContent = pr.k.toFixed(2);
+    }
+
+    function onSceneMutated() {
+      syncShaderUniforms();
+      updateLiveCodeBox();
+      if (state.mode === 'mesh') convertSdfToMesh();
+    }
+
+    function loadPreset(key) {
+      state.primitives = JSON.parse(JSON.stringify(PRESETS[key] || PRESETS.pavilion));
+      state.selectedIdx = 0;
+      renderPrimitiveList();
+      syncInspector();
+      onSceneMutated();
+    }
+
+    // =========================================================================
+    // RENDER LOOP & RESIZE
+    // =========================================================================
+    function handleResize() {
+      const rect = el.stageWrap.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio, 1.5);
+      el.sdfCanvas.width = Math.round(rect.width * dpr);
+      el.sdfCanvas.height = Math.round(rect.height * dpr);
+      gl.viewport(0, 0, el.sdfCanvas.width, el.sdfCanvas.height);
+
       camera.aspect = rect.width / rect.height;
       camera.updateProjectionMatrix();
       renderer.setSize(rect.width, rect.height, false);
     }
-    new ResizeObserver(resizeRenderer).observe(el.viewport);
-    resizeRenderer();
+    new ResizeObserver(handleResize).observe(el.stageWrap);
+    handleResize();
 
-    (function animate() {
-      requestAnimationFrame(animate);
-      controls.autoRotate = state.autoRotate;
-      controls.autoRotateSpeed = 1.6;
-      controls.update();
-      renderer.render(scene, camera);
-    })();
-
-    // =========================================================================
-    // MATERIALS FACTORY
-    // =========================================================================
-    function makeMaterials() {
-      const m = state.materialMode;
-      if (m === 'clay') {
-        const clay = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.78, metalness: 0.04 });
-        const clayDark = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.82, metalness: 0.05 });
-        return { primary: clay, secondary: clay, base: clayDark, glass: clayDark };
-      }
-      if (m === 'blueprint') {
-        const bpMain = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45, metalness: 0.2 });
-        const bpAcc = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.3 });
-        const bpDark = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.4 });
-        return { primary: bpMain, secondary: bpAcc, base: bpDark, glass: bpAcc };
-      }
-      if (m === 'wireframe') {
-        const wf = new THREE.MeshStandardMaterial({ color: 0x38bdf8, wireframe: true });
-        return { primary: wf, secondary: wf, base: wf, glass: wf };
-      }
-      // Realistic PBR using extracted photo colors
-      return {
-        primary: new THREE.MeshStandardMaterial({ color: state.colors.primary, roughness: 0.68, metalness: 0.08 }),
-        secondary: new THREE.MeshStandardMaterial({ color: state.colors.secondary, roughness: 0.72, metalness: 0.05 }),
-        base: new THREE.MeshStandardMaterial({ color: state.colors.base, roughness: 0.42, metalness: 0.45 }),
-        glass: new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.72 })
-      };
-    }
-
-    function addPart(group, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(x, y, z);
-      mesh.rotation.set(rx, ry, rz);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      group.add(mesh);
-      return mesh;
-    }
-
-    // =========================================================================
-    // PARAMETRIC BIM 3D GENERATORS (CLEAN SOLID GEOMETRY)
-    // =========================================================================
-    function buildSofa(g, w, d, h, seats, extra, mats) {
-      const legH = Math.min(0.18, h * 0.2);
-      const baseH = h * 0.16;
-      const seatH = h * 0.22;
-      const armW = extra ? Math.min(0.22, w * 0.12) : 0.04;
-      const backT = Math.min(0.22, d * 0.24);
-      const innerW = Math.max(0.4, w - armW * 2);
-
-      // 4 Legs
-      const legGeo = new THREE.CylinderGeometry(0.028, 0.02, legH, 12);
-      const lx = w / 2 - 0.09, lz = d / 2 - 0.09;
-      [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([x, z]) => {
-        addPart(g, legGeo, mats.base, x, legH / 2, z);
-      });
-
-      // Lower chassis frame
-      addPart(g, new RoundedBoxGeometry(w, baseH, d, 3, 0.03), mats.primary, 0, legH + baseH / 2, 0);
-
-      // Backrest
-      const backH = h - legH - baseH;
-      addPart(g, new RoundedBoxGeometry(w, backH, backT, 3, 0.04), mats.primary, 0, legH + baseH + backH / 2, -d / 2 + backT / 2);
-
-      // Armrests
-      if (extra) {
-        const armH = h * 0.42;
-        const armGeo = new RoundedBoxGeometry(armW, armH, d, 3, 0.04);
-        addPart(g, armGeo, mats.primary, -w / 2 + armW / 2, legH + baseH + armH / 2 - 0.02, 0);
-        addPart(g, armGeo, mats.primary, w / 2 - armW / 2, legH + baseH + armH / 2 - 0.02, 0);
-      }
-
-      // Seat cushions + Back cushions
-      const n = Math.max(1, seats);
-      const cW = innerW / n - 0.015;
-      const seatD = d - backT;
-      const seatGeo = new RoundedBoxGeometry(cW, seatH, seatD, 4, 0.045);
-      const backCushH = backH * 0.85;
-      const backCushGeo = new RoundedBoxGeometry(cW, backCushH, 0.14, 4, 0.05);
-
-      for (let i = 0; i < n; i++) {
-        const cx = -innerW / 2 + (i + 0.5) * (innerW / n);
-        addPart(g, seatGeo, mats.primary, cx, legH + baseH + seatH / 2, backT / 2);
-        addPart(g, backCushGeo, mats.secondary, cx, legH + baseH + seatH + backCushH / 2 - 0.06, -d / 2 + backT + 0.07, -0.14);
-      }
-
-      // Accent throw pillows
-      if (extra) {
-        const pilGeo = new RoundedBoxGeometry(0.28, 0.28, 0.1, 4, 0.04);
-        addPart(g, pilGeo, mats.secondary, -innerW / 2 + 0.16, legH + baseH + seatH + 0.14, -0.05, -0.15, 0.35, 0.08);
-        addPart(g, pilGeo, mats.secondary, innerW / 2 - 0.16, legH + baseH + seatH + 0.14, -0.05, -0.15, -0.35, -0.08);
-      }
-    }
-
-    function buildChair(g, w, d, h, slats, extra, mats) {
-      const seatY = h * 0.46;
-      const seatT = 0.08;
-      const legGeo = new THREE.CylinderGeometry(0.024, 0.018, seatY, 12);
-      const lx = w / 2 - 0.06, lz = d / 2 - 0.06;
-      [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([x, z]) => {
-        addPart(g, legGeo, mats.base, x, seatY / 2, z);
-      });
-
-      // Seat cushion
-      addPart(g, new RoundedBoxGeometry(w, seatT, d, 4, 0.03), mats.primary, 0, seatY + seatT / 2, 0);
-
-      // Backrest posts & slats
-      const backH = h - seatY;
-      const postGeo = new THREE.CylinderGeometry(0.022, 0.022, backH, 10);
-      addPart(g, postGeo, mats.base, -lx, seatY + backH / 2, -lz, -0.08);
-      addPart(g, postGeo, mats.base, lx, seatY + backH / 2, -lz, -0.08);
-
-      const n = Math.max(1, slats);
-      if (n === 1) {
-        addPart(g, new RoundedBoxGeometry(w * 0.92, backH * 0.72, 0.07, 4, 0.03), mats.secondary, 0, seatY + backH * 0.62, -d / 2 + 0.04, -0.08);
+    function loop() {
+      requestAnimationFrame(loop);
+      if (state.mode === 'sdf') {
+        if (state.autoRotate && !dragging) state.yaw += 0.006;
+        const cx = Math.sin(state.yaw) * Math.cos(state.pitch) * state.dist;
+        const cy = Math.sin(state.pitch) * state.dist;
+        const cz = Math.cos(state.yaw) * Math.cos(state.pitch) * state.dist;
+        gl.useProgram(prog);
+        gl.uniform2f(uLoc.res, el.sdfCanvas.width, el.sdfCanvas.height);
+        gl.uniform3f(uLoc.camPos, cx, cy, cz);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
       } else {
-        const slatH = (backH * 0.65) / n;
-        for (let i = 0; i < n; i++) {
-          const sy = seatY + backH * 0.32 + i * (slatH * 1.15);
-          addPart(g, new RoundedBoxGeometry(w * 0.9, slatH * 0.75, 0.04, 2, 0.01), mats.secondary, 0, sy, -d / 2 + 0.04, -0.08);
-        }
-      }
-
-      if (extra) {
-        const armY = seatY + backH * 0.38;
-        const armGeo = new RoundedBoxGeometry(0.06, 0.045, d * 0.88, 3, 0.015);
-        addPart(g, armGeo, mats.base, -w / 2 + 0.03, armY, 0);
-        addPart(g, armGeo, mats.base, w / 2 - 0.03, armY, 0);
-        const supGeo = new THREE.CylinderGeometry(0.016, 0.016, armY - seatY, 10);
-        addPart(g, supGeo, mats.base, -w / 2 + 0.03, (armY + seatY) / 2, d / 2 - 0.08);
-        addPart(g, supGeo, mats.base, w / 2 - 0.03, (armY + seatY) / 2, d / 2 - 0.08);
+        controls.autoRotate = state.autoRotate;
+        controls.autoRotateSpeed = 1.6;
+        controls.update();
+        renderer.render(scene, camera);
       }
     }
+    loop();
 
-    function buildTable(g, w, d, h, style, extra, mats) {
-      const topT = Math.min(0.08, Math.max(0.035, h * 0.06));
-      if (style === 3) {
-        // Round table
-        const rad = Math.min(w, d) / 2;
-        addPart(g, new THREE.CylinderGeometry(rad, rad, topT, 36), mats.primary, 0, h - topT / 2, 0);
-        addPart(g, new THREE.CylinderGeometry(rad * 0.14, rad * 0.18, h - topT, 20), mats.base, 0, (h - topT) / 2, 0);
-        addPart(g, new THREE.CylinderGeometry(rad * 0.55, rad * 0.6, 0.04, 28), mats.base, 0, 0.02, 0);
+    // =========================================================================
+    // MODE SWITCHING & EXPORTERS
+    // =========================================================================
+    function switchMode(mode) {
+      state.mode = mode;
+      const isSdf = mode === 'sdf';
+      el.viewSdfBtn.classList.toggle('active', isSdf);
+      el.convertMeshBtn.classList.toggle('active', !isSdf);
+      el.sdfCanvas.classList.toggle('hidden', !isSdf);
+      el.meshContainer.classList.toggle('hidden', isSdf);
+      el.wireframeBtn.classList.toggle('hidden', isSdf);
+
+      if (isSdf) {
+        el.stageModeTag.textContent = 'RAYMARCHED SDF • 0 POLYGONS';
+        el.meshStatsTag.classList.add('hidden');
       } else {
-        addPart(g, new RoundedBoxGeometry(w, topT, d, 3, 0.015), mats.primary, 0, h - topT / 2, 0);
-        if (extra) {
-          addPart(g, new THREE.BoxGeometry(w - 0.16, 0.07, d - 0.16), mats.secondary, 0, h - topT - 0.035, 0);
-        }
-        if (style === 2) {
-          // Two architectural slab pedestals
-          const slabGeo = new RoundedBoxGeometry(0.08, h - topT, d * 0.78, 2, 0.01);
-          addPart(g, slabGeo, mats.base, -w / 2 + 0.22, (h - topT) / 2, 0);
-          addPart(g, slabGeo, mats.base, w / 2 - 0.22, (h - topT) / 2, 0);
-        } else {
-          // 4 tapered legs
-          const legH = h - topT;
-          const legGeo = new THREE.BoxGeometry(0.06, legH, 0.06);
-          const lx = w / 2 - 0.08, lz = d / 2 - 0.08;
-          [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([x, z]) => {
-            addPart(g, legGeo, mats.base, x, legH / 2, z);
-          });
-        }
+        el.stageModeTag.textContent = 'BAKED 3D MESH (MARCHING CUBES)';
+        convertSdfToMesh();
+        showToast('تم تحويل الكود الرياضي إلى مجسم 3D Mesh حقيقي!');
       }
     }
 
-    function buildDesk(g, w, d, h, drawers, extra, mats) {
-      const topT = 0.05;
-      addPart(g, new RoundedBoxGeometry(w, topT, d, 3, 0.01), mats.primary, 0, h - topT / 2, 0);
-
-      // Left frame legs
-      const legH = h - topT;
-      addPart(g, new THREE.BoxGeometry(0.05, legH, d - 0.08), mats.base, -w / 2 + 0.05, legH / 2, 0);
-
-      // Right drawer pedestal
-      const pedW = Math.min(0.45, w * 0.32);
-      const pedX = w / 2 - pedW / 2 - 0.02;
-      addPart(g, new THREE.BoxGeometry(pedW, legH, d - 0.06), mats.base, pedX, legH / 2, 0);
-
-      const n = Math.max(1, drawers);
-      const drH = (legH - 0.08) / n;
-      for (let i = 0; i < n; i++) {
-        const dy = 0.04 + (i + 0.5) * drH;
-        addPart(g, new RoundedBoxGeometry(pedW - 0.03, drH - 0.02, 0.025, 2, 0.005), mats.secondary, pedX, dy, (d - 0.06) / 2 + 0.01);
-      }
-
-      if (extra) {
-        // Modesty panel + architectural monitor accent
-        addPart(g, new THREE.BoxGeometry(w - pedW - 0.1, legH * 0.55, 0.03), mats.secondary, -pedW / 2, h - topT - legH * 0.3, -d / 2 + 0.06);
-        addPart(g, new THREE.BoxGeometry(0.55, 0.34, 0.025), mats.base, -0.1, h + 0.25, -d / 2 + 0.16);
-        addPart(g, new THREE.BoxGeometry(0.06, 0.12, 0.04), mats.base, -0.1, h + 0.06, -d / 2 + 0.16);
-      }
-    }
-
-    function buildBed(g, w, d, h, pillows, extra, mats) {
-      const frameH = 0.28;
-      const matH = 0.22;
-      // Headboard
-      addPart(g, new RoundedBoxGeometry(w + 0.08, h, 0.1, 3, 0.02), mats.primary, 0, h / 2, -d / 2 + 0.05);
-      // Base platform
-      addPart(g, new RoundedBoxGeometry(w + 0.06, frameH, d, 2, 0.015), mats.base, 0, frameH / 2 + 0.06, 0);
-      // Mattress
-      addPart(g, new RoundedBoxGeometry(w - 0.04, matH, d - 0.14, 4, 0.04), mats.secondary, 0, frameH + 0.06 + matH / 2, 0.05);
-
-      // Pillows
-      const n = Math.max(1, pillows);
-      const pW = Math.min(0.65, (w - 0.2) / n - 0.05);
-      const pGeo = new RoundedBoxGeometry(pW, 0.14, 0.36, 4, 0.05);
-      for (let i = 0; i < n; i++) {
-        const px = -(w - 0.2) / 2 + (i + 0.5) * ((w - 0.2) / n);
-        addPart(g, pGeo, mats.secondary, px, frameH + 0.06 + matH + 0.07, -d / 2 + 0.32, 0.2);
-      }
-
-      if (extra) {
-        // Duvet blanket
-        addPart(g, new RoundedBoxGeometry(w, 0.09, d * 0.62, 4, 0.03), mats.primary, 0, frameH + 0.06 + matH + 0.02, d * 0.18);
-        // Nightstands
-        const nsGeo = new RoundedBoxGeometry(0.42, 0.45, 0.38, 2, 0.015);
-        addPart(g, nsGeo, mats.base, -w / 2 - 0.3, 0.225, -d / 2 + 0.22);
-        addPart(g, nsGeo, mats.base, w / 2 + 0.3, 0.225, -d / 2 + 0.22);
-      }
-    }
-
-    function buildShelf(g, w, d, h, shelves, extra, mats) {
-      const t = 0.035;
-      // Side walls + Back + Top + Bottom
-      addPart(g, new THREE.BoxGeometry(t, h, d), mats.primary, -w / 2 + t / 2, h / 2, 0);
-      addPart(g, new THREE.BoxGeometry(t, h, d), mats.primary, w / 2 - t / 2, h / 2, 0);
-      addPart(g, new THREE.BoxGeometry(w, h, 0.02), mats.base, 0, h / 2, -d / 2 + 0.01);
-      addPart(g, new THREE.BoxGeometry(w, t, d), mats.primary, 0, h - t / 2, 0);
-      addPart(g, new THREE.BoxGeometry(w, t, d), mats.primary, 0, t / 2, 0);
-
-      const n = Math.max(2, shelves);
-      const step = (h - t * 2) / n;
-      for (let i = 1; i < n; i++) {
-        addPart(g, new THREE.BoxGeometry(w - t * 2, 0.028, d - 0.02), mats.primary, 0, t + i * step, 0.01);
-      }
-
-      if (extra) {
-        // Lower closed cabinet doors
-        const doorH = Math.min(h * 0.35, step * 1.5);
-        addPart(g, new RoundedBoxGeometry(w / 2 - t - 0.01, doorH, 0.025, 2, 0.005), mats.secondary, -w / 4 + t / 2, t + doorH / 2, d / 2 + 0.01);
-        addPart(g, new RoundedBoxGeometry(w / 2 - t - 0.01, doorH, 0.025, 2, 0.005), mats.secondary, w / 4 - t / 2, t + doorH / 2, d / 2 + 0.01);
-      }
-    }
-
-    function buildBuilding(g, w, d, h, floors, extra, mats) {
-      const fCount = Math.max(1, floors);
-      const fH = h / fCount;
-      // Plinth / Ground base
-      addPart(g, new THREE.BoxGeometry(w + 0.5, 0.35, d + 0.5), mats.base, 0, 0.175, 0);
-      // Main architectural mass
-      addPart(g, new THREE.BoxGeometry(w, h, d), mats.primary, 0, h / 2 + 0.35, 0);
-      // Roof parapet
-      const paraH = 0.45;
-      addPart(g, new THREE.BoxGeometry(w + 0.15, paraH, 0.2), mats.base, 0, h + 0.35 + paraH / 2, d / 2);
-      addPart(g, new THREE.BoxGeometry(w + 0.15, paraH, 0.2), mats.base, 0, h + 0.35 + paraH / 2, -d / 2);
-      addPart(g, new THREE.BoxGeometry(0.2, paraH, d), mats.base, -w / 2, h + 0.35 + paraH / 2, 0);
-      addPart(g, new THREE.BoxGeometry(0.2, paraH, d), mats.base, w / 2, h + 0.35 + paraH / 2, 0);
-
-      // Floor slabs & windows on all 4 facades
-      const colsFront = Math.max(2, Math.round(w / 2.2));
-      const colsSide = Math.max(2, Math.round(d / 2.2));
-      const winH = fH * 0.52;
-
-      for (let f = 0; f < fCount; f++) {
-        const yBase = 0.35 + f * fH;
-        // Slab band
-        if (extra && f > 0) {
-          addPart(g, new THREE.BoxGeometry(w + 0.32, 0.22, d + 0.32), mats.base, 0, yBase, 0);
-        }
-        // Front & Back windows
-        const winW = (w * 0.72) / colsFront;
-        const winGeoF = new THREE.BoxGeometry(winW * 0.75, winH, 0.08);
-        for (let c = 0; c < colsFront; c++) {
-          const wx = -w * 0.36 + (c + 0.5) * winW;
-          addPart(g, winGeoF, mats.glass, wx, yBase + fH * 0.52, d / 2 + 0.02);
-          addPart(g, winGeoF, mats.glass, wx, yBase + fH * 0.52, -d / 2 - 0.02);
-        }
-        // Left & Right windows
-        const winWS = (d * 0.72) / colsSide;
-        const winGeoS = new THREE.BoxGeometry(0.08, winH, winWS * 0.75);
-        for (let c = 0; c < colsSide; c++) {
-          const wz = -d * 0.36 + (c + 0.5) * winWS;
-          addPart(g, winGeoS, mats.glass, w / 2 + 0.02, yBase + fH * 0.52, wz);
-          addPart(g, winGeoS, mats.glass, -w / 2 - 0.02, yBase + fH * 0.52, wz);
-        }
-      }
-    }
-
-    function buildStairs(g, w, d, h, steps, extra, mats) {
-      const n = Math.max(3, steps);
-      const riser = h / n;
-      const tread = d / n;
-
-      for (let i = 0; i < n; i++) {
-        const sh = (i + 1) * riser;
-        const sz = -d / 2 + (i + 0.5) * tread;
-        addPart(g, new THREE.BoxGeometry(w, sh, tread + 0.01), mats.primary, 0, sh / 2, sz);
-        // Tread nosing
-        addPart(g, new THREE.BoxGeometry(w + 0.02, 0.035, tread + 0.03), mats.secondary, 0, sh + 0.015, sz - 0.01);
-      }
-
-      if (extra) {
-        const railH = 0.92;
-        const angle = Math.atan2(h, d);
-        const railLen = Math.hypot(h, d);
-        [-w / 2 + 0.04, w / 2 - 0.04].forEach((rx) => {
-          addPart(g, new THREE.BoxGeometry(0.045, 0.05, railLen), mats.base, rx, h / 2 + railH, 0, -angle);
-          const posts = Math.max(3, Math.floor(n / 3));
-          for (let p = 0; p <= posts; p++) {
-            const t = p / posts;
-            const py = t * h + railH / 2;
-            const pz = -d / 2 + t * d;
-            addPart(g, new THREE.CylinderGeometry(0.018, 0.018, railH, 8), mats.base, rx, py, pz);
-          }
-        });
-      }
-    }
-
-    function buildArch(g, w, d, h, colCount, extra, mats) {
-      const openW = w * 0.52;
-      const pierW = (w - openW) / 2;
-      const springY = Math.max(h * 0.45, h - openW / 2 - 0.35);
-
-      // Left & Right Piers
-      addPart(g, new THREE.BoxGeometry(pierW, springY, d), mats.primary, -w / 2 + pierW / 2, springY / 2, 0);
-      addPart(g, new THREE.BoxGeometry(pierW, springY, d), mats.primary, w / 2 - pierW / 2, springY / 2, 0);
-
-      // Arch Extruded Spandrel
-      const shape = new THREE.Shape();
-      shape.moveTo(-w / 2, springY);
-      shape.lineTo(-w / 2, h);
-      shape.lineTo(w / 2, h);
-      shape.lineTo(w / 2, springY);
-      shape.lineTo(openW / 2, springY);
-      shape.absarc(0, springY, openW / 2, 0, Math.PI, false);
-      shape.closePath();
-
-      const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false });
-      extrudeGeo.translate(0, 0, -d / 2);
-      addPart(g, extrudeGeo, mats.primary, 0, 0, 0);
-
-      if (extra) {
-        // Crown cornice & plinths
-        addPart(g, new THREE.BoxGeometry(w + 0.3, 0.24, d + 0.26), mats.secondary, 0, h + 0.12, 0);
-        addPart(g, new THREE.BoxGeometry(pierW + 0.16, 0.22, d + 0.16), mats.base, -w / 2 + pierW / 2, 0.11, 0);
-        addPart(g, new THREE.BoxGeometry(pierW + 0.16, 0.22, d + 0.16), mats.base, w / 2 - pierW / 2, 0.11, 0);
-      }
-
-      if (colCount >= 2) {
-        const cRad = Math.min(0.14, pierW * 0.22);
-        const cGeo = new THREE.CylinderGeometry(cRad * 0.9, cRad, springY, 18);
-        const cx = w / 2 - pierW / 2;
-        addPart(g, cGeo, mats.secondary, -cx, springY / 2, d / 2 + cRad * 0.6);
-        addPart(g, cGeo, mats.secondary, cx, springY / 2, d / 2 + cRad * 0.6);
-        if (colCount >= 4) {
-          addPart(g, cGeo, mats.secondary, -cx, springY / 2, -d / 2 - cRad * 0.6);
-          addPart(g, cGeo, mats.secondary, cx, springY / 2, -d / 2 - cRad * 0.6);
-        }
-      }
-    }
-
-    function buildColumn(g, w, d, h, flutes, extra, mats) {
-      const r = Math.min(w, d) / 2;
-      const baseH = extra ? h * 0.1 : 0;
-      const capH = extra ? h * 0.1 : 0;
-      const shaftH = h - baseH - capH;
-
-      addPart(g, new THREE.CylinderGeometry(r * 0.82, r * 0.95, shaftH, Math.max(8, flutes)), mats.primary, 0, baseH + shaftH / 2, 0);
-
-      if (extra) {
-        // Plinth & Torus Base
-        addPart(g, new THREE.BoxGeometry(w * 1.25, baseH * 0.55, d * 1.25), mats.base, 0, baseH * 0.275, 0);
-        addPart(g, new THREE.CylinderGeometry(r * 1.05, r * 1.12, baseH * 0.45, 24), mats.secondary, 0, baseH * 0.775, 0);
-        // Echinus & Abacus Capital
-        addPart(g, new THREE.CylinderGeometry(r * 1.15, r * 0.85, capH * 0.55, 24), mats.secondary, 0, h - capH + capH * 0.275, 0);
-        addPart(g, new THREE.BoxGeometry(w * 1.3, capH * 0.45, d * 1.3), mats.base, 0, h - capH * 0.225, 0);
-      }
-    }
-
-    // =========================================================================
-    // REBUILD SCENE
-    // =========================================================================
-    function rebuildModel(autoFrame = false) {
-      if (state.meshGroup) {
-        scene.remove(state.meshGroup);
-        state.meshGroup.traverse((o) => {
-          if (o.geometry) o.geometry.dispose();
-          if (o.material) o.material.dispose();
-        });
-      }
-      if (state.bboxHelper) {
-        scene.remove(state.bboxHelper);
-        state.bboxHelper.dispose();
-        state.bboxHelper = null;
-      }
-
-      const group = new THREE.Group();
-      group.name = `Morph3D_BIM_${state.type}`;
-      const mats = makeMaterials();
-      const { w, d, h, count, extraDetail } = state;
-
-      switch (state.type) {
-        case 'sofa': buildSofa(group, w, d, h, count, extraDetail, mats); break;
-        case 'chair': buildChair(group, w, d, h, count, extraDetail, mats); break;
-        case 'table': buildTable(group, w, d, h, count, extraDetail, mats); break;
-        case 'desk': buildDesk(group, w, d, h, count, extraDetail, mats); break;
-        case 'bed': buildBed(group, w, d, h, count, extraDetail, mats); break;
-        case 'shelf': buildShelf(group, w, d, h, count, extraDetail, mats); break;
-        case 'building': buildBuilding(group, w, d, h, count, extraDetail, mats); break;
-        case 'stairs': buildStairs(group, w, d, h, count, extraDetail, mats); break;
-        case 'arch': buildArch(group, w, d, h, count, extraDetail, mats); break;
-        case 'column': buildColumn(group, w, d, h, count, extraDetail, mats); break;
-      }
-
-      group.rotation.y = THREE.MathUtils.degToRad(state.rotY);
-      scene.add(group);
-      state.meshGroup = group;
-
-      if (state.showBBox) {
-        state.bboxHelper = new THREE.BoxHelper(group, 0x38bdf8);
-        state.bboxHelper.material.opacity = 0.45;
-        state.bboxHelper.material.transparent = true;
-        scene.add(state.bboxHelper);
-      }
-
-      // Update stats
-      let tris = 0;
-      group.traverse((o) => {
-        if (o.isMesh && o.geometry) {
-          tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3;
-        }
-      });
-      el.meshStats.textContent = `${w.toFixed(2)}m × ${d.toFixed(2)}m × ${h.toFixed(2)}m • ${Math.round(tris).toLocaleString()} tris`;
-
-      if (autoFrame) frameCameraToModel();
-    }
-
-    function frameCameraToModel(view = 'iso') {
-      if (!state.meshGroup) return;
-      const box = new THREE.Box3().setFromObject(state.meshGroup);
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
-      const maxDim = Math.max(size.x, size.y, size.z, 1);
-      const dist = maxDim * 1.95;
-
-      controls.target.copy(center);
-      if (view === 'front') {
-        camera.position.set(center.x, center.y + size.y * 0.1, center.z + dist);
-      } else if (view === 'top') {
-        camera.position.set(center.x, center.y + dist * 1.15, center.z + 0.01);
-      } else {
-        camera.position.set(center.x + dist * 0.72, center.y + dist * 0.48, center.z + dist * 0.82);
-      }
-      controls.update();
-    }
-
-    // =========================================================================
-    // SYNC UI SLIDERS TO PRESET
-    // =========================================================================
-    function applyPreset(type, customColors = null, aspectHint = null, rotHint = null) {
-      const p = BIM_PRESETS[type] || BIM_PRESETS.sofa;
-      state.type = type;
-      el.objectTypeSelect.value = type;
-
-      el.widthSlider.min = p.wRange[0]; el.widthSlider.max = p.wRange[1];
-      el.depthSlider.min = p.dRange[0]; el.depthSlider.max = p.dRange[1];
-      el.heightSlider.min = p.hRange[0]; el.heightSlider.max = p.hRange[1];
-      el.countSlider.min = p.countMin; el.countSlider.max = p.countMax;
-
-      let targetW = p.w;
-      let targetH = p.h;
-      let targetCount = p.countDefault;
-
-      // Adapt parametric proportions to match the uploaded photo's aspect ratio
-      if (aspectHint && isFinite(aspectHint)) {
-        const clampedAspect = Math.max(0.45, Math.min(2.6, aspectHint));
-        if (type === 'sofa') {
-          targetW = Math.min(p.wRange[1], Math.max(p.wRange[0], p.h * clampedAspect * 1.15));
-          targetCount = Math.min(5, Math.max(1, Math.round(targetW / 0.72)));
-        } else if (type === 'building') {
-          targetH = Math.min(p.hRange[1], Math.max(p.hRange[0], p.w / clampedAspect));
-          targetCount = Math.min(8, Math.max(1, Math.round(targetH / 3.2)));
-        } else if (type === 'shelf' || type === 'arch') {
-          targetW = Math.min(p.wRange[1], Math.max(p.wRange[0], p.h * clampedAspect));
-        }
-      }
-
-      state.w = Number(targetW.toFixed(2));
-      state.d = p.d;
-      state.h = Number(targetH.toFixed(2));
-      state.count = targetCount;
-      state.rotY = rotHint !== null ? rotHint : 0;
-
-      const cols = customColors || p.colors;
-      state.colors = { primary: cols[0], secondary: cols[1], base: cols[2] };
-
-      el.widthSlider.value = state.w; el.widthVal.textContent = `${state.w.toFixed(2)}m`;
-      el.depthSlider.value = state.d; el.depthVal.textContent = `${state.d.toFixed(2)}m`;
-      el.heightSlider.value = state.h; el.heightVal.textContent = `${state.h.toFixed(2)}m`;
-      el.countLabel.textContent = p.countLabel;
-      el.countSlider.value = state.count; el.countVal.textContent = String(state.count);
-      el.rotSlider.value = state.rotY; el.rotVal.textContent = `${state.rotY}°`;
-      el.extraDetailLabel.textContent = p.extraLabel;
-
-      el.colorPrimary.value = state.colors.primary;
-      el.colorSecondary.value = state.colors.secondary;
-      el.colorBase.value = state.colors.base;
-
-      rebuildModel(true);
-    }
-
-    // =========================================================================
-    // IMAGE COLOR, PROPORTION & ORIENTATION ANALYZER + CLIP ZERO-SHOT AI
-    // =========================================================================
-    function rgbToHex(r, g, b) {
-      return '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-    }
-
-    function analyzeImageGeometryAndColors(img) {
-      const c = document.createElement('canvas');
-      const s = 128;
-      c.width = s; c.height = s;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0, s, s);
-      const data = ctx.getImageData(0, 0, s, s).data;
-
-      // Estimate background color from 4 corners
-      const cornerIdx = [0, (s - 1) * 4, (s * (s - 1)) * 4, (s * s - 1) * 4];
-      let bgR = 0, bgG = 0, bgB = 0;
-      cornerIdx.forEach((i) => { bgR += data[i]; bgG += data[i + 1]; bgB += data[i + 2]; });
-      bgR /= 4; bgG /= 4; bgB /= 4;
-
-      let minX = s, maxX = 0, minY = s, maxY = 0;
-      let leftMass = 0, rightMass = 0;
-      const topColors = [], midColors = [], botColors = [];
-
-      for (let y = 0; y < s; y++) {
-        for (let x = 0; x < s; x++) {
-          const i = (y * s + x) * 4;
-          const r = data[i], g = data[i + 1], b = data[i + 2];
-          const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
-          if (dist > 34) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-            if (x < s / 2) leftMass++; else rightMass++;
-            if (y < s * 0.42) topColors.push([r, g, b]);
-            else if (y < s * 0.78) midColors.push([r, g, b]);
-            else botColors.push([r, g, b]);
-          }
-        }
-      }
-
-      const avg = (arr, fallback) => {
-        if (!arr.length) return fallback;
-        let r = 0, g = 0, b = 0;
-        for (const p of arr) { r += p[0]; g += p[1]; b += p[2]; }
-        return rgbToHex(r / arr.length, g / arr.length, b / arr.length);
-      };
-
-      const bw = Math.max(16, maxX - minX);
-      const bh = Math.max(16, maxY - minY);
-      const aspect = (bw / bh) * (img.naturalWidth / img.naturalHeight);
-
-      // Estimate slight orientation from horizontal mass asymmetry
-      const totalMass = Math.max(1, leftMass + rightMass);
-      const asym = (rightMass - leftMass) / totalMass;
-      let rotY = 0;
-      let orientLabel = 'أمامي';
-      if (asym > 0.14) { rotY = -25; orientLabel = 'مائل لليمين'; }
-      else if (asym < -0.14) { rotY = 25; orientLabel = 'مائل لليسار'; }
-
-      return {
-        aspect,
-        rotY,
-        orientLabel,
-        colors: [
-          avg(midColors, '#3b6ea5'),
-          avg(topColors, '#e2e8f0'),
-          avg(botColors, '#334155')
-        ]
-      };
-    }
-
-    async function loadClipClassifier() {
-      if (state.classifier) return state.classifier;
-      setProgress('جارٍ تحميل محرك الرؤية الذكية (Transformers.js)...', 6);
-      const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0');
-      env.allowLocalModels = false;
-      env.useBrowserCache = true;
-
-      state.classifier = await pipeline('zero-shot-image-classification', 'Xenova/clip-vit-base-patch32', {
-        progress_callback: (data) => {
-          if (data && data.status === 'progress' && typeof data.progress === 'number') {
-            const name = data.file ? data.file.split('/').pop() : 'clip';
-            setProgress(`تحميل نموذج الفهم البصري (${name})...`, Math.max(8, data.progress));
-          }
-        }
-      });
-      return state.classifier;
-    }
-
-    async function handleImageFile(file) {
-      if (!file || !file.type.startsWith('image/')) {
-        showToast('يرجى اختيار ملف صورة صالح.', true);
-        return;
-      }
-
-      const dataUrl = await new Promise((res) => {
-        const reader = new FileReader();
-        reader.onload = (e) => res(e.target.result);
-        reader.readAsDataURL(file);
-      });
-
-      const img = await new Promise((res) => {
-        const im = new Image();
-        im.onload = () => res(im);
-        im.src = dataUrl;
-      });
-
-      el.previewImg.src = dataUrl;
-      el.previewImg.classList.remove('hidden');
-      el.previewIcon.classList.add('hidden');
-      el.imgMetaText.textContent = `${img.naturalWidth}×${img.naturalHeight} • جارٍ التحليل...`;
-
-      // Instant visual feature extraction (colors, proportions, orientation)
-      const visual = analyzeImageGeometryAndColors(img);
-      el.orientBadge.textContent = `الاتجاه: ${visual.orientLabel}`;
-
-      try {
-        const classifier = await loadClipClassifier();
-        setProgress('جارٍ التعرف على العنصر وتحديد أوجهه...', 94);
-
-        const keys = Object.keys(BIM_PRESETS);
-        const labels = keys.map((k) => BIM_PRESETS[k].clipPrompt);
-        const results = await classifier(dataUrl, labels);
-
-        el.progressWrap.classList.add('hidden');
-
-        // Map top results back to BIM keys
-        const promptToKey = Object.fromEntries(keys.map((k) => [BIM_PRESETS[k].clipPrompt, k]));
-        const best = results[0];
-        const bestKey = promptToKey[best.label] || 'sofa';
-        const pct = Math.round(best.score * 100);
-
-        el.detectionPill.classList.remove('hidden');
-        el.detectionText.textContent = `تم التعرف على: ${BIM_PRESETS[bestKey].ar} (${pct}%)`;
-        el.imgMetaText.textContent = `تم التحليل بنجاح • ${BIM_PRESETS[bestKey].ar}`;
-
-        // Show top 3 clickable AI suggestions
-        el.aiCandidates.innerHTML = results.slice(0, 3).map((r) => {
-          const k = promptToKey[r.label];
-          const p = Math.round(r.score * 100);
-          return `<button type="button" data-pick="${k}" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${k === bestKey ? 'bg-sky-500/25 border-sky-400 text-white' : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'}">${BIM_PRESETS[k].ar} (${p}%)</button>`;
-        }).join('');
-        el.aiCandidates.classList.remove('hidden');
-        el.aiCandidates.querySelectorAll('[data-pick]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            applyPreset(btn.dataset.pick, visual.colors, visual.aspect, visual.rotY);
-          });
-        });
-
-        applyPreset(bestKey, visual.colors, visual.aspect, visual.rotY);
-        showToast(`تم بناء مجسم (${BIM_PRESETS[bestKey].ar}) بألوان ونسب صورتك!`);
-      } catch (err) {
-        console.error(err);
-        el.progressWrap.classList.add('hidden');
-        applyPreset(state.type, visual.colors, visual.aspect, visual.rotY);
-        showToast('تعذّر تحميل نموذج CLIP — تم تطبيق ألوان ونسب الصورة على المجسم المختار.', true);
-      }
-    }
-
-    // =========================================================================
-    // EXPORTERS
-    // =========================================================================
     function downloadBlob(blob, filename) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1339,11 +989,11 @@
     }
 
     el.exportGlbBtn.addEventListener('click', () => {
-      if (!state.meshGroup) return;
+      const mesh = state.generatedMesh || convertSdfToMesh();
       new GLTFExporter().parse(
-        state.meshGroup,
-        (result) => {
-          downloadBlob(new Blob([result], { type: 'model/gltf-binary' }), `Morph3D-BIM-${state.type}.glb`);
+        mesh,
+        (res) => {
+          downloadBlob(new Blob([res], { type: 'model/gltf-binary' }), 'Morph3D-SDF-model.glb');
           showToast('تم تصدير المجسم بصيغة .GLB بنجاح!');
         },
         (err) => { console.error(err); showToast('حدث خطأ أثناء التصدير.', true); },
@@ -1352,95 +1002,114 @@
     });
 
     el.exportObjBtn.addEventListener('click', () => {
-      if (!state.meshGroup) return;
-      const objText = new OBJExporter().parse(state.meshGroup);
-      downloadBlob(new Blob([objText], { type: 'text/plain;charset=utf-8' }), `Morph3D-BIM-${state.type}.obj`);
+      const mesh = state.generatedMesh || convertSdfToMesh();
+      const obj = new OBJExporter().parse(mesh);
+      downloadBlob(new Blob([obj], { type: 'text/plain;charset=utf-8' }), 'Morph3D-SDF-model.obj');
       showToast('تم تصدير المجسم بصيغة .OBJ بنجاح!');
     });
 
     // =========================================================================
-    // UI EVENTS
+    // EVENTS
     // =========================================================================
-    el.dropzone.addEventListener('click', () => el.fileInput.click());
-    el.fileInput.addEventListener('change', (e) => handleImageFile(e.target.files[0]));
-    el.dropzone.addEventListener('dragover', (e) => { e.preventDefault(); el.dropzone.classList.add('dragover'); });
-    el.dropzone.addEventListener('dragleave', () => el.dropzone.classList.remove('dragover'));
-    el.dropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      el.dropzone.classList.remove('dragover');
-      handleImageFile(e.dataTransfer.files[0]);
-    });
-    window.addEventListener('paste', (e) => {
-      const items = e.clipboardData?.items || [];
-      for (const item of items) {
-        if (item.type.startsWith('image/')) {
-          handleImageFile(item.getAsFile());
-          break;
-        }
-      }
-    });
+    el.viewSdfBtn.addEventListener('click', () => switchMode('sdf'));
+    el.convertMeshBtn.addEventListener('click', () => switchMode('mesh'));
 
-    el.objectTypeSelect.addEventListener('change', () => applyPreset(el.objectTypeSelect.value));
-    el.resetParamsBtn.addEventListener('click', () => applyPreset(state.type));
-
-    el.widthSlider.addEventListener('input', () => {
-      state.w = parseFloat(el.widthSlider.value);
-      el.widthVal.textContent = `${state.w.toFixed(2)}m`;
-      rebuildModel(false);
-    });
-    el.depthSlider.addEventListener('input', () => {
-      state.d = parseFloat(el.depthSlider.value);
-      el.depthVal.textContent = `${state.d.toFixed(2)}m`;
-      rebuildModel(false);
-    });
-    el.heightSlider.addEventListener('input', () => {
-      state.h = parseFloat(el.heightSlider.value);
-      el.heightVal.textContent = `${state.h.toFixed(2)}m`;
-      rebuildModel(false);
-    });
-    el.countSlider.addEventListener('input', () => {
-      state.count = parseInt(el.countSlider.value, 10);
-      el.countVal.textContent = String(state.count);
-      rebuildModel(false);
-    });
-    el.rotSlider.addEventListener('input', () => {
-      state.rotY = parseInt(el.rotSlider.value, 10);
-      el.rotVal.textContent = `${state.rotY}°`;
-      rebuildModel(false);
-    });
-    el.extraDetailChk.addEventListener('change', () => {
-      state.extraDetail = el.extraDetailChk.checked;
-      rebuildModel(false);
-    });
-
-    el.colorPrimary.addEventListener('input', () => { state.colors.primary = el.colorPrimary.value; rebuildModel(false); });
-    el.colorSecondary.addEventListener('input', () => { state.colors.secondary = el.colorSecondary.value; rebuildModel(false); });
-    el.colorBase.addEventListener('input', () => { state.colors.base = el.colorBase.value; rebuildModel(false); });
-
-    document.querySelectorAll('.mat-btn').forEach((btn) => {
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.mat-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        state.materialMode = btn.dataset.mat;
-        rebuildModel(false);
+        loadPreset(btn.dataset.preset);
       });
     });
 
-    el.viewIsoBtn.addEventListener('click', () => frameCameraToModel('iso'));
-    el.viewFrontBtn.addEventListener('click', () => frameCameraToModel('front'));
-    el.viewTopBtn.addEventListener('click', () => frameCameraToModel('top'));
-    el.toggleBBoxBtn.addEventListener('click', () => {
-      state.showBBox = !state.showBBox;
-      el.toggleBBoxBtn.classList.toggle('active', state.showBBox);
-      rebuildModel(false);
+    el.addPrimBtn.addEventListener('click', () => {
+      if (state.primitives.length >= 12) {
+        showToast('الحد الأقصى هو 12 كتلة للحفاظ على سلاسة العرض.', true);
+        return;
+      }
+      state.primitives.push({
+        name: `كتلة #${state.primitives.length + 1}`,
+        type: 1,
+        op: 0,
+        pos: [0.3, 0.2, 0],
+        scl: [0.42, 0.42, 0.42],
+        k: 0.22
+      });
+      state.selectedIdx = state.primitives.length - 1;
+      renderPrimitiveList();
+      syncInspector();
+      onSceneMutated();
     });
+
+    el.deletePrimBtn.addEventListener('click', () => {
+      if (state.primitives.length <= 1) {
+        showToast('يجب بقاء كتلة واحدة على الأقل.', true);
+        return;
+      }
+      state.primitives.splice(state.selectedIdx, 1);
+      state.selectedIdx = Math.max(0, state.selectedIdx - 1);
+      renderPrimitiveList();
+      syncInspector();
+      onSceneMutated();
+    });
+
+    function bindControl(input, updater) {
+      input.addEventListener('input', () => {
+        const pr = state.primitives[state.selectedIdx];
+        if (!pr) return;
+        updater(pr);
+        syncInspector();
+        renderPrimitiveList();
+        onSceneMutated();
+      });
+    }
+
+    el.primTypeSel.addEventListener('change', () => {
+      const pr = state.primitives[state.selectedIdx];
+      if (!pr) return;
+      pr.type = parseInt(el.primTypeSel.value, 10);
+      renderPrimitiveList();
+      onSceneMutated();
+    });
+    el.primOpSel.addEventListener('change', () => {
+      const pr = state.primitives[state.selectedIdx];
+      if (!pr) return;
+      pr.op = parseInt(el.primOpSel.value, 10);
+      renderPrimitiveList();
+      onSceneMutated();
+    });
+
+    bindControl(el.posX, (pr) => pr.pos[0] = parseFloat(el.posX.value));
+    bindControl(el.posY, (pr) => pr.pos[1] = parseFloat(el.posY.value));
+    bindControl(el.posZ, (pr) => pr.pos[2] = parseFloat(el.posZ.value));
+    bindControl(el.sclX, (pr) => pr.scl[0] = parseFloat(el.sclX.value));
+    bindControl(el.sclY, (pr) => pr.scl[1] = parseFloat(el.sclY.value));
+    bindControl(el.sclZ, (pr) => pr.scl[2] = parseFloat(el.sclZ.value));
+    bindControl(el.blendSlider, (pr) => pr.k = parseFloat(el.blendSlider.value));
+
+    el.voxelSlider.addEventListener('input', () => {
+      el.voxelVal.textContent = el.voxelSlider.value;
+      if (state.mode === 'mesh') convertSdfToMesh();
+    });
+
+    el.wireframeBtn.addEventListener('click', () => {
+      state.wireframe = !state.wireframe;
+      el.wireframeBtn.classList.toggle('active', state.wireframe);
+      if (state.generatedMesh) state.generatedMesh.material.wireframe = state.wireframe;
+    });
+
     el.autoRotateBtn.addEventListener('click', () => {
       state.autoRotate = !state.autoRotate;
       el.autoRotateBtn.classList.toggle('active', state.autoRotate);
     });
 
-    // Initial render
-    applyPreset('sofa');
+    el.copyCodeBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(el.liveCodeBox.textContent);
+      showToast('تم نسخ الكود الرياضي (GLSL SDF) إلى الحافظة!');
+    });
+
+    // Boot
+    loadPreset('pavilion');
   </script>
 </body>
 </html>
