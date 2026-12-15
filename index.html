@@ -540,6 +540,164 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
   }
 }catch(e){}})();
 </script>
+
+<style id="hamido-floating-ai-drawer-style">
+  #hxAiFloatingBtn {
+    position: fixed;
+    left: 16px;
+    bottom: 64px;
+    z-index: 9992;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(125, 211, 252, 0.5);
+    background: linear-gradient(135deg, rgba(15, 41, 100, 0.96), rgba(2, 132, 199, 0.94));
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+    box-shadow: 0 12px 30px rgba(2, 8, 23, 0.52), 0 0 22px rgba(56, 189, 248, 0.35);
+    cursor: pointer;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+  #hxAiFloatingBtn:hover {
+    transform: translateY(-2px) scale(1.02);
+    border-color: #7dd3fc;
+    box-shadow: 0 16px 36px rgba(2, 8, 23, 0.62), 0 0 28px rgba(56, 189, 248, 0.5);
+  }
+  #hxAiQuickPopup {
+    position: fixed;
+    left: 16px;
+    bottom: 118px;
+    z-index: 9993;
+    width: min(390px, calc(100vw - 24px));
+    height: min(520px, calc(100vh - 150px));
+    display: none;
+    flex-direction: column;
+    border-radius: 24px;
+    overflow: hidden;
+    background: rgba(8, 19, 46, 0.96);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(125, 211, 252, 0.36);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+    color: #f8fafc;
+    direction: rtl;
+  }
+  #hxAiQuickPopup.open {
+    display: flex;
+    animation: hxPopupIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes hxPopupIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  #hxAiPopupHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, rgba(15, 41, 100, 0.92), rgba(14, 116, 144, 0.72));
+    border-bottom: 1px solid rgba(125, 211, 252, 0.22);
+    flex-shrink: 0;
+  }
+  #hxAiPopupBody {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hx-ai-msg-user {
+    align-self: flex-start;
+    max-width: 86%;
+    padding: 9px 12px;
+    border-radius: 16px;
+    border-bottom-left-radius: 5px;
+    background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.7;
+    word-break: break-word;
+  }
+  .hx-ai-msg-bot {
+    align-self: flex-end;
+    max-width: 90%;
+    padding: 10px 13px;
+    border-radius: 16px;
+    border-bottom-right-radius: 5px;
+    background: rgba(15, 41, 100, 0.52);
+    border: 1px solid rgba(147, 197, 253, 0.22);
+    color: #f1f5f9;
+    font-size: 12px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  #hxAiPopupAttachBar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px;
+    background: rgba(14, 165, 233, 0.14);
+    border-top: 1px solid rgba(125, 211, 252, 0.2);
+    font-size: 11px;
+    color: #bae6fd;
+    flex-shrink: 0;
+  }
+  #hxAiPopupAttachBar.has-img {
+    display: flex;
+  }
+  #hxAiPopupForm {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 10px;
+    background: rgba(6, 14, 33, 0.92);
+    border-top: 1px solid rgba(147, 197, 253, 0.2);
+    flex-shrink: 0;
+  }
+  #hxAiPopupInput {
+    flex: 1;
+    min-height: 38px;
+    max-height: 96px;
+    resize: none;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    padding: 8px 11px;
+    font-size: 12px;
+    outline: none;
+  }
+  #hxAiPopupInput:focus {
+    border-color: #38bdf8;
+  }
+  html[data-perf-tier="ultra-performance"] #hxAiFloatingBtn,
+  html[data-perf-tier="ultra-performance"] #hxAiQuickPopup {
+    animation: none !important;
+    transition: none !important;
+  }
+  @media (max-width: 640px) {
+    #hxAiFloatingBtn {
+      left: 12px;
+      bottom: 62px;
+      padding: 10px 14px;
+      font-size: 11px;
+    }
+    #hxAiQuickPopup {
+      left: 12px;
+      right: 12px;
+      width: auto;
+      bottom: 112px;
+      height: min(68vh, 480px);
+    }
+  }
+</style>
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white"><div id="hxWelcomeOverlay" style="position:fixed;inset:0;z-index:9999;background:#060910"><iframe id="hxWelcomeFrame" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;
@@ -5564,6 +5722,215 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     notifyWelcomeFrame('hx-pause-scene');
     if(wf) wf.addEventListener('load',function(){notifyWelcomeFrame('hx-pause-scene');});
   }
+})();
+</script>
+
+
+
+<div id="hxAiQuickPopup" role="dialog" aria-label="مساعد AI السريع">
+  <div id="hxAiPopupHeader">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,0.16);display:grid;place-items:center">
+        <i class="fa-solid fa-robot text-sky-200 text-sm"></i>
+      </span>
+      <div>
+        <div style="font-size:13px;font-weight:900;color:#fff;line-height:1.2">مساعد AI السريع</div>
+        <div style="font-size:10px;color:#bae6fd">اسأل وأنت في أي صفحة بدون مغادرتها</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <button type="button" id="hxAiPopupReset" title="محادثة جديدة" style="padding:4px 8px;border-radius:9px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.1);color:#e2e8f0;font-size:10px;font-weight:800;cursor:pointer">
+        جديد
+      </button>
+      <button type="button" id="hxAiPopupClose" aria-label="إغلاق" style="width:28px;height:28px;border-radius:9px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.1);color:#fff;font-size:14px;font-weight:900;cursor:pointer;display:grid;place-items:center">
+        ×
+      </button>
+    </div>
+  </div>
+
+  <div id="hxAiPopupBody">
+    <div class="hx-ai-msg-bot">أهلاً بك! اكتب سؤالك هون أو أرفق صورة ورح أجاوبك مباشرة بدون ما تطلع من صفحتك الحالية.</div>
+  </div>
+
+  <div id="hxAiPopupAttachBar">
+    <div style="display:flex;align-items:center;gap:8px">
+      <img id="hxAiPopupThumb" alt="معاينة" style="width:32px;height:32px;border-radius:7px;object-fit:cover;border:1px solid rgba(125,211,252,0.5)" />
+      <span>تم إرفاق صورة</span>
+    </div>
+    <button type="button" id="hxAiPopupRemoveImg" style="border:0;background:none;color:#fda4af;font-size:11px;font-weight:800;cursor:pointer">إزالة</button>
+  </div>
+
+  <form id="hxAiPopupForm">
+    <input type="file" id="hxAiPopupFile" accept="image/*" style="display:none" />
+    <button type="button" id="hxAiPopupAttachBtn" title="إرفاق صورة" style="width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#7dd3fc;cursor:pointer;display:grid;place-items:center;flex-shrink:0">
+      <i class="fa-solid fa-paperclip"></i>
+    </button>
+    <textarea id="hxAiPopupInput" rows="1" placeholder="اكتب سؤالك هنا..."></textarea>
+    <button type="submit" id="hxAiPopupSend" style="height:38px;padding:0 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;font-size:12px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+      <span>إرسال</span>
+      <i class="fa-solid fa-paper-plane text-[11px]"></i>
+    </button>
+  </form>
+</div>
+
+<button type="button" id="hxAiFloatingBtn" aria-label="فتح نافذة مساعد AI" title="فتح نافذة مساعد AI السريعة" onclick="toggleFloatingAiPopup()">
+  <i class="fa-solid fa-robot text-sky-200 text-sm"></i>
+  <span>مساعد AI</span>
+</button>
+
+<script id="hamido-floating-ai-drawer-script">
+(function() {
+  const AI_POPUP_ENDPOINT = 'https://syria-tiles.visionhamido.workers.dev/ai-chat';
+  const popup = document.getElementById('hxAiQuickPopup');
+  const btn = document.getElementById('hxAiFloatingBtn');
+  const closeBtn = document.getElementById('hxAiPopupClose');
+  const resetBtn = document.getElementById('hxAiPopupReset');
+  const bodyEl = document.getElementById('hxAiPopupBody');
+  const formEl = document.getElementById('hxAiPopupForm');
+  const inputEl = document.getElementById('hxAiPopupInput');
+  const sendBtn = document.getElementById('hxAiPopupSend');
+  const attachBtn = document.getElementById('hxAiPopupAttachBtn');
+  const fileEl = document.getElementById('hxAiPopupFile');
+  const attachBar = document.getElementById('hxAiPopupAttachBar');
+  const thumbEl = document.getElementById('hxAiPopupThumb');
+  const removeImgBtn = document.getElementById('hxAiPopupRemoveImg');
+
+  let popupHistory = [];
+  let popupImgBase64 = null;
+  let popupImgMime = 'image/jpeg';
+
+  function appendPopupMsg(role, text, imgUrl) {
+    if (!bodyEl) return null;
+    const bubble = document.createElement('div');
+    bubble.className = role === 'user' ? 'hx-ai-msg-user' : 'hx-ai-msg-bot';
+    if (imgUrl) {
+      const img = document.createElement('img');
+      img.src = imgUrl;
+      img.alt = 'مرفق';
+      img.style.cssText = 'max-height:120px;border-radius:10px;margin-bottom:6px;display:block;border:1px solid rgba(255,255,255,0.25)';
+      bubble.appendChild(img);
+    }
+    const span = document.createElement('div');
+    span.textContent = text;
+    bubble.appendChild(span);
+    bodyEl.appendChild(bubble);
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+    return span;
+  }
+
+  window.toggleFloatingAiPopup = function(forceOpen) {
+    if (!popup) return;
+    const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !popup.classList.contains('open');
+    popup.classList.toggle('open', shouldOpen);
+    if (btn) btn.setAttribute('aria-expanded', String(shouldOpen));
+    if (shouldOpen && inputEl) {
+      setTimeout(() => inputEl.focus(), 50);
+    }
+  };
+
+  if (closeBtn) closeBtn.addEventListener('click', () => window.toggleFloatingAiPopup(false));
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      popupHistory = [];
+      if (bodyEl) {
+        bodyEl.innerHTML = '<div class="hx-ai-msg-bot">تم بدء محادثة جديدة. اسألني أي شيء!</div>';
+      }
+    });
+  }
+
+  if (attachBtn && fileEl) {
+    attachBtn.addEventListener('click', () => fileEl.click());
+    fileEl.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f || !f.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 800;
+          const s = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * s);
+          c.height = Math.round(img.naturalHeight * s);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/jpeg', 0.85);
+          popupImgBase64 = dataUrl.split(',')[1];
+          popupImgMime = 'image/jpeg';
+          if (thumbEl) thumbEl.src = dataUrl;
+          if (attachBar) attachBar.classList.add('has-img');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+
+  if (removeImgBtn) {
+    removeImgBtn.addEventListener('click', () => {
+      popupImgBase64 = null;
+      if (fileEl) fileEl.value = '';
+      if (attachBar) attachBar.classList.remove('has-img');
+    });
+  }
+
+  if (inputEl && formEl) {
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        formEl.requestSubmit();
+      }
+    });
+
+    formEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text && !popupImgBase64) return;
+
+      const imgUrl = popupImgBase64 ? `data:${popupImgMime};base64,${popupImgBase64}` : null;
+      const payloadImg = popupImgBase64;
+      const payloadMime = popupImgMime;
+
+      appendPopupMsg('user', text || 'حلّل هذه الصورة', imgUrl);
+      inputEl.value = '';
+      popupImgBase64 = null;
+      if (fileEl) fileEl.value = '';
+      if (attachBar) attachBar.classList.remove('has-img');
+
+      if (sendBtn) sendBtn.disabled = true;
+      const replyTarget = appendPopupMsg('bot', 'جارٍ التفكير...');
+
+      try {
+        const res = await fetch(AI_POPUP_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: text || 'اشرح لي محتوى هذه الصورة بالتفصيل.',
+            history: popupHistory,
+            imageBase64: payloadImg,
+            mimeType: payloadMime
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+
+        if (replyTarget) replyTarget.textContent = data.reply;
+        popupHistory.push({ role: 'user', text: text || '[صورة مرفقة]' });
+        popupHistory.push({ role: 'model', text: data.reply });
+      } catch (err) {
+        if (replyTarget) replyTarget.textContent = `تعذّر الحصول على رد: ${err.message}`;
+      } finally {
+        if (sendBtn) sendBtn.disabled = false;
+        if (bodyEl) bodyEl.scrollTop = bodyEl.scrollHeight;
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && popup && popup.classList.contains('open')) {
+      window.toggleFloatingAiPopup(false);
+    }
+  });
 })();
 </script>
 </body>
