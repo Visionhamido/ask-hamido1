@@ -1,1022 +1,1167 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html dir="rtl" lang="ar">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Morph3D</title>
-
-  <!-- Google Fonts: Cairo & JetBrains Mono -->
+  <title>Morph3D — AI Image to 3D Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Model Viewer for .GLB files -->
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-
-  <!-- Three.js r128 for Instant Offline 3D Relief -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Cairo', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            midnight: '#060e21',
-            royal: '#0b1f4d',
-            sapphire: '#1d4ed8',
-            azure: '#38bdf8',
-          }
-        }
-      }
-    };
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
   </script>
 
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100vh;
+      min-height: 100%;
       font-family: 'Cairo', sans-serif;
-      background-color: #060e21;
-      color: #f1f5f9;
+      background: #060e21;
+      color: #f8fafc;
       overflow-x: hidden;
     }
 
-    /* Royal Blue Architectural Background */
-    .arch-bg {
+    .bg-blueprint {
       position: fixed;
       inset: 0;
-      z-index: -2;
+      z-index: -1;
       background:
-        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(29, 78, 216, 0.30) 0%, transparent 50%),
-        linear-gradient(135deg, #060e21 0%, #0b1f4d 55%, #07132e 100%);
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(29, 78, 216, 0.28), transparent 50%),
+        linear-gradient(135deg, #050b1a 0%, #0b1f4d 50%, #060e21 100%);
     }
-
-    /* Subtle Blueprint Grid Overlay */
-    .blueprint-grid {
+    .bg-grid {
       position: fixed;
       inset: 0;
       z-index: -1;
       pointer-events: none;
       background-image:
         linear-gradient(to right, rgba(147, 197, 253, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(147, 197, 253, 0.06) 1px, transparent 1px),
-        linear-gradient(to right, rgba(56, 189, 248, 0.11) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(56, 189, 248, 0.11) 1px, transparent 1px);
-      background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+        linear-gradient(to bottom, rgba(147, 197, 253, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
     }
 
-    /* Dark Architectural Glass Surface */
     .glass-panel {
-      background: rgba(9, 20, 46, 0.72);
+      background: rgba(11, 23, 54, 0.78);
       backdrop-filter: blur(18px) saturate(150%);
       -webkit-backdrop-filter: blur(18px) saturate(150%);
-      border: 1px solid rgba(147, 197, 253, 0.18);
-      box-shadow: 0 18px 45px rgba(2, 8, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      box-shadow: 0 18px 45px rgba(2, 8, 23, 0.45);
     }
 
-    /* Viewport Background Modes */
-    .vp-royal {
-      background: radial-gradient(circle at center, #112a63 0%, #060e21 100%);
+    .btn-primary {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
     }
-    .vp-blueprint {
-      background-color: #091a3d;
-      background-image:
-        linear-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.12) 1px, transparent 1px);
-      background-size: 26px 26px;
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(14, 165, 233, 0.38);
     }
-    .vp-studio {
-      background: radial-gradient(circle at center, #f1f5f9 0%, #cbd5e1 100%);
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
-    /* Drag Active Highlight */
-    .drag-active {
-      border-color: #38bdf8 !important;
-      background: rgba(56, 189, 248, 0.12) !important;
+    .dropzone {
+      border: 2px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(15, 41, 100, 0.32);
+      transition: all 0.2s ease;
+    }
+    .dropzone.dragover, .dropzone:hover {
+      border-color: #38bdf8;
+      background: rgba(29, 78, 216, 0.25);
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #060e21;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1d4ed8;
-      border-radius: 9999px;
+    input[type="range"] {
+      accent-color: #38bdf8;
+      cursor: pointer;
     }
 
-    model-viewer::part(default-progress-bar) {
-      background-color: #38bdf8;
-      height: 3px;
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    #viewport {
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #132c63 0%, #08132d 62%, #040917 100%);
+      border: 1px solid rgba(147, 197, 253, 0.2);
     }
+
+    #viewport canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+
+    .pill-btn {
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      transition: all 0.18s ease;
+    }
+    .pill-btn:hover {
+      background: rgba(56, 189, 248, 0.14);
+      color: #fff;
+    }
+    .pill-btn.active {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #060e21; }
+    ::-webkit-scrollbar-thumb { background: #1d4ed8; border-radius: 99px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+<body class="p-3 sm:p-5">
+  <div class="bg-blueprint"></div>
+  <div class="bg-grid"></div>
 
-  <!-- Background Layers -->
-  <div class="arch-bg" aria-hidden="true"></div>
-  <div class="blueprint-grid" aria-hidden="true"></div>
-
-  <!-- Compact Header -->
-  <header class="w-full border-b border-sky-300/15 bg-slate-950/60 backdrop-blur-xl sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <!-- Standalone English Brand: Morph3D -->
+  <div class="max-w-7xl mx-auto flex flex-col gap-4">
+    <!-- Top Header -->
+    <header class="glass-panel rounded-2xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-900 flex items-center justify-center shadow-lg shadow-blue-500/30 border border-white/25">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
-          </svg>
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-900 flex items-center justify-center text-white shadow-lg border border-white/25">
+          <i class="fa-solid fa-cubes text-xl"></i>
         </div>
-        <div dir="ltr" class="text-left">
-          <div class="flex items-center gap-2">
-            <h1 class="font-mono text-lg sm:text-xl font-extrabold tracking-tight text-white leading-none">Morph3D</h1>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-400/15 text-sky-300 border border-sky-400/30">FREE</span>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-black tracking-tight text-white mono">Morph3D</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">
+              <i class="fa-solid fa-microchip ml-1"></i>AI In-Browser (100% Free)
+            </span>
+            <span id="runtimeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/30 mono">
+              Checking WebGPU...
+            </span>
           </div>
-          <p class="text-[11px] font-mono text-blue-200/70 mt-0.5">IMAGE → 3D STUDIO</p>
+          <p class="text-xs text-blue-200/80">
+            تحويل الصور إلى مجسمات ثلاثية الأبعاد بذكاء اصطناعي يعمل مباشرة داخل متصفحك (Depth Anything V2)
+          </p>
         </div>
       </div>
 
-      <!-- Status Pill -->
-      <div class="flex items-center gap-2">
-        <span id="headerStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-200 border border-sky-400/25">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>جاهز للتحويل</span>
-        </span>
+      <!-- Mode Switch -->
+      <div class="flex items-center gap-1.5 bg-slate-950/60 p-1 rounded-xl border border-white/10">
+        <button id="modeAiBtn" type="button" class="pill-btn active px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">
+          <i class="fa-solid fa-brain ml-1"></i>ذكاء اصطناعي (Depth Anything)
+        </button>
+        <button id="modeFastBtn" type="button" class="pill-btn px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">
+          <i class="fa-solid fa-bolt ml-1"></i>نحت فوري (بدون تحميل)
+        </button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5">
+    <!-- Main Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- Right Sidebar: Upload & Controls -->
+      <aside class="lg:col-span-4 glass-panel rounded-2xl p-4 flex flex-col gap-4">
+        <!-- Upload Box -->
+        <div>
+          <label class="block text-xs font-extrabold text-sky-300 mb-2">
+            <i class="fa-solid fa-image ml-1"></i>1. اختر صورة أو اسحبها هنا (أو لصق Ctrl+V)
+          </label>
+          <div id="dropzone" class="dropzone rounded-xl p-4 text-center cursor-pointer relative">
+            <input id="fileInput" type="file" accept="image/*" class="hidden" />
+            <i class="fa-solid fa-cloud-arrow-up text-2xl text-sky-400 mb-1.5"></i>
+            <p class="text-xs font-bold text-white">اضغط لاختيار صورة أو أسقطها هنا</p>
+            <p class="text-[11px] text-blue-200/70 mt-0.5">JPG, PNG, WEBP — تُعالج محلياً بخصوصية تامة</p>
+          </div>
 
-    <!-- Inline Notification Banner (No alert/confirm) -->
-    <div id="noticeBanner" class="hidden mb-4 rounded-2xl p-3.5 border text-xs sm:text-sm transition-all">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-start gap-2.5">
-          <span id="noticeIcon" class="text-base mt-0.5">💡</span>
+          <!-- Quick Architectural Samples -->
+          <div class="mt-2.5 flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-bold text-slate-400">عيّنات سريعة:</span>
+            <button type="button" data-sample="arch" class="sample-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-sky-500/25 text-[11px] font-bold text-sky-100 border border-white/10 cursor-pointer">
+              قوس معماري
+            </button>
+            <button type="button" data-sample="facade" class="sample-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-sky-500/25 text-[11px] font-bold text-sky-100 border border-white/10 cursor-pointer">
+              واجهة حديثة
+            </button>
+            <button type="button" data-sample="ornament" class="sample-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-sky-500/25 text-[11px] font-bold text-sky-100 border border-white/10 cursor-pointer">
+              زخرفة هندسية
+            </button>
+          </div>
+        </div>
+
+        <!-- Previews: Original + AI Depth Map -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl bg-slate-950/60 border border-white/10 p-2">
+            <div class="text-[10px] font-bold text-slate-400 mb-1 flex justify-between">
+              <span>الصورة الأصلية</span>
+              <span id="imgDimLabel" class="mono text-sky-300">—</span>
+            </div>
+            <div class="aspect-square rounded-lg overflow-hidden bg-slate-900 flex items-center justify-center">
+              <img id="previewOriginal" class="w-full h-full object-contain hidden" alt="Original" />
+              <span id="origPlaceholder" class="text-[11px] text-slate-500">لا توجد صورة</span>
+            </div>
+          </div>
+          <div class="rounded-xl bg-slate-950/60 border border-white/10 p-2">
+            <div class="text-[10px] font-bold text-slate-400 mb-1 flex justify-between">
+              <span>خريطة العمق (AI Depth)</span>
+              <span id="depthStatusTag" class="mono text-emerald-300">—</span>
+            </div>
+            <div class="aspect-square rounded-lg overflow-hidden bg-slate-900 flex items-center justify-center">
+              <canvas id="previewDepth" class="w-full h-full object-contain hidden"></canvas>
+              <span id="depthPlaceholder" class="text-[11px] text-slate-500">بانتظار التحليل</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generate Button & Progress -->
+        <div>
+          <button id="generateBtn" type="button" disabled class="w-full btn-primary py-3 px-4 rounded-xl text-sm font-black text-white flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span id="generateBtnText">توليد مجسم 3D بالذكاء الاصطناعي</span>
+          </button>
+
+          <div id="progressWrap" class="hidden mt-2.5 p-2.5 rounded-xl bg-slate-950/70 border border-sky-400/25">
+            <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+              <span id="progressLabel" class="text-sky-200 truncate">جارٍ تجهيز النموذج...</span>
+              <span id="progressPct" class="mono text-sky-400">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div id="progressBar" class="h-full bg-gradient-to-l from-sky-400 to-blue-600 transition-all duration-150" style="width: 0%"></div>
+            </div>
+            <p id="progressHint" class="text-[10px] text-slate-400 mt-1.5">
+              يُحمّل نموذج Depth Anything (~25MB) أول مرة فقط ويُحفظ تلقائياً في ذاكرة المتصفح.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3D Geometry Controls -->
+        <div class="space-y-3 pt-2 border-t border-white/10">
+          <div class="text-xs font-extrabold text-sky-300">
+            <i class="fa-solid fa-sliders ml-1"></i>2. ضبط المجسم ثلاثي الأبعاد
+          </div>
+
           <div>
-            <p id="noticeTitle" class="font-extrabold mb-0.5"></p>
-            <p id="noticeBody" class="text-slate-200/90 leading-relaxed"></p>
-            <button id="noticeFallbackBtn" type="button" class="hidden mt-2 px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition cursor-pointer">
-              ⚡ التبديل فوراً إلى النحت المحلي (Offline)
-            </button>
-          </div>
-        </div>
-        <button id="closeNoticeBtn" type="button" class="text-slate-400 hover:text-white px-1.5 py-0.5 rounded-lg transition cursor-pointer" aria-label="إغلاق">✕</button>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-
-      <!-- Right Panel: Upload + Mode Switcher + Controls -->
-      <section class="lg:col-span-5 space-y-4">
-
-        <!-- 1. Image Upload Card -->
-        <div class="glass-panel rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2.5">
-            <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
-              <span class="w-5 h-5 rounded-md bg-sky-500/20 text-sky-300 font-mono text-xs flex items-center justify-center">1</span>
-              <span>رفع الصورة (Image Input)</span>
-            </h2>
-            <button id="clearImgBtn" type="button" class="hidden text-xs font-bold text-rose-400 hover:text-rose-300 transition cursor-pointer">
-              مسح
-            </button>
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="text-slate-300">قوة العمق والبروز (Depth)</span>
+              <span id="depthVal" class="mono text-sky-300">0.45</span>
+            </div>
+            <input id="depthSlider" type="range" min="0.05" max="1.6" step="0.05" value="0.45" class="w-full" />
           </div>
 
-          <div id="dropZone" class="border-2 border-dashed border-sky-300/25 hover:border-sky-400/70 rounded-2xl p-4 text-center cursor-pointer transition bg-slate-950/40">
-            <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
-
-            <div id="uploadEmpty" class="py-3 space-y-2">
-              <div class="w-12 h-12 mx-auto rounded-xl bg-blue-900/50 border border-sky-400/30 flex items-center justify-center text-sky-300">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                </svg>
-              </div>
-              <p class="text-xs sm:text-sm font-bold text-slate-100">اسحب الصورة هنا أو اضغط للاختيار</p>
-              <p class="text-[11px] font-mono text-blue-200/60">PNG • JPG • WebP</p>
+          <div>
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="text-slate-300">دقة الشبكة (Resolution)</span>
+              <span id="resVal" class="mono text-sky-300">192</span>
             </div>
-
-            <div id="uploadPreviewWrap" class="hidden">
-              <img id="uploadPreviewImg" alt="معاينة الصورة" class="max-h-44 mx-auto rounded-xl object-contain border border-sky-300/20 bg-slate-950/60" />
-              <p id="uploadMeta" class="text-[11px] font-mono text-sky-200/80 mt-2 truncate" dir="ltr"></p>
-            </div>
+            <input id="resSlider" type="range" min="64" max="288" step="32" value="192" class="w-full" />
           </div>
 
-          <!-- 3 Built-in Offline Architectural Samples -->
-          <div class="mt-3">
-            <p class="text-[11px] font-bold text-blue-200/75 mb-2">أو جرّب فوراً بنموذج معماري جاهز (Offline):</p>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-sample="arch" class="sample-btn py-2 px-2 rounded-xl bg-blue-950/70 hover:bg-blue-800/70 border border-sky-300/20 text-xs font-bold text-sky-100 transition cursor-pointer">
-                🏛️ قوس معماري
-              </button>
-              <button type="button" data-sample="tower" class="sample-btn py-2 px-2 rounded-xl bg-blue-950/70 hover:bg-blue-800/70 border border-sky-300/20 text-xs font-bold text-sky-100 transition cursor-pointer">
-                🏢 برج متدرج
-              </button>
-              <button type="button" data-sample="facade" class="sample-btn py-2 px-2 rounded-xl bg-blue-950/70 hover:bg-blue-800/70 border border-sky-300/20 text-xs font-bold text-sky-100 transition cursor-pointer">
-                💠 واجهة هندسية
-              </button>
+          <div>
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="text-slate-300">تنعيم السطح (Smoothing)</span>
+              <span id="smoothVal" class="mono text-sky-300">1</span>
             </div>
+            <input id="smoothSlider" type="range" min="0" max="5" step="1" value="1" class="w-full" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-200 bg-white/5 px-2.5 py-2 rounded-xl border border-white/10 cursor-pointer">
+              <input id="solidBlockChk" type="checkbox" checked class="accent-sky-400 w-4 h-4" />
+              <span>كتلة مصمتة (Base)</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-200 bg-white/5 px-2.5 py-2 rounded-xl border border-white/10 cursor-pointer">
+              <input id="invertDepthChk" type="checkbox" class="accent-sky-400 w-4 h-4" />
+              <span>عكس العمق</span>
+            </label>
           </div>
         </div>
 
-        <!-- 2. Conversion Mode Tabs & Controls -->
-        <div class="glass-panel rounded-2xl p-4 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
-              <span class="w-5 h-5 rounded-md bg-blue-500/25 text-sky-300 font-mono text-xs flex items-center justify-center">2</span>
-              <span>وضع التحويل (Conversion Mode)</span>
-            </h2>
+        <!-- Export Actions -->
+        <div class="pt-2 border-t border-white/10 space-y-2">
+          <div class="text-xs font-extrabold text-sky-300">
+            <i class="fa-solid fa-download ml-1"></i>3. تصدير المجسم والخريطة
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="exportGlbBtn" type="button" disabled class="pill-btn py-2.5 px-2 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-cube text-sky-400 text-sm"></i>
+              <span class="mono">.GLB</span>
+            </button>
+            <button id="exportObjBtn" type="button" disabled class="pill-btn py-2.5 px-2 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-shapes text-emerald-400 text-sm"></i>
+              <span class="mono">.OBJ</span>
+            </button>
+            <button id="exportDepthBtn" type="button" disabled class="pill-btn py-2.5 px-2 rounded-xl text-xs font-extrabold flex flex-col items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-layer-group text-amber-400 text-sm"></i>
+              <span class="mono">Depth PNG</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Left Main Stage: 3D Interactive Viewport -->
+      <section class="lg:col-span-8 glass-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+        <!-- Material & Camera Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-mat="textured" class="mat-btn pill-btn active px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              <i class="fa-solid fa-palette ml-1"></i>خامة الصورة
+            </button>
+            <button type="button" data-mat="clay" class="mat-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              <i class="fa-solid fa-monument ml-1"></i>صلصال معماري
+            </button>
+            <button type="button" data-mat="metal" class="mat-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              <i class="fa-solid fa-gem ml-1"></i>معدني أزرق
+            </button>
+            <button type="button" data-mat="wireframe" class="mat-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+              <i class="fa-solid fa-border-all ml-1"></i>شبكي
+            </button>
           </div>
 
-          <!-- Mode Toggle Tabs -->
-          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/70 border border-sky-300/15">
-            <button id="tabAiBtn" type="button" class="py-2 px-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-gradient-to-l from-blue-600 to-sky-500 text-white shadow">
-              AI 3D Mesh
-              <span class="block text-[10px] font-mono opacity-85">Hugging Face • Free</span>
+          <div class="flex items-center gap-1.5">
+            <button id="autoRotateBtn" type="button" class="pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="دوران تلقائي">
+              <i class="fa-solid fa-rotate"></i>
             </button>
-            <button id="tabLocalBtn" type="button" class="py-2 px-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-blue-200/80 hover:text-white hover:bg-white/5">
-              Local 3D Relief
-              <span class="block text-[10px] font-mono opacity-80">Instant • Offline</span>
+            <button id="resetCamBtn" type="button" class="pill-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer" title="إعادة ضبط الكاميرا">
+              <i class="fa-solid fa-crosshairs ml-1"></i>توسيط
             </button>
           </div>
+        </div>
 
-          <!-- Mode A Controls: AI 3D Mesh (Hugging Face TripoSR) -->
-          <div id="panelAiControls" class="space-y-3.5">
-            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/50 border border-sky-300/15">
-              <div>
-                <p class="text-xs font-extrabold text-white">إزالة الخلفية (Remove Background)</p>
-                <p class="text-[11px] text-blue-200/70">يعزل العنصر تلقائياً قبل بناء المجسم</p>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input id="aiRemoveBg" type="checkbox" checked class="sr-only peer" />
-                <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:after:-translate-x-full after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-500"></div>
-              </label>
+        <!-- 3D Canvas -->
+        <div id="viewport" class="flex-1">
+          <div id="viewportEmpty" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 pointer-events-none z-10">
+            <div class="w-16 h-16 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 text-3xl mb-3">
+              <i class="fa-solid fa-cube"></i>
             </div>
-
-            <div class="p-3 rounded-xl bg-slate-950/50 border border-sky-300/15">
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="aiFgRatio" class="text-xs font-extrabold text-white">نسبة المجسم (Foreground Ratio)</label>
-                <span id="aiFgRatioVal" class="font-mono text-xs font-bold text-sky-300">0.85</span>
-              </div>
-              <input id="aiFgRatio" type="range" min="0.50" max="1.00" step="0.05" value="0.85" class="w-full accent-sky-400 cursor-pointer" />
-            </div>
-
-            <!-- Generate AI Mesh Button -->
-            <button id="generateAiBtn" type="button" disabled class="w-full py-3 px-4 rounded-xl font-extrabold text-sm text-white bg-gradient-to-l from-blue-600 via-sapphire to-sky-500 hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2 cursor-pointer">
-              <svg id="aiSpinner" class="hidden animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-              </svg>
-              <span id="aiBtnLabel">توليد مجسم 3D بالذكاء الاصطناعي (.GLB)</span>
-            </button>
-
-            <!-- Live Progress Bar -->
-            <div id="aiProgressBox" class="hidden p-3 rounded-xl bg-sky-500/10 border border-sky-400/30 space-y-2">
-              <div class="flex items-center justify-between text-xs text-sky-200 font-bold">
-                <span id="aiProgressText">جاري الاتصال بـ stabilityai/TripoSR...</span>
-                <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden">
-                <div id="aiProgressBar" class="h-full bg-gradient-to-l from-sky-400 to-blue-500 transition-all duration-500" style="width: 20%"></div>
-              </div>
-            </div>
+            <h2 class="text-base sm:text-lg font-black text-white">مساحة العرض ثلاثية الأبعاد</h2>
+            <p class="text-xs text-blue-200/75 max-w-md mt-1 leading-relaxed">
+              ارفع صورة من جهازك أو جرّب إحدى العيّنات السريعة لتحويلها فوراً إلى مجسم 3D قابل للدوران والتصدير بصيغتي GLB و OBJ.
+            </p>
           </div>
 
-          <!-- Mode B Controls: Local 3D Relief (Three.js Instant Offline) -->
-          <div id="panelLocalControls" class="hidden space-y-3">
-            <!-- Depth / Extrusion -->
-            <div class="p-3 rounded-xl bg-slate-950/50 border border-sky-300/15">
-              <div class="flex items-center justify-between mb-1">
-                <label for="localDepth" class="text-xs font-extrabold text-white">العمق والبروز (Depth / Extrusion)</label>
-                <span id="localDepthVal" class="font-mono text-xs font-bold text-sky-300">0.40</span>
-              </div>
-              <input id="localDepth" type="range" min="0.05" max="1.20" step="0.05" value="0.40" class="w-full accent-sky-400 cursor-pointer" />
-            </div>
+          <!-- Stats Overlay -->
+          <div id="meshStats" class="hidden absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/75 border border-white/15 text-[11px] mono text-sky-200 backdrop-blur-md">
+            0 verts • 0 tris
+          </div>
 
-            <!-- Resolution & Smoothness -->
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="p-3 rounded-xl bg-slate-950/50 border border-sky-300/15">
-                <label for="localRes" class="block text-xs font-extrabold text-white mb-1.5">الدقة (Resolution)</label>
-                <select id="localRes" class="w-full rounded-lg bg-slate-900 border border-sky-300/20 px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400">
-                  <option value="64">64 × 64 (سريع)</option>
-                  <option value="110" selected>110 × 110 (متوازن)</option>
-                  <option value="160">160 × 160 (عالي)</option>
-                </select>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-950/50 border border-sky-300/15">
-                <div class="flex items-center justify-between mb-1">
-                  <label for="localSmooth" class="text-xs font-extrabold text-white">التنعيم (Smooth)</label>
-                  <span id="localSmoothVal" class="font-mono text-xs font-bold text-sky-300">1</span>
-                </div>
-                <input id="localSmooth" type="range" min="0" max="5" step="1" value="1" class="w-full accent-sky-400 cursor-pointer mt-1" />
-              </div>
-            </div>
-
-            <!-- Material Selector -->
-            <div class="p-3 rounded-xl bg-slate-950/50 border border-sky-300/15">
-              <label for="localMaterial" class="block text-xs font-extrabold text-white mb-1.5">الخامة المعمارية (Material)</label>
-              <select id="localMaterial" class="w-full rounded-lg bg-slate-900 border border-sky-300/20 px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-sky-400">
-                <option value="texture" selected>Original Texture — خامة الصورة الأصلية</option>
-                <option value="clay">Architectural Clay — طين معماري أبيض</option>
-                <option value="metallic">Metallic Blue — أزرق معدني ملكي</option>
-                <option value="blueprint">Blueprint Wireframe — شبكة مخطط هندسي</option>
-              </select>
-            </div>
-
-            <!-- Generate Local Relief Button -->
-            <button id="generateLocalBtn" type="button" disabled class="w-full py-3 px-4 rounded-xl font-extrabold text-sm text-slate-950 bg-gradient-to-l from-sky-400 to-cyan-300 hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2 cursor-pointer">
-              <span>⚡</span>
-              <span>توليد النحت ثلاثي الأبعاد فوراً (.OBJ)</span>
-            </button>
+          <!-- Interaction Hint -->
+          <div class="absolute bottom-3 right-3 z-10 px-3 py-1.5 rounded-xl bg-slate-950/65 border border-white/10 text-[10px] font-bold text-slate-300 pointer-events-none">
+            اسحب للدوران • عجلة الماوس للتكبير • كليك يمين للتحريك
           </div>
         </div>
       </section>
-
-      <!-- Left Panel: Interactive 3D Viewport -->
-      <section class="lg:col-span-7">
-        <div class="glass-panel rounded-2xl overflow-hidden flex flex-col">
-
-          <!-- Viewport Toolbar -->
-          <div class="px-4 py-2.5 border-b border-sky-300/15 bg-slate-950/60 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="font-mono text-xs font-extrabold text-sky-300">3D VIEWPORT</span>
-              <span id="vpModeTag" class="hidden px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-600/30 text-sky-200 border border-sky-400/30">READY</span>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button id="btnAutoRotate" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-950/80 hover:bg-blue-900 text-sky-200 border border-sky-400/40 transition cursor-pointer">
-                🔄 دوران تلقائي
-              </button>
-              <button id="btnResetCam" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer">
-                🎯 إعادة ضبط
-              </button>
-              <button id="btnCycleBg" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer">
-                🎨 الخلفية
-              </button>
-              <a id="btnDownload" href="#" download="morph3d-model.glb" class="hidden px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow transition items-center gap-1">
-                ⬇️ تحميل
-              </a>
-            </div>
-          </div>
-
-          <!-- 3D Canvas / Model-Viewer Container -->
-          <div id="viewportWrap" class="relative w-full h-[430px] sm:h-[520px] vp-royal transition-colors duration-300">
-
-            <!-- Empty Placeholder -->
-            <div id="vpEmptyState" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10">
-              <div class="w-16 h-16 rounded-2xl bg-blue-950/80 border border-sky-400/30 flex items-center justify-center text-sky-300 mb-3 shadow-inner">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
-                </svg>
-              </div>
-              <h3 class="font-mono text-base sm:text-lg font-extrabold text-white mb-1">Morph3D Viewport</h3>
-              <p class="text-xs sm:text-sm text-blue-200/75 max-w-md leading-relaxed">
-                ارفع صورة أو اختر نموذجاً معمارياً جاهزاً، ثم اختر <strong class="text-sky-300">AI 3D Mesh</strong> لمجسم كامل 360° أو <strong class="text-sky-300">Local 3D Relief</strong> للنحت الفوري بدون إنترنت.
-              </p>
-            </div>
-
-            <!-- Mode A: Google Model Viewer (.GLB) -->
-            <model-viewer
-              id="glbViewer"
-              class="hidden w-full h-full"
-              alt="Morph3D Generated 3D Mesh"
-              camera-controls
-              auto-rotate
-              shadow-intensity="1"
-              exposure="1.05"
-              environment-image="neutral"
-              interaction-prompt="auto">
-            </model-viewer>
-
-            <!-- Mode B: Three.js Local 3D Relief Container -->
-            <div id="threeContainer" class="hidden w-full h-full cursor-grab active:cursor-grabbing touch-none"></div>
-          </div>
-
-          <!-- Viewport Footer -->
-          <div class="px-4 py-2 bg-slate-950/75 border-t border-sky-300/15 flex items-center justify-between text-[11px] text-blue-200/70">
-            <span>🖱️ اسحب للتدوير • عجلة الفأرة للتكبير والتصغير</span>
-            <span id="vpFooterInfo" class="font-mono">Morph3D Ready</span>
-          </div>
-        </div>
-      </section>
-
     </div>
-  </main>
+  </div>
 
-  <!-- Application Logic (ES Module with @gradio/client) -->
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 left-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-400/40 text-xs font-extrabold text-white shadow-2xl"></div>
+
   <script type="module">
-    import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
 
-    // ==========================================
-    // DOM References
-    // ==========================================
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('fileInput');
-    const uploadEmpty = document.getElementById('uploadEmpty');
-    const uploadPreviewWrap = document.getElementById('uploadPreviewWrap');
-    const uploadPreviewImg = document.getElementById('uploadPreviewImg');
-    const uploadMeta = document.getElementById('uploadMeta');
-    const clearImgBtn = document.getElementById('clearImgBtn');
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      mode: 'ai',            // 'ai' | 'fast'
+      materialMode: 'textured',
+      imageUrl: null,
+      imageElement: null,
+      depthData: null,       // Float32Array (0..1) of size depthW * depthH
+      depthW: 0,
+      depthH: 0,
+      aiPipeline: null,
+      aiLoading: false,
+      aiDevice: 'wasm',
+      meshGroup: null,
+      colorTexture: null,
+      autoRotate: false
+    };
 
-    const tabAiBtn = document.getElementById('tabAiBtn');
-    const tabLocalBtn = document.getElementById('tabLocalBtn');
-    const panelAiControls = document.getElementById('panelAiControls');
-    const panelLocalControls = document.getElementById('panelLocalControls');
+    // DOM Elements
+    const el = {
+      runtimeBadge: document.getElementById('runtimeBadge'),
+      modeAiBtn: document.getElementById('modeAiBtn'),
+      modeFastBtn: document.getElementById('modeFastBtn'),
+      dropzone: document.getElementById('dropzone'),
+      fileInput: document.getElementById('fileInput'),
+      previewOriginal: document.getElementById('previewOriginal'),
+      origPlaceholder: document.getElementById('origPlaceholder'),
+      imgDimLabel: document.getElementById('imgDimLabel'),
+      previewDepth: document.getElementById('previewDepth'),
+      depthPlaceholder: document.getElementById('depthPlaceholder'),
+      depthStatusTag: document.getElementById('depthStatusTag'),
+      generateBtn: document.getElementById('generateBtn'),
+      generateBtnText: document.getElementById('generateBtnText'),
+      progressWrap: document.getElementById('progressWrap'),
+      progressLabel: document.getElementById('progressLabel'),
+      progressPct: document.getElementById('progressPct'),
+      progressBar: document.getElementById('progressBar'),
+      progressHint: document.getElementById('progressHint'),
+      depthSlider: document.getElementById('depthSlider'),
+      depthVal: document.getElementById('depthVal'),
+      resSlider: document.getElementById('resSlider'),
+      resVal: document.getElementById('resVal'),
+      smoothSlider: document.getElementById('smoothSlider'),
+      smoothVal: document.getElementById('smoothVal'),
+      solidBlockChk: document.getElementById('solidBlockChk'),
+      invertDepthChk: document.getElementById('invertDepthChk'),
+      exportGlbBtn: document.getElementById('exportGlbBtn'),
+      exportObjBtn: document.getElementById('exportObjBtn'),
+      exportDepthBtn: document.getElementById('exportDepthBtn'),
+      viewport: document.getElementById('viewport'),
+      viewportEmpty: document.getElementById('viewportEmpty'),
+      meshStats: document.getElementById('meshStats'),
+      autoRotateBtn: document.getElementById('autoRotateBtn'),
+      resetCamBtn: document.getElementById('resetCamBtn'),
+      toast: document.getElementById('toast')
+    };
 
-    const aiRemoveBg = document.getElementById('aiRemoveBg');
-    const aiFgRatio = document.getElementById('aiFgRatio');
-    const aiFgRatioVal = document.getElementById('aiFgRatioVal');
-    const generateAiBtn = document.getElementById('generateAiBtn');
-    const aiSpinner = document.getElementById('aiSpinner');
-    const aiBtnLabel = document.getElementById('aiBtnLabel');
-    const aiProgressBox = document.getElementById('aiProgressBox');
-    const aiProgressText = document.getElementById('aiProgressText');
-    const aiProgressBar = document.getElementById('aiProgressBar');
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove('hidden', 'border-sky-400/40', 'border-rose-500/60', 'text-rose-200');
+      el.toast.classList.add(isError ? 'border-rose-500/60' : 'border-sky-400/40');
+      if (isError) el.toast.classList.add('text-rose-200');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 3600);
+    }
 
-    const localDepth = document.getElementById('localDepth');
-    const localDepthVal = document.getElementById('localDepthVal');
-    const localRes = document.getElementById('localRes');
-    const localSmooth = document.getElementById('localSmooth');
-    const localSmoothVal = document.getElementById('localSmoothVal');
-    const localMaterial = document.getElementById('localMaterial');
-    const generateLocalBtn = document.getElementById('generateLocalBtn');
-
-    const noticeBanner = document.getElementById('noticeBanner');
-    const noticeIcon = document.getElementById('noticeIcon');
-    const noticeTitle = document.getElementById('noticeTitle');
-    const noticeBody = document.getElementById('noticeBody');
-    const noticeFallbackBtn = document.getElementById('noticeFallbackBtn');
-    const closeNoticeBtn = document.getElementById('closeNoticeBtn');
-
-    const viewportWrap = document.getElementById('viewportWrap');
-    const vpEmptyState = document.getElementById('vpEmptyState');
-    const glbViewer = document.getElementById('glbViewer');
-    const threeContainer = document.getElementById('threeContainer');
-    const vpModeTag = document.getElementById('vpModeTag');
-    const vpFooterInfo = document.getElementById('vpFooterInfo');
-
-    const btnAutoRotate = document.getElementById('btnAutoRotate');
-    const btnResetCam = document.getElementById('btnResetCam');
-    const btnCycleBg = document.getElementById('btnCycleBg');
-    const btnDownload = document.getElementById('btnDownload');
-
-    // ==========================================
-    // State
-    // ==========================================
-    let currentImageBlob = null;
-    let currentImageUrl = null;
-    let activeTab = 'ai'; // 'ai' | 'local'
-    let activeViewport = 'none'; // 'none' | 'glb' | 'local'
-    let autoRotate = true;
-    let isAiBusy = false;
-
-    const bgClasses = ['vp-royal', 'vp-blueprint', 'vp-studio'];
-    let bgIndex = 0;
-
-    // Three.js state
-    let scene = null;
-    let camera = null;
-    let renderer = null;
-    let reliefMesh = null;
-    let animId = null;
-    let isDragging = false;
-    let prevPos = { x: 0, y: 0 };
-    let lastObjUrl = null;
-
-    // ==========================================
-    // Notifications
-    // ==========================================
-    function showNotice(title, body, type = 'info', showFallback = false) {
-      noticeBanner.className = 'mb-4 rounded-2xl p-3.5 border text-xs sm:text-sm transition-all';
-      if (type === 'error') {
-        noticeBanner.classList.add('bg-rose-500/10', 'border-rose-400/35', 'text-rose-200');
-        noticeIcon.textContent = '⚠️';
-      } else if (type === 'success') {
-        noticeBanner.classList.add('bg-emerald-500/10', 'border-emerald-400/35', 'text-emerald-200');
-        noticeIcon.textContent = '✅';
-      } else {
-        noticeBanner.classList.add('bg-amber-500/10', 'border-amber-400/35', 'text-amber-200');
-        noticeIcon.textContent = '💡';
+    // =========================================================================
+    // DETECT WEBGPU / WASM RUNTIME
+    // =========================================================================
+    async function detectRuntime() {
+      if (navigator.gpu) {
+        try {
+          const adapter = await navigator.gpu.requestAdapter();
+          if (adapter) {
+            state.aiDevice = 'webgpu';
+            el.runtimeBadge.textContent = 'WebGPU Ready';
+            el.runtimeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 mono';
+            return;
+          }
+        } catch (e) {}
       }
-      noticeTitle.textContent = title;
-      noticeBody.textContent = body;
-      noticeFallbackBtn.classList.toggle('hidden', !showFallback);
-      noticeBanner.classList.remove('hidden');
+      state.aiDevice = 'wasm';
+      el.runtimeBadge.textContent = 'WASM CPU Ready';
+      el.runtimeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/30 mono';
+    }
+    detectRuntime();
+
+    // =========================================================================
+    // THREE.JS VIEWPORT SETUP
+    // =========================================================================
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 100);
+    camera.position.set(0.45, 0.35, 2.35);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    el.viewport.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 0.6;
+    controls.maxDistance = 8;
+
+    // Architectural Studio Lighting
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.9);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    keyLight.position.set(2.5, 3.5, 4.0);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+    rimLight.position.set(-3.0, 1.5, -2.5);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
+    fillLight.position.set(0, -2.5, 2.0);
+    scene.add(fillLight);
+
+    // Subtle Blueprint Grid Floor
+    const gridHelper = new THREE.GridHelper(6, 24, 0x38bdf8, 0x1e3a8a);
+    gridHelper.position.y = -0.85;
+    gridHelper.material.opacity = 0.25;
+    gridHelper.material.transparent = true;
+    scene.add(gridHelper);
+
+    function resizeRenderer() {
+      const rect = el.viewport.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      camera.aspect = rect.width / rect.height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(rect.width, rect.height, false);
+    }
+    const resizeObserver = new ResizeObserver(resizeRenderer);
+    resizeObserver.observe(el.viewport);
+    resizeRenderer();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.autoRotate = state.autoRotate;
+      controls.autoRotateSpeed = 1.6;
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // =========================================================================
+    // LOAD TRANSFORMERS.JS (DEPTH ANYTHING V2 SMALL) ON DEMAND
+    // =========================================================================
+    async function loadDepthPipeline() {
+      if (state.aiPipeline) return state.aiPipeline;
+
+      el.progressWrap.classList.remove('hidden');
+      el.progressLabel.textContent = 'جارٍ تحميل مكتبة Transformers.js...';
+      el.progressPct.textContent = '5%';
+      el.progressBar.style.width = '5%';
+
+      const transformers = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0');
+      const { pipeline, env } = transformers;
+      env.allowLocalModels = false;
+      env.useBrowserCache = true;
+
+      const modelId = 'onnx-community/depth-anything-v2-small';
+      const progressCb = (data) => {
+        if (!data) return;
+        if (data.status === 'progress' && typeof data.progress === 'number') {
+          const pct = Math.max(5, Math.min(99, Math.round(data.progress)));
+          const fileLabel = data.file ? data.file.split('/').pop() : 'model';
+          el.progressLabel.textContent = `تحميل النموذج (${fileLabel})...`;
+          el.progressPct.textContent = `${pct}%`;
+          el.progressBar.style.width = `${pct}%`;
+        } else if (data.status === 'ready') {
+          el.progressLabel.textContent = 'النموذج جاهز للعمل!';
+          el.progressPct.textContent = '100%';
+          el.progressBar.style.width = '100%';
+        }
+      };
+
+      try {
+        el.progressLabel.textContent = `تجهيز Depth Anything V2 (${state.aiDevice.toUpperCase()})...`;
+        state.aiPipeline = await pipeline('depth-estimation', modelId, {
+          device: state.aiDevice,
+          dtype: 'q8',
+          progress_callback: progressCb
+        });
+      } catch (err) {
+        if (state.aiDevice === 'webgpu') {
+          // Graceful fallback to WASM if WebGPU fails on specific driver
+          console.warn('WebGPU failed, falling back to WASM:', err);
+          state.aiDevice = 'wasm';
+          el.runtimeBadge.textContent = 'WASM Fallback';
+          el.progressLabel.textContent = 'التحويل التلقائي إلى WASM...';
+          state.aiPipeline = await pipeline('depth-estimation', modelId, {
+            device: 'wasm',
+            dtype: 'q8',
+            progress_callback: progressCb
+          });
+        } else {
+          throw err;
+        }
+      }
+
+      return state.aiPipeline;
     }
 
-    function hideNotice() {
-      noticeBanner.classList.add('hidden');
+    // =========================================================================
+    // DEPTH GENERATION (AI OR FAST LOCAL RELIEF)
+    // =========================================================================
+    async function runDepthEstimation() {
+      if (!state.imageElement) return;
+      el.generateBtn.disabled = true;
+
+      try {
+        if (state.mode === 'ai') {
+          el.generateBtnText.textContent = 'جارٍ تحليل العمق بالذكاء الاصطناعي...';
+          const estimator = await loadDepthPipeline();
+
+          el.progressWrap.classList.remove('hidden');
+          el.progressLabel.textContent = 'جارٍ استخراج خريطة العمق ثلاثية الأبعاد...';
+          el.progressPct.textContent = '95%';
+          el.progressBar.style.width = '95%';
+
+          // Downscale huge images before inference for fast browser execution
+          const maxInfer = 768;
+          const img = state.imageElement;
+          const scale = Math.min(1, maxInfer / Math.max(img.naturalWidth, img.naturalHeight));
+          const tmpCanvas = document.createElement('canvas');
+          tmpCanvas.width = Math.max(32, Math.round(img.naturalWidth * scale));
+          tmpCanvas.height = Math.max(32, Math.round(img.naturalHeight * scale));
+          tmpCanvas.getContext('2d').drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
+
+          const result = await estimator(tmpCanvas.toDataURL('image/jpeg', 0.92));
+          const depthImg = result.depth;
+          const w = depthImg.width;
+          const h = depthImg.height;
+          const raw = depthImg.data;
+          const channels = depthImg.channels || 1;
+
+          const floatDepth = new Float32Array(w * h);
+          let minV = Infinity, maxV = -Infinity;
+          for (let i = 0; i < w * h; i++) {
+            const v = raw[i * channels];
+            if (v < minV) minV = v;
+            if (v > maxV) maxV = v;
+            floatDepth[i] = v;
+          }
+          const range = Math.max(1e-5, maxV - minV);
+          for (let i = 0; i < floatDepth.length; i++) {
+            floatDepth[i] = (floatDepth[i] - minV) / range;
+          }
+
+          state.depthData = floatDepth;
+          state.depthW = w;
+          state.depthH = h;
+          el.depthStatusTag.textContent = 'AI V2';
+          el.progressWrap.classList.add('hidden');
+          showToast('تم تحليل العمق بنجاح عبر Depth Anything V2!');
+        } else {
+          // Fast Local Luminance Heightmap (No download)
+          const img = state.imageElement;
+          const maxDim = 512;
+          const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(32, Math.round(img.naturalWidth * scale));
+          const h = Math.max(32, Math.round(img.naturalHeight * scale));
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const pixels = ctx.getImageData(0, 0, w, h).data;
+          const floatDepth = new Float32Array(w * h);
+          for (let i = 0; i < w * h; i++) {
+            const r = pixels[i * 4];
+            const g = pixels[i * 4 + 1];
+            const b = pixels[i * 4 + 2];
+            floatDepth[i] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          }
+          state.depthData = floatDepth;
+          state.depthW = w;
+          state.depthH = h;
+          el.depthStatusTag.textContent = 'FAST';
+          showToast('تم توليد مجسم النحت الفوري بنجاح!');
+        }
+
+        renderDepthPreview();
+        rebuildMesh();
+        el.exportGlbBtn.disabled = false;
+        el.exportObjBtn.disabled = false;
+        el.exportDepthBtn.disabled = false;
+      } catch (err) {
+        console.error(err);
+        el.progressWrap.classList.add('hidden');
+        showToast('تعذّر تشغيل النموذج — تأكد من الاتصال أول مرة أو جرّب وضع النحت الفوري.', true);
+      } finally {
+        el.generateBtn.disabled = false;
+        updateGenerateButtonLabel();
+      }
     }
 
-    closeNoticeBtn.addEventListener('click', hideNotice);
-    noticeFallbackBtn.addEventListener('click', () => {
-      hideNotice();
-      switchTab('local');
-      buildLocalRelief();
-    });
-
-    // ==========================================
-    // Mode Tabs
-    // ==========================================
-    function switchTab(mode) {
-      activeTab = mode;
-      const activeCls = 'py-2 px-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-gradient-to-l from-blue-600 to-sky-500 text-white shadow';
-      const inactiveCls = 'py-2 px-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-blue-200/80 hover:text-white hover:bg-white/5';
-
-      tabAiBtn.className = mode === 'ai' ? activeCls : inactiveCls;
-      tabLocalBtn.className = mode === 'local' ? activeCls : inactiveCls;
-
-      panelAiControls.classList.toggle('hidden', mode !== 'ai');
-      panelLocalControls.classList.toggle('hidden', mode !== 'local');
+    function renderDepthPreview() {
+      if (!state.depthData) return;
+      const c = el.previewDepth;
+      c.width = state.depthW;
+      c.height = state.depthH;
+      const ctx = c.getContext('2d');
+      const imgData = ctx.createImageData(state.depthW, state.depthH);
+      const invert = el.invertDepthChk.checked;
+      for (let i = 0; i < state.depthData.length; i++) {
+        const v = invert ? (1 - state.depthData[i]) : state.depthData[i];
+        const byte = Math.max(0, Math.min(255, Math.round(v * 255)));
+        imgData.data[i * 4] = byte;
+        imgData.data[i * 4 + 1] = byte;
+        imgData.data[i * 4 + 2] = byte;
+        imgData.data[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      c.classList.remove('hidden');
+      el.depthPlaceholder.classList.add('hidden');
     }
 
-    tabAiBtn.addEventListener('click', () => switchTab('ai'));
-    tabLocalBtn.addEventListener('click', () => switchTab('local'));
+    // =========================================================================
+    // 3D MESH BUILDER (WITH OPTIONAL SOLID BLOCK BASE & SMOOTHING)
+    // =========================================================================
+    function sampleDepthGrid(segX, segY, smoothPasses, invert) {
+      const cols = segX + 1;
+      const rows = segY + 1;
+      let grid = new Float32Array(cols * rows);
+      const dw = state.depthW;
+      const dh = state.depthH;
+      const src = state.depthData;
 
-    // ==========================================
-    // Image Upload & Built-in Architectural Samples
-    // ==========================================
-    function setUploadedImage(blob, name) {
-      if (!blob || !blob.type.startsWith('image/')) {
-        showNotice('صيغة غير مدعومة', 'يرجى رفع صورة بصيغة PNG أو JPG أو WebP.', 'error');
+      for (let y = 0; y < rows; y++) {
+        const v = y / segY;
+        const sy = Math.min(dh - 1, Math.max(0, v * (dh - 1)));
+        const y0 = Math.floor(sy);
+        const y1 = Math.min(dh - 1, y0 + 1);
+        const fy = sy - y0;
+
+        for (let x = 0; x < cols; x++) {
+          const u = x / segX;
+          const sx = Math.min(dw - 1, Math.max(0, u * (dw - 1)));
+          const x0 = Math.floor(sx);
+          const x1 = Math.min(dw - 1, x0 + 1);
+          const fx = sx - x0;
+
+          const d00 = src[y0 * dw + x0];
+          const d10 = src[y0 * dw + x1];
+          const d01 = src[y1 * dw + x0];
+          const d11 = src[y1 * dw + x1];
+          const top = d00 + (d10 - d00) * fx;
+          const bot = d01 + (d11 - d01) * fx;
+          let val = top + (bot - top) * fy;
+          if (invert) val = 1.0 - val;
+          grid[y * cols + x] = val;
+        }
+      }
+
+      // Separable box-blur smoothing passes
+      for (let p = 0; p < smoothPasses; p++) {
+        const next = new Float32Array(cols * rows);
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            let sum = 0, count = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              const ny = y + dy;
+              if (ny < 0 || ny >= rows) continue;
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = x + dx;
+                if (nx < 0 || nx >= cols) continue;
+                sum += grid[ny * cols + nx];
+                count++;
+              }
+            }
+            next[y * cols + x] = sum / count;
+          }
+        }
+        grid = next;
+      }
+      return grid;
+    }
+
+    function createMaterial() {
+      const mode = state.materialMode;
+      if (mode === 'textured' && state.colorTexture) {
+        return new THREE.MeshStandardMaterial({
+          map: state.colorTexture,
+          roughness: 0.62,
+          metalness: 0.08,
+          side: THREE.DoubleSide
+        });
+      }
+      if (mode === 'clay') {
+        return new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0,
+          roughness: 0.78,
+          metalness: 0.05,
+          side: THREE.DoubleSide
+        });
+      }
+      if (mode === 'metal') {
+        return new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          roughness: 0.28,
+          metalness: 0.72,
+          side: THREE.DoubleSide
+        });
+      }
+      return new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        wireframe: true,
+        roughness: 0.5
+      });
+    }
+
+    function rebuildMesh() {
+      if (!state.depthData || !state.imageElement) return;
+
+      // Dispose old mesh group
+      if (state.meshGroup) {
+        scene.remove(state.meshGroup);
+        state.meshGroup.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) obj.material.dispose();
+        });
+      }
+
+      const aspect = state.imageElement.naturalWidth / state.imageElement.naturalHeight;
+      const width = aspect >= 1 ? 1.6 : 1.6 * aspect;
+      const height = aspect >= 1 ? 1.6 / aspect : 1.6;
+
+      const maxSeg = parseInt(el.resSlider.value, 10);
+      const segX = aspect >= 1 ? maxSeg : Math.max(32, Math.round(maxSeg * aspect));
+      const segY = aspect >= 1 ? Math.max(32, Math.round(maxSeg / aspect)) : maxSeg;
+      const depthScale = parseFloat(el.depthSlider.value);
+      const smoothPasses = parseInt(el.smoothSlider.value, 10);
+      const invert = el.invertDepthChk.checked;
+      const solidBlock = el.solidBlockChk.checked;
+      const baseZ = -0.12;
+
+      const grid = sampleDepthGrid(segX, segY, smoothPasses, invert);
+      const cols = segX + 1;
+      const rows = segY + 1;
+
+      const frontGeo = new THREE.PlaneGeometry(width, height, segX, segY);
+      const pos = frontGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        pos.setZ(i, grid[i] * depthScale);
+      }
+      frontGeo.computeVertexNormals();
+
+      const group = new THREE.Group();
+      const frontMat = createMaterial();
+      const frontMesh = new THREE.Mesh(frontGeo, frontMat);
+      frontMesh.name = 'Morph3D_Surface';
+      group.add(frontMesh);
+
+      let totalVerts = pos.count;
+      let totalTris = frontGeo.index ? frontGeo.index.count / 3 : pos.count / 3;
+
+      if (solidBlock) {
+        // Build side skirts + backplate for a clean solid 3D model
+        const sidePositions = [];
+        const pushQuad = (a, b, c, d) => {
+          sidePositions.push(...a, ...b, ...c, ...a, ...c, ...d);
+        };
+        const getPt = (x, y) => {
+          const idx = y * cols + x;
+          return [pos.getX(idx), pos.getY(idx), pos.getZ(idx)];
+        };
+
+        // Top edge (y = 0)
+        for (let x = 0; x < segX; x++) {
+          const p0 = getPt(x, 0), p1 = getPt(x + 1, 0);
+          pushQuad(p0, [p0[0], p0[1], baseZ], [p1[0], p1[1], baseZ], p1);
+        }
+        // Bottom edge (y = segY)
+        for (let x = 0; x < segX; x++) {
+          const p0 = getPt(x, segY), p1 = getPt(x + 1, segY);
+          pushQuad(p1, [p1[0], p1[1], baseZ], [p0[0], p0[1], baseZ], p0);
+        }
+        // Left edge (x = 0)
+        for (let y = 0; y < segY; y++) {
+          const p0 = getPt(0, y), p1 = getPt(0, y + 1);
+          pushQuad(p1, [p1[0], p1[1], baseZ], [p0[0], p0[1], baseZ], p0);
+        }
+        // Right edge (x = segX)
+        for (let y = 0; y < segY; y++) {
+          const p0 = getPt(segX, y), p1 = getPt(segX, y + 1);
+          pushQuad(p0, [p0[0], p0[1], baseZ], [p1[0], p1[1], baseZ], p1);
+        }
+        // Backplate
+        const tl = [-width / 2, height / 2, baseZ];
+        const tr = [width / 2, height / 2, baseZ];
+        const br = [width / 2, -height / 2, baseZ];
+        const bl = [-width / 2, -height / 2, baseZ];
+        pushQuad(tr, br, bl, tl);
+
+        const baseGeo = new THREE.BufferGeometry();
+        baseGeo.setAttribute('position', new THREE.Float32BufferAttribute(sidePositions, 3));
+        baseGeo.computeVertexNormals();
+
+        const baseMat = new THREE.MeshStandardMaterial({
+          color: state.materialMode === 'clay' ? 0xcbd5e1 : 0x0f1f44,
+          roughness: 0.75,
+          metalness: 0.15,
+          wireframe: state.materialMode === 'wireframe'
+        });
+        const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+        baseMesh.name = 'Morph3D_Base';
+        group.add(baseMesh);
+
+        totalVerts += sidePositions.length / 3;
+        totalTris += sidePositions.length / 9;
+      }
+
+      // Center Z nicely
+      group.position.z = -depthScale * 0.35;
+      scene.add(group);
+      state.meshGroup = group;
+
+      el.viewportEmpty.classList.add('hidden');
+      el.meshStats.classList.remove('hidden');
+      el.meshStats.textContent = `${Math.round(totalVerts).toLocaleString()} verts • ${Math.round(totalTris).toLocaleString()} tris`;
+    }
+
+    // =========================================================================
+    // IMAGE LOADING & BUILT-IN ARCHITECTURAL SAMPLES
+    // =========================================================================
+    function loadImageFromUrl(url) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        state.imageUrl = url;
+        state.imageElement = img;
+        el.previewOriginal.src = url;
+        el.previewOriginal.classList.remove('hidden');
+        el.origPlaceholder.classList.add('hidden');
+        el.imgDimLabel.textContent = `${img.naturalWidth}×${img.naturalHeight}`;
+        el.generateBtn.disabled = false;
+
+        if (state.colorTexture) state.colorTexture.dispose();
+        const tex = new THREE.Texture(img);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+        state.colorTexture = tex;
+
+        // Auto-run generation immediately for smooth UX
+        runDepthEstimation();
+      };
+      img.src = url;
+    }
+
+    function handleFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('يرجى اختيار ملف صورة صالح (JPG / PNG / WEBP).', true);
         return;
       }
-      hideNotice();
-      if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
-      currentImageBlob = blob;
-      currentImageUrl = URL.createObjectURL(blob);
-
-      uploadPreviewImg.src = currentImageUrl;
-      uploadMeta.textContent = `${name} • ${(blob.size / 1024).toFixed(1)} KB`;
-      uploadEmpty.classList.add('hidden');
-      uploadPreviewWrap.classList.remove('hidden');
-      clearImgBtn.classList.remove('hidden');
-
-      generateAiBtn.disabled = isAiBusy;
-      generateLocalBtn.disabled = false;
-
-      if (activeTab === 'local') {
-        buildLocalRelief();
-      }
+      const reader = new FileReader();
+      reader.onload = (e) => loadImageFromUrl(e.target.result);
+      reader.readAsDataURL(file);
     }
 
-    function clearUploadedImage() {
-      if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
-      currentImageBlob = null;
-      currentImageUrl = null;
-      fileInput.value = '';
-      uploadEmpty.classList.remove('hidden');
-      uploadPreviewWrap.classList.add('hidden');
-      clearImgBtn.classList.add('hidden');
-      generateAiBtn.disabled = true;
-      generateLocalBtn.disabled = true;
-    }
-
-    dropZone.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', (e) => {
-      if (e.target.files?.[0]) setUploadedImage(e.target.files[0], e.target.files[0].name);
-    });
-    dropZone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropZone.classList.add('drag-active');
-    });
-    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-active'));
-    dropZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropZone.classList.remove('drag-active');
-      if (e.dataTransfer.files?.[0]) setUploadedImage(e.dataTransfer.files[0], e.dataTransfer.files[0].name);
-    });
-    clearImgBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      clearUploadedImage();
-    });
-
-    // Generate 3 Offline Architectural Samples via Canvas
-    function createSample(type) {
+    function generateSampleDataUrl(type) {
       const c = document.createElement('canvas');
       c.width = 512;
       c.height = 512;
       const ctx = c.getContext('2d');
 
-      // Clean white background for crisp depth & AI segmentation
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 512, 512);
-
       if (type === 'arch') {
-        // Classical Architectural Archway
-        const grad = ctx.createLinearGradient(100, 80, 412, 440);
-        grad.addColorStop(0, '#0f2964');
-        grad.addColorStop(1, '#1d4ed8');
-        ctx.fillStyle = grad;
-        ctx.fillRect(96, 120, 320, 320);
+        const bg = ctx.createLinearGradient(0, 0, 0, 512);
+        bg.addColorStop(0, '#0f172a');
+        bg.addColorStop(1, '#1e3a8a');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 512, 512);
 
-        // Inner Arch Cutout
-        ctx.fillStyle = '#ffffff';
+        // Outer architectural frame
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(48, 44, 416, 424);
+
+        // Recessed shadow arch
+        const inner = ctx.createRadialGradient(256, 250, 20, 256, 250, 180);
+        inner.addColorStop(0, '#0c4a6e');
+        inner.addColorStop(1, '#020617');
+        ctx.fillStyle = inner;
         ctx.beginPath();
-        ctx.arc(256, 260, 88, Math.PI, 0, false);
-        ctx.lineTo(344, 440);
-        ctx.lineTo(168, 440);
+        ctx.moveTo(136, 468);
+        ctx.lineTo(136, 230);
+        ctx.arc(256, 230, 120, Math.PI, 0, false);
+        ctx.lineTo(376, 468);
         ctx.closePath();
         ctx.fill();
 
-        // Top Cornice
-        ctx.fillStyle = '#060e21';
-        ctx.fillRect(76, 92, 360, 32);
-        // Base Plinth
-        ctx.fillRect(76, 430, 360, 26);
-      } else if (type === 'tower') {
-        // Stepped Modern Architectural Tower
-        ctx.fillStyle = '#0f2964';
-        ctx.fillRect(110, 340, 292, 110);
-        ctx.fillStyle = '#1d4ed8';
-        ctx.fillRect(150, 220, 212, 120);
-        ctx.fillStyle = '#0284c7';
-        ctx.fillRect(195, 110, 122, 110);
+        // Columns & Keystone
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(88, 170, 44, 298);
+        ctx.fillRect(380, 170, 44, 298);
         ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(246, 55, 20, 55);
-
-        // Windows Grid
-        ctx.fillStyle = '#e0f2fe';
-        for (let r = 0; r < 3; r++) {
-          for (let col = 0; col < 5; col++) {
-            ctx.fillRect(132 + col * 54, 360 + r * 28, 32, 16);
-          }
-        }
-        for (let r = 0; r < 3; r++) {
-          for (let col = 0; col < 3; col++) {
-            ctx.fillRect(174 + col * 58, 240 + r * 30, 36, 18);
+        ctx.beginPath();
+        ctx.arc(256, 230, 52, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (type === 'facade') {
+        ctx.fillStyle = '#0c1938';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let r = 0; r < 5; r++) {
+          for (let col = 0; col < 4; col++) {
+            const x = 46 + col * 108;
+            const y = 46 + r * 88;
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(x, y, 92, 72);
+            ctx.fillStyle = '#0f2964';
+            ctx.fillRect(x + 12, y + 12, 68, 48);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(x + 18, y + 18, 22, 36);
           }
         }
       } else {
-        // Parametric Geometric Facade Relief
-        const cx = 256, cy = 256;
-        for (let ring = 4; ring >= 1; ring--) {
-          const r = ring * 48;
-          ctx.fillStyle = ring % 2 === 0 ? '#0f2964' : '#38bdf8';
+        ctx.fillStyle = '#09152b';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.translate(256, 256);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          const g = ctx.createLinearGradient(0, 0, 180, 0);
+          g.addColorStop(0, '#f8fafc');
+          g.addColorStop(0.6, '#38bdf8');
+          g.addColorStop(1, '#1e3a8a');
+          ctx.fillStyle = g;
           ctx.beginPath();
-          for (let i = 0; i < 8; i++) {
-            const ang = (i * Math.PI) / 4 + (ring * Math.PI) / 8;
-            const x = cx + Math.cos(ang) * r;
-            const y = cy + Math.sin(ang) * r;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
+          ctx.moveTo(0, 0);
+          ctx.lineTo(130, -32);
+          ctx.lineTo(195, 0);
+          ctx.lineTo(130, 32);
           ctx.closePath();
           ctx.fill();
         }
-        ctx.fillStyle = '#060e21';
+        ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+        ctx.arc(0, 0, 48, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      c.toBlob((blob) => {
-        if (blob) setUploadedImage(blob, `sample-${type}.png`);
-      }, 'image/png');
+      return c.toDataURL('image/png');
     }
+
+    // =========================================================================
+    // EXPORTERS (.GLB, .OBJ, Depth .PNG)
+    // =========================================================================
+    function downloadBlob(blob, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 400);
+    }
+
+    el.exportGlbBtn.addEventListener('click', () => {
+      if (!state.meshGroup) return;
+      const exporter = new GLTFExporter();
+      exporter.parse(
+        state.meshGroup,
+        (result) => {
+          const blob = new Blob([result], { type: 'model/gltf-binary' });
+          downloadBlob(blob, 'Morph3D-model.glb');
+          showToast('تم تصدير المجسم بصيغة .GLB بنجاح!');
+        },
+        (err) => {
+          console.error(err);
+          showToast('حدث خطأ أثناء تصدير ملف GLB.', true);
+        },
+        { binary: true }
+      );
+    });
+
+    el.exportObjBtn.addEventListener('click', () => {
+      if (!state.meshGroup) return;
+      const exporter = new OBJExporter();
+      const objText = exporter.parse(state.meshGroup);
+      downloadBlob(new Blob([objText], { type: 'text/plain;charset=utf-8' }), 'Morph3D-model.obj');
+      showToast('تم تصدير المجسم بصيغة .OBJ بنجاح!');
+    });
+
+    el.exportDepthBtn.addEventListener('click', () => {
+      if (!state.depthData) return;
+      el.previewDepth.toBlob((blob) => {
+        if (blob) {
+          downloadBlob(blob, 'Morph3D-depth-map.png');
+          showToast('تم تحميل خريطة العمق (Depth Map) بنجاح!');
+        }
+      });
+    });
+
+    // =========================================================================
+    // UI EVENTS
+    // =========================================================================
+    function updateGenerateButtonLabel() {
+      el.generateBtnText.textContent = state.mode === 'ai'
+        ? 'توليد مجسم 3D بالذكاء الاصطناعي'
+        : 'توليد مجسم نحت فوري (بدون تحميل)';
+    }
+
+    el.modeAiBtn.addEventListener('click', () => {
+      state.mode = 'ai';
+      el.modeAiBtn.classList.add('active');
+      el.modeFastBtn.classList.remove('active');
+      updateGenerateButtonLabel();
+    });
+
+    el.modeFastBtn.addEventListener('click', () => {
+      state.mode = 'fast';
+      el.modeFastBtn.classList.add('active');
+      el.modeAiBtn.classList.remove('active');
+      updateGenerateButtonLabel();
+    });
+
+    el.dropzone.addEventListener('click', () => el.fileInput.click());
+    el.fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+    el.dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      el.dropzone.classList.add('dragover');
+    });
+    el.dropzone.addEventListener('dragleave', () => el.dropzone.classList.remove('dragover'));
+    el.dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.dropzone.classList.remove('dragover');
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          handleFile(item.getAsFile());
+          break;
+        }
+      }
+    });
 
     document.querySelectorAll('.sample-btn').forEach((btn) => {
-      btn.addEventListener('click', () => createSample(btn.dataset.sample));
+      btn.addEventListener('click', () => {
+        loadImageFromUrl(generateSampleDataUrl(btn.dataset.sample));
+      });
     });
 
-    // ==========================================
-    // Mode A: AI 3D Mesh via Hugging Face (TripoSR)
-    // ==========================================
-    aiFgRatio.addEventListener('input', () => {
-      aiFgRatioVal.textContent = Number(aiFgRatio.value).toFixed(2);
+    el.generateBtn.addEventListener('click', runDepthEstimation);
+
+    el.depthSlider.addEventListener('input', () => {
+      el.depthVal.textContent = parseFloat(el.depthSlider.value).toFixed(2);
+      rebuildMesh();
+    });
+    el.resSlider.addEventListener('input', () => {
+      el.resVal.textContent = el.resSlider.value;
+      rebuildMesh();
+    });
+    el.smoothSlider.addEventListener('input', () => {
+      el.smoothVal.textContent = el.smoothSlider.value;
+      rebuildMesh();
+    });
+    el.solidBlockChk.addEventListener('change', rebuildMesh);
+    el.invertDepthChk.addEventListener('change', () => {
+      renderDepthPreview();
+      rebuildMesh();
     });
 
-    function extractGradioUrl(item) {
-      if (!item) return null;
-      if (typeof item === 'string') return item;
-      if (item.url) return item.url;
-      if (Array.isArray(item)) {
-        for (const sub of item) {
-          const found = extractGradioUrl(sub);
-          if (found) return found;
-        }
-      }
-      return null;
-    }
-
-    generateAiBtn.addEventListener('click', async () => {
-      if (!currentImageBlob || isAiBusy) return;
-      hideNotice();
-      isAiBusy = true;
-      generateAiBtn.disabled = true;
-      aiSpinner.classList.remove('hidden');
-      aiBtnLabel.textContent = 'جاري التوليد...';
-      aiProgressBox.classList.remove('hidden');
-      aiProgressText.textContent = 'جاري الاتصال بـ stabilityai/TripoSR (مجاني)...';
-      aiProgressBar.style.width = '25%';
-
-      try {
-        const client = await Client.connect('stabilityai/TripoSR');
-
-        aiProgressText.textContent = 'جاري معالجة الصورة وعزل العنصر...';
-        aiProgressBar.style.width = '50%';
-        const preRes = await client.predict('/preprocess', [
-          currentImageBlob,
-          aiRemoveBg.checked,
-          parseFloat(aiFgRatio.value)
-        ]);
-        const processedImg = preRes?.data?.[0] || currentImageBlob;
-
-        aiProgressText.textContent = 'جاري بناء المجسم ثلاثي الأبعاد (10–30 ثانية)...';
-        aiProgressBar.style.width = '80%';
-        const genRes = await client.predict('/generate', [processedImg, 256]);
-        const dataArr = genRes?.data || [];
-        const glbUrl = extractGradioUrl(dataArr[1]) || extractGradioUrl(dataArr[0]);
-
-        if (!glbUrl) throw new Error('لم يتم استلام ملف GLB من الخادم.');
-
-        aiProgressBar.style.width = '100%';
-        showGlbViewer(glbUrl);
-        showNotice('تم توليد المجسم بنجاح!', 'يمكنك الآن تدوير المجسم 360° أو تحميله بصيغة .GLB.', 'success');
-      } catch (err) {
-        console.error('[Morph3D AI Error]', err);
-        showNotice(
-          'خادم Hugging Face المجاني مزدحم أو في وضع السكون حالياً',
-          'يمكنك المحاولة مجدداً بعد لحظات، أو استخدام وضع "Local 3D Relief" الفوري الذي يعمل مباشرة على جهازك بدون إنترنت.',
-          'warning',
-          true
-        );
-      } finally {
-        isAiBusy = false;
-        generateAiBtn.disabled = !currentImageBlob;
-        aiSpinner.classList.add('hidden');
-        aiBtnLabel.textContent = 'توليد مجسم 3D بالذكاء الاصطناعي (.GLB)';
-        aiProgressBox.classList.add('hidden');
-      }
+    document.querySelectorAll('.mat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mat-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.materialMode = btn.dataset.mat;
+        rebuildMesh();
+      });
     });
 
-    function showGlbViewer(url) {
-      cleanupThree();
-      activeViewport = 'glb';
-      vpEmptyState.classList.add('hidden');
-      threeContainer.classList.add('hidden');
-      glbViewer.classList.remove('hidden');
-
-      glbViewer.src = url;
-      if (autoRotate) glbViewer.setAttribute('auto-rotate', '');
-      else glbViewer.removeAttribute('auto-rotate');
-
-      vpModeTag.textContent = 'AI .GLB';
-      vpModeTag.classList.remove('hidden');
-      vpFooterInfo.textContent = 'stabilityai/TripoSR • GLB';
-
-      btnDownload.href = url;
-      btnDownload.download = 'morph3d-mesh.glb';
-      btnDownload.textContent = '⬇️ تحميل .GLB';
-      btnDownload.classList.remove('hidden');
-      btnDownload.classList.add('inline-flex');
-    }
-
-    // ==========================================
-    // Mode B: Local 3D Relief (Three.js r128 Offline)
-    // ==========================================
-    localDepth.addEventListener('input', () => {
-      localDepthVal.textContent = Number(localDepth.value).toFixed(2);
-      if (activeViewport === 'local') buildLocalRelief();
-    });
-    localSmooth.addEventListener('input', () => {
-      localSmoothVal.textContent = localSmooth.value;
-      if (activeViewport === 'local') buildLocalRelief();
-    });
-    localRes.addEventListener('change', () => {
-      if (activeViewport === 'local') buildLocalRelief();
-    });
-    localMaterial.addEventListener('change', () => {
-      if (activeViewport === 'local') buildLocalRelief();
-    });
-    generateLocalBtn.addEventListener('click', buildLocalRelief);
-
-    function cleanupThree() {
-      if (animId) {
-        cancelAnimationFrame(animId);
-        animId = null;
-      }
-      if (renderer) {
-        renderer.dispose();
-        renderer = null;
-      }
-      threeContainer.innerHTML = '';
-    }
-
-    function exportGeometryToOBJ(geometry) {
-      const pos = geometry.attributes.position;
-      const idx = geometry.index;
-      let out = '# Exported from Morph3D (Local 3D Relief)\n';
-      for (let i = 0; i < pos.count; i++) {
-        out += `v ${pos.getX(i).toFixed(4)} ${pos.getY(i).toFixed(4)} ${pos.getZ(i).toFixed(4)}\n`;
-      }
-      if (idx) {
-        for (let i = 0; i < idx.count; i += 3) {
-          out += `f ${idx.getX(i) + 1} ${idx.getX(i + 1) + 1} ${idx.getX(i + 2) + 1}\n`;
-        }
-      }
-      return new Blob([out], { type: 'text/plain' });
-    }
-
-    function buildLocalRelief() {
-      if (!currentImageUrl) return;
-      cleanupThree();
-      activeViewport = 'local';
-
-      vpEmptyState.classList.add('hidden');
-      glbViewer.classList.add('hidden');
-      threeContainer.classList.remove('hidden');
-
-      const res = parseInt(localRes.value, 10) || 110;
-      const depth = parseFloat(localDepth.value) || 0.4;
-      const smoothPasses = parseInt(localSmooth.value, 10) || 0;
-      const matType = localMaterial.value;
-
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const w = threeContainer.clientWidth || 600;
-        const h = threeContainer.clientHeight || 480;
-
-        scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
-        camera.position.set(0, 0, 3.2);
-
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        renderer.setSize(w, h);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        threeContainer.appendChild(renderer.domElement);
-
-        // Architectural Studio Lighting
-        scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-        const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
-        keyLight.position.set(2.5, 3.5, 4);
-        scene.add(keyLight);
-        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
-        rimLight.position.set(-3, -2, 2);
-        scene.add(rimLight);
-
-        // Extract heightmap
-        const off = document.createElement('canvas');
-        off.width = res;
-        off.height = res;
-        const octx = off.getContext('2d');
-        octx.drawImage(img, 0, 0, res, res);
-        const pixels = octx.getImageData(0, 0, res, res).data;
-
-        let heights = new Float32Array(res * res);
-        for (let i = 0; i < res * res; i++) {
-          const p = i * 4;
-          const lum = (0.299 * pixels[p] + 0.587 * pixels[p + 1] + 0.114 * pixels[p + 2]) / 255;
-          const alpha = pixels[p + 3] / 255;
-          heights[i] = (1 - lum) * alpha;
-        }
-
-        // Box-blur smoothing passes
-        for (let pass = 0; pass < smoothPasses; pass++) {
-          const next = new Float32Array(res * res);
-          for (let y = 0; y < res; y++) {
-            for (let x = 0; x < res; x++) {
-              let sum = 0, count = 0;
-              for (let dy = -1; dy <= 1; dy++) {
-                for (let dx = -1; dx <= 1; dx++) {
-                  const nx = x + dx, ny = y + dy;
-                  if (nx >= 0 && nx < res && ny >= 0 && ny < res) {
-                    sum += heights[ny * res + nx];
-                    count++;
-                  }
-                }
-              }
-              next[y * res + x] = sum / count;
-            }
-          }
-          heights = next;
-        }
-
-        const aspect = img.width / img.height;
-        const planeW = aspect >= 1 ? 2.15 : 2.15 * aspect;
-        const planeH = aspect >= 1 ? 2.15 / aspect : 2.15;
-
-        const geometry = new THREE.PlaneGeometry(planeW, planeH, res - 1, res - 1);
-        const posAttr = geometry.attributes.position;
-        for (let i = 0; i < posAttr.count; i++) {
-          posAttr.setZ(i, heights[i] * depth);
-        }
-        geometry.computeVertexNormals();
-
-        let material;
-        if (matType === 'blueprint') {
-          material = new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true });
-        } else if (matType === 'clay') {
-          material = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85, metalness: 0.05, side: THREE.DoubleSide });
-        } else if (matType === 'metallic') {
-          material = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.82, side: THREE.DoubleSide });
-        } else {
-          const tex = new THREE.Texture(img);
-          tex.needsUpdate = true;
-          material = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, metalness: 0.15, side: THREE.DoubleSide });
-        }
-
-        reliefMesh = new THREE.Mesh(geometry, material);
-        scene.add(reliefMesh);
-
-        // Prepare .OBJ download
-        if (lastObjUrl) URL.revokeObjectURL(lastObjUrl);
-        lastObjUrl = URL.createObjectURL(exportGeometryToOBJ(geometry));
-        btnDownload.href = lastObjUrl;
-        btnDownload.download = 'morph3d-relief.obj';
-        btnDownload.textContent = '⬇️ تحميل .OBJ';
-        btnDownload.classList.remove('hidden');
-        btnDownload.classList.add('inline-flex');
-
-        vpModeTag.textContent = 'LOCAL .OBJ';
-        vpModeTag.classList.remove('hidden');
-        vpFooterInfo.textContent = `Three.js Relief • ${res}×${res}`;
-
-        const loop = () => {
-          animId = requestAnimationFrame(loop);
-          if (reliefMesh && autoRotate && !isDragging) {
-            reliefMesh.rotation.y += 0.008;
-          }
-          renderer.render(scene, camera);
-        };
-        loop();
-      };
-      img.src = currentImageUrl;
-    }
-
-    // Orbit-style Pointer & Wheel Controls for Three.js
-    threeContainer.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      prevPos = { x: e.clientX, y: e.clientY };
-    });
-    window.addEventListener('pointerup', () => { isDragging = false; });
-    window.addEventListener('pointermove', (e) => {
-      if (!isDragging || !reliefMesh) return;
-      reliefMesh.rotation.y += (e.clientX - prevPos.x) * 0.01;
-      reliefMesh.rotation.x += (e.clientY - prevPos.y) * 0.01;
-      prevPos = { x: e.clientX, y: e.clientY };
-    });
-    threeContainer.addEventListener('wheel', (e) => {
-      if (!camera || activeViewport !== 'local') return;
-      e.preventDefault();
-      camera.position.z = Math.min(6.5, Math.max(1.3, camera.position.z + e.deltaY * 0.002));
-    }, { passive: false });
-
-    window.addEventListener('resize', () => {
-      if (activeViewport === 'local' && renderer && camera) {
-        const w = threeContainer.clientWidth;
-        const h = threeContainer.clientHeight;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      }
+    el.autoRotateBtn.addEventListener('click', () => {
+      state.autoRotate = !state.autoRotate;
+      el.autoRotateBtn.classList.toggle('active', state.autoRotate);
     });
 
-    // ==========================================
-    // Toolbar Actions
-    // ==========================================
-    btnAutoRotate.addEventListener('click', () => {
-      autoRotate = !autoRotate;
-      btnAutoRotate.classList.toggle('border-sky-400/40', autoRotate);
-      btnAutoRotate.classList.toggle('text-sky-200', autoRotate);
-      if (activeViewport === 'glb') {
-        if (autoRotate) glbViewer.setAttribute('auto-rotate', '');
-        else glbViewer.removeAttribute('auto-rotate');
-      }
-    });
-
-    btnResetCam.addEventListener('click', () => {
-      if (activeViewport === 'glb') {
-        glbViewer.cameraOrbit = 'auto auto auto';
-        glbViewer.fieldOfView = 'auto';
-      } else if (activeViewport === 'local' && reliefMesh && camera) {
-        reliefMesh.rotation.set(0, 0, 0);
-        camera.position.set(0, 0, 3.2);
-      }
-    });
-
-    btnCycleBg.addEventListener('click', () => {
-      viewportWrap.classList.remove(bgClasses[bgIndex]);
-      bgIndex = (bgIndex + 1) % bgClasses.length;
-      viewportWrap.classList.add(bgClasses[bgIndex]);
+    el.resetCamBtn.addEventListener('click', () => {
+      camera.position.set(0.45, 0.35, 2.35);
+      controls.target.set(0, 0, 0);
+      controls.update();
     });
   </script>
 </body>
