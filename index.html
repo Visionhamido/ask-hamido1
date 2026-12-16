@@ -768,11 +768,8 @@ body.morphing #ambient .scene{transition:opacity 12s cubic-bezier(.22,1,.36,1)}b
  padding:0!important;margin:0;direction:ltr;will-change:transform;
  animation:serviceLoop 46s linear infinite;
 }.cards-marquee-track.is-paused{animation-play-state:paused}.cards-marquee-group{display:flex;flex:0 0 auto;align-items:stretch;gap:14px;padding:12px 7px 24px}.cards-marquee-group .service-card{flex:0 0 170px;width:170px;min-width:170px;cursor:pointer}.cards-marquee-group.is-clone{pointer-events:none}
-@keyframes serviceLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}/* Subtle hover feedback is shared by the welcome{
- border-color:rgba(102,225,255,.55);
- box-shadow:0 18px 48px rgba(0,159,229,.15),inset 0 1px 0 rgba(255,255,255,.22);
- transform:translateY(-4px);
-}.quick-link{transition:transform .35s cubic-bezier(.22,1,.36,1),padding .35s,border-color .35s}.home-feature{transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s,border-color .4s}.bio-card,.ask-panel,.quick-panel{transition:transform .55s cubic-bezier(.22,1,.36,1),box-shadow .55s,border-color .55s}
+@keyframes serviceLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}/* Welcome/Portfolio layout restored; hover removed. */
+.quick-link{transition:transform .35s cubic-bezier(.22,1,.36,1),padding .35s,border-color .35s}.home-feature{transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s,border-color .4s}.bio-card,.ask-panel,.quick-panel{transition:transform .55s cubic-bezier(.22,1,.36,1),box-shadow .55s,border-color .55s}
 @media(max-width:720px){.cards-marquee-group .service-card{flex-basis:158px;width:158px;min-width:158px}.cards-marquee-track{animation-duration:38s}
 }#hxCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:0;transition:opacity .7s ease}.topbar{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important}.nav a.signin{font:700 11px Manrope,sans-serif;letter-spacing:1px}.wx{min-height:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:24px var(--page-pad) 40px;color:#fff;transition:color 8.4s var(--ease)}body.theme-light .wx{color:#08152e}.wx h1{direction:ltr;text-align:right;margin:0;font:300 clamp(44px,7vw,108px)/1.2 Manrope,sans-serif;letter-spacing:.14em}.wx h1 span{display:inline-block;animation:blurIn 1.3s calc(var(--i)*90ms) var(--ease) both}
 @keyframes blurIn{from{opacity:0;transform:translateY(34px) scale(1.25)}}.wx-hello{font-size:clamp(17px,1.8vw,24px);font-weight:600;margin:4px 0 30px}.wx-slides{display:grid}.wx-slide{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .8s var(--ease),transform .8s var(--ease)}.wx-slide.on{opacity:1;visibility:visible;transform:none}.wx-slide h2{margin:0;font-size:18px}.wx-slide p{margin:4px 0;opacity:.75;line-height:1.9}.wx-dots{display:flex;gap:7px;margin:16px 0 30px}.wx-dots button{width:10px;height:6px;padding:0;border:0;border-radius:9px;background:rgba(127,160,220,.45);overflow:hidden;transition:width .5s var(--ease)}.wx-dots button.on{width:52px}.wx-dots i{display:block;height:100%;background:currentColor;width:100%;transform:scaleX(0);transform-origin:right}.wx-dots .on i{animation:fill 4.5s linear forwards}.wx-dots button{color:inherit}
@@ -796,6 +793,19 @@ body.hx-motion-paused *,body.hx-motion-paused *:before,body.hx-motion-paused *:a
 @keyframes panelArrive{from{opacity:0;transform:perspective(1500px) translateY(36px) rotateX(4deg) scale(.975)}to{opacity:1;transform:perspective(1500px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)) scale(1)}}
 @keyframes titleReveal{from{opacity:0;letter-spacing:.34em;transform:translateY(20px)}to{opacity:1;letter-spacing:.18em;transform:none}}
 @keyframes viewIn{from{opacity:0;transform:translateY(22px) scale(.992)}to{opacity:1;transform:none}}
+
+/* Hamido 2026-12-16: fixed blue gradient, no background morph/drift.
+   Only the 3D model moves, at its original quality. */
+#ambient{background:linear-gradient(100deg,#0043cf 0%,#006fe0 34%,#0a4f96 58%,#041a38 82%,#020918 100%)!important}
+#ambient .scene-dark{inset:0!important;opacity:1!important;animation:none!important;transition:none!important;transform:none!important;background:radial-gradient(ellipse 55% 62% at 16% 88%,rgba(35,205,245,.95),rgba(0,145,235,.55) 42%,transparent 72%),radial-gradient(ellipse 46% 55% at 38% 42%,rgba(0,125,255,.72),transparent 70%),linear-gradient(100deg,#0043cf 0%,#006fe0 34%,#0a4f96 58%,#041a38 82%,#020918 100%)!important}
+#ambient .scene-light{display:none!important;opacity:0!important;animation:none!important}
+#ambient::after{display:none!important}
+#ambient .grain{display:none!important}
+body:not(.hx-nonwelcome) .wx{color:#fff!important}
+body:not(.hx-nonwelcome) #topbar{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#view-home.active,#view-home.active .hx-trio,#view-home.active .hx-s{pointer-events:auto!important}
+#view-home .hx-s a{position:relative;z-index:5;pointer-events:auto!important;cursor:pointer}
+.detail-pop:not(.open){pointer-events:none!important}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -1023,6 +1033,7 @@ function hxThemeStartMorph(light){
   }
 }
 function hxThemeTick(){
+  return; /* fixed gradient: no morph */
   const now=performance.now();
   const dt=Math.min(1000,now-hxThemeLastTick);
   hxThemeLastTick=now;
@@ -1105,7 +1116,7 @@ function hxWelcomeSchedule(){
   if(hxWelcomeTimers.timer){window.clearTimeout(hxWelcomeTimers.timer);hxWelcomeTimers.timer=0;}
   if(!hxWelcomeShouldRun())return;
   const now=performance.now();
-  let delay=hxThemeNextDelay();
+  let delay=3600000; /* no theme morph */
   if(miniCards.length&gt;1)delay=Math.min(delay,Math.max(0,hxWelcomeTimers.nextMini-now));
   if(motionWord)delay=Math.min(delay,Math.max(0,hxWelcomeTimers.nextWord-now));
   if(hxWelcomeTimers.wordSwapAt)delay=Math.min(delay,Math.max(0,hxWelcomeTimers.wordSwapAt-now));
@@ -1191,117 +1202,15 @@ function hxScene(cv,o){
  sh(gl.VERTEX_SHADER,&#x27;attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}&#x27;);
  sh(gl.FRAGMENT_SHADER,`precision highp float;
 uniform float t,L,m,gw,ww,ow;uniform vec2 res;uniform vec3 pos,ang;
-vec3 B(vec2 v){vec2 p=v*2.2;for(int i=1;i&lt;4;i++){float k=float(i);p+=.55/k*vec2(sin(p.y*k+t*.21),cos(p.x*k-t*.17));}
- float a=smoothstep(-.3,1.,sin(p.x+p.y*.7)),b=smoothstep(.15,1.,cos(p.y*1.3-p.x*.5));
- vec3 d=mix(vec3(.008,.015,.045),vec3(0.,.22,.85),a*.85);d=mix(d,vec3(.2,.82,.95),b*a*.8);
- vec3 l=mix(vec3(.95,.975,1.),vec3(.45,.82,.97),a*.8);l=mix(l,vec3(.05,.45,.9),b*a*.65);return mix(d,l,L);}
-mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
-float H(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
-float N(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
- return mix(mix(mix(H(i),H(i+vec3(1,0,0)),f.x),mix(H(i+vec3(0,1,0)),H(i+vec3(1,1,0)),f.x),f.y),mix(mix(H(i+vec3(0,0,1)),H(i+vec3(1,0,1)),f.x),mix(H(i+vec3(0,1,1)),H(i+vec3(1,1,1)),f.x),f.y),f.z);}
-vec2 uvS;
-/* shape 1: thick twisted ring. shape 2: two linked rings.
-   The morph between them is organic: a slow noise field pushes the blend
-   around while the forms are changing, and a soft bulge swells during the merge. */
-float solid(vec3 p){
- float a=atan(p.y,p.x);vec2 q=vec2(length(p.xy)-1.05,p.z-.2*sin(3.*a));q=R(1.5*a)*q;
- float d1=(length(max(abs(q)-vec2(.22,.08),0.))-.17)*.75;vec2 u1=vec2(a,atan(q.y,q.x));
- vec3 p1=p+vec3(.45,0,0),p2=(p-vec3(.45,0,0)).xzy;
- vec3 c1=vec3(length(p1.xy)-.85,p1.z,0.),c2=vec3(length(p2.xy)-.85,p2.z,0.);
- float e1=length(c1.xy)-.25,e2=length(c2.xy)-.25,d2=min(e1,e2);
- vec2 u2=e1&lt;e2?vec2(atan(p1.y,p1.x),atan(c1.y,c1.x)):vec2(atan(p2.y,p2.x),atan(c2.y,c2.x));
- float bell=sin(m*3.14159265);
- float warp=(N(p*1.4+vec3(0.,0.,t*.25))-.5)*.45*bell;
- float mm=clamp(m+warp,0.,1.);
- float dm=mix(d1,d2,mm);
- dm-=bell*.05*sin(p.x*3.+t*.9)*sin(p.y*2.6-t*.7)*sin(p.z*2.2+t*.5);
- dm+=.02*sin(p.x*2.+t*.6)*sin(p.y*2.+t*.5)*sin(p.z*2.+t*.4);
- uvS=mm&lt;.5?u1:u2;return dm;}
-float scl;
-vec3 local(vec3 p){vec3 q=(p-vec3(pos.xy,0.))/scl;q.yz=R(ang.x)*q.yz;q.xz=R(ang.y)*q.xz;q.xy=R(ang.z)*q.xy;return q;}
-float map(vec3 w){
- vec3 p=local(w);float d=solid(p);
- if(ww&gt;0.){d+=ww*(.045*sin(3.*p.x+1.9*t)*sin(2.6*p.y-1.4*t)*sin(3.*p.z+t)+.018*sin(8.*p.x-6.*p.y+3.*t));
-  for(int i=0;i&lt;9;i++){float f=float(i),a=f*2.4+t*(.12+.02*f);
-   vec3 c=vec3(cos(a),sin(a)*.95,.45*sin(a*1.7+f))*(1.55+.3*sin(t*.5+f*1.9));
-   float s=length(p-c)-(.05+.11*H(vec3(f,2.,5.)))*ww,h=clamp(.5+.5*(s-d)/.3,0.,1.);d=mix(s,d,h)-.3*h*(1.-h);}
-  d*=.85;}
- return d*scl*.85;}
-vec3 nrm(vec3 p){vec2 e=vec2(1,-1)*.004;return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}
-/* studio environment: dark floor-to-sky falloff with bright softboxes, so glossy
-   surfaces mirror crisp, readable highlights instead of a flat wash */
-vec3 env(vec3 r){
- vec3 c=B(r.xy*.4+.5);
- vec3 col=mix(c*.6,vec3(.9,.97,1.),smoothstep(.35,.95,r.y)*.6);
- col+=vec3(1.)*(1.-smoothstep(0.,.22,abs(r.x+.45)))*smoothstep(-.35,.25,r.y)*2.4;
- col+=vec3(.6,.92,1.)*(1.-smoothstep(0.,.16,abs(r.x-.6)))*smoothstep(-.6,.5,r.y)*1.8;
- col+=vec3(.0,.6,.8)*(1.-smoothstep(-.9,-.1,r.y))*.6;
- return col;}
-void main(){
- vec2 v=gl_FragCoord.xy/res;vec3 col=B(v);scl=pos.z;
- vec3 ro=vec3(0,0,9),rd=normalize(vec3((v*2.-1.)*vec2(res.x/res.y,1.)*.3153,-1.));
- vec3 oc=ro-vec3(pos.xy,0.);float b=dot(oc,rd),h=b*b-dot(oc,oc)+pow(2.3*scl,2.);
- if(scl&gt;0.&amp;&amp;h&gt;0.){
-  h=sqrt(h);float s=-b-h,end=-b+h,fz=0.;bool hit=false;
-  for(int i=0;i&lt;90;i++){vec3 p=ro+rd*s;float d=map(p);
-   if(d&lt;.0015){hit=true;break;}s+=d;if(s&gt;end)break;}
-  if(hit){vec3 p=ro+rd*s,n=nrm(p),lp=local(p),l=normalize(vec3(-.4,.7,.6));
-   float depth=solid(lp);vec3 gloss=vec3(0),clear=vec3(0);vec3 l2=normalize(vec3(.7,.5,.35));
-   if(ow&gt;0.){
-    /* dark-blue high-gloss material: a mirror-like reflection of the studio,
-       slow liquid ripples running through the reflection, and crisp highlights */
-    vec3 rf=reflect(rd,n);
-    vec3 q=lp*2.6+vec3(0.,0.,t*.18);
-    vec3 rip=vec3(N(q)-N(q+.7),N(q+1.3)-N(q+2.1),N(q+3.1)-N(q+.4))*.3;
-    vec3 rfp=normalize(rf+rip);
-    float wrap=clamp(dot(n,l)*.5+.5,0.,1.),ao=clamp(1.+depth*5.5,.18,1.);
-    float f=.05+.95*pow(1.-max(dot(n,-rd),0.),3.);
-    vec3 deep=vec3(.0,.3,.55),mid=vec3(.04,.72,.9);
-    vec3 body=mix(deep,mid,clamp(wrap*.6+N(q*2.)*.3,0.,1.));
-    gloss=body*(.35+.65*wrap)*ao
-      +env(rfp)*f*1.3
-      +vec3(1.,.99,.97)*pow(max(dot(rfp,l),0.),70.)*1.8
-      +vec3(.6,.9,1.)*pow(max(dot(rfp,l2),0.),120.)*1.1;
-
-    /* grass and flowers that slowly grow over the surface during this phase */
-    float tl=mod(t,24.)-16.;
-    float gr=smoothstep(.2,6.,tl)*ow;
-    if(gr&gt;0.){
-      vec3 gp=lp*30.,gi=floor(gp),gf=gp-gi;
-      float fd=9.,fid=0.,fidB=0.;
-      for(int k=-1;k&lt;=1;k++)for(int j=-1;j&lt;=1;j++)for(int i=-1;i&lt;=1;i++){
-        vec3 o=vec3(float(i),float(j),float(k)),c=gi+o;
-        vec3 pt=o+vec3(H(c),H(c+3.1),H(c+5.7))-gf;
-        float dd=dot(pt,pt);
-        if(dd&lt;fd){fd=dd;fid=H(c+9.2);fidB=H(c+21.4);}
-      }
-      float dist=sqrt(fd);
-      float cover=smoothstep(fid-.06,fid+.02,gr*1.05-.05);
-      float tuft=(1.-smoothstep(.12,.5,dist))*cover;
-      vec3 grassC=mix(vec3(.05,.30,.04),vec3(.38,.78,.16),fidB*.8);
-      vec3 grassCol=grassC*(.25+.9*wrap)*ao;
-      float flower=(1.-smoothstep(.10,.22,dist))*step(.9,fidB)*cover;
-      vec3 flowC=mix(vec3(1.,.42,.70),vec3(1.,.96,.82),H(gi+4.4));
-      gloss=mix(gloss,mix(grassCol,flowC*(.4+.8*wrap),flower),tuft);
-    }}
-   if(ow&lt;1.){
-    vec3 r1=refract(rd,n,.71);float len=.03;
-    for(int i=0;i&lt;40;i++){float d=-map(p+r1*len);if(d&lt;.002)break;len+=max(d,.012);}
-    vec3 pe=p+r1*len,n2=-nrm(pe),r2=refract(r1,n2,1.42);if(dot(r2,r2)&lt;.1)r2=reflect(r1,n2);
-    vec3 through=B(v+r2.xy*.2+n.xy*-.05);
-    vec3 ab=exp(-len/scl*mix(vec3(1.7,.55,.12),vec3(.9,.22,.06),ww));
-    clear=through*ab+vec3(.02,.2,.55)*(1.-ab)*mix(1.,.8,ww);
-    /* stronger reflections: Fresnel mirror of the studio plus crisp key and fill glints */
-    vec3 rf=reflect(rd,n);
-    float f=.04+.96*pow(1.-max(dot(n,-rd),0.),3.);
-    clear=mix(clear,env(rf)*1.2,min(f*1.15,1.));
-    clear+=pow(max(dot(rf,l),0.),mix(18.,240.,ww))*mix(1.2,1.7,ww)*vec3(1.,.99,.97);
-    clear+=pow(max(dot(rf,l2),0.),mix(40.,260.,ww))*mix(.7,1.1,ww)*vec3(.7,.92,1.);
-    clear+=ww*pow(1.-abs(N(lp*4.+t*.6)-.5)*2.,12.)*vec3(.12,.3,.35);
-    clear+=smoothstep(.0,.6,dot(r1,l))*.1;}
-   col=mix(clear,gloss,ow);}
- }
- gl_FragColor=vec4(col,1.);
+vec3 B(vec2 v){
+ vec3 left=mix(vec3(.10,.78,.96),vec3(.0,.27,.82),smoothstep(.05,.95,v.y));
+ vec3 mid=mix(vec3(.0,.55,.90),vec3(.0,.34,.78),smoothstep(.05,.95,v.y));
+ vec3 right=vec3(.008,.035,.10);
+ vec3 col=mix(left,mid,smoothstep(.08,.52,v.x));
+ col=mix(col,right,smoothstep(.52,.94,v.x));
+ float glow=exp(-pow(length((v-vec2(.20,.16))*vec2(1.15,1.55)),2.)*3.2);
+ col+=vec3(.05,.42,.48)*glow;
+ return col;
 }`);
  gl.linkProgram(P);
  let sceneActive=true,frameId=0,frameTimer=0,requestStart=()=&gt;{};
@@ -1378,7 +1287,7 @@ function startWelcomeScene(){
  try{
   const placeOut=[0,0,0];
   started=hxScene(canvas,{
-   light:()=&gt;hxThemeTargetLight?1:0,
+   light:()=&gt;0,
    show:()=&gt;activeView===&#x27;welcome&#x27;,
    place:(vw,vh,w)=&gt;{
     if(w&gt;850){placeOut[0]=-vw*.23;placeOut[1]=-.15;placeOut[2]=Math.min(1.15,vw*.11);}
