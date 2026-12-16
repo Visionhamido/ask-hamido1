@@ -1349,7 +1349,7 @@ body.morphing #app .welcome-panel .panel-theme-layer{
 }
 
 
-/* Phase 6: mouse-tracking glow removed at Hamido's request. */
+/* Phase 6: mouse-tracking glow removed at Hamido&#x27;s request. */
 #topbar.light-mode,#topbar.light-mode.topbar{
  background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(236,250,255,.58) 56%,rgba(244,240,255,.56));
  border-color:rgba(255,255,255,.88);
@@ -1637,6 +1637,28 @@ body.theme-light .wx{color:#fff}
 const views=[&#x27;welcome&#x27;,&#x27;about&#x27;,&#x27;home&#x27;];
 let activeView=&#x27;welcome&#x27;;
 const hxMotionActive=()=&gt;!document.hidden&amp;&amp;!document.body.classList.contains(&#x27;hx-motion-paused&#x27;)&amp;&amp;!document.body.classList.contains(&#x27;hx-still&#x27;);
+/* Phase 8: the Welcome WebGL scene runs only while the Welcome view itself
+   is on screen. Leaving to Portfolio/About, entering the site, hiding the
+   tab or pressing stop-motion cancels its frame loop and timers outright;
+   returning resumes the same scene at the same quality (no FPS/DPR change). */
+let welcomeSceneAllowed=true;
+const hxWelcomeTimers={theme:0,mini:0,word:0};
+function hxWelcomeShouldRun(){
+  return welcomeSceneAllowed&amp;&amp;activeView===&#x27;welcome&#x27;&amp;&amp;!document.hidden
+    &amp;&amp;!document.body.classList.contains(&#x27;hx-still&#x27;);
+}
+function hxSyncWelcomeScene(){
+  document.body.classList.toggle(&#x27;hx-motion-paused&#x27;,!welcomeSceneAllowed||document.hidden);
+  if(hxWelcomeShouldRun()){
+    if(window.__hxWelcomeSceneLoaded)window.hxWelcomeSceneControl?.start();
+    else if(typeof startWelcomeScene===&#x27;function&#x27;)startWelcomeScene();
+  }else{
+    window.hxWelcomeSceneControl?.stop();
+  }
+  if(typeof hxSyncWelcomeTimers===&#x27;function&#x27;)hxSyncWelcomeTimers();
+}
+window.hxWelcomeShouldRun=hxWelcomeShouldRun;
+window.hxSyncWelcomeScene=hxSyncWelcomeScene;
 let wheelLock=false;
 function showView(name){
   if(!views.includes(name))return;
@@ -1648,6 +1670,7 @@ function showView(name){
   document.getElementById(&#x27;app&#x27;).classList.toggle(&#x27;light-mode&#x27;,light);
   window.setTimeout(()=&gt;{document.querySelectorAll(&#x27;.view.active&#x27;).forEach(v=&gt;v.scrollTop=0)},50);
   document.querySelector(&#x27;.nav&#x27;).classList.remove(&#x27;mobile-open&#x27;);
+  hxSyncWelcomeScene();
 }
 function openDetail(title,description){
   document.getElementById(&#x27;detailTitle&#x27;).textContent=title;
@@ -1682,7 +1705,7 @@ document.addEventListener(&#x27;wheel&#x27;,e=&gt;{
 
 /* Phase 6: cursor glow and pointer tilt removed; Welcome keeps its own calm motion. */
 
-/* Phase 7 calm theme cycle: dark hold -> one 8.4s opacity overlay -> light hold.
+/* Phase 7 calm theme cycle: dark hold -&gt; one 8.4s opacity overlay -&gt; light hold.
    Text/card colours swap once at the midpoint under a brief opacity dip,
    instead of transitioning colour/background/shadow on dozens of elements.
    The clock only advances while Welcome is visible and motion is allowed. */
@@ -1773,7 +1796,7 @@ function hxThemeTick(){
     hxThemeHoldMs=hxThemeTargetLight?LIGHT_HOLD_MS:DARK_HOLD_MS;
   }
 }
-window.setInterval(hxThemeTick,200);
+/* theme timer is managed by hxSyncWelcomeTimers below */
 
 /* Animated mini-feature stack inspired by the uploaded floating UI-card references. */
 const miniCards=[...document.querySelectorAll(&#x27;.motion-stack-card&#x27;)];
@@ -1787,19 +1810,37 @@ function rotateMiniCards(){
   });
   miniCardIndex=(miniCardIndex+1)%miniCards.length;
 }
-if(miniCards.length&gt;1)window.setInterval(()=&gt;{if(hxMotionActive()&amp;&amp;activeView===&#x27;welcome&#x27;)rotateMiniCards();},3400);
+const hxMiniTick=()=&gt;{if(hxWelcomeShouldRun())rotateMiniCards();};
 const motionWords=[&#x27;CREATE&#x27;,&#x27;EXPLORE&#x27;,&#x27;DESIGN&#x27;,&#x27;LEARN&#x27;];
 const motionWord=document.getElementById(&#x27;motionWord&#x27;);
 let motionWordIndex=0;
-if(motionWord)window.setInterval(()=&gt;{
-  if(!hxMotionActive()||activeView!==&#x27;welcome&#x27;)return;
+const hxWordTick=()=&gt;{
+  if(!hxWelcomeShouldRun())return;
   motionWord.classList.add(&#x27;word-out&#x27;);
   window.setTimeout(()=&gt;{
+    motionWord.classList.remove(&#x27;word-out&#x27;);
+    if(!hxWelcomeShouldRun())return;
     motionWordIndex=(motionWordIndex+1)%motionWords.length;
     motionWord.textContent=motionWords[motionWordIndex];
-    motionWord.classList.remove(&#x27;word-out&#x27;);
   },360);
-},3200);
+};
+function hxSyncWelcomeTimers(){
+  if(hxWelcomeShouldRun()){
+    hxThemeLastTick=performance.now();
+    if(!hxWelcomeTimers.theme)hxWelcomeTimers.theme=window.setInterval(hxThemeTick,200);
+    if(miniCards.length&gt;1&amp;&amp;!hxWelcomeTimers.mini)hxWelcomeTimers.mini=window.setInterval(hxMiniTick,3400);
+    if(motionWord&amp;&amp;!hxWelcomeTimers.word)hxWelcomeTimers.word=window.setInterval(hxWordTick,3200);
+  }else{
+    for(const k of Object.keys(hxWelcomeTimers)){
+      if(hxWelcomeTimers[k])window.clearInterval(hxWelcomeTimers[k]);
+      hxWelcomeTimers[k]=0;
+    }
+    [hxThemeOverlayAnim,hxThemeDipAnim].forEach(anim=&gt;{
+      if(anim&amp;&amp;anim.playState===&#x27;running&#x27;)anim.pause();
+    });
+  }
+}
+hxSyncWelcomeTimers();
 
 /* Seamless About Us feature loop: after the last card, the first returns again. */
 const track=document.getElementById(&#x27;cardsTrack&#x27;);
@@ -1960,7 +2001,7 @@ void main(){
  let sceneActive=true,frameId=0,requestStart=()=&gt;{};
  window.hxWelcomeSceneControl={
   stop(){sceneActive=false;if(frameId){cancelAnimationFrame(frameId);frameId=0;}},
-  start(){sceneActive=true;requestStart();}
+  start(){sceneActive=true;if(window.hxWelcomeShouldRun())requestStart();}
  };
  function finishSetup(){
   if(parallelCompile&amp;&amp;!gl.getProgramParameter(P,parallelCompile.COMPLETION_STATUS_KHR)){
@@ -1978,13 +2019,13 @@ void main(){
   let q=window.matchMedia(&#x27;(max-width:700px)&#x27;).matches?.42:.50,slow=0;
   const S=(x,a,b)=&gt;{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
   function frame(ms=0){
-   frameId=0;if(!sceneActive)return;
+   frameId=0;if(!sceneActive||!window.hxWelcomeShouldRun())return;
    frameId=requestAnimationFrame(frame);
    // Cap this full-screen shader at ~24fps to protect input responsiveness.
    if(ms-lastDraw&lt;42)return;lastDraw=ms;
    const w=cv.clientWidth,h=cv.clientHeight,raw=ms-last,dt=Math.min(.1,raw/1000);last=ms;
    if(!w||!h)return;
-   slow=raw&gt;50?slow+1:Math.max(0,slow-1);if(slow>18&&q>.34){q=Math.max(.34,q-.05);slow=0}
+   slow=raw&gt;50?slow+1:Math.max(0,slow-1);if(slow&gt;18&amp;&amp;q&gt;.34){q=Math.max(.34,q-.05);slow=0}
    const W=Math.max(1,Math.round(w*q)),H=Math.max(1,Math.round(h*q));
    if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H)}
    if(!document.body.classList.contains(&#x27;hx-still&#x27;))t+=dt;
@@ -1998,7 +2039,7 @@ void main(){
    gl.drawArrays(gl.TRIANGLES,0,3);
    if(cv.style.opacity!==&#x27;1&#x27;)cv.style.opacity=&#x27;1&#x27;;
   }
-  requestStart=()=&gt;{if(sceneActive&amp;&amp;!frameId){last=0;lastDraw=0;frameId=requestAnimationFrame(frame)}};
+  requestStart=()=&gt;{if(sceneActive&amp;&amp;!frameId&amp;&amp;window.hxWelcomeShouldRun()){last=0;lastDraw=0;frameId=requestAnimationFrame(frame)}};
   requestStart();
  }
  if(parallelCompile)window.setTimeout(finishSetup,0);else finishSetup();
@@ -2006,16 +2047,15 @@ void main(){
 }
 &lt;/script&gt;
 &lt;script&gt;
-let welcomeSceneAllowed=true;
-document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{document.body.classList.toggle(&#x27;hx-motion-paused&#x27;,document.hidden||!welcomeSceneAllowed);if(document.hidden)window.hxWelcomeSceneControl?.stop();else if(welcomeSceneAllowed&amp;&amp;window.__hxWelcomeSceneLoaded)window.hxWelcomeSceneControl?.start();});
+document.addEventListener(&#x27;visibilitychange&#x27;,hxSyncWelcomeScene);
 window.addEventListener(&#x27;message&#x27;,e=&gt;{
  if(!e.data)return;
- if(e.data.type===&#x27;hx-pause-scene&#x27;){welcomeSceneAllowed=false;document.body.classList.add(&#x27;hx-motion-paused&#x27;);window.hxWelcomeSceneControl?.stop();}
- if(e.data.type===&#x27;hx-resume-scene&#x27;){welcomeSceneAllowed=true;document.body.classList.remove(&#x27;hx-motion-paused&#x27;);if(window.__hxWelcomeSceneLoaded)window.hxWelcomeSceneControl?.start();else startWelcomeScene();}
+ if(e.data.type===&#x27;hx-pause-scene&#x27;){welcomeSceneAllowed=false;hxSyncWelcomeScene();}
+ if(e.data.type===&#x27;hx-resume-scene&#x27;){welcomeSceneAllowed=true;hxSyncWelcomeScene();}
  if(e.data.type===&#x27;hx-show-welcome&#x27;)showView(&#x27;welcome&#x27;);
 });
 function startWelcomeScene(){
- if(!welcomeSceneAllowed||window.__hxWelcomeSceneLoaded)return;
+ if(!hxWelcomeShouldRun()||window.__hxWelcomeSceneLoaded)return;
  const canvas=document.getElementById(&#x27;hxCanvas&#x27;);
  let started=false;
  try{
@@ -2047,7 +2087,7 @@ requestAnimationFrame(()=&gt;requestAnimationFrame(()=&gt;{
 const go=i=&gt;{n=i%s.length;s.forEach((e,k)=&gt;e.classList.toggle(&#x27;on&#x27;,k===n));d.forEach((e,k)=&gt;e.classList.toggle(&#x27;on&#x27;,k===n))};
 d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationend&#x27;,()=&gt;go(i+1))});})();
 &lt;/script&gt;
-&lt;button id=&quot;hxStill&quot; onclick=&quot;this.textContent=document.body.classList.toggle(&#x27;hx-still&#x27;)?&#x27;تشغيل الحركة&#x27;:&#x27;إيقاف الحركة&#x27;&quot;&gt;إيقاف الحركة&lt;/button&gt;
+&lt;button id=&quot;hxStill&quot; onclick=&quot;this.textContent=document.body.classList.toggle(&#x27;hx-still&#x27;)?&#x27;تشغيل الحركة&#x27;:&#x27;إيقاف الحركة&#x27;;hxSyncWelcomeScene()&quot;&gt;إيقاف الحركة&lt;/button&gt;
 &lt;script&gt;function hxGo(t,tab){parent.postMessage({type:&quot;hx-go&quot;,target:t,tab:tab},&quot;*&quot;)}&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
