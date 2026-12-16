@@ -1786,7 +1786,10 @@ if(track &amp;&amp; viewport &amp;&amp; !track.dataset.loopReady){
 &lt;/script&gt;
 &lt;script id=&quot;hx-scene&quot;&gt;
 function hxScene(cv,o){
- const gl=cv&amp;&amp;cv.getContext(&#x27;webgl&#x27;,{alpha:true,antialias:false,powerPreference:&#x27;low-power&#x27;});if(!gl)return;
+ let gl=null;
+ try{gl=cv&amp;&amp;cv.getContext(&#x27;webgl&#x27;,{alpha:true,antialias:false,powerPreference:&#x27;low-power&#x27;,failIfMajorPerformanceCaveat:false});}catch(e){gl=null;}
+ if(!gl){try{gl=cv&amp;&amp;(cv.getContext(&#x27;webgl&#x27;)||cv.getContext(&#x27;experimental-webgl&#x27;));}catch(e){gl=null;}}
+ if(!gl)return false;
  // Compile/link in parallel when the browser supports it, so the welcome UI can paint first.
  const parallelCompile=gl.getExtension(&#x27;KHR_parallel_shader_compile&#x27;);
  const P=gl.createProgram(),shaders=[];
@@ -1953,6 +1956,7 @@ void main(){
   requestStart();
  }
  if(parallelCompile)window.setTimeout(finishSetup,0);else finishSetup();
+ return true;
 }
 &lt;/script&gt;
 &lt;script&gt;
@@ -1960,17 +1964,32 @@ let welcomeSceneAllowed=true;
 window.addEventListener(&#x27;message&#x27;,e=&gt;{
  if(!e.data)return;
  if(e.data.type===&#x27;hx-pause-scene&#x27;){welcomeSceneAllowed=false;window.hxWelcomeSceneControl?.stop();}
- if(e.data.type===&#x27;hx-resume-scene&#x27;){welcomeSceneAllowed=true;window.hxWelcomeSceneControl?.start();}
+ if(e.data.type===&#x27;hx-resume-scene&#x27;){welcomeSceneAllowed=true;if(window.__hxWelcomeSceneLoaded)window.hxWelcomeSceneControl?.start();else startWelcomeScene();}
  if(e.data.type===&#x27;hx-show-welcome&#x27;)showView(&#x27;welcome&#x27;);
 });
 function startWelcomeScene(){
  if(!welcomeSceneAllowed||window.__hxWelcomeSceneLoaded)return;
- window.__hxWelcomeSceneLoaded=true;
- hxScene(document.getElementById(&#x27;hxCanvas&#x27;),{
-  light:()=&gt;document.body.classList.contains(&#x27;theme-light&#x27;)?1:0,
-  show:()=&gt;activeView===&#x27;welcome&#x27;,
-  place:(vw,vh,w)=&gt;w&gt;850?[-vw*.23,-.15,Math.min(1.15,vw*.11)]:[0,vh*.2,Math.min(.65,vw*.2)]
- });
+ const canvas=document.getElementById(&#x27;hxCanvas&#x27;);
+ let started=false;
+ try{
+  started=hxScene(canvas,{
+   light:()=&gt;document.body.classList.contains(&#x27;theme-light&#x27;)?1:0,
+   show:()=&gt;activeView===&#x27;welcome&#x27;,
+   place:(vw,vh,w)=&gt;w&gt;850?[-vw*.23,-.15,Math.min(1.15,vw*.11)]:[0,vh*.2,Math.min(.65,vw*.2)]
+  })===true;
+ }catch(e){started=false;}
+ // Only latch success: if context creation failed transiently, a later
+ // resume/show can retry the original scene instead of staying blank.
+ window.__hxWelcomeSceneLoaded=started;
+ if(canvas&amp;&amp;!canvas.__hxContextRestoreBound){
+  canvas.__hxContextRestoreBound=true;
+  canvas.addEventListener(&#x27;webglcontextlost&#x27;,function(e){
+   e.preventDefault();
+   window.__hxWelcomeSceneLoaded=false;
+   if(window.hxWelcomeSceneControl)window.hxWelcomeSceneControl.stop();
+  });
+  canvas.addEventListener(&#x27;webglcontextrestored&#x27;,function(){startWelcomeScene();});
+ }
 }
 // Let the static welcome composition paint immediately; initialize the expensive shader in idle time.
 requestAnimationFrame(()=&gt;requestAnimationFrame(()=&gt;{
@@ -3708,13 +3727,50 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       switchView('home');
     }
 
-    function handleLogout() {
+    let hamidoLogoutInProgress = false;
+    async function handleLogout() {
+      if (hamidoLogoutInProgress) return false;
+      hamidoLogoutInProgress = true;
       soundEngine.playClick();
+      // Let onAuthStateChanged know this sign-out was explicit, so it shows
+      // Welcome instead of leaving the login view in front after a refresh.
+      window.__hamidoJustLoggedOut = true;
+      try {
+        // Real Firebase sign-out: without this, the persisted session is
+        // restored on refresh and the user is taken back inside.
+        // hamidoGateLogout delegates here, and the currentUser guard makes a
+        // second call harmless if Firebase has already signed out.
+        if (window.fb && window.auth && window.auth.currentUser) {
+          await window.fb.signOut(window.auth);
+        }
+      } catch (e) {
+        window.__hamidoJustLoggedOut = false;
+        hamidoLogoutInProgress = false;
+        showToast('تعذّر تسجيل الخروج، تحقق من الاتصال وحاول مرة ثانية.', 'error');
+        return false;
+      }
+      window.hamidoPendingRestoreView = null;
+      applyUserSession(null, false);
+      // Auth stays ready behind the Welcome overlay.
+      switchView('auth', { historyMode: 'replace', silent: true });
+      // switchView saves the route; clear it again so a refresh cannot
+      // restore an internal page or skip Welcome.
       try { sessionStorage.removeItem(HAMEDO_CURRENT_VIEW_KEY); } catch (e) {}
       try { localStorage.removeItem(HAMEDO_CURRENT_VIEW_KEY); } catch (e) {}
-      applyUserSession(null, false);
-      switchView('auth', { historyMode: 'replace' });
+      try { sessionStorage.removeItem(HAMEDO_SCROLL_KEY); } catch (e) {}
+      try {
+        const priorState = history.state && typeof history.state === 'object' && !Array.isArray(history.state)
+          ? history.state : {};
+        history.replaceState(
+          { ...priorState, hamedoAppRoute: true, hamedoAppView: 'welcome' },
+          '',
+          window.location.href
+        );
+      } catch (e) {}
+      if (typeof window.hxShowWelcome === 'function') window.hxShowWelcome();
+      hamidoLogoutInProgress = false;
       showToast('تم تسجيل الخروج بنجاح', 'info');
+      return true;
     }
 
     /* ========================================================================
@@ -4967,9 +5023,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     }
 
     async function hamidoGateLogout() {
-      try { await window.fb.signOut(window.auth); } catch (e) {}
-      hamidoHideAccessGate();
-      handleLogout();
+      // handleLogout performs the real Firebase sign-out and shows Welcome.
+      if (await handleLogout()) hamidoHideAccessGate();
     }
 
     // Boot Application
@@ -5232,6 +5287,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     if (typeof window.hamidoHideAccessGate === 'function') window.hamidoHideAccessGate();
 
     if (firebaseUserIsValid) {
+      window.__hamidoJustLoggedOut = false;
       // Firebase Auth is the source of truth. This also restores the app when
       // sessionStorage was cleared but Firebase's persistent login still exists.
       const cachedUser = readSavedHamidoUser() || {};
@@ -5269,12 +5325,33 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     } else {
       // No verified Firebase session: remove stale UI cache and show login.
       if (!window.HX_PREVIEW) {
+        const wasRestoring = document.documentElement.classList.contains('hx-restoring');
         applyUserSession(null, false);
         window.hamidoPendingRestoreView = null;
         if (typeof window.switchView === 'function') {
           const authHistoryMode = history.state && history.state.hamedoAppRoute === true
             && history.state.hamedoAppView === 'welcome' ? 'preserve' : 'replace';
           window.switchView('auth', { historyMode: authHistoryMode, silent: true });
+        }
+        // After an explicit logout, or when a refresh tried to restore an
+        // internal page but Firebase has no session, land on Welcome (with
+        // the login view ready behind it) instead of skipping Welcome.
+        // A visitor who deliberately opened the login view is not bounced.
+        if (window.__hamidoJustLoggedOut || wasRestoring) {
+          window.__hamidoJustLoggedOut = false;
+          try { sessionStorage.removeItem(HAMEDO_CURRENT_VIEW_KEY); } catch (e) {}
+          try { localStorage.removeItem(HAMEDO_CURRENT_VIEW_KEY); } catch (e) {}
+          try { sessionStorage.removeItem(HAMEDO_SCROLL_KEY); } catch (e) {}
+          try {
+            const priorState = history.state && typeof history.state === 'object' && !Array.isArray(history.state)
+              ? history.state : {};
+            history.replaceState(
+              { ...priorState, hamedoAppRoute: true, hamedoAppView: 'welcome' },
+              '',
+              window.location.href
+            );
+          } catch (e) {}
+          if (typeof window.hxShowWelcome === 'function') window.hxShowWelcome();
         }
       }
     }
@@ -5291,8 +5368,14 @@ window.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#signup')try
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script id="hx-scene">
 function hxScene(cv,o){
- if(!cv||!window.THREE)return;
- let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){return}
+ if(!cv||!window.THREE)return false;
+ let r;
+ try{
+  r=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});
+ }catch(e){
+  // One safe retry with the plainest settings before giving up quietly.
+  try{r=new THREE.WebGLRenderer({canvas:cv});}catch(e2){return false;}
+ }
  r.setPixelRatio(Math.min(devicePixelRatio,1.0));r.autoClear=false;
  const u={t:{value:0},L:{value:o.light()},m:{value:0},ma:{value:0},mb:{value:1},x:{value:0},res:{value:new THREE.Vector2(1,1)}};
  const B=`uniform float t,L;vec3 B(vec2 v){vec2 p=v*2.2;for(int i=1;i<4;i++){float k=float(i);p+=.55/k*vec2(sin(p.y*k+t*.21),cos(p.x*k-t*.17));}
@@ -5329,7 +5412,7 @@ function hxScene(cv,o){
   }
   document.addEventListener('visibilitychange',()=>{if(isActive())start();else stop();});
   start();
-  return;
+  return true;
  }
  const make=f=>{const g=new THREE.PlaneGeometry(1,1,420,80),p=g.attributes.position,q=g.attributes.uv;
   for(let i=0;i<p.count;i++)p.setXYZ(i,...f(q.getX(i)*Math.PI*2,q.getY(i)));g.computeVertexNormals();return g};
@@ -5396,6 +5479,7 @@ function hxScene(cv,o){
   obj.rotation.set(-.4+Math.sin(t*.31)*.3+my*.5,Math.sin(t*.23)*.6+mx*.7,t*.1);
   r.clear();r.render(bg,flat);r.render(sc,cam);
  })();
+ return true;
 }
 </script>
 <button id="hxStill" onclick="this.textContent=document.body.classList.toggle('hx-still')?'تشغيل الحركة':'إيقاف الحركة'">إيقاف الحركة</button>
@@ -5404,7 +5488,34 @@ window.HX_PREVIEW=false;
 addEventListener('DOMContentLoaded',()=>{if(HX_PREVIEW)switchView(location.hash==='#signup'?'auth':'home')});
 </script>
 <script>
-hxScene(document.getElementById('hxAuthBg'),{light:()=>0,show:()=>false,place:()=>[0,0,1]});
+(function(){
+  let authSceneStarted=false;
+  function startAuthScene(){
+    if(authSceneStarted||document.readyState==='loading')return;
+    const authSection=document.getElementById('view-auth');
+    const welcomeOverlay=document.getElementById('hxWelcomeOverlay');
+    // view-auth is active by default behind Welcome, so also require the
+    // Welcome overlay to be hidden before creating a second WebGL context.
+    if(!authSection||!authSection.classList.contains('active'))return;
+    if(welcomeOverlay&&welcomeOverlay.style.display!=='none')return;
+    try{
+      authSceneStarted=hxScene(
+        document.getElementById('hxAuthBg'),
+        {light:()=>0,show:()=>false,place:()=>[0,0,1]}
+      )===true;
+    }catch(e){authSceneStarted=false;}
+  }
+  const authSection=document.getElementById('view-auth');
+  if(authSection){
+    new MutationObserver(startAuthScene)
+      .observe(authSection,{attributes:true,attributeFilter:['class']});
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',startAuthScene,{once:true});
+  } else {
+    startAuthScene();
+  }
+})();
 document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addEventListener('click',()=>{d.classList.add('shut');document.activeElement.blur()});d.addEventListener('pointerleave',()=>d.classList.remove('shut'));d.querySelector('.hx-top').addEventListener('click',()=>d.classList.remove('shut'))});
 </script>
 
@@ -5527,6 +5638,16 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
 
   let pendingSelectedTier = 'balanced';
   let autoRecommendedTier = 'balanced';
+  // The user's saved tier for inside the site. Welcome always displays the
+  // normal animated state, whatever this tier is.
+  let appTier = 'balanced';
+
+  function isWelcomeVisible() {
+    const overlay = document.getElementById('hxWelcomeOverlay');
+    return !!overlay
+      && overlay.style.display !== 'none'
+      && !document.documentElement.classList.contains('hx-restoring');
+  }
   let lastDetectedSpecsText = '';
 
   function getUserPerfStorageKey(userObj) {
@@ -5563,8 +5684,14 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
 
   function syncPerfVisualState(tier) {
     const validTier = PERF_TIERS[tier] ? tier : 'balanced';
-    document.documentElement.setAttribute('data-perf-tier', validTier);
-    document.body.classList.toggle('hx-still', validTier === 'ultra-performance');
+    appTier = validTier;
+    // Welcome is exempt from the saved performance tier: it always runs in
+    // the normal animated (balanced) state so its 3D element stays alive.
+    // The saved tier is re-applied as soon as Welcome is hidden.
+    const welcomeVisible = isWelcomeVisible();
+    const effectiveTier = welcomeVisible ? 'balanced' : validTier;
+    document.documentElement.setAttribute('data-perf-tier', effectiveTier);
+    document.body.classList.toggle('hx-still', effectiveTier === 'ultra-performance');
 
     const labelEl = document.getElementById('hxPerfFabLabel');
     if (labelEl) {
@@ -5583,11 +5710,18 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     const welcomeFrame = document.getElementById('hxWelcomeFrame');
     if (welcomeFrame && welcomeFrame.contentWindow) {
       try {
-        const msgType = validTier === 'ultra-performance' ? 'hx-pause-scene' : 'hx-resume-scene';
+        // Never pause the Welcome scene for a performance tier; only pause
+        // it while Welcome itself is hidden behind the site.
+        const msgType = welcomeVisible ? 'hx-resume-scene' : 'hx-pause-scene';
         welcomeFrame.contentWindow.postMessage({ type: msgType }, '*');
       } catch (e) {}
     }
   }
+
+  // Called by the Welcome bridge when Welcome is shown/hidden, so the
+  // effective tier follows the overlay without losing the saved tier.
+  window.hxApplyWelcomePerfState = function() { syncPerfVisualState(appTier); };
+  window.hxReapplyAppPerfTier = function() { syncPerfVisualState(appTier); };
 
   function updatePerfWidgetVisibility(hasUser) {
     const widget = document.getElementById('hxPerfWidget');
@@ -5615,6 +5749,8 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
         if (dbg) {
           gpuRenderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
         }
+        const loseContext = gl.getExtension('WEBGL_lose_context');
+        if (loseContext) loseContext.loseContext();
       }
     } catch (e) {}
 
@@ -5712,6 +5848,12 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
       updatePerfWidgetVisibility(false);
       const modal = document.getElementById('hxPerfModalBackdrop');
       if (modal) modal.classList.remove('open');
+      // Signed out: fall back to the default tier for the login screens.
+      // The user's own saved tier is restored on their next sign-in, and
+      // Welcome stays animated either way.
+      const fallback = readStoredPerfConfig(null);
+      pendingSelectedTier = fallback.tier || 'balanced';
+      syncPerfVisualState(pendingSelectedTier);
       return;
     }
 
@@ -5751,9 +5893,12 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     }
   });
 
-  // Apply saved/default tier early before first paint
+  // Apply saved/default tier early. If Welcome is showing, syncPerfVisualState
+  // displays balanced there and keeps the saved tier for inside the site;
+  // if a refresh restored an internal page, the saved tier applies at once.
   const initialStored = readStoredPerfConfig(null);
-  syncPerfVisualState(initialStored.tier || 'balanced');
+  pendingSelectedTier = initialStored.tier || 'balanced';
+  syncPerfVisualState(pendingSelectedTier);
 })();
 </script>
 
@@ -5764,13 +5909,22 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     var frame=document.getElementById('hxWelcomeFrame');
     try{if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:type},'*');}catch(err){}
   }
-  function hideWelcome(){ if(ov){ov.style.display='none';notifyWelcomeFrame('hx-pause-scene');} }
+  function hideWelcome(){
+    if(ov){
+      ov.style.display='none';
+      notifyWelcomeFrame('hx-pause-scene');
+      // Entering the site: restore the user's saved performance tier.
+      if(typeof window.hxReapplyAppPerfTier==='function')window.hxReapplyAppPerfTier();
+    }
+  }
   window.hxHideWelcome=hideWelcome;
   window.hxShowWelcome=function(){
     document.documentElement.classList.remove('hx-restoring');
     if(ov){
       ov.style.display='block';
       notifyWelcomeFrame('hx-show-welcome');
+      // Welcome always runs normally, even if Ultra Performance is saved.
+      if(typeof window.hxApplyWelcomePerfState==='function')window.hxApplyWelcomePerfState();
       notifyWelcomeFrame('hx-resume-scene');
     }
   };
