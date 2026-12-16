@@ -2823,73 +2823,133 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
        It is downloaded only when the home Q&A or comprehensive library is opened.
        ======================================================================== */
     const HAMIDO_DATABASE_URL = './knowledge.json';
-    let HAMIDO_DB = [];
-    let HAMIDO_DB_LOADED = false;
+    const HAMIDO_KNOWLEDGE_MANIFEST_URL = HAMIDO_DATABASE_URL.replace(/knowledge\.json(?:[?#].*)?$/, 'knowledge/manifest.json');
+    let HAMIDO_DB = []; // Only the category/search shards loaded so far (+ explicit imports).
+    let HAMIDO_DB_LOADED = false; // Manifest loaded; this no longer means every entry is in memory.
     let HAMIDO_DB_PROMISE = null;
+    let HAMIDO_MANIFEST = null;
+    let HAMIDO_TOTAL_COUNT = 0;
+    let HAMIDO_CATEGORY_COUNTS = {};
+    let HAMIDO_CATEGORY_GROUP = new Map();
+    let HAMIDO_LOADED_GROUPS = new Set();
+    let HAMIDO_GROUP_PROMISES = new Map();
+    let HAMIDO_ENTRY_IDS = new Set();
+    let HAMIDO_IMPORTED_ENTRIES = [];
+    let HAMIDO_FULL_FALLBACK_LOADED = false;
+    let HAMIDO_LAST_SEARCH_KEY = '';
     let HAMIDO_ANSWER_SEARCH_INDEX = [];
     let HAMIDO_ANSWER_WORD_FREQUENCY = new Map();
 
+    function hamidoKnowledgeGroupUrl(file) {
+      return HAMIDO_DATABASE_URL.replace(/knowledge\.json(?:[?#].*)?$/, `knowledge/${file}`);
+    }
+
+    function hamidoTotalCount() {
+      return HAMIDO_FULL_FALLBACK_LOADED
+        ? HAMIDO_DB.length
+        : HAMIDO_TOTAL_COUNT + HAMIDO_IMPORTED_ENTRIES.length;
+    }
+
+    function updateHamidoKnowledgeCounters() {
+      const total = hamidoTotalCount();
+      const navBadge = document.getElementById('navLibBadge');
+      if (navBadge && total) navBadge.textContent = total.toLocaleString('en-US');
+      const totalText = document.getElementById('libTotalCountText');
+      if (totalText && total) totalText.textContent = total.toLocaleString('en-US');
+    }
+
+    function normalizeHamidoEntries(entries, sourceLabel) {
+      if (!Array.isArray(entries) || entries.length === 0) {
+        throw new Error(`${sourceLabel} does not contain a non-empty entries array`);
+      }
+      const validEntries = entries.map((entry, index) => {
+        if (!entry || typeof entry.question !== 'string' || !entry.question.trim() ||
+            typeof entry.answer !== 'string' || !entry.answer.trim() ||
+            typeof entry.category !== 'string' || !entry.category.trim()) return null;
+        return {
+          ...entry,
+          id: Number.isSafeInteger(Number(entry.id)) ? Number(entry.id) : index + 1,
+          category: entry.category.trim(),
+          question: entry.question.trim(),
+          answer: entry.answer.trim(),
+          keywords: Array.isArray(entry.keywords)
+            ? entry.keywords.filter(keyword => typeof keyword === 'string' && keyword.trim()).map(keyword => keyword.trim())
+            : []
+        };
+      });
+      if (validEntries.some(entry => !entry)) throw new Error(`${sourceLabel} contains invalid question records`);
+      return validEntries;
+    }
+
+    function addHamidoEntries(entries) {
+      let added = 0;
+      for (const entry of entries) {
+        if (HAMIDO_ENTRY_IDS.has(entry.id)) continue;
+        HAMIDO_ENTRY_IDS.add(entry.id);
+        HAMIDO_DB.push(entry);
+        added++;
+      }
+      if (added && typeof buildHamidoAnswerSearchIndex === 'function') buildHamidoAnswerSearchIndex();
+      return added;
+    }
+
+    async function loadHamidoFullFallback(reason) {
+      if (HAMIDO_FULL_FALLBACK_LOADED) return HAMIDO_DB;
+      console.warn('Using full knowledge.json fallback:', reason);
+      const response = await fetch(HAMIDO_DATABASE_URL, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`knowledge.json returned HTTP ${response.status}`);
+      const data = await response.json();
+      const entries = Array.isArray(data) ? data : (data && Array.isArray(data.entries) ? data.entries : (data && Array.isArray(data.data) ? data.data : null));
+      const validEntries = normalizeHamidoEntries(entries, 'knowledge.json');
+      const ids = new Set();
+      for (const entry of validEntries) {
+        if (!Number.isSafeInteger(entry.id) || ids.has(entry.id)) throw new Error('knowledge.json contains a missing or duplicated record id');
+        ids.add(entry.id);
+      }
+      // Preserve explicit imports already merged in this session.
+      const imported = HAMIDO_IMPORTED_ENTRIES.filter(entry => !ids.has(entry.id));
+      HAMIDO_DB = [];
+      HAMIDO_ENTRY_IDS = new Set();
+      addHamidoEntries(validEntries);
+      addHamidoEntries(imported);
+      HAMIDO_TOTAL_COUNT = validEntries.length;
+      HAMIDO_FULL_FALLBACK_LOADED = true;
+      if (HAMIDO_MANIFEST) HAMIDO_MANIFEST.groups.forEach(group => HAMIDO_LOADED_GROUPS.add(group.id));
+      updateHamidoKnowledgeCounters();
+      return HAMIDO_DB;
+    }
+
     async function ensureHamidoDatabase() {
       if (HAMIDO_DB_LOADED) return HAMIDO_DB;
-
       if (!HAMIDO_DB_PROMISE) {
-        // Revalidate the file when the site is reopened so a replaced knowledge.json is not left stale in cache.
-        HAMIDO_DB_PROMISE = fetch(HAMIDO_DATABASE_URL, { cache: 'no-cache' })
+        HAMIDO_DB_PROMISE = fetch(HAMIDO_KNOWLEDGE_MANIFEST_URL, { cache: 'no-cache' })
           .then(response => {
-            if (!response.ok) {
-              throw new Error(`knowledge.json returned HTTP ${response.status}`);
-            }
+            if (!response.ok) throw new Error(`knowledge/manifest.json returned HTTP ${response.status}`);
             return response.json();
           })
-          .then(data => {
-            // The current knowledge file is a root-level JSON array; wrapped formats remain supported too.
-            const entries = Array.isArray(data)
-              ? data
-              : (data && Array.isArray(data.entries) ? data.entries
-                : (data && Array.isArray(data.data) ? data.data : null));
-            if (!Array.isArray(entries) || entries.length === 0) {
-              throw new Error('knowledge.json does not contain a non-empty entries array');
+          .then(manifest => {
+            if (!manifest || !Array.isArray(manifest.groups) || !manifest.total) {
+              throw new Error('knowledge/manifest.json is invalid');
             }
-
-            const validEntries = entries.map((entry, index) => {
-              if (!entry ||
-                  typeof entry.question !== 'string' || !entry.question.trim() ||
-                  typeof entry.answer !== 'string' || !entry.answer.trim() ||
-                  typeof entry.category !== 'string' || !entry.category.trim()) {
-                return null;
-              }
-
-              return {
-                ...entry,
-                id: Number.isSafeInteger(Number(entry.id)) ? Number(entry.id) : index + 1,
-                category: entry.category.trim(),
-                question: entry.question.trim(),
-                answer: entry.answer.trim(),
-                // Empty keyword arrays are valid in the new database; search indexes the answer text itself.
-                keywords: Array.isArray(entry.keywords)
-                  ? entry.keywords.filter(keyword => typeof keyword === 'string' && keyword.trim()).map(keyword => keyword.trim())
-                  : []
-              };
+            HAMIDO_MANIFEST = manifest;
+            HAMIDO_TOTAL_COUNT = Number(manifest.total) || 0;
+            HAMIDO_CATEGORY_COUNTS = {};
+            HAMIDO_CATEGORY_GROUP = new Map();
+            manifest.groups.forEach(group => {
+              (group.categories || []).forEach(category => {
+                HAMIDO_CATEGORY_COUNTS[category.name] = category.count;
+                HAMIDO_CATEGORY_GROUP.set(category.name, group.id);
+              });
             });
-
-            if (validEntries.some(entry => !entry)) {
-              throw new Error('knowledge.json contains invalid question records');
-            }
-
-            const ids = new Set();
-            for (const entry of validEntries) {
-              if (!Number.isSafeInteger(entry.id) || ids.has(entry.id)) {
-                throw new Error('knowledge.json contains a missing or duplicated record id');
-              }
-              ids.add(entry.id);
-            }
-
-            HAMIDO_DB = validEntries;
-            buildHamidoAnswerSearchIndex();
             HAMIDO_DB_LOADED = true;
-
-            const navBadge = document.getElementById('navLibBadge');
-            if (navBadge) navBadge.textContent = HAMIDO_DB.length.toLocaleString('en-US');
+            updateHamidoKnowledgeCounters();
+            return HAMIDO_DB;
+          })
+          .catch(async error => {
+            // Safe fallback: the original one-file library remains available.
+            await loadHamidoFullFallback(error);
+            HAMIDO_DB_LOADED = true;
+            updateHamidoKnowledgeCounters();
             return HAMIDO_DB;
           })
           .catch(error => {
@@ -2897,13 +2957,102 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
             throw error;
           });
       }
-
       return HAMIDO_DB_PROMISE;
+    }
+
+    async function ensureHamidoGroupLoaded(groupId) {
+      await ensureHamidoDatabase();
+      if (HAMIDO_FULL_FALLBACK_LOADED || HAMIDO_LOADED_GROUPS.has(groupId)) return HAMIDO_DB;
+      if (!HAMIDO_GROUP_PROMISES.has(groupId)) {
+        const group = HAMIDO_MANIFEST.groups.find(item => item.id === groupId);
+        if (!group) return HAMIDO_DB;
+        const task = fetch(hamidoKnowledgeGroupUrl(group.file), { cache: 'default' })
+          .then(response => {
+            if (!response.ok) throw new Error(`${group.file} returned HTTP ${response.status}`);
+            return response.json();
+          })
+          .then(entries => {
+            addHamidoEntries(normalizeHamidoEntries(entries, group.file));
+            HAMIDO_LOADED_GROUPS.add(groupId);
+            return HAMIDO_DB;
+          })
+          .catch(async error => {
+            HAMIDO_GROUP_PROMISES.delete(groupId);
+            return loadHamidoFullFallback(error);
+          });
+        HAMIDO_GROUP_PROMISES.set(groupId, task);
+      }
+      return HAMIDO_GROUP_PROMISES.get(groupId);
+    }
+
+    async function ensureHamidoGroupsLoaded(groupIds) {
+      const unique = [...new Set(groupIds)].filter(id => Number.isInteger(id));
+      await Promise.all(unique.map(id => ensureHamidoGroupLoaded(id)));
+      return HAMIDO_DB;
+    }
+
+    async function ensureHamidoCategoryLoaded(category) {
+      await ensureHamidoDatabase();
+      if (!category || category === 'ALL') return HAMIDO_DB;
+      if (category === 'FAV') return ensureHamidoFavoritesLoaded();
+      const groupId = HAMIDO_CATEGORY_GROUP.get(category);
+      return groupId === undefined ? HAMIDO_DB : ensureHamidoGroupLoaded(groupId);
+    }
+
+    async function ensureHamidoFavoritesLoaded() {
+      await ensureHamidoDatabase();
+      if (!HAMIDO_MANIFEST || !Array.isArray(HAMIDO_MANIFEST.idGroup)) return HAMIDO_DB;
+      const groupIds = (AppState.favorites || [])
+        .map(id => HAMIDO_MANIFEST.idGroup[Number(id) - 1])
+        .filter(id => Number.isInteger(id));
+      return ensureHamidoGroupsLoaded(groupIds);
+    }
+
+    function hamidoSearchGroupIds(query, category = 'ALL') {
+      if (!HAMIDO_MANIFEST) return [];
+      if (category && category !== 'ALL' && category !== 'FAV') {
+        const groupId = HAMIDO_CATEGORY_GROUP.get(category);
+        return groupId === undefined ? [] : [groupId];
+      }
+      const words = [...new Set(getHamidoSearchWords(query))]
+        .filter(word => word.length >= 3 && !HAMIDO_COMMON_QUERY_WORDS.has(word));
+      const scores = new Map();
+      const addScore = (groupId, score) => scores.set(groupId, (scores.get(groupId) || 0) + score);
+      for (const word of words) {
+        (HAMIDO_MANIFEST.searchIndex?.[word] || []).forEach((groupId, rank) => addScore(groupId, 18 - Math.min(rank, 8)));
+        HAMIDO_MANIFEST.groups.forEach(group => {
+          if ((group.keywords || []).includes(word)) addScore(group.id, 6);
+          if (getHamidoSearchWords(group.label).includes(word)) addScore(group.id, 12);
+          if ((group.categories || []).some(category => getHamidoSearchWords(category.name).includes(word))) addScore(group.id, 12);
+        });
+      }
+      const ranked = [...scores.entries()]
+        .sort((a, b) => b[1] - a[1] || (HAMIDO_MANIFEST.groups[a[0]]?.bytes || 0) - (HAMIDO_MANIFEST.groups[b[0]]?.bytes || 0))
+        .map(([groupId]) => groupId);
+      const selected = [];
+      let bytes = 0;
+      for (const groupId of ranked) {
+        const groupBytes = HAMIDO_MANIFEST.groups[groupId]?.bytes || 0;
+        if (selected.length && (selected.length >= 6 || bytes + groupBytes > 850000)) continue;
+        selected.push(groupId);
+        bytes += groupBytes;
+      }
+      return selected;
+    }
+
+    async function ensureHamidoSearchLoaded(query, category = 'ALL') {
+      await ensureHamidoDatabase();
+      const key = `${String(query || '').trim()}|${category || 'ALL'}`;
+      if (category === 'FAV') await ensureHamidoFavoritesLoaded();
+      else if (String(query || '').trim()) await ensureHamidoGroupsLoaded(hamidoSearchGroupIds(query, category));
+      else if (category && category !== 'ALL') await ensureHamidoCategoryLoaded(category);
+      HAMIDO_LAST_SEARCH_KEY = key;
+      return HAMIDO_DB;
     }
 
     function handleHamidoDatabaseLoadError(error) {
       console.error('تعذّر تحميل قاعدة معرفة اسأل حاميدو:', error);
-      showToast('تعذّر تحميل قاعدة المعرفة. ارفع الملف باسم knowledge.json بجانب index.html.', 'error');
+      showToast('تعذّر تحميل قاعدة المعرفة. تأكد من مجلد knowledge وملف knowledge.json بجانب index.html.', 'error');
     }
 
     /* ========================================================================
@@ -3162,7 +3311,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       ai:        { frame: 'ai-chat.html' },
       map:       { html: 'map.html', js: 'map.js' },
       designlab: { html: 'designlab.html', css: 'designlab.css', js: 'designlab.js' },
-      concept:   { html: 'concept-view.html', frame: 'concept.html', libraryManifest: 'tree_people_library/manifest.json' }
+      concept:   { html: 'concept-view.html', frame: 'concept.html' }
     };
     const hamidoLazyPromises = new Map();
     const hamidoLazyAssetTextPromises = new Map();
@@ -3388,32 +3537,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       }
     }
 
-    document.addEventListener('pointerover', event => {
-      // Hover prefetch is most useful for a mouse/trackpad and avoids work while
-      // a finger is merely scrolling on touch screens.
-      if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-      const viewName = findHamidoToolViewFromTarget(event.target);
-
-      if (viewName && viewName !== currentHoveredTool) {
-        if (currentHoveredTool) cancelPrefetchHamidoTool(currentHoveredTool);
-        currentHoveredTool = viewName;
-        prefetchHamidoTool(viewName);
-      }
-    }, { capture: true, passive: true });
-
-    document.addEventListener('pointerout', event => {
-      if (!currentHoveredTool) return;
-      const leavingTool = findHamidoToolViewFromTarget(event.target);
-      const enteringTool = findHamidoToolViewFromTarget(event.relatedTarget);
-
-      if (leavingTool === currentHoveredTool && enteringTool !== currentHoveredTool) {
-        cancelPrefetchHamidoTool(currentHoveredTool);
-        currentHoveredTool = null;
-      }
-    }, { capture: true, passive: true });
-
-    document.addEventListener('pointerdown', warmHamidoToolFromEvent, { capture: true, passive: true });
-    document.addEventListener('focusin', warmHamidoToolFromEvent, true);
+    // Performance: tools and the library load on click/navigation only.
+    // Hover, focus and pointerdown intentionally do not download tool assets.
 
     function ensureHamidoToolLoaded(viewName) {
       const config = HAMIDO_LAZY_TOOL_ASSETS[viewName];
@@ -3510,11 +3635,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     window.addEventListener('message', (event) => {
       const msg = event.data;
       if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'hamido-prefetch-tool' && msg.view) {
-        prefetchHamidoTool(msg.view);
-      } else if (msg.type === 'hamido-cancel-prefetch-tool' && msg.view) {
-        cancelPrefetchHamidoTool(msg.view);
-      } else if (msg.type === 'hamido-switch-tool' && msg.view) {
+      if (msg.type === 'hamido-switch-tool' && msg.view) {
         switchView(msg.view);
       }
     });
@@ -3586,24 +3707,27 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         }
       });
 
-      // Load the large knowledge file only when a knowledge feature is opened.
+      // Opening Home/Library loads only the small manifest. Entries load by category/search.
       if (targetView === 'library') {
         renderLibraryView();
         ensureHamidoDatabase()
-          .then(() => {
+          .then(async () => {
             if (AppState.currentView !== 'library') return;
             initLibraryFilters();
-            renderLibraryView();
+            await refreshLibraryResults();
           })
           .catch(handleHamidoDatabaseLoadError);
       } else if (targetView === 'home') {
         renderHomeCategories();
         renderHomeResults(document.getElementById('homeSearchInput').value);
         ensureHamidoDatabase()
-          .then(() => {
+          .then(async () => {
             if (AppState.currentView !== 'home') return;
             renderHomeCategories();
-            renderHomeResults(document.getElementById('homeSearchInput').value);
+            const query = document.getElementById('homeSearchInput').value;
+            if (query.trim()) await ensureHamidoSearchLoaded(query, AppState.selectedHomeCategory);
+            else if (AppState.selectedHomeCategory !== 'ALL') await ensureHamidoCategoryLoaded(AppState.selectedHomeCategory);
+            if (AppState.currentView === 'home') renderHomeResults(query);
           })
           .catch(handleHamidoDatabaseLoadError);
       } else if (targetView === 'scale') {
@@ -3868,8 +3992,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
        7. HOME INTERACTIVE Q&A SEARCH & FILTERING
        ======================================================================== */
     function getAllCategories() {
-      const counts = {};
-      HAMIDO_DB.forEach(item => {
+      const counts = { ...HAMIDO_CATEGORY_COUNTS };
+      HAMIDO_IMPORTED_ENTRIES.forEach(item => {
         counts[item.category] = (counts[item.category] || 0) + 1;
       });
       return counts;
@@ -3891,7 +4015,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 
       container.innerHTML = topCats.map(cat => {
         const isActive = AppState.selectedHomeCategory === cat;
-        const label = cat === 'ALL' ? `الكل (${HAMIDO_DB.length})` : cat === 'FAV' ? `⭐ مفضلتي (${AppState.favorites.length})` : `${cat} (${counts[cat]})`;
+        const label = cat === 'ALL' ? `الكل (${hamidoTotalCount()})` : cat === 'FAV' ? `⭐ مفضلتي (${AppState.favorites.length})` : `${cat} (${counts[cat]})`;
         return `
           <button
             type="button"
@@ -3908,26 +4032,34 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       }).join('');
     }
 
-    function selectHomeCategory(cat) {
+    async function selectHomeCategory(cat) {
       soundEngine.playClick();
       AppState.selectedHomeCategory = cat;
       AppState.homeResultsPage = 1;
       renderHomeCategories();
-      renderHomeResults(document.getElementById('homeSearchInput').value);
+      const query = document.getElementById('homeSearchInput').value;
+      renderHomeResults(query);
+      try {
+        if (query.trim()) await ensureHamidoSearchLoaded(query, cat);
+        else if (cat !== 'ALL') await ensureHamidoCategoryLoaded(cat);
+        if (AppState.selectedHomeCategory === cat) renderHomeResults(query);
+      } catch (error) { handleHamidoDatabaseLoadError(error); }
     }
 
-    function handleHomeSearch(e) {
+    async function handleHomeSearch(e) {
       e.preventDefault();
       soundEngine.playSearchSweep();
       const query = document.getElementById('homeSearchInput').value.trim();
       AppState.homeResultsPage = 1;
-      if (query) {
-        recordSearchQuery(query);
-      }
+      if (query) recordSearchQuery(query);
       renderHomeResults(query);
+      try {
+        await ensureHamidoSearchLoaded(query, AppState.selectedHomeCategory);
+        renderHomeResults(query);
+      } catch (error) { handleHamidoDatabaseLoadError(error); }
     }
 
-    function quickAsk(queryText) {
+    async function quickAsk(queryText) {
       soundEngine.playSearchSweep();
       const input = document.getElementById('homeSearchInput');
       input.value = queryText;
@@ -3936,6 +4068,10 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       renderHomeCategories();
       recordSearchQuery(queryText);
       renderHomeResults(queryText);
+      try {
+        await ensureHamidoSearchLoaded(queryText, 'ALL');
+        renderHomeResults(queryText);
+      } catch (error) { handleHamidoDatabaseLoadError(error); }
     }
 
     function clearHomeSearch() {
@@ -4009,9 +4145,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           const minimumLength = /^[a-z0-9]+$/i.test(word) ? 2 : 3;
           return word.length >= minimumLength &&
             !HAMIDO_COMMON_QUERY_WORDS.has(word) &&
-            HAMIDO_ANSWER_WORD_FREQUENCY.has(word);
+            (HAMIDO_ANSWER_WORD_FREQUENCY.has(word) || Boolean(HAMIDO_MANIFEST?.searchIndex?.[word]));
         })
-        .map(word => ({ word, frequency: HAMIDO_ANSWER_WORD_FREQUENCY.get(word) }))
+        .map(word => ({ word, frequency: HAMIDO_ANSWER_WORD_FREQUENCY.get(word) || (HAMIDO_MANIFEST?.searchIndex?.[word]?.length || 999) }))
         .sort((a, b) => a.frequency - b.frequency || b.word.length - a.word.length);
       return candidates.slice(0, 2).map(candidate => candidate.word);
     }
@@ -4129,6 +4265,28 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 
       if (clearBtn) clearBtn.classList.toggle('hidden', !isSearching);
 
+      const searchKey = `${cleanQuery}|${AppState.selectedHomeCategory}`;
+      const categoryGroup = HAMIDO_CATEGORY_GROUP.get(AppState.selectedHomeCategory);
+      const needsLoad = !HAMIDO_FULL_FALLBACK_LOADED && (
+        (isSearching && HAMIDO_LAST_SEARCH_KEY !== searchKey) ||
+        (!isSearching && AppState.selectedHomeCategory !== 'ALL' && AppState.selectedHomeCategory !== 'FAV' && !HAMIDO_LOADED_GROUPS.has(categoryGroup)) ||
+        (!isSearching && AppState.selectedHomeCategory === 'FAV' && AppState.favorites.some(id => !HAMIDO_ENTRY_IDS.has(id)))
+      );
+      if (!isSearching && AppState.selectedHomeCategory === 'ALL' && !HAMIDO_FULL_FALLBACK_LOADED) {
+        if (heading) heading.textContent = 'الأسئلة والاستشارات المعمارية';
+        if (badge) badge.textContent = `${hamidoTotalCount().toLocaleString('en-US')} مرجع — اختر تصنيفاً أو اسأل`;
+        if (pagination) pagination.innerHTML = '';
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-3xl p-8 text-center"><i class="fa-solid fa-layer-group text-3xl text-blue-600 mb-3"></i><h3 class="text-base font-black text-slate-900">المكتبة مقسّمة حسب التصنيف</h3><p class="text-sm text-slate-600 mt-2">اختر تصنيفاً ليُحمّل قسمه فقط، أو اكتب سؤالك واضغط بحث.</p></div>`;
+        return;
+      }
+      if (needsLoad) {
+        if (heading) heading.textContent = isSearching ? `نتائج البحث عن: «${cleanQuery}»` : 'الأسئلة والاستشارات المعمارية';
+        if (badge) badge.textContent = 'جارٍ تحميل القسم المطلوب فقط…';
+        if (pagination) pagination.innerHTML = '';
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-3xl p-8 text-center"><i class="fa-solid fa-book-open text-3xl text-blue-600 mb-3"></i><h3 class="text-base font-black text-slate-900">جارٍ تحميل القسم المطلوب</h3><p class="text-sm text-slate-600 mt-2">لن يتم تحميل المكتبة كاملة.</p></div>`;
+        return;
+      }
+
       const matches = searchHomeAnswers(cleanQuery, AppState.selectedHomeCategory);
       const pageSize = isSearching ? AppState.homeResultsPerPage : 8;
       const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
@@ -4233,12 +4391,12 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       const totalText = document.getElementById('libTotalCountText');
       const navBadge = document.getElementById('navLibBadge');
 
-      if (totalText) totalText.textContent = HAMIDO_DB.length.toLocaleString('en-US');
-      if (navBadge) navBadge.textContent = String(HAMIDO_DB.length);
+      if (totalText) totalText.textContent = hamidoTotalCount().toLocaleString('en-US');
+      if (navBadge) navBadge.textContent = String(hamidoTotalCount());
 
       if (select) {
         const currentVal = select.value || 'ALL';
-        select.innerHTML = `<option value="ALL">جميع التصنيفات الهندسية (${HAMIDO_DB.length})</option>` +
+        select.innerHTML = `<option value="ALL">جميع التصنيفات الهندسية (${hamidoTotalCount()})</option>` +
           Object.keys(counts).map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)} (${counts[c]})</option>`).join('');
         select.value = currentVal;
       }
@@ -4250,7 +4408,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         const allCats = ['ALL', ...popularCats];
         pills.innerHTML = allCats.map(c => {
           const isAct = activeCat === c;
-          const label = c === 'ALL' ? `الكل (${HAMIDO_DB.length})` : `${c} (${counts[c]})`;
+          const label = c === 'ALL' ? `الكل (${hamidoTotalCount()})` : `${c} (${counts[c]})`;
           return `
             <button
               type="button"
@@ -4268,22 +4426,43 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       }
     }
 
+    let hamidoLibrarySearchTimer = null;
+    async function refreshLibraryResults() {
+      const query = (document.getElementById('libSearchInput')?.value || '').trim();
+      const category = document.getElementById('libCategorySelect')?.value || 'ALL';
+      renderLibraryView();
+      try {
+        if (query) await ensureHamidoSearchLoaded(query, category);
+        else if (category !== 'ALL') await ensureHamidoCategoryLoaded(category);
+        renderLibraryView();
+      } catch (error) { handleHamidoDatabaseLoadError(error); }
+    }
+
     function setLibraryCategory(cat) {
       soundEngine.playClick();
       const select = document.getElementById('libCategorySelect');
       if (select) select.value = cat;
       AppState.libPage = 1;
       initLibraryFilters();
-      renderLibraryView();
+      void refreshLibraryResults();
     }
 
     function handleLibraryFilterChange() {
       AppState.libPage = 1;
       initLibraryFilters();
+      clearTimeout(hamidoLibrarySearchTimer);
+      const query = (document.getElementById('libSearchInput')?.value || '').trim();
+      const category = document.getElementById('libCategorySelect')?.value || 'ALL';
+      if (!query || category !== 'ALL') {
+        void refreshLibraryResults();
+        return;
+      }
       renderLibraryView();
+      // Search runs after a short pause, not on every keystroke.
+      hamidoLibrarySearchTimer = setTimeout(() => void refreshLibraryResults(), 350);
     }
 
-    function toggleShowAllLibrary() {
+    async function toggleShowAllLibrary() {
       soundEngine.playClick();
       AppState.libShowAll = !AppState.libShowAll;
       AppState.libPage = 1;
@@ -4291,7 +4470,16 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       if (label) {
         label.textContent = AppState.libShowAll ? 'العودة للعرض المقسّم (صفحات)' : 'عرض الكل دفعة واحدة';
       }
+      const query = (document.getElementById('libSearchInput')?.value || '').trim();
+      const category = document.getElementById('libCategorySelect')?.value || 'ALL';
       renderLibraryView();
+      if (AppState.libShowAll && !query && category === 'ALL' && !HAMIDO_FULL_FALLBACK_LOADED) {
+        try {
+          // Explicit user action only: load every shard for the old show-all view.
+          await ensureHamidoGroupsLoaded(HAMIDO_MANIFEST.groups.map(group => group.id));
+          renderLibraryView();
+        } catch (error) { handleHamidoDatabaseLoadError(error); }
+      }
     }
 
     function goToLibraryPage(page) {
@@ -4325,6 +4513,26 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 
       const query = (document.getElementById('libSearchInput')?.value || '').trim();
       const category = document.getElementById('libCategorySelect')?.value || 'ALL';
+      const categoryGroup = HAMIDO_CATEGORY_GROUP.get(category);
+      const needsLoad = !HAMIDO_FULL_FALLBACK_LOADED && (
+        (query && HAMIDO_LAST_SEARCH_KEY !== `${query}|${category}`) ||
+        (!query && category !== 'ALL' && !HAMIDO_LOADED_GROUPS.has(categoryGroup)) ||
+        (AppState.libShowAll && !query && category === 'ALL' && HAMIDO_LOADED_GROUPS.size < (HAMIDO_MANIFEST?.groups.length || 0))
+      );
+      if (!query && category === 'ALL' && !AppState.libShowAll && !HAMIDO_FULL_FALLBACK_LOADED) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-3xl p-8 text-center"><i class="fa-solid fa-layer-group text-3xl text-blue-600 mb-3"></i><h3 class="text-base font-black text-slate-900">اختر تصنيفاً أو ابحث</h3><p class="text-sm text-slate-600 mt-2">المكتبة مقسّمة، وسيُحمّل القسم المطلوب فقط.</p></div>`;
+        if (summary) summary.textContent = `${hamidoTotalCount().toLocaleString('en-US')} مرجع في ${Object.keys(getAllCategories()).length} تصنيفاً`;
+        if (pagTop) pagTop.innerHTML = '';
+        if (pagBot) pagBot.innerHTML = '';
+        return;
+      }
+      if (needsLoad) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-3xl p-8 text-center"><i class="fa-solid fa-book-open text-3xl text-blue-600 mb-3"></i><h3 class="text-base font-black text-slate-900">جارٍ تحميل القسم المطلوب فقط</h3></div>`;
+        if (summary) summary.textContent = 'جارٍ تحميل القسم المطلوب فقط…';
+        if (pagTop) pagTop.innerHTML = '';
+        if (pagBot) pagBot.innerHTML = '';
+        return;
+      }
 
       const matches = searchEntries(query, category);
       const total = matches.length;
@@ -4411,6 +4619,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       reader.onload = async function(e) {
         try {
           await ensureHamidoDatabase();
+          await loadHamidoFullFallback(new Error('JSON import needs exact de-duplication'));
           const parsed = JSON.parse(e.target.result);
           const list = Array.isArray(parsed) ? parsed : (parsed.entries || parsed.data || []);
           if (!Array.isArray(list) || list.length === 0) {
@@ -4427,13 +4636,16 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
             const c = (raw.category || raw.cat || 'مراجع مستوردة').trim();
             if (q && a && !existingQ.has(q)) {
               existingQ.add(q);
-              HAMIDO_DB.push({
-                id: HAMIDO_DB.length + 1,
+              const importedEntry = {
+                id: Math.max(0, ...HAMIDO_DB.map(x => x.id)) + 1,
                 category: c,
                 question: q,
                 answer: a,
                 keywords: raw.keywords || [c]
-              });
+              };
+              HAMIDO_DB.push(importedEntry);
+              HAMIDO_ENTRY_IDS.add(importedEntry.id);
+              HAMIDO_IMPORTED_ENTRIES.push(importedEntry);
               added++;
             }
           });
@@ -4443,7 +4655,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           initLibraryFilters();
           renderHomeCategories();
           renderLibraryView();
-          showToast(`تم استيراد ودمج ${added} مرجع جديد بنجاح! الإجمالي الآن: ${HAMIDO_DB.length}`, 'success');
+          showToast(`تم استيراد ودمج ${added} مرجع جديد بنجاح! الإجمالي الآن: ${hamidoTotalCount()}`, 'success');
         } catch (err) {
           showToast('تعذّر قراءة ملف JSON، يرجى التأكد من صحة التنسيق.', 'error');
         }
@@ -4810,12 +5022,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     let VOCAB_CACHE = null;
     function getVocab() {
       if (VOCAB_CACHE) return VOCAB_CACHE;
-      const set = new Set();
-      HAMIDO_DB.forEach(item => {
-        normalizeArabic(item.question).split(/\s+/).forEach(w => {
-          const clean = w.replace(/[؟?.,،:()]/g, '');
-          if (clean.length > 2) set.add(clean);
-        });
+      const set = new Set(Object.keys(HAMIDO_MANIFEST?.searchIndex || {}));
+      Object.keys(getAllCategories()).forEach(category => {
+        getHamidoSearchWords(category).forEach(word => set.add(word));
       });
       VOCAB_CACHE = [...set];
       return VOCAB_CACHE;
@@ -4871,13 +5080,17 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       box.innerHTML = '';
       const query = (q || '').trim();
       if (query.length < 2) return;
-      const matches = searchHomeAnswers(query, 'ALL').slice(0, 5);
-      if (matches.length === 0) {
+      // Suggestions come from the manifest only; shards load when the user submits the search.
+      const words = getHamidoSearchWords(query);
+      const categoryMatches = Object.keys(getAllCategories())
+        .filter(category => words.some(word => getHamidoSearchWords(category).includes(word)))
+        .slice(0, 5);
+      if (categoryMatches.length === 0) {
         const fix = didYouMean(query);
         if (fix) addChip(box, `هل قصدت: «${fix}»؟`, () => quickAsk(fix));
         return;
       }
-      matches.forEach(item => addChip(box, item.question, () => openEntryModal(item.id)));
+      categoryMatches.forEach(category => addChip(box, category, () => selectHomeCategory(category)));
     }
 
     /* ---------- Similar questions ---------- */

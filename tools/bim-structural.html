@@ -452,6 +452,19 @@
       #storeyManagerPanel {right:8px!important;top:132px!important}
       #floatingToolsPanel {right:8px!important;top:86px!important}
     }
+
+    /* Keep fixed utility panels from covering/clipping the top toolbar. */
+    @media(max-width:1500px){
+      body > header {padding-left:240px!important}
+      body > header .nav-btn, body > header label, body > header select {white-space:nowrap}
+    }
+    @media(max-width:760px){
+      body > header {padding-left:12px!important}
+      #bimParamsPanel {top:150px!important;left:8px!important;right:auto!important}
+      #bimOutputsPanel {top:192px!important;left:8px!important;right:auto!important}
+      #floatingToolsPanel {top:150px!important;right:8px!important;left:auto!important}
+      #storeyManagerPanel {top:192px!important;right:8px!important;left:auto!important}
+    }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
