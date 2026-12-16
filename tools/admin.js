@@ -177,8 +177,8 @@
               <p class="text-[11px] text-slate-500">${escapeHTML(s.cat || '')} • من: ${escapeHTML(s.byName || '')}${s.note ? ' • ' + escapeHTML(s.note) : ''}</p>
             </div>
             <div class="flex gap-2">
-              <button type="button" data-act="approve" data-id="${s.id}" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-check ml-1"></i> اعتماد</button>
-              <button type="button" data-act="reject" data-id="${s.id}" class="flex-1 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-xmark ml-1"></i> رفض</button>
+              <button type="button" data-act="approve" data-id="${s.id}" class="flex-1 py-1.5 rounded-lg bg-emerald-600  text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-check ml-1"></i> اعتماد</button>
+              <button type="button" data-act="reject" data-id="${s.id}" class="flex-1 py-1.5 rounded-lg bg-rose-600  text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-xmark ml-1"></i> رفض</button>
             </div>
           </div>`).join('')
       : '<p class="text-xs text-slate-500">لا توجد مقترحات بانتظار المراجعة.</p>';

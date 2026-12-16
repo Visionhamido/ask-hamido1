@@ -185,7 +185,7 @@
   function buildUI() {
     const list = document.getElementById('mapLayersList');
     list.innerHTML = CATEGORIES.map(c => `
-      <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl hover:bg-slate-100 cursor-pointer">
+      <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl  cursor-pointer">
         <span class="flex items-center gap-2 text-sm font-bold text-slate-800">
           <i class="fa-solid ${c.icon} text-blue-600 w-4 text-center"></i>${c.label}
         </span>
@@ -301,7 +301,7 @@
         return;
       }
       box.innerHTML = data.map((r, i) => `
-        <button type="button" data-idx="${i}" class="w-full text-right px-3 py-2 rounded-xl hover:bg-slate-100 cursor-pointer">
+        <button type="button" data-idx="${i}" class="w-full text-right px-3 py-2 rounded-xl  cursor-pointer">
           <b class="block text-xs text-slate-900">${escapeHtml(r.name || r.display_name.split(',')[0])}</b>
           <span class="block text-[11px] text-slate-500">${escapeHtml(r.display_name)}</span>
         </button>`).join('');
@@ -1458,8 +1458,8 @@
           <span class="flex-1 min-w-[70px] text-xs font-bold text-slate-800">${l.label}</span>
           ${shapeControls}
           ${threeRow}
-          <button type="button" data-up="${i}" ${i === stack.length - 1 ? 'disabled' : ''} title="رفع الطبقة" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 cursor-pointer"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>
-          <button type="button" data-down="${i}" ${i === 0 ? 'disabled' : ''} title="خفض الطبقة" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 cursor-pointer"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>
+          <button type="button" data-up="${i}" ${i === stack.length - 1 ? 'disabled' : ''} title="رفع الطبقة" class="w-6 h-6 rounded-md bg-slate-100  disabled:opacity-30 text-slate-700 cursor-pointer"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>
+          <button type="button" data-down="${i}" ${i === 0 ? 'disabled' : ''} title="خفض الطبقة" class="w-6 h-6 rounded-md bg-slate-100  disabled:opacity-30 text-slate-700 cursor-pointer"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>
         </div>`;
     }).join('');
   }

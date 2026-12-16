@@ -9,30 +9,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
+  <style>:root{
       --ui-bg: #0f172a;
       --ui-panel: #1e293b;
       --ui-panel-dark: #0b1120;
       --ui-border: #334155;
       --accent: #0284c7;
       --accent-light: #38bdf8;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
+    }*{ box-sizing: border-box; }body{
       margin: 0;
       font-family: 'Cairo', sans-serif;
       background-color: var(--ui-bg);
       color: #f8fafc;
       font-size: 12.5px;
       overflow-x: hidden;
-    }
-
-    .mono { font-family: 'JetBrains Mono', monospace; }
-
-    .nav-btn {
+    }.mono{ font-family: 'JetBrains Mono', monospace; }.nav-btn{
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -45,16 +36,12 @@
       font-size: 12px;
       cursor: pointer;
       transition: all 0.15s ease;
-    }
-    .nav-btn:hover { border-color: var(--accent-light); color: #fff; }
-    .nav-btn.active {
+    }.nav-btn.active{
       background: #0284c7;
       border-color: #38bdf8;
       color: #ffffff;
       box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
-    }
-
-    .tool-btn {
+    }.tool-btn{
       display: flex;
       align-items: center;
       justify-content: center;
@@ -68,20 +55,15 @@
       font-size: 11.5px;
       cursor: pointer;
       transition: all 0.14s ease;
-    }
-    .tool-btn:hover { border-color: #38bdf8; color: #fff; background: #172554; }
-    .tool-btn.active {
+    }.tool-btn.active{
       background: #0369a1;
       border-color: #7dd3fc;
       color: #fff;
-    }
-    .tool-btn.calib-on {
+    }.tool-btn.calib-on{
       background: #b45309;
       border-color: #fbbf24;
       color: #fff;
-    }
-
-    .cad-input, .cad-select {
+    }.cad-input,.cad-select{
       width: 100%;
       padding: 5px 8px;
       border-radius: 5px;
@@ -92,26 +74,19 @@
       font-size: 12px;
       font-weight: 700;
       outline: none;
-    }
-    .cad-input:focus, .cad-select:focus { border-color: #38bdf8; }
-
-    .cad-viewport {
+    }.cad-input:focus,.cad-select:focus{ border-color: #38bdf8; }.cad-viewport{
       position: relative;
       border-radius: 8px;
       overflow: hidden;
       border: 1.5px solid #334155;
       box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
-    }
-
-    svg.cad-svg {
+    }svg.cad-svg{
       display: block;
       width: 100%;
       height: auto;
       touch-action: none;
       user-select: none;
-    }
-
-    .toast-box {
+    }.toast-box{
       position: fixed;
       bottom: 16px;
       left: 16px;
@@ -128,10 +103,7 @@
       align-items: center;
       gap: 8px;
       max-width: 480px;
-    }
-    .toast-box.show { display: flex; }
-
-    .modal-overlay {
+    }.toast-box.show{ display: flex; }.modal-overlay{
       position: fixed;
       inset: 0;
       background: rgba(2, 6, 23, 0.78);
@@ -140,321 +112,114 @@
       justify-content: center;
       z-index: 990;
       padding: 16px;
-    }
-    .modal-overlay.open { display: flex; }
-    .section-viewport { overflow: auto !important; height: min(76vh, 760px); min-height: 460px; background: #f8fafc; cursor: grab; }
-    .section-viewport:active { cursor: grabbing; }
-    #sectionSvg { display: block; width: 150%; max-width: none; height: auto; }
-    .cad-export-note { color: #94a3b8; font-size: 10px; font-weight: 600; }
-    .cad-export-btn { white-space: nowrap; padding: 5px 8px; font-size: 10.5px; }
-
-    .draw-tool-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
-    .draw-shape-btn { min-width:0; min-height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:4px 2px; border:1px solid #334155; border-radius:7px; background:#0b1220; color:#cbd5e1; cursor:pointer; transition:all .14s ease; }
-    .draw-shape-btn svg { width:29px; height:27px; overflow:visible; }
-    .draw-shape-btn svg path,.draw-shape-btn svg line,.draw-shape-btn svg polyline,.draw-shape-btn svg polygon,.draw-shape-btn svg rect,.draw-shape-btn svg ellipse,.draw-shape-btn svg circle { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-    .draw-shape-btn .snap-dot { fill:#38bdf8; stroke:#0f172a; stroke-width:.7; }
-    .draw-shape-btn small { font-family:'Cairo',sans-serif; font-size:9px; line-height:1.2; white-space:nowrap; }
-    .draw-shape-btn:hover { border-color:#38bdf8; color:#fff; background:#172554; }
-    .draw-shape-btn.active { border-color:#7dd3fc; color:#fff; background:#075985; box-shadow:0 0 0 1px rgba(56,189,248,.18) inset; }
-    .draw-shape-btn.fillet-active { border-color:#fbbf24; color:#fef3c7; background:#78350f; }
-
-    /* Multi-storey BIM workspace + compact panels */
-    #bimOutputsPanel { position:fixed; right:14px; bottom:14px; width:min(330px,calc(100vw - 28px)); max-height:62vh; overflow:auto; z-index:80; box-shadow:0 18px 55px rgba(0,0,0,.48); }
-    #bimOutputsPanel .panel-drag-handle { cursor:move; user-select:none; touch-action:none; }
-    .panel-collapsed > .panel-content { display:none !important; }
-    .panel-toggle { border:1px solid #475569; border-radius:6px; padding:2px 7px; color:#cbd5e1; background:#0f172a; font-size:11px; }
-    #storeyManager { border:1px solid #0e7490; background:rgba(8,47,73,.48); border-radius:9px; padding:9px; }
-    #storeyManager .storey-actions { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
-    #storeyManager select,#storeyManager input { min-width:0; }
-    .multi-col-active { outline:2px solid #fbbf24; outline-offset:2px; }
-    @media(max-width:1023px){ #bimOutputsPanel{right:8px;bottom:8px;max-height:48vh;width:min(300px,calc(100vw - 16px));} }
-
-    /* Full-screen drafting workspace with movable tool palettes */
-    body { overflow-x:hidden; }
-    body > .grid.grid-cols-1.lg\:grid-cols-12 { display:block !important; padding:0 !important; margin:0 !important; width:100%; flex:1; }
-    body > .grid.grid-cols-1.lg\:grid-cols-12 > main { display:block !important; width:100% !important; max-width:none !important; margin:0 !important; }
-    body > .grid.grid-cols-1.lg\:grid-cols-12 > aside,
-    #paramDock { display:none !important; }
-    #floatingToolsPanel {
+    }.modal-overlay.open{ display: flex; }.section-viewport{ overflow: auto !important; height: min(76vh, 760px); min-height: 460px; background: #f8fafc; cursor: grab; }.section-viewport:active{ cursor: grabbing; }#sectionSvg{ display: block; width: 150%; max-width: none; height: auto; }.cad-export-note{ color: #94a3b8; font-size: 10px; font-weight: 600; }.cad-export-btn{ white-space: nowrap; padding: 5px 8px; font-size: 10.5px; }.draw-tool-grid{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }.draw-shape-btn{ min-width:0; min-height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:4px 2px; border:1px solid #334155; border-radius:7px; background:#0b1220; color:#cbd5e1; cursor:pointer; transition:all .14s ease; }.draw-shape-btn svg{ width:29px; height:27px; overflow:visible; }.draw-shape-btn svg path,.draw-shape-btn svg line,.draw-shape-btn svg polyline,.draw-shape-btn svg polygon,.draw-shape-btn svg rect,.draw-shape-btn svg ellipse,.draw-shape-btn svg circle{ fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }.draw-shape-btn .snap-dot{ fill:#38bdf8; stroke:#0f172a; stroke-width:.7; }.draw-shape-btn small{ font-family:'Cairo',sans-serif; font-size:9px; line-height:1.2; white-space:nowrap; }.draw-shape-btn.active{ border-color:#7dd3fc; color:#fff; background:#075985; box-shadow:0 0 0 1px rgba(56,189,248,.18) inset; }.draw-shape-btn.fillet-active{ border-color:#fbbf24; color:#fef3c7; background:#78350f; }/* Multi-storey BIM workspace + compact panels */
+    #bimOutputsPanel{ position:fixed; right:14px; bottom:14px; width:min(330px,calc(100vw - 28px)); max-height:62vh; overflow:auto; z-index:80; box-shadow:0 18px 55px rgba(0,0,0,.48); }#bimOutputsPanel .panel-drag-handle{ cursor:move; user-select:none; touch-action:none; }.panel-collapsed > .panel-content{ display:none !important; }.panel-toggle{ border:1px solid #475569; border-radius:6px; padding:2px 7px; color:#cbd5e1; background:#0f172a; font-size:11px; }#storeyManager{ border:1px solid #0e7490; background:rgba(8,47,73,.48); border-radius:9px; padding:9px; }#storeyManager .storey-actions{ display:grid; grid-template-columns:1fr 1fr; gap:5px; }#storeyManager select,#storeyManager input{ min-width:0; }.multi-col-active{ outline:2px solid #fbbf24; outline-offset:2px; }
+    @media(max-width:1023px){#bimOutputsPanel{right:8px;bottom:8px;max-height:48vh;width:min(300px,calc(100vw - 16px));} }/* Full-screen drafting workspace with movable tool palettes */
+    body{ overflow-x:hidden; }body > .grid.grid-cols-1.lg\:grid-cols-12{ display:block !important; padding:0 !important; margin:0 !important; width:100%; flex:1; }body > .grid.grid-cols-1.lg\:grid-cols-12 > main{ display:block !important; width:100% !important; max-width:none !important; margin:0 !important; }body > .grid.grid-cols-1.lg\:grid-cols-12 > aside,#paramDock{ display:none !important; }#floatingToolsPanel{
       position:fixed; z-index:90; top:86px; right:14px; width:min(370px,calc(100vw - 28px));
       max-height:calc(100vh - 110px); overflow:auto; background:#0f172a; border:1px solid #475569;
       border-radius:12px; padding:10px; box-shadow:0 18px 55px rgba(0,0,0,.52);
-    }
-    #floatingToolsPanel .floating-head, #bimParamsPanel .floating-head {
+    }#floatingToolsPanel .floating-head,#bimParamsPanel .floating-head{
       display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 2px 8px;
       margin-bottom:8px; border-bottom:1px solid #334155; cursor:move; user-select:none; touch-action:none;
-    }
-    #floatingToolsPanel .floating-head strong, #bimParamsPanel .floating-head strong {font-size:12px;color:#7dd3fc}
-    #floatingToolsPanel .floating-body {display:flex;flex-direction:column;gap:10px}
-    #floatingToolsPanel > aside {background:transparent!important;border:0!important;padding:0!important;border-radius:0!important}
-    #floatingToolsPanel #slabToolsPanel {display:block}
-    #bimParamsPanel {
+    }#floatingToolsPanel .floating-head strong,#bimParamsPanel .floating-head strong{font-size:12px;color:#7dd3fc}#floatingToolsPanel .floating-body{display:flex;flex-direction:column;gap:10px}#floatingToolsPanel > aside{background:transparent!important;border:0!important;padding:0!important;border-radius:0!important}#floatingToolsPanel #slabToolsPanel{display:block}#bimParamsPanel{
       position:fixed!important; z-index:89; left:14px; top:86px; width:min(320px,calc(100vw - 28px));
       max-height:calc(100vh - 110px); overflow:auto; margin:0!important;
       background:#0f172a!important; border:1px solid #475569!important; border-radius:12px!important;
       padding:10px!important; box-shadow:0 18px 55px rgba(0,0,0,.48);
-    }
-    #bimParamsPanel .floating-head {margin-bottom:8px}
-    #floatingToolsPanel.floating-collapsed {width:48px;height:43px;min-height:43px;overflow:hidden;padding:5px}
-    #floatingToolsPanel.floating-collapsed .floating-head {border:0;margin:0;padding:4px;justify-content:center}
-    #floatingToolsPanel.floating-collapsed .floating-head strong {display:none}
-    #floatingToolsPanel.floating-collapsed .floating-body {display:none}
-    #bimParamsPanel.floating-collapsed {width:48px;height:43px;min-height:43px;overflow:hidden;padding:5px!important}
-    #bimParamsPanel.floating-collapsed .floating-head {border:0;margin:0;padding:4px;justify-content:center}
-    #bimParamsPanel.floating-collapsed .floating-head strong {display:none}
-    #bimParamsPanel.floating-collapsed .panel-content {display:none!important}
-    #storeyManager > div:nth-of-type(2) {display:grid!important;grid-template-columns:1fr!important;gap:6px!important}
-    #storeyManager > div:nth-of-type(2) > div {width:100%}
-    #storeyManager #storeySelect, #storeyManager #storeyHeightInput {width:100%}
-    @media(max-width:700px){
-      #floatingToolsPanel {top:74px;right:6px;width:min(330px,calc(100vw - 12px));max-height:52vh}
-      #bimParamsPanel {top:auto;bottom:8px;left:6px;width:min(300px,calc(100vw - 12px));max-height:42vh}
-    }
-
-
-    /* Compact title-only floating palettes; drawing canvas remains the primary workspace */
-    #floatingToolsPanel,#bimParamsPanel,#bimOutputsPanel {
+    }#bimParamsPanel .floating-head{margin-bottom:8px}#floatingToolsPanel.floating-collapsed{width:48px;height:43px;min-height:43px;overflow:hidden;padding:5px}#floatingToolsPanel.floating-collapsed .floating-head{border:0;margin:0;padding:4px;justify-content:center}#floatingToolsPanel.floating-collapsed .floating-head strong{display:none}#floatingToolsPanel.floating-collapsed .floating-body{display:none}#bimParamsPanel.floating-collapsed{width:48px;height:43px;min-height:43px;overflow:hidden;padding:5px!important}#bimParamsPanel.floating-collapsed .floating-head{border:0;margin:0;padding:4px;justify-content:center}#bimParamsPanel.floating-collapsed .floating-head strong{display:none}#bimParamsPanel.floating-collapsed .panel-content{display:none!important}#storeyManager > div:nth-of-type(2){display:grid!important;grid-template-columns:1fr!important;gap:6px!important}#storeyManager > div:nth-of-type(2) > div{width:100%}#storeyManager #storeySelect,#storeyManager #storeyHeightInput{width:100%}
+    @media(max-width:700px){#floatingToolsPanel{top:74px;right:6px;width:min(330px,calc(100vw - 12px));max-height:52vh}#bimParamsPanel{top:auto;bottom:8px;left:6px;width:min(300px,calc(100vw - 12px));max-height:42vh}
+    }/* Compact title-only floating palettes; drawing canvas remains the primary workspace */
+    #floatingToolsPanel,#bimParamsPanel,#bimOutputsPanel{
       width:48px!important;height:44px!important;min-height:44px!important;max-height:44px!important;
       overflow:hidden!important;padding:5px!important;border-radius:12px!important;
       background:rgba(15,23,42,.97)!important;border:1px solid #475569!important;
       box-shadow:0 12px 34px rgba(0,0,0,.45)!important;
-    }
-    #floatingToolsPanel .floating-head,#bimParamsPanel .floating-head,#bimOutputsPanel .panel-drag-handle {
+    }#floatingToolsPanel .floating-head,#bimParamsPanel .floating-head,#bimOutputsPanel .panel-drag-handle{
       min-height:30px;display:flex;align-items:center;justify-content:center;gap:6px;
       border:0!important;margin:0!important;padding:2px!important;cursor:move;user-select:none;touch-action:none;
-    }
-    #floatingToolsPanel .floating-head strong,#bimParamsPanel .floating-head strong,
-    #bimOutputsPanel .panel-drag-handle h2 {display:none!important}
-    #floatingToolsPanel .floating-body,#bimParamsPanel .panel-content,#bimOutputsPanel .panel-content {display:none!important}
-    #floatingToolsPanel.floating-open,#bimParamsPanel.floating-open,#bimOutputsPanel.floating-open {
+    }#floatingToolsPanel .floating-head strong,#bimParamsPanel .floating-head strong,#bimOutputsPanel .panel-drag-handle h2{display:none!important}#floatingToolsPanel .floating-body,#bimParamsPanel .panel-content,#bimOutputsPanel .panel-content{display:none!important}#floatingToolsPanel.floating-open,#bimParamsPanel.floating-open,#bimOutputsPanel.floating-open{
       width:min(370px,calc(100vw - 24px))!important;height:auto!important;max-height:calc(100vh - 100px)!important;
       overflow:auto!important;padding:10px!important;
-    }
-    #floatingToolsPanel.floating-open .floating-head,#bimParamsPanel.floating-open .floating-head,
-    #bimOutputsPanel.floating-open .panel-drag-handle {justify-content:space-between;border-bottom:1px solid #334155!important;margin-bottom:8px!important;padding:3px 2px 8px!important}
-    #floatingToolsPanel.floating-open .floating-head strong,#bimParamsPanel.floating-open .floating-head strong,
-    #bimOutputsPanel.floating-open .panel-drag-handle h2 {display:block!important}
-    #floatingToolsPanel.floating-open .floating-body,#bimParamsPanel.floating-open .panel-content,
-    #bimOutputsPanel.floating-open .panel-content {display:flex!important;flex-direction:column;gap:10px}
-    #bimParamsPanel.floating-open .panel-content {display:grid!important}
-    #bimOutputsPanel.floating-open {width:min(330px,calc(100vw - 24px))!important}
-    #floatingToolsPanel.floating-collapsed,#bimParamsPanel.floating-collapsed,#bimOutputsPanel.panel-collapsed {height:44px!important;min-height:44px!important}
-    #drawingWorkspace {width:100%;min-width:0}
-    #planSectionCard,#sectionCard {min-width:0}
-    #drawingWorkspace.view-section #planSectionCard {display:none!important}
-    #drawingWorkspace.view-section #sectionCard {display:block!important}
-    #drawingWorkspace.view-plan #sectionCard {display:none!important}
-    #drawingWorkspace.view-split {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-    #drawingWorkspace.view-split #sectionCard {display:block!important}
-    #drawingWorkspace.view-split .cad-viewport {height:min(70vh,760px);min-height:420px}
-    #drawingWorkspace.view-split .section-viewport {height:min(70vh,760px);min-height:420px}
-    .workspace-viewbar {display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:0 0 8px}
-    .workspace-viewbar button {border:1px solid #475569;background:#0f172a;color:#cbd5e1;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:800}
-    .workspace-viewbar button.active {border-color:#0ea5e9;color:#7dd3fc;background:#082f49}
-    @media(max-width:900px){#drawingWorkspace.view-split{grid-template-columns:1fr}#drawingWorkspace.view-split .cad-viewport,#drawingWorkspace.view-split .section-viewport{height:48vh;min-height:300px}}
-
-
-    #floatingToolsPanel {width:min(310px,calc(100vw - 24px))!important}
-    #bimParamsPanel {width:min(285px,calc(100vw - 24px))!important}
-    #bimOutputsPanel {width:min(300px,calc(100vw - 24px))!important}
-    #floatingToolsPanel .floating-head,#bimParamsPanel .floating-head,#bimOutputsPanel .panel-drag-handle {
+    }#floatingToolsPanel.floating-open .floating-head,#bimParamsPanel.floating-open .floating-head,#bimOutputsPanel.floating-open .panel-drag-handle{justify-content:space-between;border-bottom:1px solid #334155!important;margin-bottom:8px!important;padding:3px 2px 8px!important}#floatingToolsPanel.floating-open .floating-head strong,#bimParamsPanel.floating-open .floating-head strong,#bimOutputsPanel.floating-open .panel-drag-handle h2{display:block!important}#floatingToolsPanel.floating-open .floating-body,#bimParamsPanel.floating-open .panel-content,#bimOutputsPanel.floating-open .panel-content{display:flex!important;flex-direction:column;gap:10px}#bimParamsPanel.floating-open .panel-content{display:grid!important}#bimOutputsPanel.floating-open{width:min(330px,calc(100vw - 24px))!important}#floatingToolsPanel.floating-collapsed,#bimParamsPanel.floating-collapsed,#bimOutputsPanel.panel-collapsed{height:44px!important;min-height:44px!important}#drawingWorkspace{width:100%;min-width:0}#planSectionCard,#sectionCard{min-width:0}#drawingWorkspace.view-section #planSectionCard{display:none!important}#drawingWorkspace.view-section #sectionCard{display:block!important}#drawingWorkspace.view-plan #sectionCard{display:none!important}#drawingWorkspace.view-split{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#drawingWorkspace.view-split #sectionCard{display:block!important}#drawingWorkspace.view-split .cad-viewport{height:min(70vh,760px);min-height:420px}#drawingWorkspace.view-split .section-viewport{height:min(70vh,760px);min-height:420px}.workspace-viewbar{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:0 0 8px}.workspace-viewbar button{border:1px solid #475569;background:#0f172a;color:#cbd5e1;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:800}.workspace-viewbar button.active{border-color:#0ea5e9;color:#7dd3fc;background:#082f49}
+    @media(max-width:900px){#drawingWorkspace.view-split{grid-template-columns:1fr}#drawingWorkspace.view-split .cad-viewport,#drawingWorkspace.view-split .section-viewport{height:48vh;min-height:300px}}#floatingToolsPanel{width:min(310px,calc(100vw - 24px))!important}#bimParamsPanel{width:min(285px,calc(100vw - 24px))!important}#bimOutputsPanel{width:min(300px,calc(100vw - 24px))!important}#floatingToolsPanel .floating-head,#bimParamsPanel .floating-head,#bimOutputsPanel .panel-drag-handle{
       justify-content:space-between!important;padding:2px 4px!important;min-height:30px;
-    }
-    #floatingToolsPanel .floating-head strong,#bimParamsPanel .floating-head strong,
-    #bimOutputsPanel .panel-drag-handle h2 {display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #floatingToolsPanel.floating-open .floating-head,#bimParamsPanel.floating-open .floating-head,
-    #bimOutputsPanel.floating-open .panel-drag-handle {padding:3px 2px 8px!important}
-
-
-    /* Final workspace arrangement: keep palettes in a neat, movable top row. */
-    #structuralLogicNote {display:none!important}
-    body > .grid.grid-cols-1.lg\:grid-cols-12 {padding:4px 8px 8px!important; margin-top:0!important}
-    body > .grid.grid-cols-1.lg\:grid-cols-12 > main {margin-top:0!important;padding-top:0!important}
-    #workspaceViewbar {margin:0 0 4px!important;padding:0!important;min-height:28px}
-    #drawingWorkspace {margin-top:0!important}
-    #planSectionCard,#sectionCard {margin-top:0!important}
-    #planSectionCard .cad-viewport {height:calc(100vh - 205px)!important;min-height:440px!important}
-    #drawingWorkspace.view-split #planSectionCard .cad-viewport,
-    #drawingWorkspace.view-split #sectionCard .section-viewport {height:calc(100vh - 230px)!important;min-height:360px!important}
-    #floatingToolsPanel,#bimParamsPanel,#bimOutputsPanel {
+    }#floatingToolsPanel .floating-head strong,#bimParamsPanel .floating-head strong,#bimOutputsPanel .panel-drag-handle h2{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#floatingToolsPanel.floating-open .floating-head,#bimParamsPanel.floating-open .floating-head,#bimOutputsPanel.floating-open .panel-drag-handle{padding:3px 2px 8px!important}/* Final workspace arrangement: keep palettes in a neat,movable top row. */
+    #structuralLogicNote{display:none!important}body > .grid.grid-cols-1.lg\:grid-cols-12{padding:4px 8px 8px!important; margin-top:0!important}body > .grid.grid-cols-1.lg\:grid-cols-12 > main{margin-top:0!important;padding-top:0!important}#workspaceViewbar{margin:0 0 4px!important;padding:0!important;min-height:28px}#drawingWorkspace{margin-top:0!important}#planSectionCard,#sectionCard{margin-top:0!important}#planSectionCard .cad-viewport{height:calc(100vh - 205px)!important;min-height:440px!important}#drawingWorkspace.view-split #planSectionCard .cad-viewport,#drawingWorkspace.view-split #sectionCard .section-viewport{height:calc(100vh - 230px)!important;min-height:360px!important}#floatingToolsPanel,#bimParamsPanel,#bimOutputsPanel{
       position:fixed!important;top:84px!important;bottom:auto!important;
       width:270px!important;height:42px!important;min-height:42px!important;max-height:42px!important;
       overflow:hidden!important;padding:5px 8px!important;border-radius:10px!important;
       background:rgba(15,23,42,.98)!important;border:1px solid #475569!important;
       box-shadow:0 8px 24px rgba(0,0,0,.38)!important;z-index:120!important;
-    }
-    #bimParamsPanel {left:12px!important;right:auto!important}
-    #floatingToolsPanel {left:294px!important;right:auto!important}
-    #bimOutputsPanel {left:576px!important;right:auto!important}
-    #floatingToolsPanel .floating-head,#bimParamsPanel .floating-head,#bimOutputsPanel .panel-drag-handle {
+    }#bimParamsPanel{left:12px!important;right:auto!important}#floatingToolsPanel{left:294px!important;right:auto!important}#bimOutputsPanel{left:576px!important;right:auto!important}#floatingToolsPanel .floating-head,#bimParamsPanel .floating-head,#bimOutputsPanel .panel-drag-handle{
       min-height:28px!important;height:28px!important;display:flex!important;align-items:center!important;
       justify-content:space-between!important;gap:8px!important;padding:1px 3px!important;
       margin:0!important;border:0!important;cursor:move!important;touch-action:none!important;
-    }
-    #floatingToolsPanel .floating-head strong,#bimParamsPanel .floating-head strong,
-    #bimOutputsPanel .panel-drag-handle h2 {display:block!important;font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #floatingToolsPanel .floating-body,#bimParamsPanel .panel-content,#bimOutputsPanel .panel-content {display:none!important}
-    #floatingToolsPanel.floating-open,#bimParamsPanel.floating-open,#bimOutputsPanel.floating-open {
+    }#floatingToolsPanel .floating-head strong,#bimParamsPanel .floating-head strong,#bimOutputsPanel .panel-drag-handle h2{display:block!important;font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#floatingToolsPanel .floating-body,#bimParamsPanel .panel-content,#bimOutputsPanel .panel-content{display:none!important}#floatingToolsPanel.floating-open,#bimParamsPanel.floating-open,#bimOutputsPanel.floating-open{
       width:310px!important;height:auto!important;max-height:calc(100vh - 145px)!important;
       overflow:auto!important;padding:9px!important;
+    }#floatingToolsPanel.floating-open .floating-body,#bimParamsPanel.floating-open .panel-content,#bimOutputsPanel.floating-open .panel-content{display:flex!important;flex-direction:column;gap:9px}#bimParamsPanel.floating-open .panel-content{display:grid!important}#bimOutputsPanel.floating-open{width:300px!important}
+    @media(max-width:900px){#bimParamsPanel{left:8px!important}#floatingToolsPanel{left:calc(50% - 135px)!important}#bimOutputsPanel{left:auto!important;right:8px!important}#planSectionCard .cad-viewport{height:calc(100vh - 240px)!important}
     }
-    #floatingToolsPanel.floating-open .floating-body,#bimParamsPanel.floating-open .panel-content,
-    #bimOutputsPanel.floating-open .panel-content {display:flex!important;flex-direction:column;gap:9px}
-    #bimParamsPanel.floating-open .panel-content {display:grid!important}
-    #bimOutputsPanel.floating-open {width:300px!important}
-    @media(max-width:900px){
-      #bimParamsPanel {left:8px!important}
-      #floatingToolsPanel {left:calc(50% - 135px)!important}
-      #bimOutputsPanel {left:auto!important;right:8px!important}
-      #planSectionCard .cad-viewport {height:calc(100vh - 240px)!important}
-    }
-    @media(max-width:620px){
-      #bimParamsPanel {left:6px!important;top:72px!important;width:31vw!important}
-      #floatingToolsPanel {left:34.5vw!important;top:72px!important;width:31vw!important}
-      #bimOutputsPanel {left:auto!important;right:6px!important;top:72px!important;width:31vw!important}
-      #floatingToolsPanel .floating-head strong,#bimParamsPanel .floating-head strong,#bimOutputsPanel .panel-drag-handle h2 {font-size:9px!important}
-    }
-
-
-    /* Separate floating windows: storey manager, modeling tools, and secondary parameters. */
-    #storeyManagerPanel {
+    @media(max-width:620px){#bimParamsPanel{left:6px!important;top:72px!important;width:31vw!important}#floatingToolsPanel{left:34.5vw!important;top:72px!important;width:31vw!important}#bimOutputsPanel{left:auto!important;right:6px!important;top:72px!important;width:31vw!important}#floatingToolsPanel .floating-head strong,#bimParamsPanel .floating-head strong,#bimOutputsPanel .panel-drag-handle h2{font-size:9px!important}
+    }/* Separate floating windows: storey manager,modeling tools,and secondary parameters. */
+    #storeyManagerPanel{
       position:fixed!important;top:84px!important;left:12px!important;right:auto!important;bottom:auto!important;
       z-index:125!important;width:270px!important;height:42px!important;max-height:42px!important;overflow:hidden!important;
       padding:5px 8px!important;border:1px solid #475569!important;border-radius:10px!important;
       background:rgba(15,23,42,.98)!important;box-shadow:0 8px 24px rgba(0,0,0,.38)!important;
-    }
-    #storeyManagerPanel.floating-open {width:310px!important;height:auto!important;max-height:calc(100vh - 145px)!important;overflow:auto!important;padding:9px!important}
-    #storeyManagerPanel .floating-head {height:28px!important;min-height:28px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;cursor:move!important;touch-action:none!important}
-    #storeyManagerPanel .floating-body {display:none!important}
-    #storeyManagerPanel.floating-open .floating-body {display:block!important;margin-top:8px!important}
-    #storeyManagerPanel .floating-head strong {font-size:11px!important;color:#a5f3fc!important}
-    /* Modeling tools stay docked on the right by default, but remain draggable. */
-    #floatingToolsPanel {left:auto!important;right:12px!important;top:84px!important;bottom:auto!important;width:270px!important}
-    #floatingToolsPanel.floating-open {width:310px!important}
-    /* Element parameters live in the lower-left corner and expand upward. */
-    #bimParamsPanel {left:12px!important;right:auto!important;top:auto!important;bottom:12px!important;width:270px!important}
-    #bimParamsPanel.floating-open {top:auto!important;bottom:12px!important;width:310px!important;max-height:calc(100vh - 125px)!important;overflow:auto!important}
-    #bimParamsPanel .floating-head {cursor:move!important;touch-action:none!important}
-    #bimParamsPanel.floating-open .panel-content {max-height:calc(100vh - 190px);overflow:auto}
-    #bimOutputsPanel {left:auto!important;right:12px!important;top:auto!important;bottom:12px!important}
-    @media(max-width:700px){
-      #storeyManagerPanel {left:8px!important;top:72px!important;width:44vw!important}
-      #storeyManagerPanel.floating-open {width:min(310px,calc(100vw - 16px))!important}
-      #floatingToolsPanel {right:8px!important;top:72px!important;width:44vw!important}
-      #floatingToolsPanel.floating-open {width:min(310px,calc(100vw - 16px))!important}
-      #bimParamsPanel {left:8px!important;bottom:8px!important;width:44vw!important}
-      #bimParamsPanel.floating-open {width:min(310px,calc(100vw - 16px))!important}
-    }
-
-  
-    /* Default dock: all utility windows form a compact strip on the upper-right,
-       directly below the top drawing/export controls. Each remains independently draggable. */
-    #bimParamsPanel,#floatingToolsPanel,#bimOutputsPanel,#storeyManagerPanel {
+    }#storeyManagerPanel.floating-open{width:310px!important;height:auto!important;max-height:calc(100vh - 145px)!important;overflow:auto!important;padding:9px!important}#storeyManagerPanel .floating-head{height:28px!important;min-height:28px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;cursor:move!important;touch-action:none!important}#storeyManagerPanel .floating-body{display:none!important}#storeyManagerPanel.floating-open .floating-body{display:block!important;margin-top:8px!important}#storeyManagerPanel .floating-head strong{font-size:11px!important;color:#a5f3fc!important}/* Modeling tools stay docked on the right by default,but remain draggable. */
+    #floatingToolsPanel{left:auto!important;right:12px!important;top:84px!important;bottom:auto!important;width:270px!important}#floatingToolsPanel.floating-open{width:310px!important}/* Element parameters live in the lower-left corner and expand upward. */
+    #bimParamsPanel{left:12px!important;right:auto!important;top:auto!important;bottom:12px!important;width:270px!important}#bimParamsPanel.floating-open{top:auto!important;bottom:12px!important;width:310px!important;max-height:calc(100vh - 125px)!important;overflow:auto!important}#bimParamsPanel .floating-head{cursor:move!important;touch-action:none!important}#bimParamsPanel.floating-open .panel-content{max-height:calc(100vh - 190px);overflow:auto}#bimOutputsPanel{left:auto!important;right:12px!important;top:auto!important;bottom:12px!important}
+    @media(max-width:700px){#storeyManagerPanel{left:8px!important;top:72px!important;width:44vw!important}#storeyManagerPanel.floating-open{width:min(310px,calc(100vw - 16px))!important}#floatingToolsPanel{right:8px!important;top:72px!important;width:44vw!important}#floatingToolsPanel.floating-open{width:min(310px,calc(100vw - 16px))!important}#bimParamsPanel{left:8px!important;bottom:8px!important;width:44vw!important}#bimParamsPanel.floating-open{width:min(310px,calc(100vw - 16px))!important}
+    }/* Default dock: all utility windows form a compact strip on the upper-right,directly below the top drawing/export controls. Each remains independently draggable. */
+    #bimParamsPanel,#floatingToolsPanel,#bimOutputsPanel,#storeyManagerPanel{
       top:126px!important; bottom:auto!important; width:244px!important;
       height:42px!important; min-height:42px!important; max-height:42px!important;
       overflow:hidden!important; z-index:150!important;
-    }
-    #bimOutputsPanel { right:12px!important; left:auto!important; }
-    #floatingToolsPanel { right:264px!important; left:auto!important; }
-    #storeyManagerPanel { right:516px!important; left:auto!important; }
-    #bimParamsPanel { right:768px!important; left:auto!important; }
-    #bimParamsPanel.floating-open,#floatingToolsPanel.floating-open,
-    #bimOutputsPanel.floating-open,#storeyManagerPanel.floating-open {
+    }#bimOutputsPanel{ right:12px!important; left:auto!important; }#floatingToolsPanel{ right:264px!important; left:auto!important; }#storeyManagerPanel{ right:516px!important; left:auto!important; }#bimParamsPanel{ right:768px!important; left:auto!important; }#bimParamsPanel.floating-open,#floatingToolsPanel.floating-open,#bimOutputsPanel.floating-open,#storeyManagerPanel.floating-open{
       width:300px!important; height:auto!important; min-height:42px!important;
       max-height:calc(100vh - 145px)!important; overflow:auto!important;
+    }#bimOutputsPanel.panel-collapsed > .panel-content{display:none!important}#bimOutputsPanel:not(.panel-collapsed) > .panel-content{display:flex!important}
+    @media(max-width:1100px){#bimOutputsPanel{right:8px!important;top:126px!important}#floatingToolsPanel{right:8px!important;top:172px!important}#storeyManagerPanel{right:8px!important;top:218px!important}#bimParamsPanel{right:8px!important;top:264px!important}
     }
-    #bimOutputsPanel.panel-collapsed > .panel-content {display:none!important}
-    #bimOutputsPanel:not(.panel-collapsed) > .panel-content {display:flex!important}
-    @media(max-width:1100px){
-      #bimOutputsPanel {right:8px!important;top:126px!important}
-      #floatingToolsPanel {right:8px!important;top:172px!important}
-      #storeyManagerPanel {right:8px!important;top:218px!important}
-      #bimParamsPanel {right:8px!important;top:264px!important}
-    }
-    @media(max-width:700px){
-      #bimOutputsPanel,#floatingToolsPanel,#storeyManagerPanel,#bimParamsPanel {width:min(244px,calc(100vw - 16px))!important}
-      #bimOutputsPanel.floating-open,#floatingToolsPanel.floating-open,
-      #storeyManagerPanel.floating-open,#bimParamsPanel.floating-open {width:min(300px,calc(100vw - 16px))!important}
-    }
-
-    /* Final requested arrangement: outputs at upper-left; three independently movable palettes at the far upper-right. */
-    #bimOutputsPanel,#floatingToolsPanel,#storeyManagerPanel,#bimParamsPanel {
+    @media(max-width:700px){#bimOutputsPanel,#floatingToolsPanel,#storeyManagerPanel,#bimParamsPanel{width:min(244px,calc(100vw - 16px))!important}#bimOutputsPanel.floating-open,#floatingToolsPanel.floating-open,#storeyManagerPanel.floating-open,#bimParamsPanel.floating-open{width:min(300px,calc(100vw - 16px))!important}
+    }/* Final requested arrangement: outputs at upper-left; three independently movable palettes at the far upper-right. */
+    #bimOutputsPanel,#floatingToolsPanel,#storeyManagerPanel,#bimParamsPanel{
       position:fixed!important; top:104px!important; bottom:auto!important;
       width:244px!important; height:44px!important; min-height:44px!important; max-height:44px!important;
       overflow:hidden!important; padding:6px 9px!important; border-radius:11px!important;
       z-index:155!important; box-shadow:0 9px 26px rgba(0,0,0,.42)!important;
-    }
-    #bimOutputsPanel {left:12px!important;right:auto!important;}
-    #floatingToolsPanel {right:12px!important;left:auto!important;}
-    #storeyManagerPanel {right:270px!important;left:auto!important;}
-    #bimParamsPanel {right:528px!important;left:auto!important;}
-    #bimOutputsPanel.floating-open,#floatingToolsPanel.floating-open,
-    #storeyManagerPanel.floating-open,#bimParamsPanel.floating-open {
+    }#bimOutputsPanel{left:12px!important;right:auto!important;}#floatingToolsPanel{right:12px!important;left:auto!important;}#storeyManagerPanel{right:270px!important;left:auto!important;}#bimParamsPanel{right:528px!important;left:auto!important;}#bimOutputsPanel.floating-open,#floatingToolsPanel.floating-open,#storeyManagerPanel.floating-open,#bimParamsPanel.floating-open{
       width:300px!important;height:auto!important;min-height:44px!important;
       max-height:calc(100vh - 125px)!important;overflow:auto!important;padding:10px!important;
-    }
-    #bimOutputsPanel .panel-drag-handle,#floatingToolsPanel .floating-head,
-    #storeyManagerPanel .floating-head,#bimParamsPanel .floating-head {
+    }#bimOutputsPanel .panel-drag-handle,#floatingToolsPanel .floating-head,#storeyManagerPanel .floating-head,#bimParamsPanel .floating-head{
       min-height:29px!important;height:29px!important;display:flex!important;align-items:center!important;
       justify-content:space-between!important;gap:10px!important;margin:0!important;padding:2px 4px!important;
       cursor:move!important;user-select:none!important;touch-action:none!important;
+    }#bimOutputsPanel.floating-open .panel-drag-handle,#floatingToolsPanel.floating-open .floating-head,#storeyManagerPanel.floating-open .floating-head,#bimParamsPanel.floating-open .floating-head{margin-bottom:8px!important}
+    @media(max-width:1100px){#bimOutputsPanel{left:10px!important;right:auto!important;top:104px!important}#floatingToolsPanel{right:10px!important;top:104px!important}#storeyManagerPanel{right:10px!important;top:154px!important}#bimParamsPanel{right:10px!important;top:204px!important;bottom:auto!important}
     }
-    #bimOutputsPanel.floating-open .panel-drag-handle,#floatingToolsPanel.floating-open .floating-head,
-    #storeyManagerPanel.floating-open .floating-head,#bimParamsPanel.floating-open .floating-head {margin-bottom:8px!important}
-    @media(max-width:1100px){
-      #bimOutputsPanel {left:10px!important;right:auto!important;top:104px!important}
-      #floatingToolsPanel {right:10px!important;top:104px!important}
-      #storeyManagerPanel {right:10px!important;top:154px!important}
-      #bimParamsPanel {right:10px!important;top:204px!important;bottom:auto!important}
-    }
-    @media(max-width:700px){
-      #bimOutputsPanel,#floatingToolsPanel,#storeyManagerPanel,#bimParamsPanel {width:min(244px,calc(100vw - 20px))!important}
-      #bimOutputsPanel.floating-open,#floatingToolsPanel.floating-open,
-      #storeyManagerPanel.floating-open,#bimParamsPanel.floating-open {width:min(300px,calc(100vw - 20px))!important}
-    }
-
-    /* Layout matching the user's reference screenshot: left utility stack and right modelling pair. */
-    #bimParamsPanel,#bimOutputsPanel,#floatingToolsPanel,#storeyManagerPanel {
+    @media(max-width:700px){#bimOutputsPanel,#floatingToolsPanel,#storeyManagerPanel,#bimParamsPanel{width:min(244px,calc(100vw - 20px))!important}#bimOutputsPanel.floating-open,#floatingToolsPanel.floating-open,#storeyManagerPanel.floating-open,#bimParamsPanel.floating-open{width:min(300px,calc(100vw - 20px))!important}
+    }/* Layout matching the user's reference screenshot: left utility stack and right modelling pair. */
+    #bimParamsPanel,#bimOutputsPanel,#floatingToolsPanel,#storeyManagerPanel{
       position:fixed!important; bottom:auto!important; z-index:155!important;
       width:220px!important; height:38px!important; min-height:38px!important; max-height:38px!important;
       overflow:hidden!important; padding:5px 8px!important; border-radius:10px!important;
       box-shadow:0 7px 20px rgba(0,0,0,.34)!important;
-    }
-    #bimParamsPanel {left:8px!important;right:auto!important;top:0!important;}
-    #bimOutputsPanel {left:8px!important;right:auto!important;top:42px!important;}
-    #floatingToolsPanel {right:12px!important;left:auto!important;top:86px!important;}
-    #storeyManagerPanel {right:246px!important;left:auto!important;top:86px!important;}
-    #bimParamsPanel.floating-open,#bimOutputsPanel.floating-open,
-    #floatingToolsPanel.floating-open,#storeyManagerPanel.floating-open {
+    }#bimParamsPanel{left:8px!important;right:auto!important;top:0!important;}#bimOutputsPanel{left:8px!important;right:auto!important;top:42px!important;}#floatingToolsPanel{right:12px!important;left:auto!important;top:86px!important;}#storeyManagerPanel{right:246px!important;left:auto!important;top:86px!important;}#bimParamsPanel.floating-open,#bimOutputsPanel.floating-open,#floatingToolsPanel.floating-open,#storeyManagerPanel.floating-open{
       width:300px!important;height:auto!important;min-height:38px!important;
       max-height:calc(100vh - 105px)!important;overflow:auto!important;padding:9px!important;
-    }
-    #bimOutputsPanel.panel-collapsed > .panel-content {display:none!important}
-    #bimOutputsPanel:not(.panel-collapsed) > .panel-content {display:flex!important}
-    #bimParamsPanel .floating-head,#floatingToolsPanel .floating-head,
-    #storeyManagerPanel .floating-head,#bimOutputsPanel .panel-drag-handle {
+    }#bimOutputsPanel.panel-collapsed > .panel-content{display:none!important}#bimOutputsPanel:not(.panel-collapsed) > .panel-content{display:flex!important}#bimParamsPanel .floating-head,#floatingToolsPanel .floating-head,#storeyManagerPanel .floating-head,#bimOutputsPanel .panel-drag-handle{
       min-height:27px!important;height:27px!important;display:flex!important;align-items:center!important;
       justify-content:space-between!important;gap:8px!important;margin:0!important;padding:1px 3px!important;
       cursor:move!important;user-select:none!important;touch-action:none!important;
+    }#bimParamsPanel.floating-open .floating-head,#floatingToolsPanel.floating-open .floating-head,#storeyManagerPanel.floating-open .floating-head,#bimOutputsPanel.floating-open .panel-drag-handle{margin-bottom:7px!important}
+    @media(max-width:1100px){#bimParamsPanel{left:8px!important;top:0!important;right:auto!important}#bimOutputsPanel{left:8px!important;top:42px!important;right:auto!important}#floatingToolsPanel{right:8px!important;top:86px!important;left:auto!important}#storeyManagerPanel{right:238px!important;top:86px!important;left:auto!important}
     }
-    #bimParamsPanel.floating-open .floating-head,#floatingToolsPanel.floating-open .floating-head,
-    #storeyManagerPanel.floating-open .floating-head,#bimOutputsPanel.floating-open .panel-drag-handle {margin-bottom:7px!important}
-    @media(max-width:1100px){
-      #bimParamsPanel {left:8px!important;top:0!important;right:auto!important}
-      #bimOutputsPanel {left:8px!important;top:42px!important;right:auto!important}
-      #floatingToolsPanel {right:8px!important;top:86px!important;left:auto!important}
-      #storeyManagerPanel {right:238px!important;top:86px!important;left:auto!important}
-    }
-    @media(max-width:700px){
-      #bimParamsPanel,#bimOutputsPanel,#floatingToolsPanel,#storeyManagerPanel {width:min(205px,calc(100vw - 16px))!important}
-      #bimParamsPanel.floating-open,#bimOutputsPanel.floating-open,
-      #floatingToolsPanel.floating-open,#storeyManagerPanel.floating-open {width:min(290px,calc(100vw - 16px))!important}
-      #storeyManagerPanel {right:8px!important;top:132px!important}
-      #floatingToolsPanel {right:8px!important;top:86px!important}
-    }
-
-    /* Keep fixed utility panels below the (wrapping) top toolbar instead of
-       reserving a fixed 240px slice of it, which clipped labels at ~960px. */
+    @media(max-width:700px){#bimParamsPanel,#bimOutputsPanel,#floatingToolsPanel,#storeyManagerPanel{width:min(205px,calc(100vw - 16px))!important}#bimParamsPanel.floating-open,#bimOutputsPanel.floating-open,#floatingToolsPanel.floating-open,#storeyManagerPanel.floating-open{width:min(290px,calc(100vw - 16px))!important}#storeyManagerPanel{right:8px!important;top:132px!important}#floatingToolsPanel{right:8px!important;top:86px!important}
+    }/* Keep fixed utility panels below the (wrapping) top toolbar instead of
+       reserving a fixed 240px slice of it,which clipped labels at ~960px. */
     @media(max-width:1500px){
       body > header {padding-left:12px!important;padding-right:12px!important;flex-wrap:wrap!important;row-gap:6px}
       body > header > div {min-width:0;flex-wrap:wrap}
@@ -463,9 +228,7 @@
       #bimOutputsPanel {top:calc(var(--bim-header-h,120px) + 50px)!important;left:8px!important;right:auto!important}
       #floatingToolsPanel {top:calc(var(--bim-header-h,120px) + 8px)!important;right:8px!important;left:auto!important}
       #storeyManagerPanel {top:calc(var(--bim-header-h,120px) + 8px)!important;right:238px!important;left:auto!important}
-    }
-    /* At narrow widths the view-switch row sits directly under the header,
-       where the fixed left panels used to cover «المسقط + المقطع». Reserve
+    }/* At narrow widths the view-switch row sits directly under the header,where the fixed left panels used to cover «المسقط + المقطع». Reserve
        the right-hand panels' space so the row wraps safely, and dock the
        left panels below that row instead of over it. */
     @media(max-width:1100px){
@@ -478,62 +241,33 @@
       #bimParamsPanel .floating-head > div:last-child {flex:0 0 auto}
       #bimParamsPanel .floating-head button[onclick="saveBIMManual()"] {white-space:nowrap;flex:0 0 auto}
     }
-    @media(max-width:760px){
-      #storeyManagerPanel {top:calc(var(--bim-header-h,150px) + 50px)!important;right:8px!important;left:auto!important}
-      .workspace-viewbar {padding-right:236px;min-height:118px}
-      #bimParamsPanel {top:calc(var(--bim-header-h,150px) + 130px)!important;width:min(252px,calc(100vw - 16px))!important}
-      #bimOutputsPanel {top:calc(var(--bim-header-h,150px) + 172px)!important;width:min(252px,calc(100vw - 16px))!important}
-    }
-
-    /* Container-driven compact dock: below 1500px container width the
+    @media(max-width:760px){#storeyManagerPanel{top:calc(var(--bim-header-h,150px) + 50px)!important;right:8px!important;left:auto!important}.workspace-viewbar{padding-right:236px;min-height:118px}#bimParamsPanel{top:calc(var(--bim-header-h,150px) + 130px)!important;width:min(252px,calc(100vw - 16px))!important}#bimOutputsPanel{top:calc(var(--bim-header-h,150px) + 172px)!important;width:min(252px,calc(100vw - 16px))!important}
+    }/* Container-driven compact dock: below 1500px container width the
        floating panels become ordinary in-flow items in a dock inserted
        after the view-switch row. They push the drawing (and its PNG row)
-       down instead of covering it, so no absolute/fixed overlap is
+       down instead of covering it,so no absolute/fixed overlap is
        possible and stale inline drag positions cannot resurrect it. */
-    html.bim-compact body > header {padding-left:12px!important;padding-right:12px!important;flex-wrap:wrap!important;row-gap:6px}
-    html.bim-compact body > header > div {min-width:0;flex-wrap:wrap}
-    html.bim-compact body > header .nav-btn,html.bim-compact body > header label,
-    html.bim-compact body > header select {white-space:nowrap!important;flex:0 0 auto}
-    html.bim-compact .workspace-viewbar {box-sizing:border-box;padding:0!important;min-height:28px;align-content:flex-start}
-    html.bim-compact .workspace-viewbar button,html.bim-compact #controlsHint button,
-    html.bim-compact #controlsHint > span {white-space:nowrap!important;flex:0 0 auto}
-    #bimCompactDock {display:none}
-    html.bim-compact #bimCompactDock {
+    html.bim-compact body > header{padding-left:12px!important;padding-right:12px!important;flex-wrap:wrap!important;row-gap:6px}html.bim-compact body > header > div{min-width:0;flex-wrap:wrap}html.bim-compact body > header .nav-btn,html.bim-compact body > header label,html.bim-compact body > header select{white-space:nowrap!important;flex:0 0 auto}html.bim-compact .workspace-viewbar{box-sizing:border-box;padding:0!important;min-height:28px;align-content:flex-start}html.bim-compact .workspace-viewbar button,html.bim-compact #controlsHint button,html.bim-compact #controlsHint > span{white-space:nowrap!important;flex:0 0 auto}#bimCompactDock{display:none}html.bim-compact #bimCompactDock{
       display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;
       width:100%;box-sizing:border-box;margin:0 0 8px;padding:0;
-    }
-    html.bim-compact #bimCompactDock > #bimParamsPanel,
-    html.bim-compact #bimCompactDock > #bimOutputsPanel,
-    html.bim-compact #bimCompactDock > #floatingToolsPanel,
-    html.bim-compact #bimCompactDock > #storeyManagerPanel {
+    }html.bim-compact #bimCompactDock > #bimParamsPanel,html.bim-compact #bimCompactDock > #bimOutputsPanel,html.bim-compact #bimCompactDock > #floatingToolsPanel,html.bim-compact #bimCompactDock > #storeyManagerPanel{
       position:static!important;inset:auto!important;transform:none!important;
       flex:1 1 220px;width:auto!important;min-width:min(220px,100%)!important;
       max-width:300px!important;height:38px!important;min-height:38px!important;
       max-height:38px!important;margin:0!important;overflow:hidden!important;
-    }
-    html.bim-compact #bimCompactDock > #bimParamsPanel {
+    }html.bim-compact #bimCompactDock > #bimParamsPanel{
       flex-basis:292px;min-width:min(292px,100%)!important;max-width:320px!important;
-    }
-    html.bim-compact #bimCompactDock > #bimParamsPanel.floating-open,
-    html.bim-compact #bimCompactDock > #bimOutputsPanel.floating-open,
-    html.bim-compact #bimCompactDock > #floatingToolsPanel.floating-open,
-    html.bim-compact #bimCompactDock > #storeyManagerPanel.floating-open {
+    }html.bim-compact #bimCompactDock > #bimParamsPanel.floating-open,html.bim-compact #bimCompactDock > #bimOutputsPanel.floating-open,html.bim-compact #bimCompactDock > #floatingToolsPanel.floating-open,html.bim-compact #bimCompactDock > #storeyManagerPanel.floating-open{
       flex-basis:300px;height:auto!important;max-height:60vh!important;overflow:auto!important;
-    }
-    html.bim-compact #bimCompactDock .floating-head,
-    html.bim-compact #bimCompactDock .panel-drag-handle {
+    }html.bim-compact #bimCompactDock .floating-head,html.bim-compact #bimCompactDock .panel-drag-handle{
       flex-wrap:nowrap!important;cursor:default!important;touch-action:auto!important;
-    }
-    html.bim-compact #bimParamsPanel .floating-head > div:first-child {
+    }html.bim-compact #bimParamsPanel .floating-head > div:first-child{
       min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    }
-    html.bim-compact #bimParamsPanel .floating-head > div:last-child {
+    }html.bim-compact #bimParamsPanel .floating-head > div:last-child{
       display:flex;flex:0 0 auto;flex-wrap:nowrap;align-items:center;
-    }
-    html.bim-compact #bimParamsPanel .floating-head button[onclick="saveBIMManual()"] {
+    }html.bim-compact #bimParamsPanel .floating-head button[onclick="saveBIMManual()"]{
       white-space:nowrap!important;flex:0 0 auto!important;line-height:1.2;
-    }
-    html.bim-compact #bimOutputsPanel .panel-drag-handle h2 {
+    }html.bim-compact #bimOutputsPanel .panel-drag-handle h2{
       min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     }
 </style>
@@ -579,7 +313,7 @@
 
     <div class="flex flex-wrap items-center gap-2">
       <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded border border-slate-700" title="التحكم بشفافية البلاطة في منظور 3D">
-        <button type="button" id="btnToggle3DSlabOp" onclick="toggle3DSlabTransparency()" class="text-[11px] font-extrabold text-sky-300 hover:text-white flex items-center gap-1">
+        <button type="button" id="btnToggle3DSlabOp" onclick="toggle3DSlabTransparency()" class="text-[11px] font-extrabold text-sky-300  flex items-center gap-1">
           <i class="fa-solid fa-eye"></i>
           <span>شفافية 3D:</span>
         </button>
@@ -784,7 +518,7 @@
       <div id="selectedPropsCard" class="hidden bg-sky-950/50 border border-sky-500/60 rounded-lg p-2.5">
         <div class="flex items-center justify-between mb-2 pb-1 border-b border-sky-800/70">
           <span class="font-extrabold text-xs text-sky-300" id="selPropTitle"><i class="fa-solid fa-cube ml-1"></i>خصائص عنصر BIM</span>
-          <button type="button" id="selectedDeleteBtn" onclick="deleteSelectedElement()" class="text-[11px] bg-rose-900/80 hover:bg-rose-700 text-rose-100 px-2 py-0.5 rounded font-bold">
+          <button type="button" id="selectedDeleteBtn" onclick="deleteSelectedElement()" class="text-[11px] bg-rose-900/80  text-rose-100 px-2 py-0.5 rounded font-bold">
             <i class="fa-solid fa-trash-can ml-1"></i>حذف
           </button>
         </div>
@@ -797,7 +531,7 @@
           <span class="font-bold text-xs text-amber-300"><i class="fa-regular fa-image ml-1"></i>مسقط معماري مرجعي</span>
           <span class="text-[10px] text-slate-400">Revit Scale</span>
         </div>
-        <input type="file" id="planUploadInput" accept="image/*" class="text-[11px] text-slate-300 file:ml-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-bold file:bg-sky-700 file:text-white hover:file:bg-sky-600 cursor-pointer w-full" />
+        <input type="file" id="planUploadInput" accept="image/*" class="text-[11px] text-slate-300 file:ml-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-bold file:bg-sky-700 file:text-white  cursor-pointer w-full" />
         <div class="mt-2 flex items-center justify-between gap-2">
           <label class="text-[11px] text-slate-400 whitespace-nowrap">شفافية المسقط:</label>
           <input type="range" id="bgOpacityRange" min="10" max="100" value="55" class="w-full accent-sky-500" oninput="if(S.img){S.img.op=this.value/100;renderAll();}" />
@@ -806,7 +540,7 @@
 
       <!-- بارامترات العناصر الإنشائية -->
       <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2.5" id="bimParamsPanel">
-        <div class="flex items-center justify-between gap-2 mb-2"><div class="font-bold text-xs text-sky-400"><i class="fa-solid fa-sliders ml-1"></i>بارامترات العناصر (BIM Inputs)</div><div class="flex items-center gap-1"><button type="button" onclick="saveBIMManual()" class="text-[10px] font-bold bg-emerald-700 hover:bg-emerald-600 text-white px-2 py-1 rounded" title="حفظ المشروع يدوياً"><i class="fa-solid fa-floppy-disk ml-1"></i>حفظ المشروع</button><button type="button" class="panel-toggle" onclick="togglePanel('bimParamsPanel')" aria-label="طي بارامترات العناصر">−</button></div></div>
+        <div class="flex items-center justify-between gap-2 mb-2"><div class="font-bold text-xs text-sky-400"><i class="fa-solid fa-sliders ml-1"></i>بارامترات العناصر (BIM Inputs)</div><div class="flex items-center gap-1"><button type="button" onclick="saveBIMManual()" class="text-[10px] font-bold bg-emerald-700  text-white px-2 py-1 rounded" title="حفظ المشروع يدوياً"><i class="fa-solid fa-floppy-disk ml-1"></i>حفظ المشروع</button><button type="button" class="panel-toggle" onclick="togglePanel('bimParamsPanel')" aria-label="طي بارامترات العناصر">−</button></div></div>
         <div class="panel-content grid grid-cols-2 gap-2">
           <div>
             <label class="block text-[10.5px] text-slate-400 mb-0.5">عرض العمود b (سم)</label>

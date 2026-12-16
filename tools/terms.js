@@ -835,7 +835,7 @@
   function relatedRow(e, dir) {
     const from = dir === 'ar' ? e.ar : e.en, to = dir === 'ar' ? e.en : e.ar;
     const fl = dir === 'ar' ? 'rtl' : 'ltr', tl = dir === 'ar' ? 'ltr' : 'rtl';
-    return '<button type="button" data-fill="' + esc(from[0]) + '" class="w-full text-right flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition cursor-pointer">' +
+    return '<button type="button" data-fill="' + esc(from[0]) + '" class="w-full text-right flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200   transition cursor-pointer">' +
       '<span dir="' + fl + '" class="font-extrabold text-slate-800 text-sm">' + esc(from.join(' / ')) + '</span>' +
       '<span dir="' + tl + '" class="font-bold text-blue-700 text-sm">' + esc(to.join(' / ')) + '</span>' +
     '</button>';
@@ -845,7 +845,7 @@
       '<i class="fa-solid fa-circle-question text-3xl text-amber-500 mb-2"></i>' +
       '<p class="font-black text-slate-800 mb-1">لم نجد «' + esc(raw) + '» في القاموس</p>' +
       '<p class="text-xs text-slate-600 mb-3">تأكد من الإملاء أو جرّب مرادفاً آخر، أو استخدم الترجمة الآلية (تحتاج اتصالاً بالإنترنت وقد لا تكون دقيقة معمارياً).</p>' +
-      '<button type="button" data-online="1" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-globe ml-1.5"></i> جرّب الترجمة الآلية</button>' +
+      '<button type="button" data-online="1" class="px-4 py-2 rounded-xl bg-amber-500  text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-globe ml-1.5"></i> جرّب الترجمة الآلية</button>' +
     '</div>';
   }
   function onlineCard(raw, tx, dir) {
@@ -918,12 +918,12 @@
     if (!list.length) { recentEl.classList.add('hidden'); recentEl.classList.remove('flex'); recentEl.innerHTML = ''; return; }
     recentEl.classList.remove('hidden'); recentEl.classList.add('flex');
     recentEl.innerHTML = '<span class="text-xs font-extrabold text-slate-500">آخر بحث:</span>' +
-      list.map(t => '<button type="button" data-fill="' + esc(t) + '" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-bold transition cursor-pointer">' + esc(t) + '</button>').join('') +
-      '<button type="button" data-clear-recent="1" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 cursor-pointer">مسح</button>';
+      list.map(t => '<button type="button" data-fill="' + esc(t) + '" class="px-3 py-1 rounded-full bg-slate-100   text-slate-700 text-xs font-bold transition cursor-pointer">' + esc(t) + '</button>').join('') +
+      '<button type="button" data-clear-recent="1" class="text-[11px] font-bold text-slate-400  cursor-pointer">مسح</button>';
   }
   function renderExamples() {
     const ex = ['جسر', 'Slab', 'أساس', 'Cantilever', 'ميدة', 'Facade', 'عزل', 'Setback'];
-    examplesEl.innerHTML = ex.map(t => '<button type="button" data-fill="' + esc(t) + '" class="px-3 py-1 rounded-full bg-blue-50 hover:bg-blue-600 hover:text-white border border-blue-200 text-blue-700 text-xs font-bold transition cursor-pointer">' + esc(t) + '</button>').join('');
+    examplesEl.innerHTML = ex.map(t => '<button type="button" data-fill="' + esc(t) + '" class="px-3 py-1 rounded-full bg-blue-50   border border-blue-200 text-blue-700 text-xs font-bold transition cursor-pointer">' + esc(t) + '</button>').join('');
   }
 
   /* ---- تصفّح القاموس ---- */
@@ -932,7 +932,7 @@
     catsEl.innerHTML = all.map(c => {
       const active = c === browseCat;
       return '<button type="button" data-cat="' + esc(c) + '" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition cursor-pointer ' +
-        (active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-400') + '">' +
+        (active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 ') + '">' +
         (c === 'ALL' ? 'الكل' : esc(c)) + '</button>';
     }).join('');
   }
@@ -940,7 +940,7 @@
     const items = browseCat === 'ALL' ? TERMS : TERMS.filter(t => t.cat === browseCat);
     const slice = items.slice(0, browseShown);
     listEl.innerHTML = slice.map(e =>
-      '<button type="button" data-fill="' + esc(e.ar[0]) + '" class="text-right flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition cursor-pointer">' +
+      '<button type="button" data-fill="' + esc(e.ar[0]) + '" class="text-right flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-white border border-slate-200   transition cursor-pointer">' +
         '<span class="font-extrabold text-slate-800 text-sm">' + esc(e.ar.join(' / ')) + '</span>' +
         '<span dir="ltr" class="font-bold text-blue-700 text-sm text-left">' + esc(e.en.join(' / ')) + '</span>' +
       '</button>').join('');

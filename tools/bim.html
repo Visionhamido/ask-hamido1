@@ -9,30 +9,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
+  <style>:root{
       --ui-bg: #0f172a;
       --ui-panel: #1e293b;
       --ui-panel-dark: #0b1120;
       --ui-border: #334155;
       --accent: #0284c7;
       --accent-light: #38bdf8;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
+    }*{ box-sizing: border-box; }body{
       margin: 0;
       font-family: 'Cairo', sans-serif;
       background-color: var(--ui-bg);
       color: #f8fafc;
       font-size: 12.5px;
       overflow-x: hidden;
-    }
-
-    .mono { font-family: 'JetBrains Mono', monospace; }
-
-    .nav-btn {
+    }.mono{ font-family: 'JetBrains Mono', monospace; }.nav-btn{
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -45,16 +36,12 @@
       font-size: 12px;
       cursor: pointer;
       transition: all 0.15s ease;
-    }
-    .nav-btn:hover { border-color: var(--accent-light); color: #fff; }
-    .nav-btn.active {
+    }.nav-btn.active{
       background: #0284c7;
       border-color: #38bdf8;
       color: #ffffff;
       box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
-    }
-
-    .tool-btn {
+    }.tool-btn{
       display: flex;
       align-items: center;
       justify-content: center;
@@ -68,20 +55,15 @@
       font-size: 11.5px;
       cursor: pointer;
       transition: all 0.14s ease;
-    }
-    .tool-btn:hover { border-color: #38bdf8; color: #fff; background: #172554; }
-    .tool-btn.active {
+    }.tool-btn.active{
       background: #0369a1;
       border-color: #7dd3fc;
       color: #fff;
-    }
-    .tool-btn.calib-on {
+    }.tool-btn.calib-on{
       background: #b45309;
       border-color: #fbbf24;
       color: #fff;
-    }
-
-    .cad-input, .cad-select {
+    }.cad-input,.cad-select{
       width: 100%;
       padding: 5px 8px;
       border-radius: 5px;
@@ -92,26 +74,19 @@
       font-size: 12px;
       font-weight: 700;
       outline: none;
-    }
-    .cad-input:focus, .cad-select:focus { border-color: #38bdf8; }
-
-    .cad-viewport {
+    }.cad-input:focus,.cad-select:focus{ border-color: #38bdf8; }.cad-viewport{
       position: relative;
       border-radius: 8px;
       overflow: hidden;
       border: 1.5px solid #334155;
       box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
-    }
-
-    svg.cad-svg {
+    }svg.cad-svg{
       display: block;
       width: 100%;
       height: auto;
       touch-action: none;
       user-select: none;
-    }
-
-    .toast-box {
+    }.toast-box{
       position: fixed;
       bottom: 16px;
       left: 16px;
@@ -128,10 +103,7 @@
       align-items: center;
       gap: 8px;
       max-width: 480px;
-    }
-    .toast-box.show { display: flex; }
-
-    .modal-overlay {
+    }.toast-box.show{ display: flex; }.modal-overlay{
       position: fixed;
       inset: 0;
       background: rgba(2, 6, 23, 0.78);
@@ -140,23 +112,7 @@
       justify-content: center;
       z-index: 990;
       padding: 16px;
-    }
-    .modal-overlay.open { display: flex; }
-    .section-viewport { overflow: auto !important; height: min(76vh, 760px); min-height: 460px; background: #f8fafc; cursor: grab; }
-    .section-viewport:active { cursor: grabbing; }
-    #sectionSvg { display: block; width: 150%; max-width: none; height: auto; }
-    .cad-export-note { color: #94a3b8; font-size: 10px; font-weight: 600; }
-    .cad-export-btn { white-space: nowrap; padding: 5px 8px; font-size: 10.5px; }
-
-    .draw-tool-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
-    .draw-shape-btn { min-width:0; min-height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:4px 2px; border:1px solid #334155; border-radius:7px; background:#0b1220; color:#cbd5e1; cursor:pointer; transition:all .14s ease; }
-    .draw-shape-btn svg { width:29px; height:27px; overflow:visible; }
-    .draw-shape-btn svg path,.draw-shape-btn svg line,.draw-shape-btn svg polyline,.draw-shape-btn svg polygon,.draw-shape-btn svg rect,.draw-shape-btn svg ellipse,.draw-shape-btn svg circle { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-    .draw-shape-btn .snap-dot { fill:#38bdf8; stroke:#0f172a; stroke-width:.7; }
-    .draw-shape-btn small { font-family:'Cairo',sans-serif; font-size:9px; line-height:1.2; white-space:nowrap; }
-    .draw-shape-btn:hover { border-color:#38bdf8; color:#fff; background:#172554; }
-    .draw-shape-btn.active { border-color:#7dd3fc; color:#fff; background:#075985; box-shadow:0 0 0 1px rgba(56,189,248,.18) inset; }
-    .draw-shape-btn.fillet-active { border-color:#fbbf24; color:#fef3c7; background:#78350f; }
+    }.modal-overlay.open{ display: flex; }.section-viewport{ overflow: auto !important; height: min(76vh, 760px); min-height: 460px; background: #f8fafc; cursor: grab; }.section-viewport:active{ cursor: grabbing; }#sectionSvg{ display: block; width: 150%; max-width: none; height: auto; }.cad-export-note{ color: #94a3b8; font-size: 10px; font-weight: 600; }.cad-export-btn{ white-space: nowrap; padding: 5px 8px; font-size: 10.5px; }.draw-tool-grid{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }.draw-shape-btn{ min-width:0; min-height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:4px 2px; border:1px solid #334155; border-radius:7px; background:#0b1220; color:#cbd5e1; cursor:pointer; transition:all .14s ease; }.draw-shape-btn svg{ width:29px; height:27px; overflow:visible; }.draw-shape-btn svg path,.draw-shape-btn svg line,.draw-shape-btn svg polyline,.draw-shape-btn svg polygon,.draw-shape-btn svg rect,.draw-shape-btn svg ellipse,.draw-shape-btn svg circle{ fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }.draw-shape-btn .snap-dot{ fill:#38bdf8; stroke:#0f172a; stroke-width:.7; }.draw-shape-btn small{ font-family:'Cairo',sans-serif; font-size:9px; line-height:1.2; white-space:nowrap; }.draw-shape-btn.active{ border-color:#7dd3fc; color:#fff; background:#075985; box-shadow:0 0 0 1px rgba(56,189,248,.18) inset; }.draw-shape-btn.fillet-active{ border-color:#fbbf24; color:#fef3c7; background:#78350f; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -196,7 +152,7 @@
 
     <div class="flex flex-wrap items-center gap-2">
       <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded border border-slate-700" title="التحكم بشفافية البلاطة في منظور 3D">
-        <button type="button" id="btnToggle3DSlabOp" onclick="toggle3DSlabTransparency()" class="text-[11px] font-extrabold text-sky-300 hover:text-white flex items-center gap-1">
+        <button type="button" id="btnToggle3DSlabOp" onclick="toggle3DSlabTransparency()" class="text-[11px] font-extrabold text-sky-300  flex items-center gap-1">
           <i class="fa-solid fa-eye"></i>
           <span>شفافية 3D:</span>
         </button>
@@ -358,7 +314,7 @@
       <div id="selectedPropsCard" class="hidden bg-sky-950/50 border border-sky-500/60 rounded-lg p-2.5">
         <div class="flex items-center justify-between mb-2 pb-1 border-b border-sky-800/70">
           <span class="font-extrabold text-xs text-sky-300" id="selPropTitle"><i class="fa-solid fa-cube ml-1"></i>خصائص عنصر BIM</span>
-          <button type="button" id="selectedDeleteBtn" onclick="deleteSelectedElement()" class="text-[11px] bg-rose-900/80 hover:bg-rose-700 text-rose-100 px-2 py-0.5 rounded font-bold">
+          <button type="button" id="selectedDeleteBtn" onclick="deleteSelectedElement()" class="text-[11px] bg-rose-900/80  text-rose-100 px-2 py-0.5 rounded font-bold">
             <i class="fa-solid fa-trash-can ml-1"></i>حذف
           </button>
         </div>
@@ -371,7 +327,7 @@
           <span class="font-bold text-xs text-amber-300"><i class="fa-regular fa-image ml-1"></i>مسقط معماري مرجعي</span>
           <span class="text-[10px] text-slate-400">Revit Scale</span>
         </div>
-        <input type="file" id="planUploadInput" accept="image/*" class="text-[11px] text-slate-300 file:ml-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-bold file:bg-sky-700 file:text-white hover:file:bg-sky-600 cursor-pointer w-full" />
+        <input type="file" id="planUploadInput" accept="image/*" class="text-[11px] text-slate-300 file:ml-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-bold file:bg-sky-700 file:text-white  cursor-pointer w-full" />
         <div class="mt-2 flex items-center justify-between gap-2">
           <label class="text-[11px] text-slate-400 whitespace-nowrap">شفافية المسقط:</label>
           <input type="range" id="bgOpacityRange" min="10" max="100" value="55" class="w-full accent-sky-500" oninput="if(S.img){S.img.op=this.value/100;renderAll();}" />

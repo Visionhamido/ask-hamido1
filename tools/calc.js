@@ -52,8 +52,8 @@
   const note = t => '<p class="text-[11px] text-slate-500 leading-relaxed mt-3"><i class="fa-solid fa-circle-info ml-1"></i>' + t + '</p>';
   const copyBtn = id =>
     '<div class="flex flex-wrap gap-2 mt-4">' +
-    '<button type="button" data-copyres="' + id + '" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-extrabold transition cursor-pointer"><i class="fa-regular fa-copy ml-1.5"></i> نسخ ملخص النتائج</button>' +
-    '<button type="button" data-pdfres="' + id + '" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition cursor-pointer"><i class="fa-solid fa-file-pdf ml-1.5"></i> تصدير PDF</button>' +
+    '<button type="button" data-copyres="' + id + '" class="px-4 py-2 rounded-xl bg-slate-100   text-slate-700 text-xs font-extrabold transition cursor-pointer"><i class="fa-regular fa-copy ml-1.5"></i> نسخ ملخص النتائج</button>' +
+    '<button type="button" data-pdfres="' + id + '" class="px-4 py-2 rounded-xl bg-blue-600  text-white text-xs font-extrabold transition cursor-pointer"><i class="fa-solid fa-file-pdf ml-1.5"></i> تصدير PDF</button>' +
     '</div>';
   const summaries = {};
 
@@ -181,7 +181,7 @@
       Object.keys(OPEN_PRESETS).map(k => '<option value="' + k + '"' + (k === o.k ? ' selected' : '') + '>' + OPEN_PRESETS[k][0] + '</option>').join('') + '</select></label>' +
       ['w', 'h', 'n'].map(f => '<label><span class="block text-[10px] font-extrabold text-slate-500 mb-1">' + (f === 'w' ? 'العرض (م)' : f === 'h' ? 'الارتفاع (م)' : 'العدد') +
         '</span><input type="text" inputmode="decimal" data-oi="' + i + '" data-of="' + f + '" value="' + o[f] + '" class="w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm font-bold outline-none focus:border-blue-500" /></label>').join('') +
-      '<button type="button" data-delopen="' + i + '" class="h-9 px-3 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-xs cursor-pointer" aria-label="حذف"><i class="fa-solid fa-trash"></i></button></div>').join('');
+      '<button type="button" data-delopen="' + i + '" class="h-9 px-3 rounded-lg bg-rose-50 text-rose-600   text-xs cursor-pointer" aria-label="حذف"><i class="fa-solid fa-trash"></i></button></div>').join('');
   }
   function buildQty() {
     const tabs = [['block', 'البلوك (جدران)', 'fa-border-all'], ['conc', 'خرسانة وحديد', 'fa-industry'], ['tile', 'بلاط / سيراميك', 'fa-table-cells'], ['paint', 'دهان', 'fa-paint-roller']];
@@ -200,7 +200,7 @@
       '<div id="bk-custom" class="hidden grid grid-cols-3 gap-2">' + fld('bk-cl', 'الطول', 40, 'سم') + fld('bk-ch', 'الارتفاع', 20, 'سم') + fld('bk-ct', 'السماكة', 20, 'سم') + '</div>' +
       '<div class="grid grid-cols-2 gap-3">' + fld('bk-joint', 'سماكة الفاصل (المونة)', 1, 'سم') + fld('bk-waste', 'نسبة الهدر', 5, '%') + '</div>' +
       '<div class="flex items-center justify-between pt-1"><p class="font-black text-slate-800 text-sm"><i class="fa-solid fa-door-open text-blue-600 ml-1.5"></i> الفتحات (أبواب ونوافذ)</p>' +
-      '<button type="button" data-addopen="1" class="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-600 hover:text-white text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-plus ml-1"></i> إضافة فتحة</button></div>' +
+      '<button type="button" data-addopen="1" class="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700   text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-plus ml-1"></i> إضافة فتحة</button></div>' +
       '<div id="bk-open" class="space-y-2">' + openingRows() + '</div>' +
       '</div><div id="bk-out"></div></div></div>' +
 
@@ -232,7 +232,7 @@
     ['block', 'conc', 'tile', 'paint'].forEach(k => { const p = $('qp-' + k); if (p) p.classList.toggle('hidden', k !== qtab); });
     root.querySelectorAll('[data-qtab]').forEach(b => {
       const on = b.dataset.qtab === qtab;
-      b.className = 'px-4 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer ' + (on ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-400');
+      b.className = 'px-4 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer ' + (on ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 ');
     });
   }
   function toggleCustom() { const c = $('bk-custom'); if (c) c.classList.toggle('hidden', $('bk-type').value !== 'custom'); }
@@ -345,7 +345,7 @@
     s.innerHTML = c.u.map(x => '<option value="' + x[0] + '"' + (x[0] === c.def ? ' selected' : '') + '>' + x[1] + '</option>').join('');
     root.querySelectorAll('[data-ucat]').forEach(b => {
       const on = b.dataset.ucat === ucat;
-      b.className = 'px-4 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer ' + (on ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-400');
+      b.className = 'px-4 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer ' + (on ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 ');
     });
   }
   function calcUnits() {
@@ -369,7 +369,7 @@
       }
     }
     out.innerHTML = '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">' +
-      rows.map(r => '<button type="button" data-copyval="' + esc(r[3]) + '" title="اضغط للنسخ" class="text-right cc-res hover:border-blue-500 transition cursor-pointer' + (r[0] === from ? ' ring-2 ring-blue-400' : '') + '"><b><span class="cc-num">' + r[2] + '</span></b><span>' + r[1] + '</span></button>').join('') +
+      rows.map(r => '<button type="button" data-copyval="' + esc(r[3]) + '" title="اضغط للنسخ" class="text-right cc-res  transition cursor-pointer' + (r[0] === from ? ' ring-2 ring-blue-400' : '') + '"><b><span class="cc-num">' + r[2] + '</span></b><span>' + r[1] + '</span></button>').join('') +
       '</div>' + extra + note('اضغط على أي نتيجة لنسخ قيمتها. 1 kgf = 9.80665 N، و 1 كغ/سم² ≈ 0.0981 MPa.');
   }
 

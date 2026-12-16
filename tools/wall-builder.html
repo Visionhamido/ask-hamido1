@@ -31,14 +31,11 @@
     };
   </script>
 
-  <style>
-    :root {
+  <style>:root{
       --bg: #060e21;
       --panel: #0f1f45;
       --accent: #38bdf8;
-    }
-    * { box-sizing: border-box; }
-    html, body {
+    }*{ box-sizing: border-box; }html,body{
       margin: 0;
       padding: 0;
       font-family: 'Cairo', sans-serif;
@@ -46,21 +43,14 @@
       color: #f8fafc;
       height: 100%;
       overflow: hidden;
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #060e21; }
-    ::-webkit-scrollbar-thumb { background: #1e3a6d; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
-
-    input[type="range"] {
+    }::-webkit-scrollbar{ width: 6px; height: 6px; }::-webkit-scrollbar-track{ background: #060e21; }::-webkit-scrollbar-thumb{ background: #1e3a6d; border-radius: 9999px; }input[type="range"]{
       -webkit-appearance: none;
       appearance: none;
       background: #172a54;
       height: 6px;
       border-radius: 999px;
       outline: none;
-    }
-    input[type="range"]::-webkit-slider-thumb {
+    }input[type="range"]::-webkit-slider-thumb{
       -webkit-appearance: none;
       appearance: none;
       width: 16px;
@@ -70,9 +60,7 @@
       cursor: pointer;
       border: 2px solid #060e21;
       box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
-    }
-
-    .prefetch-dot {
+    }.prefetch-dot{
       width: 7px;
       height: 7px;
       border-radius: 999px;
@@ -80,34 +68,24 @@
       opacity: 0;
       transform: scale(0.5);
       transition: all 0.2s ease;
-    }
-    .nav-btn:hover .prefetch-dot {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .glass-header {
+    }.glass-header{
       background: rgba(6, 14, 33, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(56, 189, 248, 0.18);
-    }
-
-    #viewport-container canvas {
+    }#viewport-container canvas{
       display: block;
       width: 100% !important;
       height: 100% !important;
       outline: none;
-    }
-    #callout3d {
+    }#callout3d{
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
       z-index: 10;
-    }
-    #svg-container svg {
+    }#svg-container svg{
       width: 100%;
       height: 100%;
       display: block;
@@ -116,14 +94,12 @@
     @keyframes slideUpToast {
       from { opacity: 0; transform: translate(-50%, 16px); }
       to { opacity: 1; transform: translate(-50%, 0); }
-    }
-    .toast-enter {
+    }.toast-enter{
       animation: slideUpToast 0.25s ease forwards;
     }
   </style>
 
-<style id="wall-builder-studio-skin">
-  :root {
+<style id="wall-builder-studio-skin">:root{
     --wb-bg: #0b1020;
     --wb-panel: #111a2d;
     --wb-panel-2: #17243b;
@@ -132,130 +108,88 @@
     --wb-text: #e8eef8;
     --wb-muted: #91a1b8;
     --wb-radius: 14px;
-  }
-  * { scrollbar-width: thin; scrollbar-color: #344761 #0b1425; }
-  body {
+  }*{ scrollbar-width: thin; scrollbar-color: #344761 #0b1425; }body{
     background: var(--wb-bg) !important;
     color: var(--wb-text);
     letter-spacing: .005em;
-  }
-  .glass-header {
+  }.glass-header{
     min-height: 70px;
     padding: 11px 22px !important;
     background: rgba(8,14,27,.96) !important;
     border-bottom: 1px solid rgba(105,190,220,.18) !important;
     box-shadow: 0 8px 28px rgba(0,0,0,.20);
-  }
-  .brand-mark {
+  }.brand-mark{
     width: 42px !important; height: 42px !important;
     border-radius: 13px !important;
     background: linear-gradient(145deg,#72d8ef 0%,#2385b8 48%,#234a87 100%);
     box-shadow: 0 7px 22px rgba(44,169,214,.23), inset 0 1px 0 rgba(255,255,255,.35);
     letter-spacing: -.08em;
-  }
-  .brand-studio { color: #7bd7ef; font-size: .72em; letter-spacing: .16em; margin-inline-start: 4px; }
-  .brand-subtitle {
+  }.brand-studio{ color: #7bd7ef; font-size: .72em; letter-spacing: .16em; margin-inline-start: 4px; }.brand-subtitle{
     display: block; margin-top: 2px; color: #8295ae;
     font-size: 9px; font-weight: 700; letter-spacing: .12em;
-  }
-  .glass-header .bg-\[\#0b1736\] {
+  }.glass-header .bg-\[\#0b1736\]{
     background: #101c30 !important; border-color: rgba(120,163,199,.2) !important;
-  }
-  #sidebar {
+  }#sidebar{
     width: 360px !important;
     background: linear-gradient(180deg,#0e1729 0%,#0a1221 100%) !important;
     border-color: rgba(120,163,199,.16) !important;
     box-shadow: 12px 0 36px rgba(0,0,0,.12);
-  }
-  #sidebar > div { padding: 16px !important; gap: 13px !important; }
-  #sidebar .bg-\[\#0f1f45\] {
+  }#sidebar > div{ padding: 16px !important; gap: 13px !important; }#sidebar .bg-\[\#0f1f45\]{
     background: linear-gradient(145deg,rgba(23,38,62,.96),rgba(15,27,46,.98)) !important;
     border: 1px solid rgba(132,170,205,.16) !important;
     border-radius: 13px !important;
     box-shadow: 0 5px 18px rgba(0,0,0,.12);
-  }
-  #sidebar label, #sidebar span { letter-spacing: .005em; }
-  #sidebar select, #sidebar input:not([type=range]):not([type=checkbox]) {
+  }#sidebar label,#sidebar span{ letter-spacing: .005em; }#sidebar select,#sidebar input:not([type=range]):not([type=checkbox]){
     min-height: 36px;
     background-color: #0b1424 !important;
     border: 1px solid rgba(132,170,205,.23) !important;
     border-radius: 9px !important;
     color: #e8eef8 !important;
     transition: border-color .18s, box-shadow .18s;
-  }
-  #sidebar select:focus, #sidebar input:focus {
+  }#sidebar select:focus,#sidebar input:focus{
     border-color: rgba(85,200,233,.75) !important;
     box-shadow: 0 0 0 3px rgba(85,200,233,.10);
     outline: none;
-  }
-  #sidebar button, #mobile-sidebar-btn {
+  }#sidebar button,#mobile-sidebar-btn{
     border-radius: 9px;
     transition: transform .16s ease, filter .16s ease, border-color .16s ease, background .16s ease;
-  }
-  #sidebar button:hover:not(:disabled) { filter: brightness(1.12); }
-  #sidebar button:active:not(:disabled) { transform: translateY(1px); }
-  #add-layer-btn {
+  }#sidebar button:active:not(:disabled){ transform: translateY(1px); }#add-layer-btn{
     min-height: 39px;
     background: linear-gradient(135deg,#67d4ed,#3b9ec9) !important;
     box-shadow: 0 7px 18px rgba(36,158,202,.18) !important;
-  }
-  #layers-list > * {
+  }#layers-list > *{
     border: 1px solid rgba(132,170,205,.13);
     border-radius: 10px !important;
     background: rgba(18,31,51,.8);
     transition: border-color .18s, background .18s;
-  }
-  #layers-list > *:hover { border-color: rgba(85,200,233,.42); }
-  #layers-list .wb-layer-num { color:#f1f5f9 !important; background:#060e21 !important; }
-  main { background: #e9eef5 !important; }
-  #viewport-container {
+  }#layers-list .wb-layer-num{ color:#f1f5f9 !important; background:#060e21 !important; }main{ background: #e9eef5 !important; }#viewport-container{
     background:
       radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.92),rgba(229,237,246,.95) 62%,#dce5ef 100%);
-  }
-  #viewport-container canvas { filter: saturate(.94); }
-  #svg-container { background-color: #fbfaf7 !important; }
-  .view-tab, .style-tab { letter-spacing: .01em; }
-  .view-tab.bg-sky-400, .style-tab.bg-indigo-500 {
+  }#viewport-container canvas{ filter: saturate(.94); }#svg-container{ background-color: #fbfaf7 !important; }.view-tab,.style-tab{ letter-spacing: .01em; }.view-tab.bg-sky-400,.style-tab.bg-indigo-500{
     box-shadow: 0 3px 12px rgba(56,189,248,.18);
-  }
-  #bim-inspector {
+  }#bim-inspector{
     border: 1px solid rgba(110,160,201,.28) !important;
     background: rgba(9,17,31,.96) !important;
     box-shadow: 0 14px 36px rgba(12,25,43,.24) !important;
     border-radius: 15px !important;
     backdrop-filter: blur(18px);
-  }
-  #toast {
+  }#toast{
     border: 1px solid rgba(105,210,236,.42) !important;
     background: rgba(10,20,36,.97) !important;
     box-shadow: 0 14px 38px rgba(0,0,0,.3) !important;
     border-radius: 11px !important;
-  }
-  #pro-btn {
+  }#pro-btn{
     background: linear-gradient(135deg,#167eaa,#3157a6) !important;
     border: 1px solid rgba(137,218,241,.4) !important;
     box-shadow: 0 10px 28px rgba(17,90,139,.28) !important;
-  }
-  #pro {
+  }#pro{
     background: rgba(11,20,36,.98) !important;
     border: 1px solid rgba(117,173,208,.26) !important;
     box-shadow: 0 20px 55px rgba(0,0,0,.38) !important;
+  }#pro button{ cursor: pointer; }#pro button.on{ background: #167eaa !important; border-color: #57c4e4 !important; }#pro .it{ background: #17243b !important; }#sidebar .text-slate-400{ color: #91a1b8 !important; }#sidebar .text-slate-300{ color: #b9c7d9 !important; }
+  @media (max-width: 1023px) {.glass-header{ min-height: 62px; padding: 9px 12px !important; }#sidebar{ width: min(360px, 90vw) !important; }#sidebar > div{ padding: 12px !important; }#render-controls-bar{ max-width: 100%; }#render-controls-bar > div{ max-width: 100%; }#bim-inspector{ bottom: 8px !important; left: 8px !important; right: 8px !important; }
   }
-  #pro button { cursor: pointer; }
-  #pro button.on { background: #167eaa !important; border-color: #57c4e4 !important; }
-  #pro .it { background: #17243b !important; }
-  #sidebar .text-slate-400 { color: #91a1b8 !important; }
-  #sidebar .text-slate-300 { color: #b9c7d9 !important; }
-  @media (max-width: 1023px) {
-    .glass-header { min-height: 62px; padding: 9px 12px !important; }
-    #sidebar { width: min(360px, 90vw) !important; }
-    #sidebar > div { padding: 12px !important; }
-    #render-controls-bar { max-width: 100%; }
-    #render-controls-bar > div { max-width: 100%; }
-    #bim-inspector { bottom: 8px !important; left: 8px !important; right: 8px !important; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  @media (prefers-reduced-motion: reduce) {*,*::before,*::after{ scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
   }
 </style>
 
@@ -284,7 +218,7 @@
           <span>🧱</span>
           <span>Wall Builder</span>
          
-      <button id="mobile-sidebar-btn" type="button" class="lg:hidden px-3 py-1.5 rounded-xl bg-[#0f1f45] hover:bg-sky-900 border border-sky-800 text-xs font-bold text-slate-100">
+      <button id="mobile-sidebar-btn" type="button" class="lg:hidden px-3 py-1.5 rounded-xl bg-[#0f1f45]  border border-sky-800 text-xs font-bold text-slate-100">
         ⚙️ الطبقات
       </button>
     </div>
@@ -303,7 +237,7 @@
             <label for="preset-select" class="text-xs font-extrabold text-sky-300">📐 النموذج التفصيلي (BIM Preset)</label>
             <div class="flex items-center gap-1 bg-[#060e21] rounded-lg p-0.5 border border-sky-900/70">
               <button type="button" id="unit-cm" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-400 text-slate-950 transition">سم</button>
-              <button type="button" id="unit-mm" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition">مم</button>
+              <button type="button" id="unit-mm" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-400  transition">مم</button>
             </div>
           </div>
           <select id="preset-select" class="w-full bg-[#060e21] text-slate-100 text-xs font-semibold rounded-lg px-2.5 py-2 border border-sky-900/80 focus:border-sky-400 focus:outline-none"></select>
@@ -321,7 +255,7 @@
               <span class="block text-[10px] text-slate-400 mb-1">اتجاه الألواح</span>
               <div class="grid grid-cols-2 gap-1 bg-[#060e21] p-0.5 rounded-lg border border-sky-900/70">
                 <button type="button" data-orient="horizontal" class="orient-btn py-1 rounded text-[11px] font-bold bg-indigo-500 text-white">أفقي</button>
-                <button type="button" data-orient="vertical" class="orient-btn py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white">طولي</button>
+                <button type="button" data-orient="vertical" class="orient-btn py-1 rounded text-[11px] font-bold text-slate-400 ">طولي</button>
               </div>
             </div>
             <div>
@@ -339,12 +273,12 @@
         <div id="gypsum-options-box" class="hidden bg-[#0f1f45] rounded-xl p-3 border border-amber-500/40 space-y-2">
           <span class="block text-xs font-extrabold text-amber-300">✨ نمط السقف الجبسي المعلق</span>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-gypsum="tile" class="gypsum-btn px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#060e21] text-slate-300 hover:bg-slate-800 transition">بلاطات 60×60</button>
+            <button type="button" data-gypsum="tile" class="gypsum-btn px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#060e21] text-slate-300  transition">بلاطات 60×60</button>
             <label class="flex items-center gap-1 text-[11px] font-bold text-slate-300"><input type="checkbox" id="xray-toggle"> كشف تسليح البلاطة</label>
             <button type="button" data-gypsum="flat" class="gypsum-btn px-2 py-1.5 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition">مستوي</button>
-            <button type="button" data-gypsum="cove" class="gypsum-btn px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#060e21] text-slate-300 hover:bg-slate-800 transition">بيت نور مخفي LED</button>
-            <button type="button" data-gypsum="shadow" class="gypsum-btn px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#060e21] text-slate-300 hover:bg-slate-800 transition">ظل جداري 2 سم</button>
-            <button type="button" data-gypsum="multi" class="gypsum-btn px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#060e21] text-slate-300 hover:bg-slate-800 transition">متعدد المستويات</button>
+            <button type="button" data-gypsum="cove" class="gypsum-btn px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#060e21] text-slate-300  transition">بيت نور مخفي LED</button>
+            <button type="button" data-gypsum="shadow" class="gypsum-btn px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#060e21] text-slate-300  transition">ظل جداري 2 سم</button>
+            <button type="button" data-gypsum="multi" class="gypsum-btn px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#060e21] text-slate-300  transition">متعدد المستويات</button>
           </div>
         </div>
 
@@ -374,13 +308,13 @@
             طبقات الجدار
           </span>
           <div class="flex items-center gap-1">
-            <button type="button" id="select-mode-btn" class="px-2 py-1 rounded-lg bg-[#0f1f45] hover:bg-sky-900 text-[11px] font-bold text-slate-200 border border-sky-800/70 transition">
+            <button type="button" id="select-mode-btn" class="px-2 py-1 rounded-lg bg-[#0f1f45]  text-[11px] font-bold text-slate-200 border border-sky-800/70 transition">
               🎯 تحديد
             </button>
-            <button type="button" id="deselect-layer-btn" class="hidden px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-[11px] font-bold text-amber-300 border border-amber-500/40 transition">
+            <button type="button" id="deselect-layer-btn" class="hidden px-2 py-1 rounded-lg bg-amber-500/20  text-[11px] font-bold text-amber-300 border border-amber-500/40 transition">
               إلغاء التحديد
             </button>
-            <button type="button" id="undo-btn" disabled class="px-2 py-1 rounded-lg bg-[#0f1f45] hover:bg-sky-900 disabled:opacity-40 text-[11px] font-bold text-slate-200 border border-sky-800/70 transition">
+            <button type="button" id="undo-btn" disabled class="px-2 py-1 rounded-lg bg-[#0f1f45]  disabled:opacity-40 text-[11px] font-bold text-slate-200 border border-sky-800/70 transition">
               ↶ تراجع
             </button>
           </div>
@@ -393,7 +327,7 @@
         <div class="bg-[#0f1f45] rounded-xl p-3 border border-sky-900/50 space-y-2">
           <label for="material-select" class="block text-xs font-bold text-slate-200">➕ إضافة طبقة / مادة جديدة</label>
           <select id="material-select" class="w-full bg-[#060e21] text-slate-200 text-xs font-semibold rounded-lg px-2.5 py-2 border border-sky-900/80 focus:border-sky-400 focus:outline-none"></select>
-          <button type="button" id="add-layer-btn" class="w-full py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-extrabold shadow-md shadow-sky-500/15 transition">
+          <button type="button" id="add-layer-btn" class="w-full py-2 rounded-lg bg-sky-400  text-slate-950 text-xs font-extrabold shadow-md shadow-sky-500/15 transition">
             + إضافة بعد الطبقة المحددة
           </button>
           <p class="text-[10px] leading-4 text-slate-400">يمكنك تحديد الطبقة بالنقر عليها مباشرة في المسقط أو المقطع، ثم إضافة الطبقة الجديدة بعدها.</p>
@@ -407,10 +341,10 @@
           </div>
           <input id="explode-slider" type="range" min="0" max="160" value="0" class="w-full" />
           <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" id="reset-cam-btn" class="px-2.5 py-2 rounded-lg bg-[#060e21] hover:bg-slate-800 border border-sky-900/80 text-xs font-bold text-slate-200 transition">
+            <button type="button" id="reset-cam-btn" class="px-2.5 py-2 rounded-lg bg-[#060e21]  border border-sky-900/80 text-xs font-bold text-slate-200 transition">
               🔄 إعادة الزاوية
             </button>
-            <button type="button" id="export-png-btn" class="px-2.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-sm transition">
+            <button type="button" id="export-png-btn" class="px-2.5 py-2 rounded-lg bg-emerald-600  text-xs font-bold text-white shadow-sm transition">
               📸 صدّر PNG عالية الدقة
             </button>
           </div>
@@ -427,25 +361,25 @@
         <!-- View Tabs -->
         <div class="pointer-events-auto flex items-center bg-[#060e21]/92 backdrop-blur-md p-1 rounded-xl border border-sky-900/70 shadow-xl">
           <button type="button" data-view="3d" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 transition">🧊 منظور 3D (BIM)</button>
-          <button type="button" data-view="section" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">📐 مقطع 2D</button>
-          <button type="button" data-view="plan" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">🗺️ مسقط أفقي 2D</button>
+          <button type="button" data-view="section" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300  transition">📐 مقطع 2D</button>
+          <button type="button" data-view="plan" class="view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300  transition">🗺️ مسقط أفقي 2D</button>
         </div>
 
         <!-- 3D Render Styles (5 Styles) + Callout Toggle + Cutaway Toggle -->
         <div id="render-controls-bar" class="pointer-events-auto flex flex-wrap items-center gap-1.5">
           <div class="flex items-center bg-[#060e21]/92 backdrop-blur-md p-1 rounded-xl border border-sky-900/70 shadow-xl flex-wrap">
-            <button type="button" data-style="color" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🎨 ألوان</button>
+            <button type="button" data-style="color" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300  transition">🎨 ألوان</button>
             <button type="button" data-style="bimShadow" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-500 text-white transition">☀️ BIM ظلال حادة</button>
-            <button type="button" data-style="hatch" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">📐 معماري مهشّر</button>
-            <button type="button" data-style="rhino" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🧊 رماديات</button>
-            <button type="button" data-style="ink" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition">🖋️ قلم حبر</button>
+            <button type="button" data-style="hatch" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300  transition">📐 معماري مهشّر</button>
+            <button type="button" data-style="rhino" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300  transition">🧊 رماديات</button>
+            <button type="button" data-style="ink" class="style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300  transition">🖋️ قلم حبر</button>
           </div>
 
           <button type="button" id="toggle-callouts-btn" class="px-3 py-2 rounded-xl bg-sky-500 text-slate-950 border border-sky-300 text-xs font-extrabold shadow-lg transition">
             🏷️ تسميات 3D
           </button>
 
-          <button type="button" id="cutaway-btn" class="hidden px-3 py-2 rounded-xl bg-[#060e21]/92 text-amber-300 border border-amber-400/50 hover:bg-amber-500 hover:text-slate-950 text-xs font-extrabold shadow-lg transition">
+          <button type="button" id="cutaway-btn" class="hidden px-3 py-2 rounded-xl bg-[#060e21]/92 text-amber-300 border border-amber-400/50   text-xs font-extrabold shadow-lg transition">
             ✂️ كشف الطبقات
           </button>
         </div>
@@ -1498,7 +1432,7 @@
                   state.selectedLayerIdx = bim.layerIdx;
                   if (state.selectMode) {
                     state.selectMode = false;
-                    els.selectModeBtn.className = 'px-2 py-1 rounded-lg bg-[#0f1f45] hover:bg-sky-900 text-[11px] font-bold text-slate-200 border border-sky-800/70 transition';
+                    els.selectModeBtn.className = 'px-2 py-1 rounded-lg bg-[#0f1f45]  text-[11px] font-bold text-slate-200 border border-sky-800/70 transition';
                   }
                   renderLayersList();
                   rebuild3D();
@@ -3852,7 +3786,7 @@ print(OUT)
 
         const row = document.createElement('div');
         row.className = `p-2 rounded-xl border transition flex items-center justify-between gap-2 ${
-          isSel ? 'bg-sky-500/20 border-sky-400' : 'bg-[#0f1f45]/75 border-sky-900/50 hover:border-sky-700'
+          isSel ? 'bg-sky-500/20 border-sky-400' : 'bg-[#0f1f45]/75 border-sky-900/50 '
         }`;
 
         row.innerHTML = `
@@ -3863,9 +3797,9 @@ print(OUT)
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <input type="number" step="0.5" min="0.2" max="100" value="${state.unit === 'mm' ? Math.round(layer.t * 10) : layer.t}" data-thick="${idx}" class="w-14 bg-[#060e21] text-sky-300 text-[11px] font-mono font-bold rounded px-1.5 py-0.5 border border-sky-900 text-center focus:outline-none focus:border-sky-400" />
-            <button type="button" data-up="${idx}" class="p-1 rounded bg-[#060e21] hover:bg-sky-900 text-[10px]" title="أعلى">↑</button>
-            <button type="button" data-down="${idx}" class="p-1 rounded bg-[#060e21] hover:bg-sky-900 text-[10px]" title="أسفل">↓</button>
-            <button type="button" data-del="${idx}" class="p-1 rounded bg-rose-950/70 hover:bg-rose-600 text-rose-300 hover:text-white text-[10px]" title="حذف">×</button>
+            <button type="button" data-up="${idx}" class="p-1 rounded bg-[#060e21]  text-[10px]" title="أعلى">↑</button>
+            <button type="button" data-down="${idx}" class="p-1 rounded bg-[#060e21]  text-[10px]" title="أسفل">↓</button>
+            <button type="button" data-del="${idx}" class="p-1 rounded bg-rose-950/70  text-rose-300  text-[10px]" title="حذف">×</button>
           </div>
         `;
         els.layersList.appendChild(row);
@@ -3909,7 +3843,7 @@ print(OUT)
       document.querySelectorAll('.gypsum-btn').forEach(btn => {
         const active = btn.dataset.gypsum === state.gypsumStyle;
         btn.className = `gypsum-btn px-2 py-1.5 rounded-lg text-[11px] font-bold transition ${
-          active ? 'bg-amber-400 text-slate-950' : 'bg-[#060e21] text-slate-300 hover:bg-slate-800'
+          active ? 'bg-amber-400 text-slate-950' : 'bg-[#060e21] text-slate-300 '
         }`;
       });
     }
@@ -3917,11 +3851,11 @@ print(OUT)
     function updateHourdiButtons() {
       document.querySelectorAll('.hourdi-direction-btn').forEach(btn => {
         const active = btn.dataset.hourdiDirection === state.hourdiDirection;
-        btn.className = `hourdi-direction-btn py-1.5 rounded-lg text-[11px] font-bold ${active ? 'bg-emerald-400 text-slate-950' : 'bg-[#060e21] text-slate-300 hover:bg-slate-800'}`;
+        btn.className = `hourdi-direction-btn py-1.5 rounded-lg text-[11px] font-bold ${active ? 'bg-emerald-400 text-slate-950' : 'bg-[#060e21] text-slate-300 '}`;
       });
       document.querySelectorAll('.hourdi-support-btn').forEach(btn => {
         const active = btn.dataset.hourdiSupport === state.hourdiSupport;
-        btn.className = `hourdi-support-btn py-1.5 rounded-lg text-[11px] font-bold ${active ? 'bg-emerald-400 text-slate-950' : 'bg-[#060e21] text-slate-300 hover:bg-slate-800'}`;
+        btn.className = `hourdi-support-btn py-1.5 rounded-lg text-[11px] font-bold ${active ? 'bg-emerald-400 text-slate-950' : 'bg-[#060e21] text-slate-300 '}`;
       });
     }
 
@@ -3931,14 +3865,14 @@ print(OUT)
       els.unitCm.addEventListener('click', () => {
         state.unit = 'cm';
         els.unitCm.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-400 text-slate-950 transition';
-        els.unitMm.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition';
+        els.unitMm.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-400  transition';
         renderLayersList();
         refreshView();
       });
       els.unitMm.addEventListener('click', () => {
         state.unit = 'mm';
         els.unitMm.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-400 text-slate-950 transition';
-        els.unitCm.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition';
+        els.unitCm.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-400  transition';
         renderLayersList();
         refreshView();
       });
@@ -3949,7 +3883,7 @@ print(OUT)
           document.querySelectorAll('.view-tab').forEach(b => {
             b.className = b === btn
               ? 'view-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 transition'
-              : 'view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+              : 'view-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300  transition';
           });
           refreshView();
         });
@@ -3961,7 +3895,7 @@ print(OUT)
           document.querySelectorAll('.style-tab').forEach(b => {
             b.className = b === btn
               ? 'style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-500 text-white transition'
-              : 'style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition';
+              : 'style-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-300  transition';
           });
           rebuild3D();
         });
@@ -3980,7 +3914,7 @@ print(OUT)
         state.cutaway = !state.cutaway;
         els.cutawayBtn.className = state.cutaway
           ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 border border-amber-300 text-xs font-extrabold shadow-lg transition'
-          : 'px-3 py-2 rounded-xl bg-[#060e21]/92 text-amber-300 border border-amber-400/50 hover:bg-amber-500 hover:text-slate-950 text-xs font-extrabold shadow-lg transition';
+          : 'px-3 py-2 rounded-xl bg-[#060e21]/92 text-amber-300 border border-amber-400/50   text-xs font-extrabold shadow-lg transition';
         rebuild3D();
       });
 
@@ -4011,7 +3945,7 @@ print(OUT)
           document.querySelectorAll('.orient-btn').forEach(b => {
             b.className = b === btn
               ? 'orient-btn py-1 rounded text-[11px] font-bold bg-indigo-500 text-white'
-              : 'orient-btn py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white';
+              : 'orient-btn py-1 rounded text-[11px] font-bold text-slate-400 ';
           });
           rebuild3D();
         });
@@ -4064,7 +3998,7 @@ print(OUT)
         state.selectMode = !state.selectMode;
         els.selectModeBtn.className = state.selectMode
           ? 'px-2 py-1 rounded-lg bg-sky-400 text-slate-950 text-[11px] font-extrabold border border-sky-300 transition'
-          : 'px-2 py-1 rounded-lg bg-[#0f1f45] hover:bg-sky-900 text-[11px] font-bold text-slate-200 border border-sky-800/70 transition';
+          : 'px-2 py-1 rounded-lg bg-[#0f1f45]  text-[11px] font-bold text-slate-200 border border-sky-800/70 transition';
         showToast(state.selectMode ? 'انقر على أي طبقة في المشهد لتحديدها' : 'تم إيقاف وضع التحديد');
       });
 
@@ -4320,7 +4254,7 @@ box.onclick=e=>{const d=e.target.dataset;
   else if('stop' in d) stopBuild();
   else if('all' in d) document.getElementById('pro-all').innerHTML=Object.values(ALL_PRESETS).map(p=>{const a=audit(p.layers,p); return a.length?`<p><b>${esc(p.name)}</b><br>• ${a.map(x=>esc(x.msg)).join('<br>• ')}</p>`:'';}).join('');
   else if('csv' in d){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+box.rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'})); a.download='boq.csv'; a.click();}};
-box.onchange=e=>{const d=e.target.dataset; if('te' in d){Te=+e.target.value; view(); return;} if('area' in d){area=Number.isFinite(+e.target.value)?Math.max(0,Math.min(1000000,+e.target.value)):0; view(); return;} if('waste' in d){wastePercent=Number.isFinite(+e.target.value)?Math.max(0,Math.min(50,+e.target.value)):0; view(); return;} if('projectFile' in d && e.target.files && e.target.files[0]){ const file=e.target.files[0], reader=new FileReader(); reader.onload=()=>{try{ const project=JSON.parse(reader.result); if(!project||project.app!=='Wall Builder Studio'||project.schemaVersion!==1||!ALL_PRESETS[project.presetId]||!Array.isArray(project.layers)||!project.layers.length||project.layers.length>200) throw new Error('ملف مشروع غير صالح أو إصدار غير مدعوم'); const clean=project.layers.map((l,i)=>{ if(!l||!MATERIALS[l.mat]||!Number.isFinite(Number(l.t))||Number(l.t)<=0||Number(l.t)>500) throw new Error('بيانات طبقة غير صالحة عند الطبقة '+(i+1)); const safeName=String(l.name||MATERIALS[l.mat].name).slice(0,180).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c])); return {mat:l.mat,t:Number(l.t),name:safeName}; }); loadPreset(project.presetId); state.layers=clean; state.wallLayerCount=Number.isInteger(project.wallLayerCount)?Math.max(0,Math.min(clean.length,project.wallLayerCount)):state.wallLayerCount; const q=project.settings||{}; const qs=project.quantitySettings||{}; if(Number.isFinite(Number(qs.area))) area=Math.max(0,Math.min(1000000,Number(qs.area))); if(Number.isFinite(Number(qs.wastePercent))) wastePercent=Math.max(0,Math.min(50,Number(qs.wastePercent))); if(['cm','mm'].includes(q.unit)) state.unit=q.unit; if(['flat','tile','cove','shadow','multi'].includes(q.gypsumStyle)) state.gypsumStyle=q.gypsumStyle; if(['oneway','twoway'].includes(q.hourdiDirection)) state.hourdiDirection=q.hourdiDirection; if(['simple','cantilever'].includes(q.hourdiSupport)) state.hourdiSupport=q.hourdiSupport; if(['horizontal','vertical'].includes(q.facadeOrient)) state.facadeOrient=q.facadeOrient; if(['aluminum','stainless','cross'].includes(q.substructure)) state.substructure=q.substructure; if(Number.isFinite(Number(q.explodeMm))) state.explodeMm=Math.max(0,Math.min(160,Number(q.explodeMm))); els.unitCm.className=state.unit==='cm'?'px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-400 text-slate-950 transition':'px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition'; els.unitMm.className=state.unit==='mm'?'px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-400 text-slate-950 transition':'px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition'; els.explodeSlider.value=state.explodeMm; els.explodeVal.textContent=state.explodeMm+' مم'; updateGypsumButtons(); updateHourdiButtons(); renderLayersList(); refreshView(); view(); showToast('تم فتح المشروع واستعادة طبقاته وإعداداته'); }catch(err){ showToast(err.message||'تعذر فتح ملف المشروع'); } }; reader.readAsText(file); }};
+box.onchange=e=>{const d=e.target.dataset; if('te' in d){Te=+e.target.value; view(); return;} if('area' in d){area=Number.isFinite(+e.target.value)?Math.max(0,Math.min(1000000,+e.target.value)):0; view(); return;} if('waste' in d){wastePercent=Number.isFinite(+e.target.value)?Math.max(0,Math.min(50,+e.target.value)):0; view(); return;} if('projectFile' in d && e.target.files && e.target.files[0]){ const file=e.target.files[0], reader=new FileReader(); reader.onload=()=>{try{ const project=JSON.parse(reader.result); if(!project||project.app!=='Wall Builder Studio'||project.schemaVersion!==1||!ALL_PRESETS[project.presetId]||!Array.isArray(project.layers)||!project.layers.length||project.layers.length>200) throw new Error('ملف مشروع غير صالح أو إصدار غير مدعوم'); const clean=project.layers.map((l,i)=>{ if(!l||!MATERIALS[l.mat]||!Number.isFinite(Number(l.t))||Number(l.t)<=0||Number(l.t)>500) throw new Error('بيانات طبقة غير صالحة عند الطبقة '+(i+1)); const safeName=String(l.name||MATERIALS[l.mat].name).slice(0,180).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c])); return {mat:l.mat,t:Number(l.t),name:safeName}; }); loadPreset(project.presetId); state.layers=clean; state.wallLayerCount=Number.isInteger(project.wallLayerCount)?Math.max(0,Math.min(clean.length,project.wallLayerCount)):state.wallLayerCount; const q=project.settings||{}; const qs=project.quantitySettings||{}; if(Number.isFinite(Number(qs.area))) area=Math.max(0,Math.min(1000000,Number(qs.area))); if(Number.isFinite(Number(qs.wastePercent))) wastePercent=Math.max(0,Math.min(50,Number(qs.wastePercent))); if(['cm','mm'].includes(q.unit)) state.unit=q.unit; if(['flat','tile','cove','shadow','multi'].includes(q.gypsumStyle)) state.gypsumStyle=q.gypsumStyle; if(['oneway','twoway'].includes(q.hourdiDirection)) state.hourdiDirection=q.hourdiDirection; if(['simple','cantilever'].includes(q.hourdiSupport)) state.hourdiSupport=q.hourdiSupport; if(['horizontal','vertical'].includes(q.facadeOrient)) state.facadeOrient=q.facadeOrient; if(['aluminum','stainless','cross'].includes(q.substructure)) state.substructure=q.substructure; if(Number.isFinite(Number(q.explodeMm))) state.explodeMm=Math.max(0,Math.min(160,Number(q.explodeMm))); els.unitCm.className=state.unit==='cm'?'px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-400 text-slate-950 transition':'px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-400  transition'; els.unitMm.className=state.unit==='mm'?'px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-400 text-slate-950 transition':'px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-400  transition'; els.explodeSlider.value=state.explodeMm; els.explodeVal.textContent=state.explodeMm+' مم'; updateGypsumButtons(); updateHourdiButtons(); renderLayersList(); refreshView(); view(); showToast('تم فتح المشروع واستعادة طبقاته وإعداداته'); }catch(err){ showToast(err.message||'تعذر فتح ملف المشروع'); } }; reader.readAsText(file); }};
 const base=refreshView; refreshView=function(){base.apply(this,arguments); if(!box.hidden) view();};
 window.__pro={audit,thermal};
 })();
