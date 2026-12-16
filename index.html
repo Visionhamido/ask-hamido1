@@ -30,11 +30,27 @@ if('requestIdleCallback' in window)requestIdleCallback(loadGTM,{timeout:6000});e
 <link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🏛️&lt;/text&gt;&lt;/svg&gt;" rel="icon"/>
 <title>اسأل حاميدو | المنصة المعمارية والإنشائية الشاملة — م. محمد عمار حجيج</title>
 <!-- Tailwind CSS (static build, phase 2) -->
+<style id="hx-cls-critical">
+html{scrollbar-gutter:stable}
+#hxAuthBg{display:block!important;position:fixed;inset:0;width:100%;height:100%;margin:0;z-index:-1;visibility:hidden;opacity:0;pointer-events:none;contain:strict;transform:translateZ(0)}
+body.hx-entered:has(#view-auth.active) #hxAuthBg{visibility:visible;opacity:1}
+html[data-perf-tier="ultra-performance"] #hxAuthBg{visibility:hidden!important;opacity:0!important}
+.glass-header{min-height:220px;contain:layout style}
+.glass-header>div{min-height:inherit}
+#brandLogoBtn{flex:none;min-height:62px}
+@media(min-width:480px){.glass-header{min-height:180px}}@media(min-width:640px){.glass-header{min-height:144px}#brandLogoBtn{min-width:300px}}
+@media(min-width:1024px){.glass-header{min-height:144px}}
+.glass-header nav{min-height:38px}
+.glass-header nav .nav-pill,.glass-header nav .hx-top{min-height:38px;white-space:nowrap;flex:none}
+.glass-header nav .hx-dd{flex:none}
+main{min-height:calc(100dvh - 220px)}@media(min-width:480px){main{min-height:calc(100dvh - 180px)}}
+@media(min-width:640px){main{min-height:calc(100dvh - 144px)}}
+.fa-solid,.fa-brands,.fa-regular{display:inline-block;width:1em;min-width:1em;text-align:center;line-height:1}
+</style>
 <link rel="stylesheet" href="assets/site.css"/>
-<!-- Google Fonts: Cairo & Tajawal & JetBrains Mono -->
+<!-- Google Fonts @font-face rules are unified in assets/site.css -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&amp;family=JetBrains+Mono:wght@400;700&amp;family=Manrope:wght@300;600;700;800&amp;display=swap" rel="stylesheet"/>
 <!-- Font Awesome subset is included in assets/site.css -->
 <style>
     :root {
@@ -262,8 +278,6 @@ if('requestIdleCallback' in window)requestIdleCallback(loadGTM,{timeout:6000});e
 <style id="hamido-welcome-match">
 .luxury-canvas-bg{background:radial-gradient(circle at var(--mouse-x) var(--mouse-y),rgba(46,224,238,.22),transparent 38%),radial-gradient(ellipse at 15% 35%,rgba(0,111,255,.55),transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(0,78,255,.45),transparent 55%),#05070d!important}
 .glass-header{background:rgba(9,16,32,.62)!important;backdrop-filter:blur(24px) saturate(150%);border-bottom:1px solid rgba(130,170,255,.22)!important}
-#hxAuthBg{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-body:has(#view-auth.active) #hxAuthBg{display:block}
 #view-auth.active{animation-duration:.22s!important}
 #view-auth .glass-card{background:rgba(255,255,255,.92)!important;border:1px solid #fff!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 24px 64px rgba(0,8,40,.34);animation:hxUp .38s cubic-bezier(.22,1,.36,1) both}
 #view-auth .glass-card.hx-about{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.3)!important;animation-delay:.05s}
@@ -354,9 +368,13 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
   }
   html[data-perf-tier="ultra-performance"] .luxury-canvas-bg,
   html[data-perf-tier="ultra-performance"] .luxury-aurora,
-  html[data-perf-tier="ultra-performance"] .blueprint-grid,
+  html[data-perf-tier="ultra-performance"] .blueprint-grid {
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
   html[data-perf-tier="ultra-performance"] #hxAuthBg {
-    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
   }
   html[data-perf-tier="ultra-performance"] *,
   html[data-perf-tier="ultra-performance"] *::before,
@@ -510,7 +528,7 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
 /* Performance phase 1: reserve icon space before Font Awesome arrives (no visual redesign). */
 .fa-solid,.fa-brands,.fa-regular{display:inline-block;width:1em;min-width:1em;text-align:center;line-height:1}
 #hxWelcomeOverlay{contain:layout paint}#hxWelcomeFrame{width:100%;height:100%}
-#hxAuthBg{display:block!important;position:fixed;inset:0;width:100vw;height:100dvh;z-index:-1;visibility:hidden;opacity:0;pointer-events:none;contain:strict;transform:translateZ(0)}body:has(#view-auth.active) #hxAuthBg{visibility:visible;opacity:1}html[data-perf-tier="ultra-performance"] #hxAuthBg{display:none!important}img{height:auto}</style>
+#hxAuthBg{display:block!important;position:fixed;inset:0;width:100%;height:100%;margin:0;z-index:-1;visibility:hidden;opacity:0;pointer-events:none;contain:strict;transform:translateZ(0)}body.hx-entered:has(#view-auth.active) #hxAuthBg{visibility:visible;opacity:1}html[data-perf-tier="ultra-performance"] #hxAuthBg{visibility:hidden!important;opacity:0!important}img{height:auto}</style>
 <script>
 (function(){try{
   var st=history.state,v=st&&typeof st==='object'&&st.hamedoAppRoute===true?st.hamedoAppView:null;
@@ -693,9 +711,9 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
   }
 </style>
 </head>
-<body class="antialiased selection:bg-blue-600 selection:text-white"><div id="hxWelcomeOverlay" style="position:fixed;inset:0;z-index:9999;background:#060910"><iframe id="hxWelcomeFrame" srcdoc="&lt;!DOCTYPE html&gt;
+<body class="antialiased selection:bg-blue-600 selection:text-white"><canvas aria-hidden="true" id="hxAuthBg" width="1" height="1" style="display:block;position:fixed;inset:0;width:100%;height:100%;margin:0;z-index:-1;pointer-events:none;contain:strict"></canvas><div id="hxWelcomeOverlay" style="position:fixed;inset:0;z-index:9999;background:#060910"><iframe id="hxWelcomeFrame" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;
-&lt;head&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&amp;amp;family=Manrope:wght@300;600;700;800&amp;amp;display=swap&quot;&gt;
+&lt;head&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;assets/site.css&quot;&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
 &lt;meta name=&quot;theme-color&quot; content=&quot;#05070d&quot;&gt;
@@ -1986,7 +2004,6 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 &lt;/body&gt;
 &lt;/html&gt;
 " style="width:100%;height:100%;border:0;display:block" title="اسأل حاميدو"></iframe></div>
-<canvas aria-hidden="true" id="hxAuthBg"></canvas>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe height="0" src="https://www.googletagmanager.com/ns.html?id=GTM-NQ9XD6GN" style="display:none;visibility:hidden" width="0"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
@@ -1999,7 +2016,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <!-- ======================================================================
        PERSISTENT TOP NAVIGATION HEADER
        ====================================================================== -->
-<header class="glass-header sticky top-0 z-40 w-full">
+<header class="glass-header sticky top-0 z-40 w-full" id="hxSiteHeader">
 <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3">
 <div class="flex flex-wrap items-center justify-between gap-3">
 <!-- Brand Logo & Title ("اسأل حاميدو") -->
@@ -2083,7 +2100,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <!-- ======================================================================
        MAIN CONTENT CONTAINER
        ====================================================================== -->
-<main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
+<main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10" id="hxAppMain">
 <!-- ====================================================================
          VIEW 1: LOGIN / SIGNUP & ARCHITECT SIGNATURE LANDING (DEFAULT ACTIVE)
          ==================================================================== -->
@@ -5925,6 +5942,7 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     try{if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:type},'*');}catch(err){}
   }
   function hideWelcome(){
+    document.body.classList.add('hx-entered');
     if(ov){
       ov.style.display='none';
       notifyWelcomeFrame('hx-pause-scene');
@@ -5934,6 +5952,7 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   }
   window.hxHideWelcome=hideWelcome;
   window.hxShowWelcome=function(){
+    document.body.classList.remove('hx-entered');
     document.documentElement.classList.remove('hx-restoring');
     if(ov){
       ov.style.display='block';
@@ -5957,6 +5976,7 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   if(location.hash==='#signup') hideWelcome();
   // Welcome was skipped (page restored after refresh): keep its 3D scene idle.
   if(ov && ov.style.display==='none'){
+    document.body.classList.add('hx-entered');
     var wf=document.getElementById('hxWelcomeFrame');
     notifyWelcomeFrame('hx-pause-scene');
     if(wf) wf.addEventListener('load',function(){notifyWelcomeFrame('hx-pause-scene');});
