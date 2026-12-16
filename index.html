@@ -1480,17 +1480,16 @@ body.theme-light .wx{color:#08152e}
 .cards-marquee-track.is-paused{animation-play-state:paused!important}
 
 .hx-trio{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:24px;padding:36px 10px;direction:rtl}
-.hx-s{width:265px;border-radius:38px;border:2px solid rgba(255,255,255,.75);padding:22px;text-align:right;color:#fff;box-shadow:0 30px 60px rgba(0,20,80,.3);animation:hxUp 1s cubic-bezier(.22,1,.36,1) both;transition:translate .45s}
-.hx-s:hover{translate:0 -12px}
+.hx-s{width:265px;border-radius:38px;border:2px solid rgba(255,255,255,.75);padding:22px;text-align:right;color:#fff;box-shadow:0 30px 60px rgba(0,20,80,.3);animation:hxUp 1s cubic-bezier(.22,1,.36,1) both,hxCardFloat 6s ease-in-out 1.2s infinite alternate;transition:translate .45s}
+.hx-s:hover{translate:0 -8px}
 .hx-s.s1{background:linear-gradient(170deg,#4658c8,#1b2150 65%)}
-.hx-s.s2{background:linear-gradient(170deg,#d9f1ff,#8fc6ee);color:#0c2a55;margin-top:-22px;animation-delay:.15s}
-.hx-s.s3{background:linear-gradient(170deg,#e4fff5,#97dccb);color:#073d38;animation-delay:.3s}
+.hx-s.s2{background:linear-gradient(170deg,#d9f1ff,#8fc6ee);color:#0c2a55;margin-top:-22px;animation-delay:.15s,2.2s}
+.hx-s.s3{background:linear-gradient(170deg,#e4fff5,#97dccb);color:#073d38;animation-delay:.3s,3.2s}
 .hx-s h3{font-size:30px;font-weight:900;margin:14px 0 4px;color:inherit}
 .hx-s p{font-size:13px;line-height:1.9;min-height:50px;opacity:.85;color:inherit}
 .hx-s a{display:block;text-align:center;margin-top:16px;padding:13px;border-radius:16px;background:#fff;color:#08152e;font-weight:800}
 .hx-art{height:190px;position:relative;perspective:600px}
-.hx-art i{position:absolute;left:50%;top:50%;border-radius:18px;box-shadow:0 18px 30px rgba(0,10,60,.3),inset 0 2px 3px rgba(255,255,255,.8);animation:hxFloat 5s ease-in-out infinite alternate}
-.hx-art i:nth-child(2){animation-delay:-1.7s}.hx-art i:nth-child(3){animation-delay:-3.4s}
+.hx-art i{position:absolute;left:50%;top:50%;border-radius:18px;box-shadow:0 18px 30px rgba(0,10,60,.3),inset 0 2px 3px rgba(255,255,255,.8);translate:0 -6px}
 .plans i{width:120px;height:120px;margin:-60px;transform:rotateX(58deg) rotateZ(45deg);background:linear-gradient(135deg,#ff9ad5,#8b6cff)}
 .plans i:nth-child(2){margin-top:-90px;background:linear-gradient(135deg,#b9a4ff,#4a7dff)}
 .plans i:nth-child(3){margin-top:-120px;background:repeating-linear-gradient(90deg,transparent 0 22px,#ffffffaa 22px 24px),linear-gradient(135deg,#9ff0fb,#2a8cff)}
@@ -1499,8 +1498,13 @@ body.theme-light .wx{color:#08152e}
 .talk i{width:128px;height:78px;margin:-64px -92px;border-radius:30px 30px 6px 30px;background:linear-gradient(135deg,#6ff0c4,#0fa98a)}
 .talk i:nth-child(2){margin:0 -34px;border-radius:30px 30px 30px 6px;background:linear-gradient(135deg,#fff,#cdeee6)}
 .talk i:nth-child(3){width:22px;height:22px;margin:42px -70px;border-radius:50%;background:#0fa98a}
-@keyframes hxFloat{to{translate:0 -13px}}
-.hx-art.shots i{animation-name:hxBob}@keyframes hxBob{to{transform:translateY(-76px)}}
+/* Phase 9: inner card artwork is static; only the outer card frame floats gently.
+   Welcome ambient layer (background + model) exists only on Welcome;
+   Portfolio/About get their own static light background. */
+body.hx-nonwelcome #ambient{display:none!important}
+body.hx-nonwelcome{background:linear-gradient(160deg,#e3f4ff,#a9d6f6 55%,#7fb9ed)}
+.hx-art.shots i{transform:translateY(-38px)}
+@keyframes hxCardFloat{to{transform:translateY(-6px)}}
 /* Phase 5: no animation work for hidden views or while Welcome is covered. */
 body.hx-motion-paused *,body.hx-motion-paused *:before,body.hx-motion-paused *:after{animation-play-state:paused!important}
 .view:not(.active) *, .view:not(.active) *:before, .view:not(.active) *:after{animation-play-state:paused!important}
@@ -1665,7 +1669,8 @@ function showView(name){
   activeView=name;
   document.querySelectorAll(&#x27;.view&#x27;).forEach(v=&gt;v.classList.toggle(&#x27;active&#x27;,v.id===&#x27;view-&#x27;+name));
   document.querySelectorAll(&#x27;.nav button[data-view]&#x27;).forEach(b=&gt;b.classList.toggle(&#x27;active&#x27;,b.dataset.view===name));
-  const light=typeof hxThemeTextLight!==&#x27;undefined&#x27;&amp;&amp;hxThemeTextLight;
+  document.body.classList.toggle(&#x27;hx-nonwelcome&#x27;,name!==&#x27;welcome&#x27;);
+  const light=name!==&#x27;welcome&#x27;||(typeof hxThemeTextLight!==&#x27;undefined&#x27;&amp;&amp;hxThemeTextLight);
   document.getElementById(&#x27;topbar&#x27;).classList.toggle(&#x27;light-mode&#x27;,light);
   document.getElementById(&#x27;app&#x27;).classList.toggle(&#x27;light-mode&#x27;,light);
   window.setTimeout(()=&gt;{document.querySelectorAll(&#x27;.view.active&#x27;).forEach(v=&gt;v.scrollTop=0)},50);
