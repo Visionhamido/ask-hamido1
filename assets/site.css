@@ -19,3 +19,7 @@ html[data-perf-tier="ultra-performance"] #hxAuthBg{visibility:hidden!important;o
 main{min-height:calc(100dvh - 220px)}@media(min-width:480px){main{min-height:calc(100dvh - 180px)}}
 @media(min-width:640px){main{min-height:calc(100dvh - 144px)}}
 .fa-solid,.fa-brands,.fa-regular{display:inline-block;width:1em;min-width:1em;text-align:center;line-height:1}
+
+/* Phase 5: no animation work in inactive views or behind Welcome. */
+.view-section:not(.active) *,.view-section:not(.active) *:before,.view-section:not(.active) *:after{animation-play-state:paused!important}
+body:not(.hx-entered) .luxury-canvas-bg,body:not(.hx-entered) .luxury-aurora,body:not(.hx-entered) .blueprint-grid,body:not(.hx-entered) .cards-marquee-track{animation-play-state:paused!important}

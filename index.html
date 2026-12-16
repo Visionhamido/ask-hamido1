@@ -6,8 +6,11 @@
 <script>
 window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
 (function(){let loaded=false;function loadGTM(){if(loaded)return;loaded=true;var j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id=GTM-NQ9XD6GN';document.head.appendChild(j);}
-['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,loadGTM,{once:true,passive:true}));
-if('requestIdleCallback' in window)requestIdleCallback(loadGTM,{timeout:6000});else addEventListener('load',()=>setTimeout(loadGTM,3500),{once:true});})();
+window.hxLoadGTM=loadGTM;
+// Phase 5: no idle load while the visitor is only viewing Welcome.
+// dataLayer events above are queued immediately and replayed by GTM
+// when it loads on the first real interaction or on entering the site.
+['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,loadGTM,{once:true,passive:true}));})();
 </script>
 <!-- End Google Tag Manager -->
 <meta charset="utf-8"/>
@@ -713,7 +716,7 @@ main{min-height:calc(100dvh - 220px)}@media(min-width:480px){main{min-height:cal
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white"><canvas aria-hidden="true" id="hxAuthBg" width="1" height="1" style="display:block;position:fixed;inset:0;width:100%;height:100%;margin:0;z-index:-1;pointer-events:none;contain:strict"></canvas><div id="hxWelcomeOverlay" style="position:fixed;inset:0;z-index:9999;background:#060910"><iframe id="hxWelcomeFrame" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;
-&lt;head&gt;&lt;style&gt;@font-face{font-family:'Cairo';font-style:normal;font-weight:300 900;font-display:swap;src:url(https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:'Cairo';font-style:normal;font-weight:300 900;font-display:swap;src:url(https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscRiyS.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Manrope';font-style:normal;font-weight:300 800;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}&lt;/style&gt;
+&lt;head&gt;&lt;style&gt;@font-face{font-family:&#x27;Cairo&#x27;;font-style:normal;font-weight:300 900;font-display:swap;src:url(https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2) format(&#x27;woff2&#x27;);unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:&#x27;Cairo&#x27;;font-style:normal;font-weight:300 900;font-display:swap;src:url(https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscRiyS.woff2) format(&#x27;woff2&#x27;);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:&#x27;Manrope&#x27;;font-style:normal;font-weight:300 800;font-display:swap;src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2) format(&#x27;woff2&#x27;);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}&lt;/style&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
 &lt;meta name=&quot;theme-color&quot; content=&quot;#05070d&quot;&gt;
@@ -1156,8 +1159,8 @@ body.morphing #app .service-art{
 .orb-two{width:145px;height:145px;bottom:-110px;right:7%;background:#00dbe7;animation:orbDrift 10s ease-in-out -2s infinite alternate-reverse}
 .scroll-hint{animation:hintBreathe 3.2s ease-in-out infinite}
 .btn-primary{position:relative;overflow:hidden;box-shadow:0 8px 30px rgba(80,198,255,.16)}
-.btn-primary:before{content:&quot;&quot;;position:absolute;top:-60%;left:-65%;width:35%;height:220%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#fff9,transparent);transition:left .7s;animation:buttonShimmer 5.4s ease-in-out 1.5s infinite}
-.btn-primary:hover:before{left:130%;animation-play-state:paused}
+.btn-primary:before{content:&quot;&quot;;position:absolute;top:-60%;left:-65%;width:35%;height:220%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#fff9,transparent);transition:transform .7s;animation:buttonShimmer 5.4s ease-in-out 1.5s infinite}
+.btn-primary:hover:before{transform:rotate(25deg) translateX(557%);animation-play-state:paused}
 .btn-primary .arrow{display:inline-block;transition:transform .35s}
 .btn-primary:hover .arrow,.btn-ghost:hover .arrow{transform:translate(3px,-3px)}
 .btn-ghost{backdrop-filter:blur(16px)}
@@ -1165,8 +1168,8 @@ body.morphing #app .service-art{
 @keyframes panelArrive{from{opacity:0;transform:perspective(1500px) translateY(36px) rotateX(4deg) scale(.975);filter:blur(8px)}to{opacity:1;transform:perspective(1500px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)) scale(1);filter:blur(0)}}
 @keyframes titleReveal{from{opacity:0;letter-spacing:.34em;transform:translateY(20px);filter:blur(8px)}to{opacity:1;letter-spacing:.18em;transform:none;filter:blur(0)}}
 @keyframes copyRise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
-@keyframes glassSweep{0%,60%{left:-55%;opacity:0}72%{opacity:1}100%{left:130%;opacity:0}}
-@keyframes statusPulse{0%,100%{box-shadow:0 0 0 3px #55edff18,0 0 9px #55edff88}50%{box-shadow:0 0 0 7px #55edff08,0 0 19px #55edffee}}
+@keyframes glassSweep{0%,60%{transform:rotate(24deg) translateX(0);opacity:0}72%{opacity:1}100%{transform:rotate(24deg) translateX(380%);opacity:0}}
+@keyframes statusPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.35);opacity:1}}
 @keyframes sparkle{0%,100%{transform:rotate(0) scale(.8);opacity:.55}50%{transform:rotate(90deg) scale(1.3);opacity:1}}
 @keyframes orbDrift{from{transform:translate3d(-10px,8px,0) scale(.9)}to{transform:translate3d(25px,-15px,0) scale(1.15)}}
 @keyframes hintBreathe{0%,100%{opacity:.45;transform:translate(-50%,0)}50%{opacity:.9;transform:translate(-50%,-4px)}}
@@ -1320,11 +1323,11 @@ body.morphing #app .welcome-panel .panel-theme-layer{
 .light-mode .motion-word{color:#087d9c}
 .light-mode .motion-equalizer i{background:linear-gradient(180deg,#00bcca,#587dff);box-shadow:0 0 12px #28bde966}
 @keyframes buttonShimmer{
-  0%,60%{left:-65%;opacity:0}
+  0%,60%{transform:rotate(25deg) translateX(0);opacity:0}
   68%{opacity:1}
-  100%{left:135%;opacity:0}
+  100%{transform:rotate(25deg) translateX(571%);opacity:0}
 }
-@keyframes equalizerWave{0%{height:6px;opacity:.72}100%{height:24px;opacity:1}}
+@keyframes equalizerWave{0%{transform:scaleY(.6);opacity:.72}100%{transform:scaleY(2.4);opacity:1}}
 @keyframes orbBreath{0%{transform:translate(-50%,-50%) scale(.86) rotate(-5deg)}100%{transform:translate(-50%,-50%) scale(1.16) rotate(8deg)}}
 @keyframes iconPop{0%,100%{transform:scale(1)}48%{transform:scale(1.07) rotate(-4deg)}}
 @media(max-width:720px){
@@ -1348,8 +1351,8 @@ body.morphing #app .welcome-panel .panel-theme-layer{
 
 /* ===== Global mouse illumination, glass navigation and continuous feature rail ===== */
 #cursorGlow{
- position:fixed;z-index:8;left:50%;top:50%;width:min(620px,75vw);height:min(620px,75vw);
- transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;
+ position:fixed;z-index:8;left:0;top:0;width:min(620px,75vw);height:min(620px,75vw);
+ transform:translate3d(50vw,50vh,0) translate(-50%,-50%);will-change:transform;border-radius:50%;pointer-events:none;opacity:0;
  background:radial-gradient(circle,rgba(57,209,255,.17) 0%,rgba(34,119,255,.11) 27%,rgba(43,226,214,.05) 48%,transparent 71%);
  filter:blur(12px);mix-blend-mode:screen;transition:opacity .45s ease;
 }
@@ -1454,10 +1457,10 @@ body.theme-light .wx{color:#08152e}
 .wx-dots{display:flex;gap:7px;margin:16px 0 30px}
 .wx-dots button{width:10px;height:6px;padding:0;border:0;border-radius:9px;background:rgba(127,160,220,.45);overflow:hidden;transition:width .5s var(--ease)}
 .wx-dots button.on{width:52px}
-.wx-dots i{display:block;height:100%;background:currentColor;width:0}
+.wx-dots i{display:block;height:100%;background:currentColor;width:100%;transform:scaleX(0);transform-origin:right}
 .wx-dots .on i{animation:fill 4.5s linear forwards}
 .wx-dots button{color:inherit}
-@keyframes fill{to{width:100%}}
+@keyframes fill{to{transform:scaleX(1)}}
 .wx-actions{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
 .wx-btn{position:relative;overflow:hidden;padding:14px 46px;border-radius:99px;background:#fff;color:#08152e;font:800 12px Manrope,sans-serif;letter-spacing:2px;box-shadow:0 14px 38px rgba(0,60,190,.35);transition:transform .35s var(--ease)}
 .wx-btn:after{content:&quot;&quot;;position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(25,119,255,.3),transparent 65%);transform:translateX(-120%);animation:shine 4s ease-in-out infinite}
@@ -1509,7 +1512,10 @@ body.theme-light .wx{color:#08152e}
 .talk i:nth-child(2){margin:0 -34px;border-radius:30px 30px 30px 6px;background:linear-gradient(135deg,#fff,#cdeee6)}
 .talk i:nth-child(3){width:22px;height:22px;margin:42px -70px;border-radius:50%;background:#0fa98a}
 @keyframes hxFloat{to{translate:0 -13px}}
-.hx-art.shots i{animation-name:hxBob}@keyframes hxBob{to{margin-top:-76px}}
+.hx-art.shots i{animation-name:hxBob}@keyframes hxBob{to{transform:translateY(-76px)}}
+/* Phase 5: no animation work for hidden views or while Welcome is covered. */
+body.hx-motion-paused *,body.hx-motion-paused *:before,body.hx-motion-paused *:after{animation-play-state:paused!important}
+.view:not(.active) *, .view:not(.active) *:before, .view:not(.active) *:after{animation-play-state:paused!important}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -1615,6 +1621,7 @@ body.theme-light .wx{color:#08152e}
 &lt;script&gt;
 const views=[&#x27;welcome&#x27;,&#x27;about&#x27;,&#x27;home&#x27;];
 let activeView=&#x27;welcome&#x27;;
+const hxMotionActive=()=&gt;!document.hidden&amp;&amp;!document.body.classList.contains(&#x27;hx-motion-paused&#x27;)&amp;&amp;!document.body.classList.contains(&#x27;hx-still&#x27;);
 let wheelLock=false;
 function showView(name){
   if(!views.includes(name))return;
@@ -1667,8 +1674,7 @@ if(cursorGlow &amp;&amp; window.matchMedia(&#x27;(hover:hover) and (pointer:fine
     if(cursorRaf)return;
     cursorRaf=requestAnimationFrame(()=&gt;{
       if(cursorPoint){
-        cursorGlow.style.left=cursorPoint.x+&#x27;px&#x27;;
-        cursorGlow.style.top=cursorPoint.y+&#x27;px&#x27;;
+        cursorGlow.style.transform=`translate3d(${cursorPoint.x}px,${cursorPoint.y}px,0) translate(-50%,-50%)`;
         document.body.classList.add(&#x27;pointer-active&#x27;);
       }
       cursorRaf=0;
@@ -1676,8 +1682,10 @@ if(cursorGlow &amp;&amp; window.matchMedia(&#x27;(hover:hover) and (pointer:fine
   },{passive:true});
   document.addEventListener(&#x27;pointerleave&#x27;,()=&gt;document.body.classList.remove(&#x27;pointer-active&#x27;));
   document.addEventListener(&#x27;pointerdown&#x27;,()=&gt;{
+    if(!cursorPoint)return;
+    const base=`translate3d(${cursorPoint.x}px,${cursorPoint.y}px,0) translate(-50%,-50%)`;
     cursorGlow.animate(
-      [{opacity:.95,transform:&#x27;translate(-50%,-50%) scale(.94)&#x27;},{opacity:.65,transform:&#x27;translate(-50%,-50%) scale(1.08)&#x27;},{opacity:.9,transform:&#x27;translate(-50%,-50%) scale(1)&#x27;}],
+      [{opacity:.95,transform:base+&#x27; scale(.94)&#x27;},{opacity:.65,transform:base+&#x27; scale(1.08)&#x27;},{opacity:.9,transform:base+&#x27; scale(1)&#x27;}],
       {duration:420,easing:&#x27;cubic-bezier(.22,1,.36,1)&#x27;}
     );
   },{passive:true});
@@ -1686,9 +1694,14 @@ if(cursorGlow &amp;&amp; window.matchMedia(&#x27;(hover:hover) and (pointer:fine
 /* Pointer-reactive glass spotlight and restrained 3D tilt. */
 const welcomePanel=document.getElementById(&#x27;welcomePanel&#x27;);
 if(welcomePanel &amp;&amp; window.matchMedia(&#x27;(hover:hover) and (pointer:fine)&#x27;).matches){
-  let pointerFrame=0,lastPointer=null;
+  let pointerFrame=0,lastPointer=null,panelRect=null;
+  const refreshPanelRect=()=&gt;{panelRect=welcomePanel.getBoundingClientRect();};
+  welcomePanel.addEventListener(&#x27;pointerenter&#x27;,refreshPanelRect,{passive:true});
+  window.addEventListener(&#x27;resize&#x27;,()=&gt;{panelRect=null;},{passive:true});
+  document.addEventListener(&#x27;scroll&#x27;,()=&gt;{panelRect=null;},{passive:true,capture:true});
   welcomePanel.addEventListener(&#x27;pointermove&#x27;,event=&gt;{
-    const rect=welcomePanel.getBoundingClientRect();
+    if(!panelRect)refreshPanelRect();
+    const rect=panelRect;
     lastPointer={x:event.clientX-rect.left,y:event.clientY-rect.top,
       nx:(event.clientX-rect.left)/rect.width,ny:(event.clientY-rect.top)/rect.height};
     if(pointerFrame)return;
@@ -1722,10 +1735,11 @@ function setExperienceTheme(mode){
   document.getElementById(&#x27;topbar&#x27;).classList.toggle(&#x27;light-mode&#x27;,isLight);
   ambient.classList.toggle(&#x27;is-light&#x27;,isLight);
   const hold=isLight?LIGHT_HOLD_MS:DARK_HOLD_MS;
-  window.setTimeout(()=&gt;setExperienceTheme(isLight?&#x27;dark&#x27;:&#x27;light&#x27;),THEME_MORPH_MS+hold);
+  const nextTheme=()=&gt;{if(hxMotionActive())setExperienceTheme(isLight?&#x27;dark&#x27;:&#x27;light&#x27;);else window.setTimeout(nextTheme,5000);};
+  window.setTimeout(nextTheme,THEME_MORPH_MS+hold);
 }
 /* Give the visitor time to take in the initial night-blue welcome screen. */
-window.setTimeout(()=&gt;setExperienceTheme(&#x27;light&#x27;),18000);
+window.setTimeout(function firstTheme(){if(hxMotionActive())setExperienceTheme(&#x27;light&#x27;);else window.setTimeout(firstTheme,5000);},18000);
 
 /* Animated mini-feature stack inspired by the uploaded floating UI-card references. */
 const miniCards=[...document.querySelectorAll(&#x27;.motion-stack-card&#x27;)];
@@ -1739,11 +1753,12 @@ function rotateMiniCards(){
   });
   miniCardIndex=(miniCardIndex+1)%miniCards.length;
 }
-if(miniCards.length&gt;1)window.setInterval(rotateMiniCards,3400);
+if(miniCards.length&gt;1)window.setInterval(()=&gt;{if(hxMotionActive()&amp;&amp;activeView===&#x27;welcome&#x27;)rotateMiniCards();},3400);
 const motionWords=[&#x27;CREATE&#x27;,&#x27;EXPLORE&#x27;,&#x27;DESIGN&#x27;,&#x27;LEARN&#x27;];
 const motionWord=document.getElementById(&#x27;motionWord&#x27;);
 let motionWordIndex=0;
 if(motionWord)window.setInterval(()=&gt;{
+  if(!hxMotionActive()||activeView!==&#x27;welcome&#x27;)return;
   motionWord.classList.add(&#x27;word-out&#x27;);
   window.setTimeout(()=&gt;{
     motionWordIndex=(motionWordIndex+1)%motionWords.length;
@@ -1926,7 +1941,7 @@ void main(){
   const U={};&#x27;t L m gw ww ow res pos ang&#x27;.split(&#x27; &#x27;).forEach(n=&gt;U[n]=gl.getUniformLocation(P,n));
   let mx=0,my=0,last=0,lastDraw=0,t=0,L=o.light();
   // Start at a deliberately lighter render scale; the welcome background is decorative.
-  let q=window.matchMedia(&#x27;(max-width:700px)&#x27;).matches?.56:.70,slow=0;
+  let q=window.matchMedia(&#x27;(max-width:700px)&#x27;).matches?.50:.60,slow=0;
   const S=(x,a,b)=&gt;{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
   window.addEventListener(&#x27;pointermove&#x27;,e=&gt;{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
   function frame(ms=0){
@@ -1936,7 +1951,7 @@ void main(){
    if(ms-lastDraw&lt;32)return;lastDraw=ms;
    const w=cv.clientWidth,h=cv.clientHeight,raw=ms-last,dt=Math.min(.1,raw/1000);last=ms;
    if(!w||!h)return;
-   slow=raw&gt;42?slow+1:Math.max(0,slow-1);if(slow&gt;18&amp;&amp;q&gt;.44){q=Math.max(.44,q-.07);slow=0}
+   slow=raw&gt;50?slow+1:Math.max(0,slow-1);if(slow&gt;18&amp;&amp;q&gt;.40){q=Math.max(.40,q-.06);slow=0}
    const W=Math.max(1,Math.round(w*q)),H=Math.max(1,Math.round(h*q));
    if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H)}
    if(!document.body.classList.contains(&#x27;hx-still&#x27;))t+=dt;
@@ -1959,11 +1974,11 @@ void main(){
 &lt;/script&gt;
 &lt;script&gt;
 let welcomeSceneAllowed=true;
-document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(document.hidden)window.hxWelcomeSceneControl?.stop();else if(welcomeSceneAllowed&amp;&amp;window.__hxWelcomeSceneLoaded)window.hxWelcomeSceneControl?.start();});
+document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{document.body.classList.toggle(&#x27;hx-motion-paused&#x27;,document.hidden||!welcomeSceneAllowed);if(document.hidden)window.hxWelcomeSceneControl?.stop();else if(welcomeSceneAllowed&amp;&amp;window.__hxWelcomeSceneLoaded)window.hxWelcomeSceneControl?.start();});
 window.addEventListener(&#x27;message&#x27;,e=&gt;{
  if(!e.data)return;
- if(e.data.type===&#x27;hx-pause-scene&#x27;){welcomeSceneAllowed=false;window.hxWelcomeSceneControl?.stop();}
- if(e.data.type===&#x27;hx-resume-scene&#x27;){welcomeSceneAllowed=true;if(window.__hxWelcomeSceneLoaded)window.hxWelcomeSceneControl?.start();else startWelcomeScene();}
+ if(e.data.type===&#x27;hx-pause-scene&#x27;){welcomeSceneAllowed=false;document.body.classList.add(&#x27;hx-motion-paused&#x27;);window.hxWelcomeSceneControl?.stop();}
+ if(e.data.type===&#x27;hx-resume-scene&#x27;){welcomeSceneAllowed=true;document.body.classList.remove(&#x27;hx-motion-paused&#x27;);if(window.__hxWelcomeSceneLoaded)window.hxWelcomeSceneControl?.start();else startWelcomeScene();}
  if(e.data.type===&#x27;hx-show-welcome&#x27;)showView(&#x27;welcome&#x27;);
 });
 function startWelcomeScene(){
@@ -5285,7 +5300,12 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     const navBtn = document.getElementById('navAdminBtn');
     if (navBtn) navBtn.classList.toggle('hidden', !window.hamidoIsAdmin);
 
-    if (firebaseUserIsValid) { try { await window.hamidoEnsureFirestore(); } catch(e) { console.warn('تعذّر تحميل Firestore:', e); } }
+    window.hamidoVerifiedUser = firebaseUserIsValid;
+    if (firebaseUserIsValid) {
+      if (typeof window.hxLoadGTM === 'function') window.hxLoadGTM();
+      window.dispatchEvent(new Event('hamido-verified-user'));
+      try { await window.hamidoEnsureFirestore(); } catch(e) { console.warn('تعذّر تحميل Firestore:', e); }
+    }
     // Verified accounts still need the admin's approval before entering.
     if (firebaseUserIsValid && !window.hamidoIsAdmin && typeof window.hamidoCheckAccess === 'function') {
       const accessState = await window.hamidoCheckAccess(user);
@@ -5393,7 +5413,7 @@ function hxScene(cv,o){
   // One safe retry with the plainest settings before giving up quietly.
   try{r=new THREE.WebGLRenderer({canvas:cv});}catch(e2){return false;}
  }
- r.setPixelRatio(Math.min(devicePixelRatio,1.0));r.autoClear=false;
+ r.setPixelRatio(Math.min(devicePixelRatio,0.75));r.autoClear=false;
  const u={t:{value:0},L:{value:o.light()},m:{value:0},ma:{value:0},mb:{value:1},x:{value:0},res:{value:new THREE.Vector2(1,1)}};
  const B=`uniform float t,L;vec3 B(vec2 v){vec2 p=v*2.2;for(int i=1;i<4;i++){float k=float(i);p+=.55/k*vec2(sin(p.y*k+t*.21),cos(p.x*k-t*.17));}
  float a=smoothstep(-.3,1.,sin(p.x+p.y*.7)),b=smoothstep(.15,1.,cos(p.y*1.3-p.x*.5));
@@ -5408,7 +5428,7 @@ function hxScene(cv,o){
  if(typeof o.show==='function' && !o.show()){
   const authSection=document.getElementById('view-auth');
   let frameId=0,last=0,lastDraw=0,t=0,W=0,H=0;
-  const isActive=()=>!!authSection && authSection.classList.contains('active') && !document.hidden;
+  const isActive=()=>!!authSection && authSection.classList.contains('active') && document.body.classList.contains('hx-entered') && !document.hidden;
   const stop=()=>{if(frameId){cancelAnimationFrame(frameId);frameId=0;}};
   function draw(ms=0){
    frameId=0;
@@ -5427,6 +5447,7 @@ function hxScene(cv,o){
   if(authSection){
    const observer=new MutationObserver(()=>{if(isActive())start();else stop();});
    observer.observe(authSection,{attributes:true,attributeFilter:['class']});
+   observer.observe(document.body,{attributes:true,attributeFilter:['class']});
   }
   document.addEventListener('visibilitychange',()=>{if(isActive())start();else stop();});
   start();
@@ -5942,6 +5963,7 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     try{if(frame&&frame.contentWindow)frame.contentWindow.postMessage({type:type},'*');}catch(err){}
   }
   function hideWelcome(){
+    if(typeof window.hxLoadGTM==='function')window.hxLoadGTM();
     document.body.classList.add('hx-entered');
     if(ov){
       ov.style.display='none';
@@ -6111,6 +6133,19 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
   }
 
   async function syncFloatingAiSettingFromFirestore() {
+    // Phase 5: never start Firestore for a visitor just to read this
+    // setting. The local value applies until a verified user is known
+    // (or an admin explicitly toggles it, which loads Firestore then).
+    if (window.hamidoVerifiedUser !== true && window.hamidoIsAdmin !== true) {
+      applyFloatingAiVisibility(readLocalAiEnabled());
+      return;
+    }
+    try {
+      if (typeof window.hamidoEnsureFirestore === 'function') await window.hamidoEnsureFirestore();
+    } catch (e) {
+      applyFloatingAiVisibility(readLocalAiEnabled());
+      return;
+    }
     if (!window.db || !window.fb || !window.fb.doc || !window.fb.getDoc) {
       applyFloatingAiVisibility(readLocalAiEnabled());
       return;
@@ -6138,6 +6173,9 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
     const nextState = !floatingAiEnabled;
     applyFloatingAiVisibility(nextState);
 
+    try {
+      if (typeof window.hamidoEnsureFirestore === 'function') await window.hamidoEnsureFirestore();
+    } catch (e) {}
     if (window.db && window.fb && window.fb.doc && window.fb.setDoc) {
       try {
         const ref = window.fb.doc(window.db, 'site_settings', 'floating_ai');
@@ -6393,18 +6431,16 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
 
   applyFloatingAiVisibility(readLocalAiEnabled());
   renderQuotaStatus();
-  // Do not open a Firestore channel on first paint just for this setting.
-  // The cached local value applies immediately; the server value syncs in
-  // idle time or on first interaction, whichever comes first.
+  // Phase 5: no Firestore (and no Listen channel) for visitors, on idle
+  // or on mere interaction. The cached local value applies immediately;
+  // the server value syncs once a verified user is confirmed.
   let aiSettingSyncStarted=false;
   const syncAiSettingOnce=()=>{
     if(aiSettingSyncStarted)return;aiSettingSyncStarted=true;
-    if (typeof whenFirebase === 'function') whenFirebase(8000).then(syncFloatingAiSettingFromFirestore).catch(() => {});
-    else window.addEventListener('hamedo-firebase-ready', syncFloatingAiSettingFromFirestore, { once: true });
+    syncFloatingAiSettingFromFirestore().catch(() => {});
   };
-  ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,syncAiSettingOnce,{once:true,passive:true}));
-  if('requestIdleCallback' in window)requestIdleCallback(syncAiSettingOnce,{timeout:9000});
-  else addEventListener('load',()=>setTimeout(syncAiSettingOnce,6000),{once:true});
+  if (window.hamidoVerifiedUser === true) syncAiSettingOnce();
+  else window.addEventListener('hamido-verified-user', syncAiSettingOnce, { once: true });
 })();
 </script>
 </body>
