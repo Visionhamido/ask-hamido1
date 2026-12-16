@@ -3,11 +3,12 @@
 <html dir="rtl" lang="ar">
 <head>
 <!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-NQ9XD6GN');</script>
+<script>
+window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
+(function(){let loaded=false;function loadGTM(){if(loaded)return;loaded=true;var j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id=GTM-NQ9XD6GN';document.head.appendChild(j);}
+['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,loadGTM,{once:true,passive:true}));
+if('requestIdleCallback' in window)requestIdleCallback(loadGTM,{timeout:6000});else addEventListener('load',()=>setTimeout(loadGTM,3500),{once:true});})();
+</script>
 <!-- End Google Tag Manager -->
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -33,9 +34,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- Google Fonts: Cairo & Tajawal & JetBrains Mono -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;800;900&amp;family=JetBrains+Mono:wght@400;700&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
 <!-- Font Awesome 6 -->
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" media="print" onload="this.media='all'"/>
+<noscript><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/></noscript>
 <script>
     tailwind.config = {
       theme: {
@@ -529,7 +532,11 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
 
 </style>
 <!-- Keep the current page after refresh: skip the Welcome overlay before first paint -->
-<style>html.hx-restoring #hxWelcomeOverlay{display:none!important}html.hx-restoring .view-section{visibility:hidden!important}</style>
+<style>html.hx-restoring #hxWelcomeOverlay{display:none!important}html.hx-restoring .view-section{visibility:hidden!important}
+/* Performance phase 1: reserve icon space before Font Awesome arrives (no visual redesign). */
+.fa-solid,.fa-brands,.fa-regular{display:inline-block;width:1em;min-width:1em;text-align:center;line-height:1}
+#hxWelcomeOverlay{contain:layout paint}#hxWelcomeFrame{width:100%;height:100%}
+#hxAuthBg{contain:strict}img{height:auto}</style>
 <script>
 (function(){try{
   var st=history.state,v=st&&typeof st==='object'&&st.hamedoAppRoute===true?st.hamedoAppView:null;
@@ -1961,6 +1968,7 @@ void main(){
 &lt;/script&gt;
 &lt;script&gt;
 let welcomeSceneAllowed=true;
+document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(document.hidden)window.hxWelcomeSceneControl?.stop();else if(welcomeSceneAllowed&amp;&amp;window.__hxWelcomeSceneLoaded)window.hxWelcomeSceneControl?.start();});
 window.addEventListener(&#x27;message&#x27;,e=&gt;{
  if(!e.data)return;
  if(e.data.type===&#x27;hx-pause-scene&#x27;){welcomeSceneAllowed=false;window.hxWelcomeSceneControl?.stop();}
@@ -4909,6 +4917,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 
     function whenFirebase(timeoutMs = 12000) {
       if (window.fb && window.db) return Promise.resolve();
+      if (typeof window.hamidoEnsureFirestore === 'function') window.hamidoEnsureFirestore().catch(()=>{});
       return new Promise((resolve, reject) => {
         let timer;
         const cleanup = () => {
@@ -5067,7 +5076,6 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAZ6SmepbZZBchLbPk3IC4oMdnewupLCk8",
@@ -5081,11 +5089,29 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 
   const app = initializeApp(firebaseConfig);
   window.auth = getAuth(app);
-  window.db = getFirestore(app);
   window.fb = {
     createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, updateProfile,
-    doc, getDoc, setDoc, updateDoc, collection, addDoc, getDocs, query, where, serverTimestamp, runTransaction,
     setPersistence, browserLocalPersistence
+  };
+  // Firestore is heavy and is not needed to paint Welcome/Auth. Load it only
+  // after a signed-in user is known, or when a feature explicitly asks for it.
+  let firestorePromise = null;
+  window.hamidoEnsureFirestore = function() {
+    if (window.db && window.fb.doc) return Promise.resolve(window.db);
+    if (!firestorePromise) {
+      firestorePromise = import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js").then(fs => {
+        window.db = fs.getFirestore(app);
+        Object.assign(window.fb, {
+          doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc, updateDoc: fs.updateDoc,
+          collection: fs.collection, addDoc: fs.addDoc, getDocs: fs.getDocs,
+          query: fs.query, where: fs.where, serverTimestamp: fs.serverTimestamp,
+          runTransaction: fs.runTransaction
+        });
+        window.dispatchEvent(new Event('hamedo-firebase-ready'));
+        return window.db;
+      }).catch(err => { firestorePromise = null; throw err; });
+    }
+    return firestorePromise;
   };
 
   // ---------- Minimal weekly activity log: at most one write per account per week ----------
@@ -5154,11 +5180,12 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           }
         } catch (storageError) {}
 
-        const presenceRef = doc(window.db, 'presence', user.uid);
+        await window.hamidoEnsureFirestore();
+        const presenceRef = window.fb.doc(window.db, 'presence', user.uid);
         // Transaction guarantees only the first entry in the week writes.
         // Reopening, refreshing, switching pages, or using another device does
         // not create a second write for this same weekly key.
-        const wroteThisWeek = await runTransaction(window.db, async transaction => {
+        const wroteThisWeek = await window.fb.runTransaction(window.db, async transaction => {
           const existingSnap = await transaction.get(presenceRef);
           if (existingSnap.exists()) {
             const previousWeekStart = existingSnap.data().weekStart;
@@ -5171,7 +5198,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           transaction.set(presenceRef, {
             state: 'visited',
             weekStart,
-            firstVisitAt: serverTimestamp(),
+            firstVisitAt: window.fb.serverTimestamp(),
             page: currentPresencePage()
           });
           return true;
@@ -5268,6 +5295,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     const navBtn = document.getElementById('navAdminBtn');
     if (navBtn) navBtn.classList.toggle('hidden', !window.hamidoIsAdmin);
 
+    if (firebaseUserIsValid) { try { await window.hamidoEnsureFirestore(); } catch(e) { console.warn('تعذّر تحميل Firestore:', e); } }
     // Verified accounts still need the admin's approval before entering.
     if (firebaseUserIsValid && !window.hamidoIsAdmin && typeof window.hamidoCheckAccess === 'function') {
       const accessState = await window.hamidoCheckAccess(user);
@@ -5293,7 +5321,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       const cachedUser = readSavedHamidoUser() || {};
       let profile = {};
       try {
-        const profileSnap = await getDoc(doc(window.db, 'users', user.uid));
+        const profileSnap = await window.fb.getDoc(window.fb.doc(window.db, 'users', user.uid));
         if (profileSnap.exists()) profile = profileSnap.data() || {};
       } catch (profileError) {
         console.warn('تعذّر تحميل ملف المستخدم عند استعادة الجلسة:', profileError);
@@ -5365,7 +5393,6 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <script id="hamido-signup-link">
 window.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#signup')try{setAuthTab('signup')}catch(e){console.warn(e)}});
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script id="hx-scene">
 function hxScene(cv,o){
  if(!cv||!window.THREE)return false;
@@ -5489,14 +5516,28 @@ addEventListener('DOMContentLoaded',()=>{if(HX_PREVIEW)switchView(location.hash=
 </script>
 <script>
 (function(){
-  let authSceneStarted=false;
-  function startAuthScene(){
+  let authSceneStarted=false,threePromise=null;
+  function loadThree(){
+    if(window.THREE)return Promise.resolve(true);
+    if(!threePromise)threePromise=new Promise(resolve=>{
+      const sc=document.createElement('script');
+      sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+      sc.async=true;sc.onload=()=>resolve(!!window.THREE);sc.onerror=()=>{threePromise=null;resolve(false);};
+      document.head.appendChild(sc);
+    });
+    return threePromise;
+  }
+  async function startAuthScene(){
     if(authSceneStarted||document.readyState==='loading')return;
     const authSection=document.getElementById('view-auth');
     const welcomeOverlay=document.getElementById('hxWelcomeOverlay');
     // view-auth is active by default behind Welcome, so also require the
     // Welcome overlay to be hidden before creating a second WebGL context.
     if(!authSection||!authSection.classList.contains('active'))return;
+    if(welcomeOverlay&&welcomeOverlay.style.display!=='none')return;
+    if(!(await loadThree()))return;
+    // Re-check after the async load: the user may have left Auth meanwhile.
+    if(!authSection.classList.contains('active'))return;
     if(welcomeOverlay&&welcomeOverlay.style.display!=='none')return;
     try{
       authSceneStarted=hxScene(
@@ -5935,6 +5976,10 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
       try{ switchView('auth'); setAuthTab(d.tab==='signup'?'signup':'login'); }catch(err){ console.warn(err); }
     }
   });
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden)notifyWelcomeFrame('hx-pause-scene');
+    else if(ov&&ov.style.display!=='none')notifyWelcomeFrame('hx-resume-scene');
+  });
   if(location.hash==='#signup') hideWelcome();
   // Welcome was skipped (page restored after refresh): keep its 3D scene idle.
   if(ov && ov.style.display==='none'){
@@ -6354,11 +6399,18 @@ document.querySelectorAll('.hx-dd').forEach(d=>{d.querySelector('.hx-menu').addE
 
   applyFloatingAiVisibility(readLocalAiEnabled());
   renderQuotaStatus();
-  if (typeof whenFirebase === 'function') {
-    whenFirebase(8000).then(syncFloatingAiSettingFromFirestore).catch(() => {});
-  } else {
-    window.addEventListener('hamedo-firebase-ready', syncFloatingAiSettingFromFirestore, { once: true });
-  }
+  // Do not open a Firestore channel on first paint just for this setting.
+  // The cached local value applies immediately; the server value syncs in
+  // idle time or on first interaction, whichever comes first.
+  let aiSettingSyncStarted=false;
+  const syncAiSettingOnce=()=>{
+    if(aiSettingSyncStarted)return;aiSettingSyncStarted=true;
+    if (typeof whenFirebase === 'function') whenFirebase(8000).then(syncFloatingAiSettingFromFirestore).catch(() => {});
+    else window.addEventListener('hamedo-firebase-ready', syncFloatingAiSettingFromFirestore, { once: true });
+  };
+  ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,syncAiSettingOnce,{once:true,passive:true}));
+  if('requestIdleCallback' in window)requestIdleCallback(syncAiSettingOnce,{timeout:9000});
+  else addEventListener('load',()=>setTimeout(syncAiSettingOnce,6000),{once:true});
 })();
 </script>
 </body>
