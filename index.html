@@ -2941,6 +2941,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
                 HAMIDO_CATEGORY_GROUP.set(category.name, group.id);
               });
             });
+            if (Array.isArray(manifest.featured) && manifest.featured.length) {
+              try { addHamidoEntries(normalizeHamidoEntries(manifest.featured, 'knowledge/manifest.json featured')); } catch (_) {}
+            }
             HAMIDO_DB_LOADED = true;
             updateHamidoKnowledgeCounters();
             return HAMIDO_DB;
@@ -4272,13 +4275,6 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         (!isSearching && AppState.selectedHomeCategory !== 'ALL' && AppState.selectedHomeCategory !== 'FAV' && !HAMIDO_LOADED_GROUPS.has(categoryGroup)) ||
         (!isSearching && AppState.selectedHomeCategory === 'FAV' && AppState.favorites.some(id => !HAMIDO_ENTRY_IDS.has(id)))
       );
-      if (!isSearching && AppState.selectedHomeCategory === 'ALL' && !HAMIDO_FULL_FALLBACK_LOADED) {
-        if (heading) heading.textContent = 'الأسئلة والاستشارات المعمارية';
-        if (badge) badge.textContent = `${hamidoTotalCount().toLocaleString('en-US')} مرجع — اختر تصنيفاً أو اسأل`;
-        if (pagination) pagination.innerHTML = '';
-        grid.innerHTML = `<div class="col-span-full glass-card rounded-3xl p-8 text-center"><i class="fa-solid fa-layer-group text-3xl text-blue-600 mb-3"></i><h3 class="text-base font-black text-slate-900">المكتبة مقسّمة حسب التصنيف</h3><p class="text-sm text-slate-600 mt-2">اختر تصنيفاً ليُحمّل قسمه فقط، أو اكتب سؤالك واضغط بحث.</p></div>`;
-        return;
-      }
       if (needsLoad) {
         if (heading) heading.textContent = isSearching ? `نتائج البحث عن: «${cleanQuery}»` : 'الأسئلة والاستشارات المعمارية';
         if (badge) badge.textContent = 'جارٍ تحميل القسم المطلوب فقط…';
@@ -4307,7 +4303,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       if (badge) {
         badge.textContent = isSearching
           ? (matches.length ? `عرض ${startIndex + 1}–${endIndex} من ${matches.length} نتيجة` : 'لا توجد نتائج')
-          : `عرض ${shown.length} من أصل ${matches.length} نتيجة`;
+          : `عرض ${shown.length} من أصل ${(!HAMIDO_FULL_FALLBACK_LOADED && AppState.selectedHomeCategory === 'ALL' ? hamidoTotalCount() : matches.length).toLocaleString('en-US')} نتيجة`;
       }
       if (pagination) pagination.innerHTML = isSearching ? buildHomeResultsPagination(AppState.homeResultsPage, totalPages) : '';
 

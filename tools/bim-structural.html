@@ -453,17 +453,19 @@
       #floatingToolsPanel {right:8px!important;top:86px!important}
     }
 
-    /* Keep fixed utility panels from covering/clipping the top toolbar. */
+    /* Keep fixed utility panels below the (wrapping) top toolbar instead of
+       reserving a fixed 240px slice of it, which clipped labels at ~960px. */
     @media(max-width:1500px){
-      body > header {padding-left:240px!important}
+      body > header {padding-left:12px!important;padding-right:12px!important;flex-wrap:wrap!important;row-gap:6px}
+      body > header > div {min-width:0;flex-wrap:wrap}
       body > header .nav-btn, body > header label, body > header select {white-space:nowrap}
+      #bimParamsPanel {top:calc(var(--bim-header-h,120px) + 8px)!important;left:8px!important;right:auto!important}
+      #bimOutputsPanel {top:calc(var(--bim-header-h,120px) + 50px)!important;left:8px!important;right:auto!important}
+      #floatingToolsPanel {top:calc(var(--bim-header-h,120px) + 8px)!important;right:8px!important;left:auto!important}
+      #storeyManagerPanel {top:calc(var(--bim-header-h,120px) + 8px)!important;right:238px!important;left:auto!important}
     }
     @media(max-width:760px){
-      body > header {padding-left:12px!important}
-      #bimParamsPanel {top:150px!important;left:8px!important;right:auto!important}
-      #bimOutputsPanel {top:192px!important;left:8px!important;right:auto!important}
-      #floatingToolsPanel {top:150px!important;right:8px!important;left:auto!important}
-      #storeyManagerPanel {top:192px!important;right:8px!important;left:auto!important}
+      #storeyManagerPanel {top:calc(var(--bim-header-h,150px) + 50px)!important;right:8px!important;left:auto!important}
     }
 </style>
 </head>
@@ -7195,6 +7197,17 @@
     setMode(restoredBIM && ['exec','struct','found','3d','nodes'].includes(S.mode) ? S.mode : 'exec');
     setTool(restoredBIM && ['select','slab','opening','column','wall','beam','link','pan','calib'].includes(S.tool) ? S.tool : 'slab');
     if (restoredBIM) showToast('تم استرجاع آخر نسخة حفظتها يدوياً.');
+  </script>
+  <script>
+    // Publish the real toolbar height so floating panels dock below it at any width.
+    (function(){
+      var header=document.querySelector('body > header');
+      if(!header) return;
+      var sync=function(){document.documentElement.style.setProperty('--bim-header-h',header.offsetHeight+'px');};
+      sync();
+      window.addEventListener('resize',sync);
+      if(window.ResizeObserver) new ResizeObserver(sync).observe(header);
+    })();
   </script>
 </body>
 </html>
