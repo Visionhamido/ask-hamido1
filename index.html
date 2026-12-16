@@ -1504,6 +1504,34 @@ body.theme-light .wx{color:#08152e}
 /* Phase 5: no animation work for hidden views or while Welcome is covered. */
 body.hx-motion-paused *,body.hx-motion-paused *:before,body.hx-motion-paused *:after{animation-play-state:paused!important}
 .view:not(.active) *, .view:not(.active) *:before, .view:not(.active) *:after{animation-play-state:paused!important}
+/* Phase 7: one composited light overlay carries the whole colour morph.
+   No colour/background/border/shadow/filter transitions on Welcome elements. */
+#ambient .scene{transition:none!important;animation:none!important;transform:scale(1.04)}
+#ambient .scene-dark{opacity:1!important}
+#ambient .scene-light{opacity:0}
+body.morphing #ambient .scene-light{will-change:opacity}
+#ambient::after{transition:none!important;opacity:.18!important;mix-blend-mode:normal!important}
+#app,#topbar{transition:opacity .45s ease!important}
+#app *,#app *:before,#app *:after,#topbar,#topbar *,#topbar *:before,#topbar *:after{
+ transition-property:transform,opacity!important;
+ transition-duration:.55s!important;
+ transition-timing-function:cubic-bezier(.22,1,.36,1)!important;
+}
+.wx{transition:none!important}
+body.theme-light .wx{color:#fff}
+#app.light-mode .wx{color:#08152e}
+.topbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#topbar:not(.light-mode){background:linear-gradient(135deg,rgba(10,32,66,.42),rgba(6,18,42,.28))}
+#topbar.light-mode{background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(236,250,255,.58) 56%,rgba(244,240,255,.56))}
+.welcome-panel{-webkit-backdrop-filter:blur(16px) saturate(135%);backdrop-filter:blur(16px) saturate(135%)}
+.service-card,.bio-card,.ask-panel,.quick-panel,.login-card{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.panel-glow-orb,.motion-stack-orb{filter:none!important}
+.motion-stack-card{transition-property:transform,opacity!important;filter:none!important}
+.wx-dots button{width:52px;transform:scaleX(.19);transform-origin:right;transition:transform .5s cubic-bezier(.22,1,.36,1)!important}
+.wx-dots button.on{width:52px;transform:scaleX(1)}
+@keyframes panelArrive{from{opacity:0;transform:perspective(1500px) translateY(36px) rotateX(4deg) scale(.975)}to{opacity:1;transform:perspective(1500px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)) scale(1)}}
+@keyframes titleReveal{from{opacity:0;letter-spacing:.34em;transform:translateY(20px)}to{opacity:1;letter-spacing:.18em;transform:none}}
+@keyframes viewIn{from{opacity:0;transform:translateY(22px) scale(.992)}to{opacity:1;transform:none}}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -1615,7 +1643,7 @@ function showView(name){
   activeView=name;
   document.querySelectorAll(&#x27;.view&#x27;).forEach(v=&gt;v.classList.toggle(&#x27;active&#x27;,v.id===&#x27;view-&#x27;+name));
   document.querySelectorAll(&#x27;.nav button[data-view]&#x27;).forEach(b=&gt;b.classList.toggle(&#x27;active&#x27;,b.dataset.view===name));
-  const light=document.body.classList.contains(&#x27;theme-light&#x27;);
+  const light=typeof hxThemeTextLight!==&#x27;undefined&#x27;&amp;&amp;hxThemeTextLight;
   document.getElementById(&#x27;topbar&#x27;).classList.toggle(&#x27;light-mode&#x27;,light);
   document.getElementById(&#x27;app&#x27;).classList.toggle(&#x27;light-mode&#x27;,light);
   window.setTimeout(()=&gt;{document.querySelectorAll(&#x27;.view.active&#x27;).forEach(v=&gt;v.scrollTop=0)},50);
@@ -1654,24 +1682,98 @@ document.addEventListener(&#x27;wheel&#x27;,e=&gt;{
 
 /* Phase 6: cursor glow and pointer tilt removed; Welcome keeps its own calm motion. */
 
-/* Calm infinite theme cycle: hold dark -&gt; 8.4s morph -&gt; hold light -&gt; 8.4s morph -&gt; dark. */
+/* Phase 7 calm theme cycle: dark hold -> one 8.4s opacity overlay -> light hold.
+   Text/card colours swap once at the midpoint under a brief opacity dip,
+   instead of transitioning colour/background/shadow on dozens of elements.
+   The clock only advances while Welcome is visible and motion is allowed. */
 const THEME_MORPH_MS=8400;
 const DARK_HOLD_MS=20000;
 const LIGHT_HOLD_MS=16000;
-function setExperienceTheme(mode){
-  const isLight=mode===&#x27;light&#x27;;
-  const ambient=document.getElementById(&#x27;ambient&#x27;);
-  document.body.classList.add(&#x27;morphing&#x27;);
-  document.body.classList.toggle(&#x27;theme-light&#x27;,isLight);
-  document.getElementById(&#x27;app&#x27;).classList.toggle(&#x27;light-mode&#x27;,isLight);
-  document.getElementById(&#x27;topbar&#x27;).classList.toggle(&#x27;light-mode&#x27;,isLight);
-  ambient.classList.toggle(&#x27;is-light&#x27;,isLight);
-  const hold=isLight?LIGHT_HOLD_MS:DARK_HOLD_MS;
-  const nextTheme=()=&gt;{if(hxMotionActive())setExperienceTheme(isLight?&#x27;dark&#x27;:&#x27;light&#x27;);else window.setTimeout(nextTheme,5000);};
-  window.setTimeout(nextTheme,THEME_MORPH_MS+hold);
+const FIRST_HOLD_MS=18000;
+let hxThemeTextLight=false;
+let hxThemeTargetLight=false;
+let hxThemePhase=&#x27;hold&#x27;;
+let hxThemeElapsed=0;
+let hxThemeHoldMs=FIRST_HOLD_MS;
+let hxThemeSwapped=true;
+let hxThemeTextApplied=true;
+let hxThemeOverlayAnim=null;
+let hxThemeDipAnim=null;
+let hxThemeLastTick=performance.now();
+function hxThemeRunning(){
+  return hxMotionActive()&amp;&amp;activeView===&#x27;welcome&#x27;;
 }
-/* Give the visitor time to take in the initial night-blue welcome screen. */
-window.setTimeout(function firstTheme(){if(hxMotionActive())setExperienceTheme(&#x27;light&#x27;);else window.setTimeout(firstTheme,5000);},18000);
+function hxThemeApplyText(light){
+  hxThemeTextLight=light;
+  document.getElementById(&#x27;app&#x27;).classList.toggle(&#x27;light-mode&#x27;,light);
+  document.getElementById(&#x27;topbar&#x27;).classList.toggle(&#x27;light-mode&#x27;,light);
+}
+function hxThemeStartMorph(light){
+  hxThemeTargetLight=light;
+  hxThemePhase=&#x27;morph&#x27;;
+  hxThemeElapsed=0;
+  hxThemeSwapped=false;
+  hxThemeTextApplied=false;
+  document.body.classList.add(&#x27;morphing&#x27;);
+  document.body.classList.toggle(&#x27;theme-light&#x27;,light);
+  const ambient=document.getElementById(&#x27;ambient&#x27;);
+  ambient.classList.toggle(&#x27;is-light&#x27;,light);
+  const overlay=ambient.querySelector(&#x27;.scene-light&#x27;);
+  const from=parseFloat(getComputedStyle(overlay).opacity)||0;
+  const to=light?1:0;
+  if(hxThemeOverlayAnim)hxThemeOverlayAnim.cancel();
+  if(overlay.animate){
+    hxThemeOverlayAnim=overlay.animate(
+      [{opacity:from},{opacity:to}],
+      {duration:THEME_MORPH_MS,easing:&#x27;cubic-bezier(.22,1,.36,1)&#x27;,fill:&#x27;forwards&#x27;}
+    );
+    if(!hxThemeRunning())hxThemeOverlayAnim.pause();
+  }else{
+    overlay.style.transition=&#x27;opacity &#x27;+THEME_MORPH_MS+&#x27;ms cubic-bezier(.22,1,.36,1)&#x27;;
+    overlay.style.opacity=String(to);
+  }
+}
+function hxThemeTick(){
+  const now=performance.now();
+  const dt=Math.min(1000,now-hxThemeLastTick);
+  hxThemeLastTick=now;
+  const running=hxThemeRunning();
+  [hxThemeOverlayAnim,hxThemeDipAnim].forEach(anim=&gt;{
+    if(!anim||anim.playState===&#x27;finished&#x27;||anim.playState===&#x27;idle&#x27;)return;
+    if(running&amp;&amp;anim.playState===&#x27;paused&#x27;)anim.play();
+    if(!running&amp;&amp;anim.playState===&#x27;running&#x27;)anim.pause();
+  });
+  if(!running)return;
+  hxThemeElapsed+=dt;
+  if(hxThemePhase===&#x27;hold&#x27;){
+    if(hxThemeElapsed&gt;=hxThemeHoldMs)hxThemeStartMorph(!hxThemeTargetLight);
+    return;
+  }
+  if(!hxThemeSwapped&amp;&amp;hxThemeElapsed&gt;=THEME_MORPH_MS/2){
+    hxThemeSwapped=true;
+    const app=document.getElementById(&#x27;app&#x27;);
+    if(app.animate){
+      hxThemeDipAnim=app.animate(
+        [{opacity:1},{opacity:.88,offset:.5},{opacity:1}],
+        {duration:900,easing:&#x27;ease-in-out&#x27;}
+      );
+    }
+  }
+  if(!hxThemeTextApplied&amp;&amp;hxThemeElapsed&gt;=THEME_MORPH_MS/2+450){
+    hxThemeTextApplied=true;
+    hxThemeApplyText(hxThemeTargetLight);
+  }
+  if(hxThemeElapsed&gt;=THEME_MORPH_MS){
+    const overlay=document.querySelector(&#x27;#ambient .scene-light&#x27;);
+    overlay.style.opacity=hxThemeTargetLight?&#x27;1&#x27;:&#x27;0&#x27;;
+    if(hxThemeOverlayAnim){hxThemeOverlayAnim.cancel();hxThemeOverlayAnim=null;}
+    document.body.classList.remove(&#x27;morphing&#x27;);
+    hxThemePhase=&#x27;hold&#x27;;
+    hxThemeElapsed=0;
+    hxThemeHoldMs=hxThemeTargetLight?LIGHT_HOLD_MS:DARK_HOLD_MS;
+  }
+}
+window.setInterval(hxThemeTick,200);
 
 /* Animated mini-feature stack inspired by the uploaded floating UI-card references. */
 const miniCards=[...document.querySelectorAll(&#x27;.motion-stack-card&#x27;)];
