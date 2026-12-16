@@ -485,36 +485,57 @@
       #bimOutputsPanel {top:calc(var(--bim-header-h,150px) + 172px)!important;width:min(252px,calc(100vw - 16px))!important}
     }
 
-    /* Container-driven compact dock: the tool can sit in a ~1220px iframe
-       inside a 1920px window, so viewport breakpoints alone miss it. JS
-       measures the workspace container and toggles .bim-compact below
-       1500px; floating panels then dock below the view/PNG control rows
-       instead of covering «المسقط + المقطع» or the PNG export buttons. */
+    /* Container-driven compact dock: below 1500px container width the
+       floating panels become ordinary in-flow items in a dock inserted
+       after the view-switch row. They push the drawing (and its PNG row)
+       down instead of covering it, so no absolute/fixed overlap is
+       possible and stale inline drag positions cannot resurrect it. */
     html.bim-compact body > header {padding-left:12px!important;padding-right:12px!important;flex-wrap:wrap!important;row-gap:6px}
     html.bim-compact body > header > div {min-width:0;flex-wrap:wrap}
     html.bim-compact body > header .nav-btn,html.bim-compact body > header label,
-    html.bim-compact body > header select {white-space:nowrap}
+    html.bim-compact body > header select {white-space:nowrap!important;flex:0 0 auto}
     html.bim-compact .workspace-viewbar {box-sizing:border-box;padding:0!important;min-height:28px;align-content:flex-start}
     html.bim-compact .workspace-viewbar button,html.bim-compact #controlsHint button,
-    html.bim-compact #controlsHint > span {white-space:nowrap;flex:0 0 auto}
-    html.bim-compact #bimParamsPanel,html.bim-compact #bimOutputsPanel,
-    html.bim-compact #floatingToolsPanel,html.bim-compact #storeyManagerPanel {
-      top:var(--bim-safe-top,240px)!important;width:252px!important;
+    html.bim-compact #controlsHint > span {white-space:nowrap!important;flex:0 0 auto}
+    #bimCompactDock {display:none}
+    html.bim-compact #bimCompactDock {
+      display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;
+      width:100%;box-sizing:border-box;margin:0 0 8px;padding:0;
     }
-    html.bim-compact #bimParamsPanel {left:var(--bim-container-left,8px)!important;right:auto!important;width:272px!important}
-    html.bim-compact #bimOutputsPanel {top:calc(var(--bim-safe-top,240px) + 42px)!important;left:var(--bim-container-left,8px)!important;right:auto!important}
-    html.bim-compact #floatingToolsPanel {right:var(--bim-container-right,8px)!important;left:auto!important}
-    html.bim-compact #storeyManagerPanel {right:calc(var(--bim-container-right,8px) + 260px)!important;left:auto!important}
-    html.bim-compact #bimParamsPanel.floating-open,html.bim-compact #bimOutputsPanel.floating-open,
-    html.bim-compact #floatingToolsPanel.floating-open,html.bim-compact #storeyManagerPanel.floating-open {
-      width:min(300px,calc(100vw - 16px))!important;
-      max-height:calc(100vh - var(--bim-safe-top,240px) - 12px)!important;
+    html.bim-compact #bimCompactDock > #bimParamsPanel,
+    html.bim-compact #bimCompactDock > #bimOutputsPanel,
+    html.bim-compact #bimCompactDock > #floatingToolsPanel,
+    html.bim-compact #bimCompactDock > #storeyManagerPanel {
+      position:static!important;inset:auto!important;transform:none!important;
+      flex:1 1 220px;width:auto!important;min-width:min(220px,100%)!important;
+      max-width:300px!important;height:38px!important;min-height:38px!important;
+      max-height:38px!important;margin:0!important;overflow:hidden!important;
     }
-    html.bim-compact #bimParamsPanel .floating-head,html.bim-compact #bimOutputsPanel .panel-drag-handle {flex-wrap:nowrap!important}
-    html.bim-compact #bimParamsPanel .floating-head > div:first-child {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    html.bim-compact #bimParamsPanel .floating-head > div:last-child {flex:0 0 auto}
-    html.bim-compact #bimParamsPanel .floating-head button[onclick="saveBIMManual()"] {white-space:nowrap;flex:0 0 auto}
-    html.bim-compact #bimOutputsPanel .panel-drag-handle h2 {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    html.bim-compact #bimCompactDock > #bimParamsPanel {
+      flex-basis:292px;min-width:min(292px,100%)!important;max-width:320px!important;
+    }
+    html.bim-compact #bimCompactDock > #bimParamsPanel.floating-open,
+    html.bim-compact #bimCompactDock > #bimOutputsPanel.floating-open,
+    html.bim-compact #bimCompactDock > #floatingToolsPanel.floating-open,
+    html.bim-compact #bimCompactDock > #storeyManagerPanel.floating-open {
+      flex-basis:300px;height:auto!important;max-height:60vh!important;overflow:auto!important;
+    }
+    html.bim-compact #bimCompactDock .floating-head,
+    html.bim-compact #bimCompactDock .panel-drag-handle {
+      flex-wrap:nowrap!important;cursor:default!important;touch-action:auto!important;
+    }
+    html.bim-compact #bimParamsPanel .floating-head > div:first-child {
+      min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    html.bim-compact #bimParamsPanel .floating-head > div:last-child {
+      display:flex;flex:0 0 auto;flex-wrap:nowrap;align-items:center;
+    }
+    html.bim-compact #bimParamsPanel .floating-head button[onclick="saveBIMManual()"] {
+      white-space:nowrap!important;flex:0 0 auto!important;line-height:1.2;
+    }
+    html.bim-compact #bimOutputsPanel .panel-drag-handle h2 {
+      min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1180,7 +1201,7 @@
       requestAnimationFrame(()=>{if(mode!=='plan' && typeof fitSectionZoom==='function')fitSectionZoom();});
     }
     function togglePanel(id){const el=$(id);if(!el)return;const open=el.classList.toggle('floating-open');el.classList.toggle('panel-collapsed',!open);const b=el.querySelector('.panel-toggle');if(b)b.textContent=open?'−':'+';}
-    function makePanelDraggable(panelId,handleId){const panel=$(panelId),handle=$(handleId);if(!panel||!handle||panel.dataset.dragReady==='1')return;panel.dataset.dragReady='1';let drag=null;handle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=panel.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:r.left,top:r.top};panel.style.setProperty('z-index','180','important');try{handle.setPointerCapture(e.pointerId)}catch(_){}});handle.addEventListener('pointermove',e=>{if(!drag)return;const w=panel.getBoundingClientRect().width,h=panel.getBoundingClientRect().height;const left=Math.max(0,Math.min(window.innerWidth-w,drag.left+e.clientX-drag.x));const top=Math.max(0,Math.min(window.innerHeight-h,drag.top+e.clientY-drag.y));panel.dataset.userMoved='1';panel.style.setProperty('left',left+'px','important');panel.style.setProperty('top',top+'px','important');panel.style.setProperty('right','auto','important');panel.style.setProperty('bottom','auto','important');});['pointerup','pointercancel','lostpointercapture'].forEach(n=>handle.addEventListener(n,()=>drag=null));}
+    function makePanelDraggable(panelId,handleId){const panel=$(panelId),handle=$(handleId);if(!panel||!handle||panel.dataset.dragReady==='1')return;panel.dataset.dragReady='1';let drag=null;handle.addEventListener('pointerdown',e=>{if(document.documentElement.classList.contains('bim-compact')||e.target.closest('button'))return;const r=panel.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:r.left,top:r.top};panel.style.setProperty('z-index','180','important');try{handle.setPointerCapture(e.pointerId)}catch(_){}});handle.addEventListener('pointermove',e=>{if(!drag)return;const w=panel.getBoundingClientRect().width,h=panel.getBoundingClientRect().height;const left=Math.max(0,Math.min(window.innerWidth-w,drag.left+e.clientX-drag.x));const top=Math.max(0,Math.min(window.innerHeight-h,drag.top+e.clientY-drag.y));panel.dataset.userMoved='1';panel.style.setProperty('left',left+'px','important');panel.style.setProperty('top',top+'px','important');panel.style.setProperty('right','auto','important');panel.style.setProperty('bottom','auto','important');});['pointerup','pointercancel','lostpointercapture'].forEach(n=>handle.addEventListener(n,()=>drag=null));}
 
     function buildAllStoreysModel() {
       if (!S.storeys || S.storeys.length < 2) return null;
@@ -7249,37 +7270,50 @@
   <script>
     // Dock floating panels by the tool container's real width, not the
     // outer window: inside the site the BIM iframe is ~1220px wide even on
-    // a 1920px screen. Below 1500px container width, panels move below the
-    // view-switch and PNG control rows so nothing is covered.
+    // a 1920px screen. Below 1500px container width the panels are moved
+    // into an in-flow dock after the view-switch row (position:static),
+    // so they can never cover «المسقط + المقطع», the PNG row, or each
+    // other. Above it they return to <body> as draggable fixed palettes.
     (function(){
       var header=document.querySelector('body > header');
       var container=document.querySelector('body > .grid.grid-cols-1.lg\\:grid-cols-12')||document.body;
       var viewbar=document.getElementById('workspaceViewbar');
       var controls=document.getElementById('controlsHint');
-      if(!header) return;
+      if(!header||!viewbar) return;
+      var dock=document.getElementById('bimCompactDock');
+      if(!dock){
+        dock=document.createElement('div');
+        dock.id='bimCompactDock';
+        dock.setAttribute('aria-label','لوحات BIM');
+        viewbar.after(dock);
+      }
+      var panelIds=['bimParamsPanel','bimOutputsPanel','floatingToolsPanel','storeyManagerPanel'];
       var wasCompact=null;
+      var clearInline=function(el){
+        delete el.dataset.userMoved;
+        ['left','top','right','bottom','z-index'].forEach(function(prop){
+          el.style.removeProperty(prop);
+        });
+      };
       var sync=function(){
         var root=document.documentElement;
         root.style.setProperty('--bim-header-h',header.offsetHeight+'px');
         var rect=container.getBoundingClientRect();
         var compact=rect.width<1500;
         root.classList.toggle('bim-compact',compact);
-        if(wasCompact!==null && compact!==wasCompact){
-          // Crossing the breakpoint: drop manual drag positions so the
-          // dock rules for the new mode apply cleanly.
-          ['bimParamsPanel','bimOutputsPanel','floatingToolsPanel','storeyManagerPanel'].forEach(function(id){
-            var el=document.getElementById(id); if(!el) return;
-            delete el.dataset.userMoved;
-            ['left','top','right','bottom'].forEach(function(prop){el.style.removeProperty(prop);});
-          });
-        }
+        panelIds.forEach(function(id){
+          var el=document.getElementById(id); if(!el) return;
+          if(compact){
+            // Every sync, not only on breakpoint crossing: inline drag
+            // positions from a previous wide session must not survive.
+            clearInline(el);
+            if(el.parentNode!==dock) dock.appendChild(el);
+          }else if(el.parentNode===dock){
+            clearInline(el);
+            document.body.appendChild(el);
+          }
+        });
         wasCompact=compact;
-        root.style.setProperty('--bim-container-left',Math.max(8,rect.left+8)+'px');
-        root.style.setProperty('--bim-container-right',Math.max(8,window.innerWidth-rect.right+8)+'px');
-        var safe=header.getBoundingClientRect().bottom;
-        if(viewbar) safe=Math.max(safe,viewbar.getBoundingClientRect().bottom);
-        if(controls) safe=Math.max(safe,controls.getBoundingClientRect().bottom);
-        root.style.setProperty('--bim-safe-top',Math.round(safe+8)+'px');
       };
       sync();
       window.addEventListener('resize',sync);
