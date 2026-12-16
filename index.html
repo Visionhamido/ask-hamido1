@@ -29,39 +29,13 @@ if('requestIdleCallback' in window)requestIdleCallback(loadGTM,{timeout:6000});e
 <link href="https://visionhamido.github.io/ask-hamido1/" rel="canonical"/>
 <link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🏛️&lt;/text&gt;&lt;/svg&gt;" rel="icon"/>
 <title>اسأل حاميدو | المنصة المعمارية والإنشائية الشاملة — م. محمد عمار حجيج</title>
-<!-- Tailwind CSS -->
-<script src="https://cdn.tailwindcss.com"></script>
+<!-- Tailwind CSS (static build, phase 2) -->
+<link rel="stylesheet" href="assets/site.css"/>
 <!-- Google Fonts: Cairo & Tajawal & JetBrains Mono -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;800;900&amp;family=JetBrains+Mono:wght@400;700&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
-<!-- Font Awesome 6 -->
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin/>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" media="print" onload="this.media='all'"/>
-<noscript><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/></noscript>
-<script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Cairo', 'Tajawal', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            midnight: '#060e21',
-            royal: '#0f2964',
-            sapphire: '#1d4ed8',
-            azure: '#38bdf8',
-          },
-          boxShadow: {
-            'glass': '0 20px 50px rgba(4, 13, 36, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
-            'glass-sm': '0 10px 30px rgba(4, 13, 36, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
-            'glow-blue': '0 0 35px rgba(56, 189, 248, 0.42)',
-          }
-        }
-      }
-    };
-  </script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&amp;family=JetBrains+Mono:wght@400;700&amp;family=Manrope:wght@300;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Font Awesome subset is included in assets/site.css -->
 <style>
     :root {
       --mouse-x: 50%;
@@ -536,7 +510,7 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
 /* Performance phase 1: reserve icon space before Font Awesome arrives (no visual redesign). */
 .fa-solid,.fa-brands,.fa-regular{display:inline-block;width:1em;min-width:1em;text-align:center;line-height:1}
 #hxWelcomeOverlay{contain:layout paint}#hxWelcomeFrame{width:100%;height:100%}
-#hxAuthBg{contain:strict}img{height:auto}</style>
+#hxAuthBg{display:block!important;position:fixed;inset:0;width:100vw;height:100dvh;z-index:-1;visibility:hidden;opacity:0;pointer-events:none;contain:strict;transform:translateZ(0)}body:has(#view-auth.active) #hxAuthBg{visibility:visible;opacity:1}html[data-perf-tier="ultra-performance"] #hxAuthBg{display:none!important}img{height:auto}</style>
 <script>
 (function(){try{
   var st=history.state,v=st&&typeof st==='object'&&st.hamedoAppRoute===true?st.hamedoAppView:null;
@@ -721,13 +695,12 @@ body:has(#view-auth.active) #hxAuthBg{display:block}
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white"><div id="hxWelcomeOverlay" style="position:fixed;inset:0;z-index:9999;background:#060910"><iframe id="hxWelcomeFrame" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;
-&lt;head&gt;
+&lt;head&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&amp;amp;family=Manrope:wght@300;600;700;800&amp;amp;display=swap&quot;&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
 &lt;meta name=&quot;theme-color&quot; content=&quot;#05070d&quot;&gt;
 &lt;title&gt;اسأل حاميدو | Welcome Experience&lt;/title&gt;
 &lt;style&gt;
-@import url(&#x27;https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&amp;family=Manrope:wght@300;400;500;600;700;800&amp;display=swap&#x27;);
 :root{
   --ink:#0a1020;--muted:#7c8798;--blue:#1977ff;--cyan:#2ce0ee;--line:rgba(255,255,255,.17);
   --ease:cubic-bezier(.22,1,.36,1);--page-pad:clamp(20px,5vw,76px);
@@ -5417,13 +5390,14 @@ function hxScene(cv,o){
  // section is visible. This removes needless CPU/GPU work during normal browsing.
  if(typeof o.show==='function' && !o.show()){
   const authSection=document.getElementById('view-auth');
-  let frameId=0,last=0,t=0,W=0,H=0;
+  let frameId=0,last=0,lastDraw=0,t=0,W=0,H=0;
   const isActive=()=>!!authSection && authSection.classList.contains('active') && !document.hidden;
   const stop=()=>{if(frameId){cancelAnimationFrame(frameId);frameId=0;}};
   function draw(ms=0){
    frameId=0;
    if(!isActive())return;
    frameId=requestAnimationFrame(draw);
+   if(ms-lastDraw<32)return;lastDraw=ms;
    const w=cv.clientWidth,h=cv.clientHeight;
    if(!w||!h)return;
    if(w!==W||h!==H){W=w;H=h;r.setSize(w,h,false);r.getDrawingBufferSize(u.res.value);}
@@ -5432,7 +5406,7 @@ function hxScene(cv,o){
    u.t.value=t;u.L.value+=(o.light()-u.L.value)*Math.min(1,dt*.4);
    r.clear();r.render(bg,flat);
   }
-  const start=()=>{if(!frameId&&isActive()){last=0;frameId=requestAnimationFrame(draw);}};
+  const start=()=>{if(!frameId&&isActive()){last=0;lastDraw=0;frameId=requestAnimationFrame(draw);}};
   if(authSection){
    const observer=new MutationObserver(()=>{if(isActive())start();else stop();});
    observer.observe(authSection,{attributes:true,attributeFilter:['class']});
