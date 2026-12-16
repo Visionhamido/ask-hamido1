@@ -464,8 +464,25 @@
       #floatingToolsPanel {top:calc(var(--bim-header-h,120px) + 8px)!important;right:8px!important;left:auto!important}
       #storeyManagerPanel {top:calc(var(--bim-header-h,120px) + 8px)!important;right:238px!important;left:auto!important}
     }
+    /* At narrow widths the view-switch row sits directly under the header,
+       where the fixed left panels used to cover «المسقط + المقطع». Reserve
+       the right-hand panels' space so the row wraps safely, and dock the
+       left panels below that row instead of over it. */
+    @media(max-width:1100px){
+      .workspace-viewbar {box-sizing:border-box;padding-right:470px;min-height:76px;align-content:flex-start}
+      .workspace-viewbar button {white-space:nowrap;flex:0 0 auto}
+      #bimParamsPanel {top:calc(var(--bim-header-h,120px) + 88px)!important;width:252px!important}
+      #bimOutputsPanel {top:calc(var(--bim-header-h,120px) + 130px)!important;width:252px!important}
+      #bimParamsPanel .floating-head {flex-wrap:nowrap!important}
+      #bimParamsPanel .floating-head > div:first-child {min-width:0;white-space:nowrap}
+      #bimParamsPanel .floating-head > div:last-child {flex:0 0 auto}
+      #bimParamsPanel .floating-head button[onclick="saveBIMManual()"] {white-space:nowrap;flex:0 0 auto}
+    }
     @media(max-width:760px){
       #storeyManagerPanel {top:calc(var(--bim-header-h,150px) + 50px)!important;right:8px!important;left:auto!important}
+      .workspace-viewbar {padding-right:236px;min-height:118px}
+      #bimParamsPanel {top:calc(var(--bim-header-h,150px) + 130px)!important;width:min(252px,calc(100vw - 16px))!important}
+      #bimOutputsPanel {top:calc(var(--bim-header-h,150px) + 172px)!important;width:min(252px,calc(100vw - 16px))!important}
     }
 </style>
 </head>
