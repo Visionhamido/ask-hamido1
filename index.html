@@ -369,7 +369,7 @@ window.hxLoadGTM=loadGTM;
 <script>
 (function(){try{
   var st=history.state,v=st&&typeof st==='object'&&st.hamedoAppRoute===true?st.hamedoAppView:null;
-  var ok=['auth','home','library','scale','terms','calc','admin','bubble','simulation','map','designlab','concept','walls','ai'];
+  var ok=['auth','home','library','scale','terms','calc','admin','bubble','simulation','map','designlab','concept','walls','furniture','ai'];
   if(v&&ok.indexOf(v)>-1){
     document.documentElement.classList.add('hx-restoring');
     setTimeout(function(){document.documentElement.classList.remove('hx-restoring')},5000);
@@ -1480,6 +1480,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 </button></div></div><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100   border border-transparent flex items-center gap-2 cursor-pointer" data-nav="walls" data-exec-nav="true" onclick="switchView('walls')" type="button">
 <i class="fa-solid fa-trowel-bricks text-sky-300"></i>
 <span>التنفيذية</span>
+</button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100   border border-transparent flex items-center gap-2 cursor-pointer" data-nav="furniture" onclick="switchView('furniture')" type="button">
+<i class="fa-solid fa-couch text-sky-300"></i>
+<span>Furniture</span>
 </button><button class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100   border border-transparent flex items-center gap-2 cursor-pointer" data-nav="simulation" onclick="switchView('simulation')" type="button">
 <i class="fa-solid fa-wind text-sky-300"></i>
 <span>Simulations</span>
@@ -1927,6 +1930,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
   </div>
   <p class="text-center text-xs text-blue-200/70 mt-3">اختر الأداة التي تريد استخدامها؛ ستظهر أداة واحدة فقط في مساحة العمل.</p>
 </section>
+<section aria-live="polite" class="view-section lazy-view" data-lazy-tool="furniture" id="view-furniture"><iframe data-hamido-tool-frame loading="lazy" title="الفرش — مصمم المطبخ" style="display:block;width:100%;height:calc(100vh - 180px);min-height:680px;border:0;border-radius:20px;background:#07152f"></iframe></section>
 <div id="dl-print-area"></div>
 </main>
 <!-- ======================================================================
@@ -2417,7 +2421,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
        ======================================================================== */
     const HAMEDO_VALID_VIEWS = new Set([
       'auth', 'home', 'library', 'scale', 'terms', 'calc', 'admin',
-      'bubble', 'simulation', 'map', 'designlab', 'concept', 'walls', 'ai'
+      'bubble', 'simulation', 'map', 'designlab', 'concept', 'walls', 'furniture', 'ai'
     ]);
     const HAMEDO_CURRENT_VIEW_KEY = 'hamedo_current_view';
     const HAMEDO_ACTIVE_USER_KEY = 'hamedo_active_user';
@@ -2611,6 +2615,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       bubble:    { html: 'bubble.html', css: 'bubble.css', js: 'bubble.js' },
       simulation:  { frame: 'simulation.html' },
       walls:     {},
+      furniture: { frame: 'furniture.html' },
       ai:        { frame: 'ai-chat.html' },
       map:       { html: 'map.html', js: 'map.js' },
       designlab: { html: 'designlab.html', css: 'designlab.css', js: 'designlab.js' },
@@ -4745,6 +4750,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       'view-designlab': 'مختبر التصميم',
       'view-concept': 'مختبر الكونسبت ثلاثي الأبعاد',
       'view-walls': 'التنفيذية: تفاصيل الجدران',
+      'view-furniture': 'الفرش — مصمم المطبخ',
       'view-bimStructural': 'BIM Structural',
       'view-ai': 'مساعد الذكاء الاصطناعي'
     };

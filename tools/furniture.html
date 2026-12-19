@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>الفرش | مصمم المطبخ BIM — اسأل حاميدو</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="أداة الفرش في منصة اسأل حاميدو: مصمم مطبخ BIM بارامتري ثلاثي الأبعاد، توزيع تلقائي للخزن والأجهزة مع مسقط ومقطع وتصدير.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--ink:#10213f;--muted:#64748b;--blue:#2563eb;--sky:#38bdf8;--line:#dbe5f1;--panel:#f8fbff;
+ --er:#b3261e;--wn:#9a6a00}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;gap:12px;padding:12px;
+ background:radial-gradient(circle at 12% 0%,rgba(56,189,248,.18),transparent 32%),
+ linear-gradient(180deg,#07152f 0%,#0b1e43 100%);
+ color:var(--ink);font:14px/1.55 'Cairo','Tajawal',system-ui,Tahoma,sans-serif;overflow:hidden;
+ padding-top:calc(12px + env(safe-area-inset-top,0px));
+ padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+/* شريط علوي بنفس أسلوب أدوات الموقع (مختبر التصميم) */
+.topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;
+ padding:12px 16px;border:1px solid rgba(147,197,253,.22);border-radius:20px;
+ background:rgba(7,20,47,.82);backdrop-filter:blur(16px);color:#eaf3ff;
+ box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:14px;
+ background:linear-gradient(135deg,#38bdf8,#2563eb 60%,#172554);color:#fff;
+ box-shadow:0 8px 20px rgba(37,99,235,.35);font-size:20px}
+.brand h1{font-size:clamp(16px,1.6vw,21px);font-weight:900;margin:0;line-height:1.35;white-space:nowrap}
+.brand p{font-size:10px;color:#a8c6ed;margin:2px 0 0;letter-spacing:1.6px;direction:ltr;text-align:right;font-weight:800}
+.badge{flex:none;border:1px solid rgba(125,211,252,.45);background:rgba(56,189,248,.14);
+ color:#bae6fd;padding:7px 13px;border-radius:999px;font-size:11px;font-weight:900;white-space:nowrap}
+.workspace{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:12px}
+#v{position:relative;min-height:0;border:1px solid rgba(147,197,253,.34);border-radius:20px;
+ overflow:hidden;background:#ffffff;box-shadow:0 22px 52px rgba(2,8,23,.3)}
+#v canvas{display:block;width:100%;height:100%;touch-action:none}
+#inf{position:absolute;top:10px;right:10px;left:10px;font-size:12.5px;pointer-events:none;
+ background:rgba(248,251,255,.94);border:1px solid var(--line);border-radius:14px;padding:7px 12px;
+ box-shadow:0 8px 24px rgba(15,41,100,.1);color:var(--ink)}
+#inf b{color:var(--er)}#inf .w{color:var(--wn);font-weight:800}#inf .ok{color:#0284c7;font-weight:800}
+#no3d{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px}
+#pn{min-height:0;background:var(--panel);border:1px solid #dce8f6;border-radius:20px;
+ box-shadow:0 12px 28px rgba(2,8,23,.18);display:flex;flex-direction:column;overflow:hidden}
+#tb{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px;
+ border-bottom:1px solid #e5edf6;background:#f1f6fb;flex:none}
+#tb button{background:transparent;border:1px solid transparent;border-radius:11px;
+ padding:9px 4px;font:inherit;font-size:12.5px;font-weight:800;color:var(--muted);
+ white-space:normal;line-height:1.35;min-height:42px;cursor:pointer;transition:.16s}
+#tb button.on{background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff;
+ box-shadow:0 6px 16px rgba(37,99,235,.28)}
+#bd{overflow:auto;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:11px 14px;
+ align-content:start;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#b7c8df transparent}
+#bd>.w{grid-column:1/-1}#bd>*{min-width:0}label{min-width:0}
+label{display:flex;flex-direction:column;font-size:12.5px;color:#475569;font-weight:700;gap:3px}
+label .val{color:#1d4ed8;font-weight:900;font-size:13px}
+label.c{flex-direction:row;align-items:center;gap:9px;font-size:14px;color:var(--ink);min-height:44px}
+label.c input{width:22px;height:22px;accent-color:var(--blue)}
+input[type=range]{accent-color:var(--blue);height:34px;width:100%;min-width:0;margin:0}
+select{font:inherit;font-weight:700;padding:9px;border:1px solid #cfdae8;border-radius:11px;
+ background:#fff;color:var(--ink);min-height:44px;outline:none}
+select:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.14)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;border:1px solid #cfe0f5;background:#fff;color:#334155;border-radius:11px;
+ padding:9px 6px;font:inherit;font-size:13px;font-weight:700;min-height:44px;white-space:nowrap;cursor:pointer;transition:.16s}
+.seg button.on{background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff;border-color:transparent;
+ font-weight:900;box-shadow:0 6px 16px rgba(37,99,235,.25)}
+.row{display:flex;gap:5px;align-items:center}
+.row select{flex:1;min-width:0}
+.row button,.btn{border:1px solid #cfe0f5;background:#fff;color:#1d4ed8;border-radius:11px;
+ padding:8px 11px;font:inherit;font-weight:800;min-height:44px;cursor:pointer}
+.btn{background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff;border:0;font-weight:900;
+ box-shadow:0 6px 16px rgba(37,99,235,.25)}
+.btn.alt{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;box-shadow:none}
+.bigToggle{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;
+ border:2px solid #93c5fd;background:#eff6ff;border-radius:16px;padding:12px 14px;
+ font-size:15.5px;font-weight:900;color:#1e3a8a}
+.bigToggle button{border:0;border-radius:999px;padding:10px 22px;font:inherit;font-weight:900;
+ background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff;min-height:46px;min-width:96px;cursor:pointer}
+.bigToggle.off{border-color:var(--line);background:#fff;color:var(--muted)}
+.bigToggle.off button{background:#94a3b8}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
+.sw button.on{border-color:var(--blue);outline:2px solid var(--blue);outline-offset:2px}
+h4{margin:8px 0 0;font-size:14px;color:#1e3a8a;font-weight:900}
+.note{font-size:12.5px;color:#1e40af;background:#eff6ff;border:1px solid #dbeafe;
+ border-radius:13px;padding:9px 11px;line-height:1.8}
+.note b{color:var(--ink)}.note .warn{color:var(--wn);font-weight:800}
+.expBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#prev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;overflow:auto;height:min(44vh,360px)}
+#prev svg{width:100%;height:auto;min-height:200px;display:block}
+ul{margin:0;padding-inline-start:18px;font-size:13px}
+#ob{flex:none;display:flex;align-items:center;gap:12px;padding:8px 14px;
+ border-top:1px solid #e5edf6;background:linear-gradient(135deg,#fff,#f1f6fc);
+ font-size:13.5px;font-weight:900;color:#1e3a8a}
+#ob span{white-space:nowrap;min-width:92px}#ob input{flex:1;margin:0}
+@media(max-width:899px){
+ body{gap:10px;padding:10px}
+ .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(280px,42%) minmax(0,1fr)}
+ .badge{display:none}
+ .brand p{display:none}
+}
+</style></head><body>
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-icon"><i class="fa-solid fa-couch"></i></div>
+  <div>
+   <h1>الفرش — مصمم المطبخ</h1>
+   <p>FURNITURE · KITCHEN BIM PARAMETRIC</p>
+  </div>
+ </div>
+ <span class="badge">اسأل حاميدو</span>
+</header>
+<main class="workspace">
+<div id="v"><div id="no3d"></div></div>
+<div id="pn"><div id="tb"></div><div id="bd"></div><div id="ob"><span>فتح الخزن: <b id="obv">0%</b></span><input type="range" id="os" min="0" max="100" step="1" value="0"></div></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+//__SOLVER_START__
+/* ===== محرك التوزيع البارامتري (نقي: بلا DOM وبلا Three.js — قابل للاختبار بـNode) ===== */
+const TY={base:'خزانة',drawers:'أدراج',sink:'مجلى',hob:'موقد وفرن',dw:'جلاية',fridge:'براد',tower:'عمود فرن',pantry:'خزانة مؤن',panel:'فاصل حراري'};
+const RANGE={fridge:[.6,.9],tower:[.6,.65],hob:[.6,.9],dw:[.6,.6],sink:[.8,1.2],base:[.3,.9],drawers:[.3,.9],pantry:[.4,.9],panel:[.1,.2]};
+const TALL=['fridge','tower','pantry'];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const r2=v=>Math.round(v*100)/100;
+function defaultState(){return{A:5.4,B:3.6,H:2.6,side:'A',
+ win:'back',winPos:3.05,winW:1.4,winH:1.2,sill:1.05,sinkUnder:true,
+ win2:{on:false,wall:'left',pos:.8,w:1.2,h:1.2,sill:1.05},
+ door:'front',doorPos:.4,doorW:.9,doorSwing:'right',
+ door2:{on:false,wall:'right',pos:.6,w:.9,swing:'right'},
+ night:false,cutX:null,hideDoors:false,ledLumen:1200,ledKelvin:3000,ceilOn:true,ceilLumen:1800,ceilKelvin:4000,
+ shape:'U',retL:true,retR:true,retLen:1.8,corner:'blind',
+ isl:true,dine:true,topMode:'level',prevKind:'plan',islW:2.2,islD:.95,clr:1.1,
+ col:'#e8e2d6',top:'#e6e3de',hand:'bar',sh:2,bh:.87,wh:.72,wb:1.45,led:true,up:true,micro:true,sink:'double',taps:1,
+ mods:[['fridge',.7],['tower',.6],['base',.6],['hob',.6],['drawers',.6],['sink',1.2],['dw',.6]]}}
+/* تقسيم طول إلى وحدات بعروض قياسية تقريباً، مجموعها = الطول بالضبط */
+function splitExact(len){
+ if(len<=0)return[];if(len<.28)return[len];
+ const coins=[30,40,45,50,60,80,90],target=Math.round(len*20)*5,cap=target+10;
+ const dp=new Array(cap+1).fill(null);dp[0]={p:[],c:0};
+ for(let s=0;s<=cap;s++){if(!dp[s])continue;
+  for(const c of coins){const ns=s+c;if(ns>cap)continue;
+   const cand={p:dp[s].p.concat(c),c:dp[s].c+(c-55)*(c-55)/100};
+   if(!dp[ns]||cand.c<dp[ns].c)dp[ns]=cand}}
+ let best=null,bestScore=1e9;
+ for(let s=Math.max(30,target-10);s<=cap;s++){if(!dp[s])continue;
+  const score=Math.abs(s-len*100)*2+dp[s].c/10;
+  if(score<bestScore){bestScore=score;best=s}}
+ if(best===null)return[len];
+ const out=dp[best].p.map(v=>v/100);
+ out[out.length-1]+=len-out.reduce((a,v)=>a+v,0);
+ if(out.length>1&&out[out.length-1]<.25){out[out.length-2]+=out.pop()}
+ return out}
+/* تقليص/حذف الوحدات حتى تناسب الطول المتاح — بلا فيض أبداً */
+function fitAnchors(anchors,avail,warn){
+ let sum=anchors.reduce((a,u)=>a+u.w,0);if(sum<=avail+1e-9)return anchors;
+ const tot=()=>anchors.reduce((a,u)=>a+u.w,0);
+ /* 1) تقليص الخزن العادية بالتساوي (الأجهزة الأساسية لا تتغير) */
+ let need=sum-avail,pool=anchors.filter(u=>FLEX.includes(u.type)),g=0;
+ const before=pool.reduce((a,u)=>a+u.w,0);
+ while(need>1e-9&&pool.length&&g++<30){const share=need/pool.length,next=[];
+  for(const u of pool){const room=u.w-RANGE[u.type][0],cut=Math.min(share,Math.max(0,room));u.w-=cut;need-=cut;if(room-cut>1e-9)next.push(u)}pool=next}
+ sum=tot();
+ if(before-anchors.filter(u=>FLEX.includes(u.type)).reduce((a,u)=>a+u.w,0)>.005)warn.push('تقليص عرض الخزن العادية بالتساوي ليناسب الجدار');
+ /* 2) إن لم يكفِ: حذف خزن عادية من الآخر */
+ while(sum>avail+1e-9){const i=anchors.map(u=>FLEX.includes(u.type)).lastIndexOf(true);if(i<0)break;
+  warn.push('حُذفت '+TY[anchors[i].type]+' لضيق الجدار');sum-=anchors[i].w;anchors.splice(i,1)}
+ /* 3) المجلى يضيق ضمن مداه */
+ for(const u of anchors){if(sum<=avail+1e-9)break;
+  if(u.type==='sink'&&u.w>RANGE.sink[0]+1e-9){const nw=Math.max(RANGE.sink[0],u.w-(sum-avail));sum-=u.w-nw;u.w=nw;warn.push('ضُيّق المجلى إلى '+Math.round(nw*100)+' سم ليناسب الجدار')}}
+ /* 4) آخر حل: حذف أجهزة بالترتيب */
+ const dropOrder=['dw','tower'];
+ for(const t of dropOrder){while(sum>avail+1e-9){const i=anchors.map(u=>u.type).lastIndexOf(t);
+   if(i<0||(t==='tower'&&!anchors.some(u=>u.type==='hob')))break;sum-=anchors[i].w;warn.push('حُذف '+TY[t]+' لأن الجدار أقصر من مجموع الوحدات الأساسية');anchors.splice(i,1)}}
+ if(sum>avail+1e-9&&anchors.length){const k=avail/sum;anchors.forEach(u=>u.w*=k);
+  warn.push('الجدار قصير جداً: ضُغطت الوحدات لتناسبه (البراد والفرن باقيين)')}
+ return anchors}
+/* هل يمكن توزيع الوحدات بالترتيب على المقاطع؟ */
+function partition(anchors,segs){
+ const memo={};
+ const feas=(ai,si)=>{if(ai>=anchors.length)return true;if(si>=segs.length)return false;
+  const k=ai+','+si;if(k in memo)return memo[k];
+  let s=0,ok=false;
+  for(let j=ai;j<=anchors.length;j++){if(s<=segs[si].len+1e-9&&feas(j,si+1)){ok=true;break}
+   if(j<anchors.length)s+=anchors[j].w}
+  return memo[k]=ok};
+ if(!feas(0,0))return null;
+ const groups=[];let ai=0;
+ for(let si=0;si<segs.length;si++){let s=0,best=ai;
+  for(let j=ai;j<=anchors.length;j++){if(s<=segs[si].len+1e-9&&feas(j,si+1))best=j;
+   if(j<anchors.length)s+=anchors[j].w}
+  groups.push(anchors.slice(ai,best));ai=best}
+ return groups}
+/* سدّ أي فراغ متبقٍّ: يُوزَّع بالتساوي على الخزن العادية فقط (خزانة/أدراج/مؤن) — البراد والفرن والمجلى والجلاية لا يتغير حجمها */
+const CHAIR_MIN=1.38; /* خلف الجزيرة: عمق الكرسي 48 سم + مسار حركة 90 سم على الأقل */
+const PASS_PREF=1.2,PASS_MIN=.9,CHAIR_ZONE=.45; /* مسار الحركة خلف الكراسي: 120 مفضلاً و90 حداً أدنى */
+const FLEX=['base','drawers','pantry'];
+const WBLOCK=['fridge','tower','pantry','hob','panel'];
+const HEAT=['hob','tower']; /* مصادر حرارة: الفرن لا يلاصق البراد */
+function closeGaps(placed,segs,warn){
+ let tot=0;
+ for(const seg of segs){
+  const us=placed.filter(u=>u.x+u.w/2>=seg.start&&u.x+u.w/2<=seg.end).sort((a,b)=>a.x-b.x);
+  if(!us.length)continue;
+  let rest=seg.len-us.reduce((a,u)=>a+u.w,0);
+  if(rest>.002){
+   let pool=us.filter(u=>FLEX.includes(u.type)),guard=0;
+   while(rest>.0005&&pool.length&&guard++<30){
+    const share=rest/pool.length,next=[];
+    for(const u of pool){const room=RANGE[u.type][1]-u.w,add=Math.max(0,Math.min(share,room));
+     u.w+=add;rest-=add;if(room-add>.0005)next.push(u)}
+    pool=next}
+   if(rest>.002)tot+=rest}
+  const left=Math.max(0,seg.len-us.reduce((a,u)=>a+u.w,0));
+  let x=seg.start+(us.length>1&&us[us.length-1].type==='fridge'?left:0);for(const u of us){u.x=x;x+=u.w}}
+ return tot}
+/* حزم الوحدات داخل مقاطع الجدار وملء الفراغ بوحدات إضافية — المجموع = المتاح بالضبط */
+function packGroup(anchors,segs,warn){
+ segs=segs.filter(s=>s.len>=.28);
+ const avail=segs.reduce((a,s)=>a+s.len,0);
+ anchors=fitAnchors(anchors.map(u=>({...u})),avail,warn);
+ let groups=partition(anchors,segs),guard=0;
+ while(!groups&&guard++<80){
+  const flex=anchors.filter(u=>u.w>RANGE[u.type][0]+.01).sort((a,b)=>b.w-a.w)[0];
+  if(flex){flex.w=Math.max(RANGE[flex.type][0],flex.w-.05)}
+  else{const t=['dw','tower','pantry','drawers','base'].find(t=>anchors.some(u=>u.type===t)&&!(t==='tower'&&!anchors.some(u=>u.type==='hob')));
+   if(!t)break;
+   const i=anchors.map(u=>u.type).lastIndexOf(t);
+   warn.push('حُذف '+TY[t]+' لأن مقاطع الجدار حول الباب لا تتسع له');anchors.splice(i,1)}
+  groups=partition(anchors,segs)}
+ if(!groups){groups=segs.map(()=>[]);groups[0]=anchors.slice();warn.push('مقاطع الجدار ضيقة: وُضع البراد والفرن بأقرب مكان ممكن')}
+ const placed=[];let autoN=0;
+ const fill=(x0,x1)=>{const len=x1-x0;if(len<.01)return;
+  if(len<.28)return;
+  for(const w of splitExact(len)){placed.push({type:(autoN++%2?'base':'drawers'),x:x0,w,auto:true});x0+=w}};
+ if(segs.length===1&&anchors.length){
+  const seg=segs[0],extra=seg.len-anchors.reduce((a,u)=>a+u.w,0);
+  if(extra<.28){let x=seg.start;for(const u of anchors){placed.push({...u,x});x+=u.w}}
+  else{const pieces=splitExact(extra);
+   const gaps=[],nA=anchors.length;
+   for(let i=1;i<=nA;i++){if(i===nA&&nA>1&&anchors[nA-1].type==='fridge')continue;gaps.push(i)}
+   if(!TALL.includes(anchors[0].type))gaps.push(0);
+   if(!gaps.length)gaps.push(nA);
+   const gapFill={};pieces.forEach((w,k)=>{const g=gaps[k%gaps.length];(gapFill[g]=gapFill[g]||[]).push(w)});
+   let x=seg.start;
+   for(let i=0;i<=anchors.length;i++){for(const w of(gapFill[i]||[])){placed.push({type:(autoN++%2?'base':'drawers'),x,w,auto:true});x+=w}
+    if(i<anchors.length){placed.push({...anchors[i],x});x+=anchors[i].w}}}
+  placed.rest=closeGaps(placed,segs,warn);
+  if(placed.rest>.01)warn.push('بقي فراغ '+Math.round(placed.rest*100)+' سم لا يمكن سده دون تغيير حجم الأجهزة الأساسية');
+  return placed}
+ segs.forEach((seg,si)=>{let x=seg.start;
+  const gr=(groups[si]||[]).slice(),fi=gr.findIndex(u=>u.type==='fridge');
+  if(fi>0&&fi<gr.length-1)gr.push(gr.splice(fi,1)[0]);
+  /* البراد دائماً آخر وحدة في الخط: الفراغ (الخزن) قبله وليس بعده */
+  if(gr.length>1&&gr[gr.length-1].type==='fridge'){const sw=gr.reduce((a,u)=>a+u.w,0);fill(x,seg.end-sw);x=seg.end-sw}
+  for(const u of gr){placed.push({...u,x});x+=u.w}
+  if(!(gr.length>1&&gr[gr.length-1].type==='fridge'))fill(x,seg.end)});
+ placed.rest=closeGaps(placed,segs,warn);
+ if(placed.rest>.01)warn.push('بقي فراغ '+Math.round(placed.rest*100)+' سم لا يمكن سده دون تغيير حجم الأجهزة الأساسية');
+ return placed.sort((a,b)=>a.x-b.x)}
+function clipSegs(segs,a,b){const out=[];
+ for(const s of segs){const x0=Math.max(s.start,a),x1=Math.min(s.end,b);
+  if(x1-x0>.001)out.push({start:x0,end:x1,len:x1-x0})}return out}
+function wallLenOf(S,wall){const L=S.side==='A'?S.A:S.B,D=S.side==='A'?S.B:S.A;
+ return(wall==='back'||wall==='front')?L:D}
+function opening(S,kind){
+ if(kind==='win2'){const d=S.win2||{wall:'left',pos:.8,w:1.2,h:1.2,sill:1.05};
+  const len=wallLenOf(S,d.wall);
+  const start=clamp(d.pos,.02,Math.max(.02,len-d.w-.02));
+  return{wall:d.wall,start,w:d.w,end:start+d.w,center:start+d.w/2,wallLen:len,
+   sill:d.sill,h:d.h,top:Math.min(S.H-.08,d.sill+d.h),label:'الشباك الثاني'}}
+ if(kind==='door2'){const d=S.door2||{wall:'right',pos:.6,w:.9,swing:'right'};
+  const len=wallLenOf(S,d.wall);
+  const start=clamp(d.pos,.02,Math.max(.02,len-d.w-.02));
+  return{wall:d.wall,start,w:d.w,end:start+d.w,center:start+d.w/2,wallLen:len,swing:d.swing,h:2.1,label:'الباب الثاني'}}
+ const wall=kind==='door'?S.door:S.win,w=kind==='door'?S.doorW:S.winW,len=wallLenOf(S,wall);
+ const start=clamp(kind==='door'?S.doorPos:S.winPos,.02,Math.max(.02,len-w-.02));
+ return{wall,start,w,end:start+w,center:start+w/2,wallLen:len}}
+/* ===== التخطيط الكامل: مصدر بيانات واحد للـ3D والمسقط والمقطع والتصدير ===== */
+/* عدد حالات التلاصق بين البراد ومصدر حرارة (فرن/موقد) في خط واحد */
+function heatCount(us){const P=u=>u.x!=null?u.x:u.z;us=us.slice().sort((a,b)=>P(a)-P(b));let c=0;
+ for(let i=0;i<us.length-1;i++){const a=us[i],b=us[i+1];
+  if(P(b)-(P(a)+a.w)<.1&&((a.type==='fridge'&&HEAT.includes(b.type))||(b.type==='fridge'&&HEAT.includes(a.type))))c++}
+ return c}
+/* توزيع الأجهزة المنقولة على خط (جناح أو جزيرة): تُفصل بخزن، وتبتعد عن الشباك، والبراد لا يلاصق الفرن */
+function buildRun(len,apps,winR){
+ apps=apps.slice().sort((a,b)=>(a.type==='fridge')-(b.type==='fridge'));
+ const n=apps.length,sum=apps.reduce((a,u)=>a+u.w,0),fill=Math.max(0,len-sum);
+ const mk=(w,k)=>w<.005?[]:splitExact(w).map((p,i)=>({type:((k+i)%2?'base':'drawers'),w:p,auto:true}));
+ const assemble=g=>{const out=[];let o=0,k=0;
+  for(let i=0;i<=n;i++){for(const p of mk(g[i]||0,k++)){out.push({...p,o});o+=p.w}
+   if(i<n){out.push({type:apps[i].type,w:apps[i].w,o});o+=apps[i].w}}
+  return out};
+ if(!n)return assemble([fill]);
+ let best=null;
+ for(const pre of[0,.25,.5,.75,1])for(const bt of(n>1?[0,.3,.6,.9]:[0])){
+  const b=n>1?Math.min(bt,fill/(n-1)):0,rest=fill-b*(n-1),g=new Array(n+1).fill(0);
+  for(let i=1;i<n;i++)g[i]=b;g[0]=rest*pre;g[n]=rest*(1-pre);
+  const run=assemble(g);let sc=Math.abs(pre-.5)*.5;
+  for(const u of run){if(u.auto){if(u.w<.28)sc+=5;continue}
+   if(u.type==='fridge'&&u.o+u.w<len-.01)sc+=2000;
+   if(winR&&WBLOCK.includes(u.type)&&(Array.isArray(winR[0])?winR:[winR]).some(r=>u.o<r[1]-.01&&u.o+u.w>r[0]+.01))sc+=1000}
+  sc+=heatCount(run.map(u=>({type:u.type,x:u.o,w:u.w})))*500;
+  if(!best||sc<best.sc)best={sc,run}}
+ return best.run}
+/* توزيع الوحدات: خزن تُصغَّر/تُحذف أولاً، والبراد والفرن لا يُحذفان أبداً — يُنقلان للأجنحة ثم الجزيرة */
+function planPlacement(anchors,W,caps,icap,force,adj){
+ const wall=anchors.map(u=>({...u})),off={L:[],R:[],I:[]},rem={L:caps.L||0,R:caps.R||0,I:icap||0};
+ const minOf=u=>(FLEX.includes(u.type)||u.type==='sink')?RANGE[u.type][0]:u.w;
+ const need=()=>wall.reduce((s,u)=>s+minOf(u),0);
+ const ovens=()=>wall.concat(off.L,off.R,off.I).filter(u=>u.type==='hob').length;
+ const isEss=u=>u.type==='fridge'||u.type==='hob'||u.type==='sink'||(u.type==='tower'&&ovens()===0);
+ const ZN={L:'جناح اليسار',R:'جناح اليمين',I:'الجزيرة'};
+ const tryMove=u=>{let best=null;
+  for(const k of['L','R']){const mn=RANGE[u.type][0],w=rem[k]>=u.w-1e-9?u.w:(rem[k]>=mn-1e-9?mn:0);if(!w)continue;
+   const opp=off[k].some(v=>(u.type==='fridge'&&HEAT.includes(v.type))||(HEAT.includes(u.type)&&v.type==='fridge'));
+   const sc=rem[k]-(opp?5:0);if(!best||sc>best.sc)best={k,w,sc}}
+  if(!best&&(u.type==='hob'||u.type==='sink')&&rem.I>=RANGE[u.type][0]-1e-9)best={k:'I',w:Math.min(u.w,rem.I)};
+  if(!best)return false;
+  off[best.k].push({...u,w:best.w});rem[best.k]-=best.w;
+  adj.push('نُقل '+TY[u.type]+' إلى '+ZN[best.k]+' لأن جدار الخزن الرئيسي لا يتسع له — البراد والفرن لازم يكونوا موجودين');
+  return true};
+ for(const t of force){const i=wall.findIndex(u=>u.type===t);if(i>=0&&tryMove(wall[i]))wall.splice(i,1)}
+ let g=0,cut=0;
+ while(need()>W+1e-9&&g++<40){
+  let i=wall.map(u=>u.type==='base'||u.type==='drawers').lastIndexOf(true);
+  if(i>=0){wall.splice(i,1);cut++;continue}
+  const sec=['pantry','dw','tower'].find(t=>wall.some(u=>u.type===t)&&!(t==='tower'&&ovens()===0));
+  if(sec){wall.splice(wall.map(u=>u.type).lastIndexOf(sec),1);adj.push('حُذفت '+TY[sec]+' لإفساح مكان للبراد والفرن');continue}
+  let moved=false;
+  for(const t of['hob','tower','fridge','sink']){const j=wall.findIndex(u=>u.type===t);if(j<0||!isEss(wall[j]))continue;
+   if(tryMove(wall[j])){wall.splice(j,1);moved=true;break}}
+  if(!moved)break}
+ if(cut)adj.push('حُذفت '+cut+' خزن عادية من جدار الخزن لإفساح مكان للبراد والفرن');
+ return{wall,off}}
+function computeLayout(S){
+ let warn=[],note=[],adj=[],conf={};
+ const L=S.side==='A'?S.A:S.B,D=S.side==='A'?S.B:S.A,H=S.H;
+ const win=opening(S,'win');win.sill=S.sill;win.h=S.winH;win.top=Math.min(H-.08,S.sill+S.winH);win.label='الشباك';
+ const win2=S.win2&&S.win2.on?opening(S,'win2'):null;
+ const wins=win2?[win,win2]:[win];
+ const door=opening(S,'door');door.swing=S.doorSwing;door.h=2.1;door.label='الباب';
+ const door2=S.door2&&S.door2.on?opening(S,'door2'):null;
+ const doors=door2?[door,door2]:[door];
+ const cw=.9,x0=S.retL?cw:0,x1=L-(S.retR?cw:0);
+ let segs=[{start:x0,end:x1,len:x1-x0}];
+ for(const dr of doors)if(dr.wall==='back'){
+  segs=clipSegs(segs,-1e9,dr.start).concat(clipSegs(segs,dr.end,1e9));
+  if((S.retL&&dr.start<cw)||(S.retR&&dr.end>L-cw)){conf.doorCorner=true;warn.push(dr.label+' يتداخل مع زاوية الجناح')}}
+ const usable=segs.filter(s=>s.len>=.28);
+ for(const s of segs)if(s.len>=.05&&s.len<.28)note.push('مقطع '+Math.round(s.len*100)+' سم بجانب الباب أضيق من خزانة، تُرك فارغاً');
+ const avail=usable.reduce((a,s)=>a+s.len,0);
+ /* أجنحة: نحسب أطوالها أولاً حتى نعرف أين يمكن نقل البراد/الفرن عند ضيق الجدار الرئيسي */
+ const wings={};
+ for(const side of['L','R']){if(!S['ret'+side]){wings[side]=null;continue}
+  const wall=side==='L'?'left':'right';
+  let len=Math.min(S.retLen,D-.65);
+  for(const dr of doors){
+   if(dr.wall==='front'){const sx0=dr.start,sx1=dr.end,wx0=side==='L'?0:L-.6,wx1=side==='L'?.6:L;
+    if(sx0<wx1-.02&&sx1>wx0+.02){const cap=Math.max(0,D-dr.w-.62-.6);if(len>cap){len=cap;conf.wingCut=true;adj.push('قُصّر جناح '+(side==='L'?'اليسار':'اليمين')+' حتى لا يصطدم بفتحة '+dr.label)}}}
+   if(dr.wall===wall&&dr.start<.6+len&&dr.end>.6){
+    len=Math.max(0,dr.start-.65);conf.wingCut=true;
+    adj.push('قُصّر جناح '+(side==='L'?'اليسار':'اليمين')+' حتى لا يسد '+dr.label)}}
+  if(len<.3){wings[side]={len:0,units:[]};adj.push('جناح '+(side==='L'?'اليسار':'اليمين')+' لا يتسع في هذا العمق/الموضع');continue}
+  wings[side]={len,units:[]}}
+ /* الجزيرة: الهندسة أولاً، وتوضع وحداتها بعد توزيع الأجهزة */
+ let isl=null;
+ if(S.isl&&!S.islHide){const id=S.islDEff!=null?S.islDEff:S.islD;let iz=.6+(S.islClrEff!=null?S.islClrEff:S.clr);const maxIz=D-id-.3;
+  if(iz>maxIz)iz=Math.max(1.2,maxIz);
+  const wEnd=sd=>wings[sd]&&wings[sd].len?.6+wings[sd].len:0;
+  const mL=wEnd('L')>iz?1.5:.6,mR=wEnd('R')>iz?1.5:.6;
+  const iw=clamp(S.islW,.8,Math.max(.8,L-mL-mR));
+  const ix=clamp((L-iw)/2+(S.islOff||0),Math.min(mL,L-mR-iw),Math.max(mL,L-mR-iw));
+  const clrFront=iz-.6,clrBack=D-(iz+id);
+  if(clrFront<.9)warn.push('الممر بين الجزيرة والخزن '+Math.round(clrFront*100)+' سم — أقل من 90 سم');
+  if(clrBack<CHAIR_MIN-1e-9){conf.chairWall=true;warn.push('مسار الحركة خلف كراسي الجزيرة أقل من 90 سم')}
+  else if(clrBack<CHAIR_ZONE+PASS_PREF)warn.push('مسار الحركة خلف كراسي الجزيرة '+Math.round((clrBack-.48)*100)+' سم — أقل من 120 سم المفضلة');
+  if(iw<S.islW-.01)adj.push('ضُبط عرض الجزيرة تلقائياً إلى '+iw.toFixed(2)+' م ليبقى ممر جانبي');
+  isl={x:ix,z:iz,w:iw,d:id,units:[],clrFront,clrBack}}
+ /* الوحدات المطلوبة — البراد والفرن والمجلى إجبارية دائماً */
+ const mods0=(S.effMods||S.mods).map(([t,w])=>({type:t,w:clamp(w,RANGE[t][0],RANGE[t][1])}));
+ const has=t=>mods0.some(u=>u.type===t);
+ if(!has('fridge')){mods0.unshift({type:'fridge',w:.7});adj.push('أُضيف براد تلقائياً: ما بيصير مطبخ بلا براد')}
+ if(!has('hob')&&!has('tower')){mods0.push({type:'hob',w:.6});adj.push('أُضيف موقد وفرن تلقائياً: ما بيصير مطبخ بلا فرن')}
+ if(!has('sink')){mods0.push({type:'sink',w:1.2});adj.push('أُضيف مجلى تلقائياً')}
+ const plan=planPlacement(mods0,avail,{L:wings.L?wings.L.len:0,R:wings.R?wings.R.len:0},isl?isl.w:0,S.offTypes||[],adj);
+ /* رصّ جدار الخزن الرئيسي */
+ const packWall=anch=>{
+  const adjL=[],noteL=[];
+  let anchors=fitAnchors(anch.map(u=>({...u})),avail,adjL);
+  /* البراد دائماً بنهاية الخط (بعيداً عن زاوية الجناح)، ولا يجي بعده خزانة */
+  {const fi=anchors.findIndex(u=>u.type==='fridge');
+   if(fi>=0&&anchors.length>1){const pj=[fi-1,fi+1].find(j=>anchors[j]&&anchors[j].type==='panel'),f=anchors.splice(fi,1)[0],pi=pj==null?-1:(pj<fi?pj:pj-1),p=pi>=0?anchors.splice(pi,1)[0]:null;
+    const toEnd=(S.retL&&!S.retR)?true:((S.retR&&!S.retL)?false:fi>=anchors.length/2);
+    if(toEnd){anchors.push(f);if(p)anchors.splice(anchors.length-1,0,p)}
+    else{anchors.unshift(f);if(p)anchors.splice(1,0,p)}}}
+  const sinkI=anchors.findIndex(u=>u.type==='sink');
+  let units=null,sinkAligned=null;
+  if(S.sinkUnder&&win.wall==='back'&&sinkI>=0){
+   const sw=anchors[sinkI].w;
+   let ts=clamp(win.center-sw/2,x0,Math.max(x0,x1-sw));
+   for(const dr of doors)if(dr.wall==='back'&&ts<dr.end&&ts+sw>dr.start){
+    const cands=[dr.start-sw,dr.end].filter(v=>v>=x0-.001&&v+sw<=x1+.001);
+    if(cands.length)ts=cands.sort((a,b)=>Math.abs(a-ts)-Math.abs(b-ts))[0]}
+   for(const dr of doors)if(dr.wall==='back'){if(ts>dr.end&&ts-dr.end<.28)ts=dr.end;
+    if(ts+sw<dr.start&&dr.start-(ts+sw)<.28)ts=dr.start-sw}
+   {const backDoors=doors.filter(dr=>dr.wall==='back');
+    const lb=backDoors.reduce((a,dr)=>dr.end<=ts+.001?Math.max(a,dr.end):a,x0);
+    const rb=backDoors.reduce((a,dr)=>dr.start>=ts+sw-.001?Math.min(a,dr.start):a,x1);
+    if(sinkI===0&&ts-lb>.002&&ts-lb<.28)ts=lb;
+    if(sinkI===anchors.length-1&&rb-(ts+sw)>.002&&rb-(ts+sw)<.28)ts=rb-sw}
+   const before=anchors.slice(0,sinkI),after=anchors.slice(sinkI+1);
+   const segB=clipSegs(usable,x0,ts),segA=clipSegs(usable,ts+sw,x1);
+   const avB=segB.reduce((a,s)=>a+s.len,0),avA=segA.reduce((a,s)=>a+s.len,0);
+   const sumB=before.reduce((a,u)=>a+u.w,0),sumA=after.reduce((a,u)=>a+u.w,0);
+   if(sumB<=avB+.001&&sumA<=avA+.001){
+    let rB=[],rA=[],ub,ua,tsx=ts;
+    const pk=()=>{rB=[];rA=[];ub=packGroup(before,clipSegs(usable,x0,tsx),rB);ua=packGroup(after,clipSegs(usable,tsx+sw,x1),rA)};
+    pk();
+    if(ua.rest>.002&&ub.some(u=>FLEX.includes(u.type))){tsx+=ua.rest;pk()}
+    else if(ub.rest>.002&&ua.some(u=>FLEX.includes(u.type))){tsx-=ub.rest;pk()}
+    ts=tsx;adjL.push(...rB,...rA);
+    units=ub.concat([{type:'sink',x:ts,w:sw}]).concat(ua).sort((a,b)=>a.x-b.x);
+    sinkAligned=Math.abs(ts+sw/2-win.center)<.06;
+    if(!sinkAligned)noteL.push('المجلى قريب من الشباك لكن ليس تحته تماماً (إزاحة '+Math.round(Math.abs(ts+sw/2-win.center)*100)+' سم) بسبب الباب/الأجهزة')}
+   else adjL.push('تعذّر وضع المجلى تحت الشباك تماماً: وُزّعت الوحدات بأقرب ترتيب ممكن')}
+  if(!units)units=packGroup(anchors,usable,adjL);
+  return{units,sinkAligned,adjL,noteL}};
+ /* الفاصل الحراري: فقط إذا بقي البراد ملاصقاً للفرن، وإلا يُلغى ويُستعمل الفراغ خزناً */
+ let pk=packWall(plan.wall);
+ if(plan.wall.some(u=>u.type==='panel')){
+  const pn=packWall(plan.wall.filter(u=>u.type!=='panel'));
+  if(!heatCount(pn.units))pk=pn}
+ /* العمود (فرن/مايكرو) والموقد-فرن: إذا التصقوا نحط بينهم جدار فاصل 10 سم */
+ {const touch=us=>{us=us.slice().sort((a,b)=>a.x-b.x);
+   for(let i=0;i<us.length-1;i++){const a=us[i],b=us[i+1];
+    if(b.x-(a.x+a.w)<.05&&((a.type==='tower'&&b.type==='hob')||(a.type==='hob'&&b.type==='tower')))return true}return false};
+  if(touch(pk.units)){
+   const base=plan.wall;
+   const w2=base.map(u=>({...u})),it=w2.findIndex(u=>u.type==='tower'),ih=w2.findIndex(u=>u.type==='hob');
+   if(it>=0&&ih>=0){const first=Math.min(it,ih),second=w2.splice(Math.max(it,ih),1)[0];w2.splice(first+1,0,{type:'panel',w:.1},second);
+    /* إن ضاق الجدار: نجرّب نشيل الجلاية ثم المؤن بدل ما يلتصق البراد بالفرن */
+    for(const drop of[[],['dw'],['dw','pantry']]){
+     const p2=packWall(w2.filter(u=>!drop.includes(u.type)));
+     if(!touch(p2.units)&&heatCount(p2.units)<=heatCount(pk.units)&&['fridge','hob'].every(t=>p2.units.some(u=>u.type===t))){
+      pk=p2;if(drop.length)adj.push('حُذفت '+drop.map(t=>TY[t]).join(' و')+' لإفساح مكان لجدار فاصل 10 سم بين الفرن والمايكرويف');break}}}}}
+ const units=pk.units,sinkAligned=pk.sinkAligned;
+ adj.push(...pk.adjL);pk.noteL.forEach(n=>note.push(n));
+ if(S.sinkUnder&&win.wall!=='back')note.push('خيار «المجلى تحت الشباك» يعمل فقط إذا كان الشباك على جدار الخزن');
+ {const hc=heatCount(units);if(hc){conf.heat=hc;warn.push('البراد ملاصق للفرن — الحرارة تضرّ بالبراد')}}
+ for(const u of units){
+  const ow=wins.filter(wn=>wn.wall==='back'&&u.x<wn.end-.01&&u.x+u.w>wn.start+.01);
+  u.upSpan=upSpanFor(ow);
+  u.overlapWin=ow.some(wn=>wn.sill<S.wb+S.wh);
+  if(u.overlapWin&&WBLOCK.includes(u.type)){conf.winBlock=(conf.winBlock||0)+1;
+   warn.push('تعذّر إبعاد '+TY[u.type]+' عن الشبابيك: الجدار لا يتسع لترتيب آخر')}}
+ for(const wn of wins)if(wn.wall==='back'&&wn.sill<S.bh+.02)
+  warn.push('حافة '+wn.label+' ('+Math.round(wn.sill*100)+' سم) أخفض من سطح العمل ('+Math.round(S.bh*100)+' سم)');
+ /* وحدات الأجنحة (خزن + الأجهزة المنقولة إليها) */
+ for(const side of['L','R']){const wg=wings[side];if(!wg||!wg.len)continue;
+  const wn=wins.filter(w2=>w2.wall===(side==='L'?'left':'right')).map(w2=>[w2.start-.6,w2.end-.6,w2.top]);
+  wg.units=buildRun(wg.len,plan.off[side],wn.length?wn:null).map(r=>({type:r.type,z:.6+r.o,w:r.w,auto:r.auto}));
+  if(heatCount(wg.units))warn.push('البراد ملاصق للفرن في '+(side==='L'?'جناح اليسار':'جناح اليمين'));
+  for(const u of wg.units){
+   const ow=wn.filter(r=>u.z-.6<r[1]-.01&&u.z-.6+u.w>r[0]+.01);
+   u.upSpan=upSpanFor(ow.map(r=>({top:r[2]})));
+   u.overlapWin=ow.length>0;
+   if(u.overlapWin&&WBLOCK.includes(u.type))warn.push(TY[u.type]+' أمام شباك في '+(side==='L'?'جناح اليسار':'جناح اليمين'))}}
+ /* وحدات الجزيرة */
+ if(isl)isl.units=buildRun(isl.w,plan.off.I,null).map(r=>({type:r.type,x:isl.x+r.o,w:r.w,auto:r.auto}));
+ const swingOf=dr=>({back:{x0:dr.start,x1:dr.end,z0:0,z1:dr.w},
+  front:{x0:dr.start,x1:dr.end,z0:D-dr.w,z1:D},
+  left:{x0:0,x1:dr.w,z0:dr.start,z1:dr.end},
+  right:{x0:L-dr.w,x1:L,z0:dr.start,z1:dr.end}}[dr.wall]);
+ const swings=doors.map(swingOf),swing=swings[0];
+ const hit=(a,b)=>a.x0<b.x1-.02&&a.x1>b.x0+.02&&a.z0<b.z1-.02&&a.z1>b.z0+.02;
+ doors.forEach((dr,i)=>{const sw=swings[i];
+  if(isl&&hit(sw,{x0:isl.x,x1:isl.x+isl.w,z0:isl.z,z1:isl.z+isl.d+.55}))
+   conf.doorIsl=true,warn.push('فتحة '+dr.label+' تصطدم بالجزيرة — حرّك '+dr.label+' أو صغّر الجزيرة');
+  if(wings.L&&wings.L.len&&hit(sw,{x0:0,x1:.6,z0:.6,z1:.6+wings.L.len}))
+   conf.doorWing=true,warn.push('فتحة '+dr.label+' تصطدم بجناح اليسار');
+  if(wings.R&&wings.R.len&&hit(sw,{x0:L-.6,x1:L,z0:.6,z1:.6+wings.R.len}))
+   conf.doorWing=true,warn.push('فتحة '+dr.label+' تصطدم بجناح اليمين');
+  for(const u of units){if(hit(sw,{x0:u.x,x1:u.x+u.w,z0:0,z1:.6})){conf.doorUnit=true;warn.push('فتحة '+dr.label+' تصطدم بـ'+TY[u.type]);break}}
+  if(S.retL&&hit(sw,{x0:0,x1:cw,z0:0,z1:.6}))conf.doorCorner=true,warn.push('فتحة '+dr.label+' تصطدم بزاوية جناح اليسار');
+  if(S.retR&&hit(sw,{x0:L-cw,x1:L,z0:0,z1:.6}))conf.doorCorner=true,warn.push('فتحة '+dr.label+' تصطدم بزاوية جناح اليمين')});
+ {const all=units.concat(wings.L?wings.L.units:[],wings.R?wings.R.units:[],isl?isl.units:[]);
+  if(!all.some(u=>u.type==='fridge')||!all.some(u=>u.type==='hob'||u.type==='tower'))warn.push('المساحة لا تكفي للبراد والفرن — كبّر المطبخ أو غيّر الشكل')}
+ const used=units.reduce((a,u)=>a+u.w,0);
+ adj.forEach(a=>note.push(a));warn=[...new Set(warn)];note=[...new Set(note)];
+ return{L,D,H,win,win2,wins,door,door2,doors,swing,swings,x0,x1,segs:usable,avail,used,units,wings,isl,warn,note,sinkAligned,conf,
+  added:units.filter(u=>u.auto).length,
+  info:{avail:r2(avail),used:r2(used),count:units.length}}}
+/* ===== طاولة طعام بارامترية: 6 أشخاص إذا اتسع المطبخ، وإلا 4، وإلا لا شيء — تبتعد عن الباب والجزيرة والخزن والأجنحة ===== */
+function placeDining(S,l){
+ if(!S.dine||!l)return null;
+ const{L,D}=l,R=[];
+ const add=(x0,x1,z0,z1,m)=>R.push({x0:x0-m,x1:x1+m,z0:z0-m,z1:z1+m});
+ for(const u of l.units)add(u.x,u.x+u.w,0,.6,0);
+ if(S.retL)add(0,.9,0,.6,0);
+ if(S.retR)add(L-.9,L,0,.6,0);
+ if(l.wings.L&&l.wings.L.len)add(0,.6,.6,.6+l.wings.L.len,0);
+ if(l.wings.R&&l.wings.R.len)add(L-.6,L,.6,.6+l.wings.R.len,0);
+ if(l.isl)add(l.isl.x,l.isl.x+l.isl.w,l.isl.z,l.isl.z+l.isl.d+.48,0);
+ const swings=(l.swings||[l.swing]).map(s=>({x0:s.x0-.08,x1:s.x1+.08,z0:s.z0-.08,z1:s.z1+.08}));
+ swings.forEach(s=>R.push(s));
+ const swing=swings[0];
+ const sizes=[{n:6,l:1.8,w:.9},{n:4,l:1.4,w:.85},{n:4,l:1.2,w:.8},{n:3,l:1.05,w:.75}];
+ /* مركز الفراغ الحر فعلياً (بعيداً عن الكونتر والباب)، لا مركز الغرفة بالضرورة */
+ let fx=0,fz=0,fn=0;
+ for(let x=.25;x<L;x+=.25)for(let z=.25;z<D;z+=.25){
+  if(R.some(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1))continue;
+  fx+=x;fz+=z;fn++}
+ const Px=fn?fx/fn:L/2,Pz=fn?fz/fn:D/2;
+ const step=L*D>42?.15:.1;
+ /* تشكيلات الكراسي: حرة، على جدار، بالزاوية والكراسي على حرف L.
+    الجهة بلا كراسٍ إما ملاصقة لجدار أو يبقى حولها مسار كامل */
+ const configsFor=(rot,n)=>{
+  const longSides=rot==='x'?['N','S']:['W','E'];
+  const shortSides=rot==='x'?['W','E']:['N','S'];
+  const out=[{kind:'free',sides:n===6?[...longSides,...shortSides]:longSides,flush:[],pen:0}];
+  for(const ls of longSides){
+   const other=longSides.find(s=>s!==ls);
+   out.push({kind:'wall',sides:[other,...shortSides],flush:[ls],pen:1.1});
+   for(const ss of shortSides){
+    const otherShort=shortSides.find(s=>s!==ss);
+    out.push({kind:'corner',sides:[other,otherShort],flush:[ls,ss],pen:1.7});
+    out.push({kind:'L',sides:[other,otherShort],flush:[ls],pen:2.2})}}
+  return out};
+ const chairCount=(sides,tl,tw)=>sides.reduce((a,s)=>{
+  const len=(s==='N'||s==='S')?tl:tw;
+  return a+(len>=1.65?2:len>=1.05?2:1)},0);
+ /* أولوية: 4 كراسي على الأقل بمسار 120 ثم 90، وبعدها طاولة زاوية أصغر بكراسي L */
+ for(const minChairs of[4,3])for(const pass of[PASS_PREF,PASS_MIN]){
+  const c=CHAIR_ZONE+pass;
+  for(const sz of sizes){
+   let best=null;
+   for(const rot of['x','z']){
+    const tl=rot==='x'?sz.l:sz.w,tw=rot==='x'?sz.w:sz.l;
+    for(const cfg of configsFor(rot,sz.n)){
+     if(chairCount(cfg.sides,tl,tw)<minChairs)continue;
+     const m={
+      W:cfg.sides.includes('W')?c:cfg.flush.includes('W')?.03:pass,
+      E:cfg.sides.includes('E')?c:cfg.flush.includes('E')?.03:pass,
+      N:cfg.sides.includes('N')?c:cfg.flush.includes('N')?.03:pass,
+      S:cfg.sides.includes('S')?c:cfg.flush.includes('S')?.03:pass};
+     const xMin=m.W,xMax=L-tl-m.E,zMin=m.N,zMax=D-tw-m.S;
+     if(xMax<xMin-.001||zMax<zMin-.001)continue;
+     const xs=new Set(),zs=new Set();
+     for(let x=xMin;x<=xMax+.001;x+=step)xs.add(Math.round(x*100)/100);
+     xs.add(Math.round(xMax*100)/100);
+     for(let z=zMin;z<=zMax+.001;z+=step)zs.add(Math.round(z*100)/100);
+     zs.add(Math.round(zMax*100)/100);
+     for(const x of xs)for(const z of zs){
+      /* الجهة الملاصقة يجب أن تكون عند الجدار فعلاً، لا فجوة ضيقة بلا فائدة */
+      if(cfg.flush.includes('W')&&x>.18)continue;
+      if(cfg.flush.includes('E')&&L-(x+tl)>.18)continue;
+      if(cfg.flush.includes('N')&&z>.18)continue;
+      if(cfg.flush.includes('S')&&D-(z+tw)>.18)continue;
+      const e={x0:x-m.W,x1:x+tl+m.E,z0:z-m.N,z1:z+tw+m.S};
+      if(R.some(r=>e.x0<r.x1-1e-9&&e.x1>r.x0+1e-9&&e.z0<r.z1-1e-9&&e.z1>r.z0+1e-9))continue;
+      const cx=x+tl/2,cz=z+tw/2;
+      /* الأفضلية: قرب مركز الفراغ الحر، بعيداً عن فتحة الباب وعن محور الكونتر */
+      const doorDist=Math.min(...swings.map(s=>Math.hypot(cx-(s.x0+s.x1)/2,cz-(s.z0+s.z1)/2)));
+      const score=cfg.pen+Math.hypot(cx-Px,cz-Pz)*.55-Math.min(doorDist,2.2)*.28;
+      if(!best||score<best.score-1e-9)
+       best={x,z,tl,tw,rot,score,sides:cfg.sides,kind:cfg.kind}}}}
+   if(best)return{n:chairCount(best.sides,best.tl,best.tw),x:best.x,z:best.z,
+    tl:best.tl,tw:best.tw,rot:best.rot,pass,sides:best.sides,kind:best.kind}}}
+ return null}
+//__SOLVER_END__
+let S=defaultState(),LAY=null,tab=0;
+/* مستوى نهاية كل الخزن العلوية والعمودية: واحد لكل الوحدات */
+const CTOP=()=>S.topMode==='ceil'?S.H:Math.min(S.wb+S.wh,S.H-.02);
+const UH=()=>CTOP()-S.wb;
+/* الخزانة العلوية فوق الشباك: إذا سقف الشباك تحت قاعدتها ترجع كاملة،
+   وإذا ارتفع ترتفع قاعدتها معه وتقصر، وإذا ما عاد في مجال تختفي */
+/* تقسيم الخزانة العلوية لخزن منفصلة، كل وحدة بضلفة وحدة */
+function upParts(x,w){const n=Math.max(1,Math.ceil(w/.62-1e-6));return Array.from({length:n},(_,i)=>[x+w*i/n,w/n])}
+function upSpanFor(ow){let b=S.wb;
+ for(const wn of ow)b=Math.max(b,wn.top+.02);
+ const top=CTOP();return top-b>=.18?[b,top]:null}
+
+/* ===== رسم المسقط والمقطع SVG أبيض وأسود من نفس التخطيط ===== */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const cm=v=>Math.round(v*100)+'';
+function dimH(x1,x2,y,label,extY){ /* خط بُعد أفقي بشرطات مائلة، النص فوق الخط */
+ const t=5;let s='<line x1="'+x1+'" y1="'+extY+'" x2="'+x1+'" y2="'+(y+(y<extY?-4:4))+'" class="ext"/>'
+ +'<line x1="'+x2+'" y1="'+extY+'" x2="'+x2+'" y2="'+(y+(y<extY?-4:4))+'" class="ext"/>'
+ +'<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" class="dim"/>';
+ for(const x of[x1,x2])s+='<line x1="'+(x-t)+'" y1="'+(y+t)+'" x2="'+(x+t)+'" y2="'+(y-t)+'" class="dim"/>';
+ s+='<text x="'+((x1+x2)/2)+'" y="'+(y-4)+'" class="dt">'+label+'</text>';return s}
+function dimV(y1,y2,x,label,extX){
+ const t=5;let s='<line x1="'+extX+'" y1="'+y1+'" x2="'+(x+(x<extX?-4:4))+'" y2="'+y1+'" class="ext"/>'
+ +'<line x1="'+extX+'" y1="'+y2+'" x2="'+(x+(x<extX?-4:4))+'" y2="'+y2+'" class="ext"/>'
+ +'<line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'" class="dim"/>';
+ for(const y of[y1,y2])s+='<line x1="'+(x-t)+'" y1="'+(y+t)+'" x2="'+(x+t)+'" y2="'+(y-t)+'" class="dim"/>';
+ s+='<text x="'+(x-4)+'" y="'+((y1+y2)/2)+'" class="dt" transform="rotate(-90 '+(x-4)+' '+((y1+y2)/2)+')">'+label+'</text>';return s}
+const SVGSTYLE='<style>.wall{fill:#222}.thin{fill:none;stroke:#222;stroke-width:1.1}.cab{fill:#fff;stroke:#222;stroke-width:1.2}'
+ +'.up{fill:none;stroke:#555;stroke-width:1;stroke-dasharray:5 3}.dim{stroke:#222;stroke-width:.9}.ext{stroke:#999;stroke-width:.6}'
+ +'.dt{font:600 12px Tajawal,sans-serif;fill:#111;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3}'
+ +'.lb{font:600 11px Tajawal,sans-serif;fill:#222;text-anchor:middle}.tt{font:800 19px Tajawal,sans-serif;fill:#111;text-anchor:middle}'
+ +'.st{font:500 12px Tajawal,sans-serif;fill:#444;text-anchor:middle}.sym{fill:none;stroke:#222;stroke-width:1}</style>';
+function planSVG(){
+ const{L,D,units,wings,isl,win,door}=LAY,doors=LAY.doors||[door],wins=LAY.wins||[win],sc=92,wt=.15*sc;
+ const mL=105,mR=105,mT=130,mB=128,W=mL+L*sc+mR,H=mT+D*sc+mB;
+ const X=v=>mL+v*sc,Y=v=>mT+v*sc;let s='';
+ s+='<rect width="'+W+'" height="'+H+'" fill="#fff"/>';
+ /* جدران مصمتة مع فتحات الباب والشباك */
+ const wallSegs=(wall,len)=>{const cuts=[];
+  for(const wn of wins)if(wn.wall===wall)cuts.push([wn.start,wn.end]);
+  for(const dr of doors)if(dr.wall===wall)cuts.push([dr.start,dr.end]);
+  cuts.sort((a,b)=>a[0]-b[0]);const out=[];let c=0;
+  for(const[a,b]of cuts){if(a>c)out.push([c,a]);c=Math.max(c,b)}
+  if(c<len)out.push([c,len]);return out};
+ for(const[a,b]of wallSegs('back',L))s+='<rect class="wall" x="'+X(a)+'" y="'+(Y(0)-wt)+'" width="'+((b-a)*sc)+'" height="'+wt+'"/>';
+ for(const[a,b]of wallSegs('front',L))s+='<rect class="wall" x="'+X(a)+'" y="'+Y(D)+'" width="'+((b-a)*sc)+'" height="'+wt+'"/>';
+ for(const[a,b]of wallSegs('left',D))s+='<rect class="wall" x="'+(X(0)-wt)+'" y="'+Y(a)+'" width="'+wt+'" height="'+((b-a)*sc)+'"/>';
+ for(const[a,b]of wallSegs('right',D))s+='<rect class="wall" x="'+X(L)+'" y="'+Y(a)+'" width="'+wt+'" height="'+((b-a)*sc)+'"/>';
+ /* رمز الشباك */
+ const winSym=(win)=>{const a=win.start,b=win.end;let g='';
+  if(win.wall==='back'||win.wall==='front'){const y=win.wall==='back'?Y(0)-wt:Y(D);
+   g+='<rect x="'+X(a)+'" y="'+y+'" width="'+((b-a)*sc)+'" height="'+wt+'" fill="#fff" stroke="#222"/>';
+   g+='<line x1="'+X(a)+'" y1="'+(y+wt/2)+'" x2="'+X(b)+'" y2="'+(y+wt/2)+'" class="thin"/>';
+   g+='<line x1="'+X(win.center)+'" y1="'+y+'" x2="'+X(win.center)+'" y2="'+(y+wt)+'" class="thin"/>'}
+  else{const x=win.wall==='left'?X(0)-wt:X(L);
+   g+='<rect x="'+x+'" y="'+Y(a)+'" width="'+wt+'" height="'+((b-a)*sc)+'" fill="#fff" stroke="#222"/>';
+   g+='<line x1="'+(x+wt/2)+'" y1="'+Y(a)+'" x2="'+(x+wt/2)+'" y2="'+Y(b)+'" class="thin"/>'}
+  return g};
+ for(const wn of wins)s+=winSym(wn);
+ /* رمز الباب: ضلفة + قوس فتح */
+ const doorSym=(door)=>{const a=door.start,w=door.w,hingeStart=door.swing==='right';let g='';
+  const arc=(ox,oy,cx,cy,sweep)=>'<path d="M '+ox+' '+oy+' A '+(w*sc)+' '+(w*sc)+' 0 0 '+sweep+' '+cx+' '+cy+'" class="sym" stroke-dasharray="3 2"/>';
+  if(door.wall==='back'){const hx=X(hingeStart?a:a+w),hy=Y(0),ex=X(hingeStart?a:a+w),ey=Y(w);
+   g+='<line x1="'+hx+'" y1="'+hy+'" x2="'+ex+'" y2="'+ey+'" class="thin" stroke-width="2.4"/>'+arc(ex,ey,X(hingeStart?a+w:a),Y(0),hingeStart?0:1)}
+  else if(door.wall==='front'){const hx=X(hingeStart?a:a+w),hy=Y(D),ey=Y(D-w);
+   g+='<line x1="'+hx+'" y1="'+hy+'" x2="'+hx+'" y2="'+ey+'" class="thin" stroke-width="2.4"/>'+arc(hx,ey,X(hingeStart?a+w:a),Y(D),hingeStart?1:0)}
+  else if(door.wall==='left'){const hy=Y(hingeStart?a:a+w),hx=X(0),ex=X(w);
+   g+='<line x1="'+hx+'" y1="'+hy+'" x2="'+ex+'" y2="'+hy+'" class="thin" stroke-width="2.4"/>'+arc(ex,hy,X(0),Y(hingeStart?a+w:a),hingeStart?1:0)}
+  else{const hy=Y(hingeStart?a:a+w),hx=X(L),ex=X(L-w);
+   g+='<line x1="'+hx+'" y1="'+hy+'" x2="'+ex+'" y2="'+hy+'" class="thin" stroke-width="2.4"/>'+arc(ex,hy,X(L),Y(hingeStart?a+w:a),hingeStart?0:1)}
+  return g};
+ for(const dr of doors)s+=doorSym(dr);
+ /* وحدات جدار الخزن + رموز الأجهزة */
+ const unitSym=(u,x,y,wpx,dpx,vert)=>{let g='<rect class="cab" x="'+x+'" y="'+y+'" width="'+wpx+'" height="'+dpx+'"/>';
+  const cx=x+wpx/2,cy=y+dpx/2;
+  if(u.type==='sink'){const n=S.sink==='double'?2:1;
+   for(let i=0;i<n;i++)g+='<rect class="sym" rx="6" x="'+(x+6+i*(wpx-12)/n)+'" y="'+(y+8)+'" width="'+((wpx-12)/n-4)+'" height="'+(dpx-16)+'"/>';
+   g+='<circle cx="'+cx+'" cy="'+(y+7)+'" r="3" fill="#222"/>'}
+  else if(u.type==='hob'){for(const dx of[-.16,.16])for(const dy of[-.13,.13])
+   g+='<circle class="sym" cx="'+(cx+dx*sc)+'" cy="'+(cy+dy*sc)+'" r="'+(.085*sc)+'"/>'}
+  else if(u.type==='fridge'){g+='<line x1="'+x+'" y1="'+y+'" x2="'+(x+wpx)+'" y2="'+(y+dpx)+'" class="sym"/><line x1="'+(x+wpx)+'" y1="'+y+'" x2="'+x+'" y2="'+(y+dpx)+'" class="sym"/>'}
+  else if(u.type==='drawers'&&!vert){for(let i=1;i<3;i++)g+='<line x1="'+x+'" y1="'+(y+dpx*i/3)+'" x2="'+(x+wpx)+'" y2="'+(y+dpx*i/3)+'" class="sym"/>'}
+  if(wpx>34)g+='<text class="lb" x="'+cx+'" y="'+(cy+4)+'">'+TY[u.type]+'</text>';
+  return g};
+ for(const u of units){s+=unitSym(u,X(u.x),Y(0),u.w*sc,.6*sc,false);
+  if(S.up&&u.upSpan&&['base','drawers','sink','dw'].includes(u.type))
+   s+='<rect class="up" x="'+X(u.x)+'" y="'+Y(0)+'" width="'+(u.w*sc)+'" height="'+(.35*sc)+'"/>'}
+ if(S.retL)s+=unitSym({type:'base'},X(0),Y(0),.9*sc,.6*sc,false);
+ if(S.retR)s+=unitSym({type:'base'},X(L-.9),Y(0),.9*sc,.6*sc,false);
+ for(const side of['L','R']){const wg=wings[side];if(!wg)continue;
+  for(const u of wg.units){s+=unitSym(u,side==='L'?X(0):X(L-.6),Y(u.z),.6*sc,u.w*sc,true);
+   const wn=wins.some(w2=>w2.wall===(side==='L'?'left':'right')&&u.z<w2.end-.01&&u.z+u.w>w2.start+.01);
+   if(S.up&&!wn&&['base','drawers','sink','dw'].includes(u.type))s+='<rect class="up" x="'+(side==='L'?X(0):X(L-.35))+'" y="'+Y(u.z)+'" width="'+(.35*sc)+'" height="'+(u.w*sc)+'"/>'}}
+ if(isl){for(const u of isl.units)s+=unitSym(u,X(u.x),Y(isl.z),u.w*sc,isl.d*sc,false);
+  const n=Math.max(1,Math.floor(isl.w/.75));
+  for(let i=0;i<n;i++){const cx=X(isl.x+isl.w*(i+.5)/n);
+   s+='<circle class="sym" cx="'+cx+'" cy="'+Y(isl.z+isl.d+.32)+'" r="'+(.19*sc)+'"/>'}}
+ const dn=LAY.dine;
+ if(dn){const tx=X(dn.x),tz=Y(dn.z),tw=dn.tl*sc,th=dn.tw*sc;
+  s+='<rect class="cab" x="'+tx+'" y="'+tz+'" width="'+tw+'" height="'+th+'" rx="4"/><text class="lb" x="'+(tx+tw/2)+'" y="'+(tz+th/2+4)+'">طاولة '+dn.n+'</text>';
+  for(const q of dineChairs(dn))s+='<circle class="sym" cx="'+X(q.x)+'" cy="'+Y(q.z)+'" r="'+(.19*sc)+'"/>'}
+ /* أبعاد خارجية على الجهات الأربع */
+ const ptsTop=[0,L,LAY.x0,LAY.x1];
+ for(const wn of wins)if(wn.wall==='back')ptsTop.push(wn.start,wn.end);
+ for(const dr of doors)if(dr.wall==='back')ptsTop.push(dr.start,dr.end);
+ const uniq=a=>[...new Set(a.map(v=>Math.round(v*100)))].map(v=>v/100).sort((p,q)=>p-q);
+ const segDims=(pts,y,extY)=>{let g='';const p=uniq(pts);
+  for(let i=0;i<p.length-1;i++)if(p[i+1]-p[i]>=.18)g+=dimH(X(p[i]),X(p[i+1]),y,cm(p[i+1]-p[i]),extY);
+  return g};
+ s+=segDims(ptsTop,Y(0)-wt-26,Y(0)-wt);
+ s+=dimH(X(0),X(L),Y(0)-wt-58,cm(L),Y(0)-wt);
+ const ptsBot=[0,L];if(isl)ptsBot.push(isl.x,isl.x+isl.w);
+ for(const wn of wins)if(wn.wall==='front')ptsBot.push(wn.start,wn.end);
+ for(const dr of doors)if(dr.wall==='front')ptsBot.push(dr.start,dr.end);
+ s+=segDims(ptsBot,Y(D)+wt+34,Y(D)+wt);
+ s+=dimH(X(0),X(L),Y(D)+wt+66,cm(L),Y(D)+wt);
+ const ptsL=[0,D];if(wings.L&&wings.L.len)ptsL.push(.6+wings.L.len);
+ if(isl)ptsL.push(isl.z,isl.z+isl.d);
+ for(const wn of wins)if(wn.wall==='left')ptsL.push(wn.start,wn.end);
+ for(const dr of doors)if(dr.wall==='left')ptsL.push(dr.start,dr.end);
+ const segDimsV=(pts,x,extX)=>{let g='';const p=uniq(pts);
+  for(let i=0;i<p.length-1;i++)if(p[i+1]-p[i]>=.18)g+=dimV(Y(p[i]),Y(p[i+1]),x,cm(p[i+1]-p[i]),extX);
+  return g};
+ s+=segDimsV(ptsL,X(0)-wt-26,X(0)-wt);
+ s+=dimV(Y(0),Y(D),X(0)-wt-58,cm(D),X(0)-wt);
+ const ptsR=[0,D];if(wings.R&&wings.R.len)ptsR.push(.6+wings.R.len);
+ for(const wn of wins)if(wn.wall==='right')ptsR.push(wn.start,wn.end);
+ for(const dr of doors)if(dr.wall==='right')ptsR.push(dr.start,dr.end);
+ s+=segDimsV(ptsR,X(L)+wt+40,X(L)+wt);
+ s+=dimV(Y(0),Y(D),X(L)+wt+72,cm(D),X(L)+wt);
+ /* سهم شمال + عنوان وجدول معلومات */
+ s+='<g transform="translate('+(W-52)+',52)"><circle r="17" class="sym"/><path d="M0 -13 L5 6 L0 2 L-5 6 Z" fill="#222"/><text class="lb" y="-21">شمال</text></g>';
+ const date=new Date().toLocaleDateString('ar-SY');
+ s+='<text class="tt" x="'+(W/2)+'" y="34">مسقط المطبخ</text>';
+ s+='<text class="st" x="'+(W/2)+'" y="'+(H-42)+'">الغرفة '+L.toFixed(2)+' × '+D.toFixed(2)+' م · جدار الخزن '+(S.side==='A'?'الضلع الأول':'الضلع الثاني')
+  +' · وحدات الجدار '+LAY.info.count+' ('+LAY.info.used.toFixed(2)+' من '+LAY.info.avail.toFixed(2)+' م)'
+  +(isl?' · جزيرة '+isl.w.toFixed(2)+'×'+isl.d.toFixed(2)+' م':' · بدون جزيرة')+'</text>';
+ s+='<text class="st" x="'+(W/2)+'" y="'+(H-20)+'">الأبعاد بالسنتيمتر · '+date+'</text>';
+ return '<svg style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="'+Math.round(W)+'" height="'+Math.round(H)+'" viewBox="0 0 '+W+' '+H+'">'+SVGSTYLE+s+'</svg>'}
+function sectionSVG(){
+ const{L,H,units,win,door}=LAY,doors=LAY.doors||[door],wins=LAY.wins||[win],sc=92;
+ const mL=110,mR=110,mT=120,mB=126,W=mL+L*sc+mR,HH=mT+H*sc+mB;
+ const X=v=>mL+v*sc,Y=v=>mT+(H-v)*sc;let s='';
+ s+='<rect width="'+W+'" height="'+HH+'" fill="#fff"/>';
+ s+='<rect x="'+X(0)+'" y="'+Y(H)+'" width="'+(L*sc)+'" height="'+(H*sc)+'" fill="#f7f7f5" stroke="#222" stroke-width="1.6"/>';
+ /* أرضية وسقف بخطوط مائلة */
+ for(let x=X(0);x<X(L);x+=16)s+='<line x1="'+x+'" y1="'+(Y(0)+9)+'" x2="'+(x+9)+'" y2="'+Y(0)+'" class="ext"/>';
+ s+='<line x1="'+X(0)+'" y1="'+Y(0)+'" x2="'+X(L)+'" y2="'+Y(0)+'" stroke="#222" stroke-width="2.2"/>';
+ s+='<line x1="'+X(0)+'" y1="'+Y(H)+'" x2="'+X(L)+'" y2="'+Y(H)+'" stroke="#222" stroke-width="2.2"/>';
+ /* شباك/باب على هذا الجدار */
+ for(const wn of wins)if(wn.wall==='back'){s+='<rect x="'+X(wn.start)+'" y="'+Y(wn.top)+'" width="'+(wn.w*sc)+'" height="'+((wn.top-wn.sill)*sc)+'" fill="#fff" stroke="#222" stroke-width="1.6"/>';
+  s+='<line x1="'+X(wn.center)+'" y1="'+Y(wn.top)+'" x2="'+X(wn.center)+'" y2="'+Y(wn.sill)+'" class="thin"/>';
+  s+='<line x1="'+X(wn.start)+'" y1="'+Y((wn.top+wn.sill)/2)+'" x2="'+X(wn.end)+'" y2="'+Y((wn.top+wn.sill)/2)+'" class="thin"/>';
+  s+='<text class="lb" x="'+X(wn.center)+'" y="'+(Y(wn.top)-7)+'">'+(wn.label||'شباك')+'</text>'}
+ for(const dr of doors)if(dr.wall==='back'){s+='<rect x="'+X(dr.start)+'" y="'+Y(dr.h)+'" width="'+(dr.w*sc)+'" height="'+(dr.h*sc)+'" fill="#fff" stroke="#222" stroke-width="1.6"/>';
+  s+='<rect class="sym" x="'+(X(dr.start)+7)+'" y="'+(Y(dr.h)+7)+'" width="'+(dr.w*sc-14)+'" height="'+(dr.h*sc-14)+'"/>';
+  s+='<circle cx="'+X(dr.swing==='right'?dr.end-.09:dr.start+.09)+'" cy="'+Y(1.02)+'" r="3.4" fill="#222"/>';
+  s+='<text class="lb" x="'+X(dr.center)+'" y="'+(Y(dr.h)-7)+'">'+(dr.label||'باب')+'</text>'}
+ /* واجهات الوحدات */
+ const front=(u)=>{const x=X(u.x),w=u.w*sc;let g='';
+  const box=(y0,y1,cls)=>'<rect class="'+(cls||'cab')+'" x="'+x+'" y="'+Y(y1)+'" width="'+w+'" height="'+((y1-y0)*sc)+'"/>';
+  if(u.type==='fridge'){g+=box(0,1.85);g+='<line x1="'+x+'" y1="'+Y(.74)+'" x2="'+(x+w)+'" y2="'+Y(.74)+'" class="thin"/>';
+   if(S.up&&!u.overlapWin&&CTOP()>2.13)g+=box(1.9,CTOP()-.01)}
+  else if(u.type==='panel'){g+=box(0,CTOP()-.01,'cab')}
+  else if(u.type==='tower'||u.type==='pantry'){g+=box(0,CTOP()-.01);
+   if(u.type==='tower'){g+='<rect class="sym" x="'+(x+6)+'" y="'+Y(1.05)+'" width="'+(w-12)+'" height="'+(.5*sc)+'"/>';
+    if(S.micro)g+='<rect class="sym" x="'+(x+6)+'" y="'+Y(1.42)+'" width="'+(w-12)+'" height="'+(.34*sc)+'"/>'}
+   g+='<line x1="'+x+'" y1="'+Y(.5)+'" x2="'+(x+w)+'" y2="'+Y(.5)+'" class="thin"/>'}
+  else{g+=box(.1,S.bh-.04);
+   if(u.type==='drawers')for(let i=1;i<3;i++)g+='<line x1="'+x+'" y1="'+Y(.1+(S.bh-.14)*i/3)+'" x2="'+(x+w)+'" y2="'+Y(.1+(S.bh-.14)*i/3)+'" class="thin"/>';
+   if(u.type==='hob')g+='<rect class="sym" x="'+(x+7)+'" y="'+Y(S.bh-.12)+'" width="'+(w-14)+'" height="'+((S.bh-.32)*sc)+'"/>';
+   if(u.type==='dw')g+='<line x1="'+x+'" y1="'+Y(S.bh-.14)+'" x2="'+(x+w)+'" y2="'+Y(S.bh-.14)+'" class="thin"/>';
+   g+='<rect x="'+(x-1)+'" y="'+Y(S.bh)+'" width="'+(w+2)+'" height="'+(.04*sc)+'" fill="#ddd" stroke="#222"/>';
+   if(S.up&&u.upSpan&&['base','drawers','sink','dw'].includes(u.type))g+=box(u.upSpan[0],u.upSpan[1]-.01);
+   if(S.up&&u.type==='hob'&&!u.overlapWin){g+='<rect class="cab" x="'+x+'" y="'+Y(1.68)+'" width="'+w+'" height="'+(.08*sc)+'"/>';
+    g+='<rect class="cab" x="'+(x+w/2-.15*sc)+'" y="'+Y(S.topMode==='ceil'?H:CTOP())+'" width="'+(.3*sc)+'" height="'+(((S.topMode==='ceil'?H:CTOP())-1.68)*sc)+'"/>'}}
+  if(S.up&&S.topMode==='flip'&&H-CTOP()>=.2&&!u.overlapWin&&['base','drawers','sink','dw','hob','fridge','tower','pantry'].includes(u.type)){
+   g+=box(CTOP(),H-.01);g+='<line class="up" x1="'+x+'" y1="'+Y(CTOP()+.05)+'" x2="'+(x+w)+'" y2="'+Y(CTOP()+.05)+'"/>'}
+  if(w>32)g+='<text class="lb" x="'+(x+w/2)+'" y="'+Y(.42)+'">'+TY[u.type]+'</text>';
+  return g};
+ for(const u of units)s+=front(u);
+ if(S.retL)s+='<rect class="cab" x="'+X(0)+'" y="'+Y(S.bh)+'" width="'+(.9*sc)+'" height="'+(S.bh*sc)+'"/><text class="lb" x="'+X(.45)+'" y="'+Y(.42)+'">زاوية</text>';
+ if(S.retR)s+='<rect class="cab" x="'+X(L-.9)+'" y="'+Y(S.bh)+'" width="'+(.9*sc)+'" height="'+(S.bh*sc)+'"/><text class="lb" x="'+X(L-.45)+'" y="'+Y(.42)+'">زاوية</text>';
+ /* أبعاد أفقية: عروض الوحدات أسفل، الكلي ومواضع الفتحات أعلى */
+ for(const u of units)if(u.w>=.28)s+=dimH(X(u.x),X(u.x+u.w),Y(0)+34,cm(u.w),Y(0));
+ s+=dimH(X(0),X(L),Y(0)+66,cm(L),Y(0));
+ const pts=[0,L];for(const wn of wins)if(wn.wall==='back')pts.push(wn.start,wn.end);
+ for(const dr of doors)if(dr.wall==='back')pts.push(dr.start,dr.end);
+ const p=[...new Set(pts.map(v=>Math.round(v*100)))].map(v=>v/100).sort((a,b)=>a-b);
+ for(let i=0;i<p.length-1;i++)if(p[i+1]-p[i]>=.18)s+=dimH(X(p[i]),X(p[i+1]),Y(H)-30,cm(p[i+1]-p[i]),Y(H));
+ s+=dimH(X(0),X(L),Y(H)-60,cm(L),Y(H));
+ /* أبعاد عمودية على الجانبين */
+ const heights=[[0,S.bh],[S.bh,S.wb],[S.wb,CTOP()],[CTOP(),H]];
+ for(const[a,b]of heights)if(b-a>=.15)s+=dimV(Y(b),Y(a),X(0)-34,cm(b-a),X(0));
+ s+=dimV(Y(H),Y(0),X(0)-66,cm(H),X(0));
+ if(win.wall==='back'){s+=dimV(Y(win.sill),Y(0),X(L)+34,cm(win.sill),X(L));
+  s+=dimV(Y(win.top),Y(win.sill),X(L)+66,cm(win.top-win.sill),X(L))}
+ else s+=dimV(Y(H),Y(0),X(L)+40,cm(H),X(L));
+ const date=new Date().toLocaleDateString('ar-SY');
+ s+='<text class="tt" x="'+(W/2)+'" y="34">مقطع / واجهة جدار الخزن</text>';
+ s+='<text class="st" x="'+(W/2)+'" y="'+(HH-20)+'">طول الجدار '+L.toFixed(2)+' م · ارتفاع السقف '+H.toFixed(2)+' م · الأبعاد بالسنتيمتر · '+date+'</text>';
+ return '<svg style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="'+Math.round(W)+'" height="'+Math.round(HH)+'" viewBox="0 0 '+W+' '+HH+'">'+SVGSTYLE+s+'</svg>'}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+/* ===== مسقط وواجهة ومقطع من الـ3D نفسه: Top / Front / Section مع أبعاد ===== */
+const VIEW_TITLES={plan:'المسقط — Top View من الـ3D',elevation:'الواجهة — Front View من الـ3D',
+ section:'مقطع عمودي على الكونتر — من الـ3D'};
+function captureView(kind,scale){
+ if(!HAS3D||!ren||!sc||!root||!LAY)return null;
+ const{L,D,H}=LAY,m=.35;
+ const dims={plan:[L,D],elevation:[L,H],section:[D,H]}[kind];
+ const W=Math.round((dims[0]+2*m)*scale),Hh=Math.round((dims[1]+2*m)*scale);
+ const prevClip=ren.clippingPlanes,prevBg=sc.background;
+ ren.setPixelRatio(1);ren.setSize(W,Hh,false);
+ const oc=new T.OrthographicCamera(-dims[0]/2-m,dims[0]/2+m,dims[1]/2+m,-dims[1]/2-m,.1,60);
+ if(kind==='plan'){
+  oc.position.set(L/2,20,D/2);oc.up.set(0,0,-1);oc.lookAt(L/2,0,D/2);
+  /* قص أفقي على ارتفاع 125 سم: مسقط معماري من النموذج نفسه */
+  ren.clippingPlanes=[new T.Plane(new T.Vector3(0,-1,0),1.25)]}
+ else if(kind==='elevation'){
+  oc.position.set(L/2,H/2,D+12);oc.up.set(0,1,0);oc.lookAt(L/2,H/2,0);
+  ren.clippingPlanes=[new T.Plane(new T.Vector3(0,0,-1),.78)]}
+ else{
+  const sink=LAY.units.find(u=>u.type==='sink');
+  const cutX=S.cutX!=null?clamp(S.cutX,.05,L-.05):(sink?sink.x+sink.w/2:L/2);
+  oc.position.set(cutX-14,H/2,D/2);oc.up.set(0,1,0);oc.lookAt(cutX,H/2,D/2);
+  /* مستوى قص عمودي على الكونتر عند المجلى، نبقي جهة النظر */
+  ren.clippingPlanes=[new T.Plane(new T.Vector3(1,0,0),-cutX)]}
+ sc.background=new T.Color(S.night?0x04070f:0xffffff);
+ ren.render(sc,oc);
+ const url=ren.domElement.toDataURL('image/png');
+ ren.clippingPlanes=prevClip;sc.background=prevBg;
+ ren.setPixelRatio(Math.min(devicePixelRatio||1,1.75));rs();
+ return{url,W,H:Hh,dims,m}}
+function composeView(kind,scale){
+ const cap=captureView(kind,scale||200);
+ if(!cap)return null;
+ const{L,D,H}=LAY,padL=95,padR=95,padT=kind==='elevation'?130:64,padB=84;
+ const c=document.createElement('canvas');
+ c.width=cap.W+padL+padR;c.height=cap.H+padT+padB;
+ const g=c.getContext('2d');
+ g.fillStyle=S.night?'#0a1226':'#ffffff';g.fillRect(0,0,c.width,c.height);
+ const img=new Image();img.src=cap.url;
+ /* الصورة من dataURL متزامنة عملياً بعد التحميل؛ نرسم عند اكتمالها إن لزم */
+ const draw=()=>{
+  g.drawImage(img,padL,padT,cap.W,cap.H);
+  const ppm=cap.W/(cap.dims[0]+2*cap.m);
+  const X=v=>padL+(cap.m+v)*ppm;
+  const Y=v=>padT+cap.H-(cap.m+v)*ppm;
+  const ink=S.night?'#eaf3ff':'#10213f';
+  g.strokeStyle=ink;g.fillStyle=ink;g.lineWidth=1.6;
+  g.font='800 26px Cairo,Tajawal,sans-serif';g.textAlign='center';
+  g.fillText(VIEW_TITLES[kind],c.width/2,40);
+  g.font='700 19px Cairo,Tajawal,sans-serif';
+  const tick=(x,y,dx,dy)=>{g.beginPath();g.moveTo(x-dx,y-dy);g.lineTo(x+dx,y+dy);g.stroke()};
+  const dimH=(a,b,y,label)=>{
+   g.beginPath();g.moveTo(X(a),y);g.lineTo(X(b),y);g.stroke();
+   tick(X(a),y,6,6);tick(X(b),y,6,6);
+   g.fillText(label,(X(a)+X(b))/2,y-9)};
+  const dimV=(a,b,x,label)=>{
+   g.beginPath();g.moveTo(x,Y(a));g.lineTo(x,Y(b));g.stroke();
+   tick(x,Y(a),6,6);tick(x,Y(b),6,6);
+   g.save();g.translate(x-14,(Y(a)+Y(b))/2);g.rotate(-Math.PI/2);
+   g.fillText(label,0,0);g.restore()};
+  const cm=v=>Math.round(v*100)+' سم';
+  if(kind==='plan'){
+   const Yp0=v=>padT+(cap.m+v)*ppm;
+   /* جدران ممتلئة بسماكتها */
+   g.save();g.fillStyle=S.night?'#334155':'#2b3442';
+   const wt=.12*ppm;
+   g.fillRect(X(0),Yp0(0)-wt,L*ppm,wt);g.fillRect(X(0),Yp0(D),L*ppm,wt);
+   g.fillRect(X(0)-wt,Yp0(0),wt,D*ppm);g.fillRect(X(L),Yp0(0),wt,D*ppm);
+   /* البراد والخزن الطويلة مصمتة من فوق، مو شفافة */
+   for(const u of LAY.units){
+    if(['fridge','tower','pantry','panel'].includes(u.type)){
+     g.fillStyle=u.type==='fridge'?'#c7cbcf':'#e3d5bd';
+     g.fillRect(X(u.x),Yp0(0),u.w*ppm,.6*ppm);
+     g.strokeStyle=ink;g.lineWidth=2;
+     g.strokeRect(X(u.x),Yp0(0),u.w*ppm,.6*ppm);
+     if(u.type==='fridge'){
+      g.beginPath();g.moveTo(X(u.x),Yp0(.58));g.lineTo(X(u.x+u.w),Yp0(.58));g.stroke()}
+     g.fillStyle=ink;g.font='800 17px Cairo,Tajawal,sans-serif';
+     g.fillText(TY[u.type],X(u.x+u.w/2),Yp0(.3)+6)}
+    else if(S.up&&!u.overlapWin&&['base','drawers','sink','dw','hob'].includes(u.type)){
+     g.save();g.setLineDash([6,5]);g.strokeStyle=S.night?'#94a3b8':'#64748b';g.lineWidth=1.6;
+     g.strokeRect(X(u.x),Yp0(0),u.w*ppm,.33*ppm);g.restore()}}
+   g.restore();
+   /* خط القطع A-A بموضعه الحالي من السلايدر */
+   {const sinkU=LAY.units.find(u=>u.type==='sink');
+    const cx=S.cutX!=null?clamp(S.cutX,.05,L-.05):(sinkU?sinkU.x+sinkU.w/2:L/2);
+    g.save();g.strokeStyle='#dc2626';g.fillStyle='#dc2626';g.lineWidth=3;
+    g.setLineDash([16,7,4,7]);
+    g.beginPath();g.moveTo(X(cx),Yp0(-.18));g.lineTo(X(cx),Yp0(D+.18));g.stroke();
+    g.setLineDash([]);g.font='900 20px Cairo,Tajawal,sans-serif';
+    g.fillText('A',X(cx),Yp0(-.24));g.fillText('A',X(cx),Yp0(D+.34));
+    g.beginPath();g.moveTo(X(cx),Yp0(-.18));g.lineTo(X(cx)-14,Yp0(-.18)+9);
+    g.lineTo(X(cx)-14,Yp0(-.18)-9);g.closePath();g.fill();g.restore()}
+   g.font='700 19px Cairo,Tajawal,sans-serif';
+   dimH(0,L,padT+cap.H+46,cm(L));
+   dimV(0,D,padL-42,cm(D));
+   /* قوس فتح كل باب: من نهاية الضلفة المفتوحة إلى زاوية الإغلاق */
+   g.save();g.setLineDash([7,5]);g.lineWidth=2;
+   for(const dr of(LAY.doors||[LAY.door])){
+    const hs=dr.swing==='right',a=dr.start,w=dr.w;
+    let hx,hy,ox,oy,cx,cy;
+    if(dr.wall==='back'){hx=hs?a:a+w;hy=0;ox=hx;oy=w;cx=hs?a+w:a;cy=0}
+    else if(dr.wall==='front'){hx=hs?a:a+w;hy=D;ox=hx;oy=D-w;cx=hs?a+w:a;cy=D}
+    else if(dr.wall==='left'){hx=0;hy=hs?a:a+w;ox=w;oy=hy;cx=0;cy=hs?a+w:a}
+    else{hx=L;hy=hs?a:a+w;ox=L-w;oy=hy;cx=L;cy=hs?a+w:a}
+    const Yp=v=>padT+(cap.m+v)*ppm;
+    g.beginPath();
+    g.moveTo(X(hx),Yp(hy));g.lineTo(X(ox),Yp(oy));
+    g.arc(X(hx),Yp(hy),w*ppm,Math.atan2(Yp(oy)-Yp(hy),X(ox)-X(hx)),
+     Math.atan2(Yp(cy)-Yp(hy),X(cx)-X(hx)),
+     {back:hs,front:!hs,left:!hs,right:hs}[dr.wall]);
+    g.stroke()}
+   g.restore()}
+  else if(kind==='elevation'){
+   /* تعبئة خفيفة ملوّنة + Outline غامق لكل شكل، لأن الخزن نفس مادة الجدار */
+   g.save();g.strokeStyle=S.night?'#eaf3ff':'#1e3a5f';g.lineWidth=2.6;
+   const out=(x0,x1,y0,y1,fill)=>{
+    if(fill){g.fillStyle=fill;g.fillRect(X(x0),Y(y1),(x1-x0)*ppm,(y1-y0)*ppm)}
+    g.strokeRect(X(x0),Y(y1),(x1-x0)*ppm,(y1-y0)*ppm)};
+   const inner=(x0,x1,y0,y1)=>{
+    g.save();g.lineWidth=1.6;g.strokeStyle=S.night?'rgba(234,243,255,.75)':'rgba(30,58,95,.65)';
+    g.strokeRect(X(x0)+7,Y(y1)+7,(x1-x0)*ppm-14,(y1-y0)*ppm-14);g.restore()};
+   out(0,L,0,H,null);
+   /* منطقة البلاط الخلفي بين الخزن */
+   out(0,L,S.bh,S.wb,'rgba(125,211,252,.14)');
+   for(const wn of(LAY.wins||[LAY.win]))if(wn.wall==='back'){
+    out(wn.start,wn.end,wn.sill,wn.top,'rgba(56,189,248,.28)');
+    g.beginPath();g.moveTo(X((wn.start+wn.end)/2),Y(wn.sill));
+    g.lineTo(X((wn.start+wn.end)/2),Y(wn.top));g.stroke()}
+   for(const dr of(LAY.doors||[LAY.door]))if(dr.wall==='back'){
+    out(dr.start,dr.end,0,dr.h,'rgba(217,180,130,.35)');
+    inner(dr.start,dr.end,0,dr.h)}
+   for(const u of LAY.units){
+    if(u.type==='fridge'){out(u.x,u.x+u.w,0,1.85,'rgba(100,116,139,.30)');
+     g.beginPath();g.moveTo(X(u.x),Y(.74));g.lineTo(X(u.x+u.w),Y(.74));g.stroke();
+     inner(u.x,u.x+u.w,.74,1.85);inner(u.x,u.x+u.w,0,.74)}
+    else if(['tower','pantry','panel'].includes(u.type)){
+     const th=Math.min(H,S.wb+S.wh);
+     out(u.x,u.x+u.w,0,th,u.type==='panel'?'rgba(100,116,139,.22)':'rgba(37,99,235,.16)');
+     inner(u.x,u.x+u.w,0,th)}
+    else{out(u.x,u.x+u.w,0,S.bh,'rgba(37,99,235,.15)');
+     if(u.type==='drawers'){for(let i=1;i<3;i++){g.beginPath();
+       g.moveTo(X(u.x),Y(.1+(S.bh-.14)*i/3));g.lineTo(X(u.x+u.w),Y(.1+(S.bh-.14)*i/3));g.stroke()}}
+     else if(u.w>.68){g.beginPath();g.moveTo(X(u.x+u.w/2),Y(.1));
+       g.lineTo(X(u.x+u.w/2),Y(S.bh-.04));g.stroke();inner(u.x,u.x+u.w/2,.1,S.bh-.04);
+       inner(u.x+u.w/2,u.x+u.w,.1,S.bh-.04)}
+     else inner(u.x,u.x+u.w,.1,S.bh-.04);
+     if(S.up&&u.upSpan&&['base','drawers','sink','dw'].includes(u.type)){
+      out(u.x,u.x+u.w,u.upSpan[0],u.upSpan[1],'rgba(14,165,233,.20)');
+      for(const[px,pw]of upParts(u.x,u.w))inner(px,px+pw,u.upSpan[0],u.upSpan[1])}
+     if(u.type==='hob'&&S.up&&!u.overlapWin)
+      out(u.x,u.x+u.w,1.6,1.68,'rgba(100,116,139,.35)')}}
+   /* سطح العمل */
+   out(0,L,S.bh-.04,S.bh,'rgba(71,85,105,.30)');
+   /* تفاصيل مرسومة: حدود كل خزانة وإطارها والخطوط الشاقولية بينها */
+   g.save();g.strokeStyle=S.night?'#eaf3ff':'#16324f';g.lineWidth=2.4;
+   const vline=(x,y0,y1)=>{g.beginPath();g.moveTo(X(x),Y(y0));g.lineTo(X(x),Y(y1));g.stroke()};
+   const hline=(x0,x1,y)=>{g.beginPath();g.moveTo(X(x0),Y(y));g.lineTo(X(x1),Y(y));g.stroke()};
+   const frame=(x0,x1,y0,y1)=>{g.save();g.lineWidth=1.8;
+    g.strokeRect(X(x0)+5,Y(y1)+5,(x1-x0)*ppm-10,(y1-y0)*ppm-10);
+    g.strokeRect(X(x0)+13,Y(y1)+13,(x1-x0)*ppm-26,(y1-y0)*ppm-26);g.restore()};
+   const handle=(x,y,vert)=>{g.save();g.lineWidth=4;g.lineCap='round';
+    g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(x)+(vert?0:26),Y(y)+(vert?26:0));g.stroke();g.restore()};
+   /* داخل الخزانة بلا باب: جدران جانبية ورفوف */
+   const interior=(x0,x1,y0,y1,n)=>{
+    g.save();g.fillStyle='rgba(254,243,199,.60)';
+    g.fillRect(X(x0)+4,Y(y1)+4,(x1-x0)*ppm-8,(y1-y0)*ppm-8);
+    g.strokeStyle=S.night?'#eaf3ff':'#16324f';g.lineWidth=2.2;
+    g.strokeRect(X(x0)+4,Y(y1)+4,(x1-x0)*ppm-8,(y1-y0)*ppm-8);
+    g.lineWidth=5;g.strokeStyle='#b98a5a';
+    for(let i=1;i<=n;i++){const y=y0+(y1-y0)*i/(n+1);
+     g.beginPath();g.moveTo(X(x0)+6,Y(y));g.lineTo(X(x1)-6,Y(y));g.stroke()}
+    g.restore()};
+   for(const u of LAY.units){
+    /* الخط الشاقولي الفاصل بين خزانة وخزانة */
+    vline(u.x,0,S.bh);vline(u.x+u.w,0,S.bh);
+    if(u.upSpan&&['base','drawers','sink','dw'].includes(u.type)){
+     vline(u.x,u.upSpan[0],u.upSpan[1]);vline(u.x+u.w,u.upSpan[0],u.upSpan[1]);
+     hline(u.x,u.x+u.w,u.upSpan[0]);hline(u.x,u.x+u.w,u.upSpan[1]);
+     /* كل خزانة علوية لحالها: جدران جانبية، إطار، قبضة، أو رفوف داخلها عند إخفاء الأبواب */
+     for(const[px,pw]of upParts(u.x,u.w)){
+      vline(px,u.upSpan[0],u.upSpan[1]);vline(px+pw,u.upSpan[0],u.upSpan[1]);
+      if(S.hideDoors)interior(px,px+pw,u.upSpan[0],u.upSpan[1],S.sh);
+      else{frame(px,px+pw,u.upSpan[0],u.upSpan[1]);
+       const hx=(px-u.x<u.w/2-1e-6&&pw<u.w)?px+pw-.06:px+.06;
+       handle(u.w<=.62?px+pw-.06:hx,u.upSpan[0]+.12,true)}}}
+    if(['fridge','tower','pantry','panel'].includes(u.type)){
+     const th=u.type==='fridge'?1.85:Math.min(H,S.wb+S.wh);
+     vline(u.x,0,th);vline(u.x+u.w,0,th);hline(u.x,u.x+u.w,th);
+     if(S.hideDoors&&u.type==='pantry')interior(u.x,u.x+u.w,0,th,4);
+     else frame(u.x,u.x+u.w,0,th);
+     if(u.type==='fridge'){hline(u.x,u.x+u.w,.74);handle(u.x+u.w-.07,1.25,true)}
+     if(u.type==='tower'){out(u.x+.06,u.x+u.w-.06,.58,1.02,'rgba(15,23,42,.55)');
+      if(S.micro)out(u.x+.06,u.x+u.w-.06,1.1,1.4,'rgba(15,23,42,.35)')}} 
+    else{
+     /* إطار باب الخزانة السفلية وقبضته، أو رفوفها عند إخفاء الأبواب */
+     if(S.hideDoors&&u.type!=='drawers'&&u.type!=='hob'&&u.type!=='dw')
+      interior(u.x,u.x+u.w,.1,S.bh-.04,S.sh);
+     else if(u.type==='drawers'){for(let i=0;i<3;i++){
+       const y0=.1+(S.bh-.14)*i/3,y1=.1+(S.bh-.14)*(i+1)/3;
+       frame(u.x,u.x+u.w,y0,y1);handle(u.x+u.w/2-.07,y1-.07,false)}}
+     else if(u.w>.68){frame(u.x,u.x+u.w/2,.1,S.bh-.04);
+      frame(u.x+u.w/2,u.x+u.w,.1,S.bh-.04);vline(u.x+u.w/2,.1,S.bh-.04);
+      handle(u.x+u.w/2-.045,S.bh-.2,true);handle(u.x+u.w/2+.045,S.bh-.2,true)}
+     else{frame(u.x,u.x+u.w,.1,S.bh-.04);handle(u.x+u.w-.06,S.bh-.2,true)}
+     if(u.type==='hob'){out(u.x+.07,u.x+u.w-.07,.18,.68,'rgba(15,23,42,.55)');
+      frame(u.x,u.x+u.w,.1,S.bh-.04);handle(u.x+u.w/2-.07,S.bh-.12,false)}
+     if(u.type==='dw'){frame(u.x,u.x+u.w,.1,S.bh-.04);
+      hline(u.x+.05,u.x+u.w-.05,S.bh-.16);
+      handle(u.x+u.w/2-.07,S.bh-.11,false);
+      g.save();g.font='700 13px Cairo,Tajawal,sans-serif';g.fillStyle=ink;
+      g.fillText('جلاية',X(u.x+u.w/2),Y(.42));g.restore()}
+     if(u.type==='sink'){g.save();g.font='700 13px Cairo,Tajawal,sans-serif';
+      g.fillStyle=ink;g.fillText('مجلى',X(u.x+u.w/2),Y(.42));g.restore()}
+     if(u.type==='sink'){g.save();g.lineWidth=3;
+      g.beginPath();g.moveTo(X(u.x+u.w/2),Y(S.bh));
+      g.lineTo(X(u.x+u.w/2),Y(S.bh+.24));
+      g.quadraticCurveTo(X(u.x+u.w/2),Y(S.bh+.3),X(u.x+u.w/2+.14),Y(S.bh+.3));
+      g.stroke();g.restore()}}}
+   /* تفاصيل إضافية لكل ما يبين بالواجهة ولو مو مقطوع */
+   /* فواصل بلاط البلاط الخلفي */
+   g.save();g.lineWidth=1;g.strokeStyle='rgba(22,50,79,.35)';
+   const inWin=x=>(LAY.wins||[LAY.win]).some(wn=>wn.wall==='back'
+    &&x>wn.start+.01&&x<wn.end-.01&&wn.sill<S.wb);
+   for(let x=.3;x<L;x+=.3)if(!inWin(x))vline(x,S.bh,S.wb);
+   {let segs=[[0,L]];
+    for(const wn of(LAY.wins||[LAY.win]))if(wn.wall==='back'&&wn.sill<S.wb)
+     segs=segs.flatMap(([a,b])=>[[a,Math.min(b,wn.start)],[Math.max(a,wn.end),b]]);
+    for(const[a,b]of segs)if(b-a>.03)hline(a,b,(S.bh+S.wb)/2)}
+   g.restore();
+   /* إطار الشباك وتقسيماته */
+   for(const wn of(LAY.wins||[LAY.win]))if(wn.wall==='back'){
+    frame(wn.start,wn.end,wn.sill,wn.top);
+    vline((wn.start+wn.end)/2,wn.sill,wn.top);
+    hline(wn.start,wn.end,(wn.sill+wn.top)/2);
+    hline(wn.start-.04,wn.end+.04,wn.sill)}
+   /* الشفاط فوق الموقد بتفاصيله */
+   for(const u of LAY.units)if(u.type==='hob'&&S.up){
+    out(u.x+.04,u.x+u.w-.04,1.68,1.78,'rgba(100,116,139,.30)');
+    g.beginPath();g.moveTo(X(u.x+.04),Y(1.78));g.lineTo(X(u.x+u.w/2-.11),Y(H));
+    g.lineTo(X(u.x+u.w/2+.11),Y(H));g.lineTo(X(u.x+u.w-.04),Y(1.78));g.closePath();
+    g.fillStyle='rgba(100,116,139,.18)';g.fill();g.stroke()}
+   /* خزانة الزاوية الرفيعة عند أطراف الأجنحة */
+   if(S.retL){out(0,.3,0,S.bh,'rgba(37,99,235,.15)');frame(0,.3,.1,S.bh-.04);
+    handle(.06,S.bh-.2,true);
+    if(S.up){out(0,.3,S.wb,Math.min(H,S.wb+S.wh),'rgba(14,165,233,.20)');
+     frame(0,.3,S.wb,Math.min(H,S.wb+S.wh));handle(.06,S.wb+.12,true)}}
+   if(S.retR){out(L-.3,L,0,S.bh,'rgba(37,99,235,.15)');frame(L-.3,L,.1,S.bh-.04);
+    handle(L-.06,S.bh-.2,true);
+    if(S.up){out(L-.3,L,S.wb,Math.min(H,S.wb+S.wh),'rgba(14,165,233,.20)');
+     frame(L-.3,L,S.wb,Math.min(H,S.wb+S.wh));handle(L-.06,S.wb+.12,true)}}
+   /* خط السقف فقط */
+   hline(0,L,H-.02);
+   /* جوانب أجنحة الـU الظاهرة من قدام، مفصّلة متل بقية الخزن */
+   for(const side of['L','R']){
+    const x0=side==='L'?0:L-.6;
+    if((side==='L'&&S.retL)||(side==='R'&&S.retR)){
+     out(x0,x0+.6,0,S.bh,'rgba(37,99,235,.22)');
+     frame(x0,x0+.6,.1,S.bh-.04);
+     handle(side==='L'?x0+.52:x0+.08,S.bh-.2,true);
+     if(S.up){const uy1=Math.min(H,S.wb+S.wh);
+      out(x0,x0+.6,S.wb,uy1,'rgba(14,165,233,.28)');
+      frame(x0,x0+.6,S.wb,uy1);
+      handle(side==='L'?x0+.52:x0+.08,S.wb+.12,true);
+      g.save();g.setLineDash([6,5]);g.lineWidth=1.4;
+      hline(x0+.03,x0+.57,(S.wb+uy1)/2);g.restore()}}}
+   /* مرور أخير شامل: كل خزانة مبينة بالواجهة تنرسم حدودها فوق وتحت
+      وخطوطها الشاقولية بقلبها وقبضتها، شو ما كان نوعها أو شكل المطبخ */
+   for(const u of LAY.units){
+    if(['fridge','tower','pantry','panel'].includes(u.type)){
+     const th=u.type==='fridge'?1.85:Math.min(H,S.wb+S.wh);
+     frame(u.x,u.x+u.w,0,th);vline(u.x,0,th);vline(u.x+u.w,0,th);
+     hline(u.x,u.x+u.w,th);continue}
+    frame(u.x,u.x+u.w,.1,S.bh-.04);
+    vline(u.x,0,S.bh);vline(u.x+u.w,0,S.bh);
+    if(S.up){
+     const span=u.upSpan||[S.wb,Math.min(H,S.wb+S.wh)];
+     for(const[px,pw]of upParts(u.x,u.w)){
+      const covered=(LAY.wins||[LAY.win]).some(wn=>wn.wall==='back'
+       &&px<wn.end-.02&&px+pw>wn.start+.02&&wn.top>span[0]+.05);
+      if(covered&&!u.upSpan)continue;
+      out(px,px+pw,span[0],span[1],'rgba(14,165,233,.20)');
+      frame(px,px+pw,span[0],span[1]);
+      vline(px,span[0],span[1]);vline(px+pw,span[0],span[1]);
+      hline(px,px+pw,span[0]);hline(px,px+pw,span[1]);
+      handle(px+pw-.06,span[0]+.12,true)}}}
+   /* أي فراغ بين الخزن المرسومة هو خزانة: ارسم تفاصيلها كاملة */
+   const gaps=(covered,y0,y1,fill)=>{
+    const iv=covered.filter(([a,b])=>b-a>.01).sort((a,b)=>a[0]-b[0]);
+    let cur=0;const outG=[];
+    for(const[a,b]of iv){if(a-cur>.14)outG.push([cur,a]);cur=Math.max(cur,b)}
+    if(L-cur>.14)outG.push([cur,L]);
+    for(const[a,b]of outG){
+     out(a,b,y0,y1,fill);frame(a,b,y0,y1);
+     vline(a,y0,y1);vline(b,y0,y1);hline(a,b,y0);hline(a,b,y1);
+     if(b-a>.68)vline((a+b)/2,y0,y1);
+     handle(b-.06,y0+.12,true)}};
+   if(S.up){
+    const covU=LAY.units.filter(u=>u.upSpan).map(u=>[u.x,u.x+u.w]);
+    for(const wn of(LAY.wins||[LAY.win]))if(wn.wall==='back'&&wn.top>S.wb)
+     covU.push([wn.start,wn.end]);
+    if(S.retL)covU.push([0,.6]);if(S.retR)covU.push([L-.6,L]);
+    gaps(covU,S.wb,Math.min(H,S.wb+S.wh),'rgba(14,165,233,.20)')}
+   {const covB=LAY.units.map(u=>[u.x,u.x+u.w]);
+    if(S.retL)covB.push([0,.6]);if(S.retR)covB.push([L-.6,L]);
+    gaps(covB,0,S.bh,'rgba(37,99,235,.16)')}
+   /* خزانة فوق البراد بتفاصيلها */
+   for(const u of LAY.units)if(u.type==='fridge'&&S.up){
+    const y0=1.85,y1=Math.min(H,S.wb+S.wh);
+    if(y1-y0>.14){out(u.x,u.x+u.w,y0,y1,'rgba(14,165,233,.20)');
+     frame(u.x,u.x+u.w,y0,y1);vline(u.x,y0,y1);vline(u.x+u.w,y0,y1);
+     hline(u.x,u.x+u.w,y0);hline(u.x,u.x+u.w,y1);
+     handle(u.x+u.w-.06,y0+.1,true)}}
+   /* تراجع القاعدة على طول الخزن */
+   hline(0,L,.1);
+   g.save();g.fillStyle='rgba(15,23,42,.18)';g.fillRect(X(0),Y(.1),L*ppm,.1*ppm);g.restore();
+   g.restore();
+   g.restore();
+   g.font='700 15px Cairo,Tajawal,sans-serif';
+   for(const u of LAY.units){
+    dimH(u.x,u.x+u.w,padT+cap.H+22,Math.round(u.w*100)+'');
+    if(['fridge','tower','pantry'].includes(u.type))
+     g.fillText(TY[u.type],X(u.x+u.w/2),Y(1.62))}
+   g.font='700 19px Cairo,Tajawal,sans-serif';
+   if(S.up){g.font='700 15px Cairo,Tajawal,sans-serif';
+    for(const u of LAY.units)if(u.upSpan&&['base','drawers','sink','dw'].includes(u.type))
+     for(const[px,pw]of upParts(u.x,u.w))dimH(px,px+pw,padT-16,Math.round(pw*100)+'');
+    g.font='700 19px Cairo,Tajawal,sans-serif'}
+   dimH(0,L,padT+cap.H+52,cm(L));
+   dimV(0,H,padL-42,cm(H));
+   dimV(0,S.bh,c.width-padR+42,'سطح العمل '+cm(S.bh));
+   dimV(S.bh,S.wb,c.width-padR+42,'بين الخزن '+cm(S.wb-S.bh));
+   /* أبعاد شاقولية مفصّلة على الضلعين */
+   g.font='700 15px Cairo,Tajawal,sans-serif';
+   dimV(0,.1,padL-42,'قاعدة '+cm(.1));
+   dimV(.1,S.bh,padL-42,'خزن سفلي '+cm(S.bh-.1));
+   if(S.up){dimV(S.wb,Math.min(H,S.wb+S.wh),c.width-padR+42,'خزن علوي '+cm(S.wh));
+    dimV(Math.min(H,S.wb+S.wh),H,c.width-padR+42,'فوق الخزن '+cm(H-Math.min(H,S.wb+S.wh)))}
+   for(const wn of(LAY.wins||[LAY.win]))if(wn.wall==='back'){
+    dimV(0,wn.sill,padL-42,'حافة شباك '+cm(wn.sill));
+    dimV(wn.sill,wn.top,padL-42,'شباك '+cm(wn.top-wn.sill))}}
+  else{
+   /* بروفايل مقصوص بسماكات حقيقية فوق رندر الـ3D */
+   const cut='#c9a876',cutEdge=S.night?'#eaf3ff':'#3a2c18';
+   const hatch=(z0,z1,y0,y1,fill)=>{
+    g.save();g.beginPath();g.rect(X(z0),Y(y1),(z1-z0)*ppm,(y1-y0)*ppm);g.clip();
+    g.fillStyle=fill||cut;g.fillRect(X(z0),Y(y1),(z1-z0)*ppm,(y1-y0)*ppm);
+    g.strokeStyle='rgba(58,44,24,.45)';g.lineWidth=1;
+    for(let d=-H;d<D+H;d+=.07){g.beginPath();
+     g.moveTo(X(z0+d),Y(y0));g.lineTo(X(z0+d+(y1-y0)),Y(y1));g.stroke()}
+    g.restore();g.strokeStyle=cutEdge;g.lineWidth=2;
+    g.strokeRect(X(z0),Y(y1),(z1-z0)*ppm,(y1-y0)*ppm)};
+   const solid=(z0,z1,y0,y1,fill)=>{
+    g.fillStyle=fill;g.fillRect(X(z0),Y(y1),(z1-z0)*ppm,(y1-y0)*ppm);
+    g.strokeStyle=cutEdge;g.lineWidth=2;
+    g.strokeRect(X(z0),Y(y1),(z1-z0)*ppm,(y1-y0)*ppm)};
+   /* تفتيح رندر الخلفية حتى تبين الأشكال المقطوعة وغير المقطوعة */
+   g.save();g.fillStyle=S.night?'rgba(4,7,15,.25)':'rgba(255,255,255,.55)';
+   g.fillRect(X(-.12),Y(H+.12),(D+.24)*ppm,(H+.24)*ppm);g.restore();
+   hatch(-.12,0,0,H,'#9aa3ad');              /* جدار بسماكته */
+   hatch(-.12,D,-.12,0,'#9aa3ad');           /* أرضية */
+   hatch(-.12,D,H,H+.12,'#9aa3ad');          /* سقف */
+   solid(0,.015,S.bh,S.wb,'#7dd3fc');        /* بلاط خلفي */
+   /* إطار منطقة الفراغ بين الكونتر والخزن العلوية */
+   g.save();g.strokeStyle=S.night?'#eaf3ff':'#1e3a5f';g.lineWidth=2;
+   g.setLineDash([8,6]);g.strokeRect(X(0),Y(S.wb),.63*ppm,(S.wb-S.bh)*ppm);
+   g.restore();
+   const sinkU2=LAY.units.find(u=>u.type==='sink');
+   const cutPos=S.cutX!=null?clamp(S.cutX,.05,L-.05):(sinkU2?sinkU2.x+sinkU2.w/2:L/2);
+   const cutUnit=LAY.units.find(u=>cutPos>=u.x&&cutPos<=u.x+u.w);
+   const cutType=cutUnit?cutUnit.type:'base';
+   /* خزانة المجلى: ظهر وقاعدة وتراجع وواجهة بسماكاتها */
+   hatch(0,.018,.1,S.bh-.04);                /* ظهر الخزانة */
+   hatch(0,.56,.1,.118);                     /* قاعدة الخزانة */
+   hatch(.46,.48,0,.1);                      /* تراجع القاعدة (plinth) */
+   solid(.56,.58,.1,S.bh-.04,'#e8e2d6');     /* واجهة الخزانة */
+   hatch(-.01,.63,S.bh-.04,S.bh,'#d8d3c8');  /* سطح العمل بسماكته وبروزه */
+   if(cutType==='sink'){
+   /* المجلى: حوض بجدران وقاع ومصرف */
+   g.save();g.fillStyle='#aeb6bd';g.strokeStyle=cutEdge;g.lineWidth=2;
+   g.beginPath();
+   const bowl=[[0.07,S.bh],[0.53,S.bh],[0.47,S.bh-.2],[0.13,S.bh-.2]];
+   bowl.forEach(([z,y],i)=>i?g.lineTo(X(z),Y(y)):g.moveTo(X(z),Y(y)));
+   g.closePath();g.fill();g.stroke();
+   g.fillStyle=S.night?'#0a1226':'#ffffff';
+   g.beginPath();
+   [[0.1,S.bh],[0.5,S.bh],[0.445,S.bh-.175],[0.155,S.bh-.175]]
+    .forEach(([z,y],i)=>i?g.lineTo(X(z),Y(y)):g.moveTo(X(z),Y(y)));
+   g.closePath();g.fill();g.stroke();g.restore();
+   solid(.285,.315,S.bh-.24,S.bh-.2,'#8b949c');   /* مصرف */
+   g.save();g.strokeStyle='#8b949c';g.lineWidth=Math.max(3,.03*ppm);
+   g.beginPath();g.moveTo(X(.3),Y(S.bh-.24));g.lineTo(X(.3),Y(.32));
+   g.quadraticCurveTo(X(.3),Y(.2),X(.16),Y(.2));g.lineTo(X(.02),Y(.2));g.stroke();
+   /* حنفية */
+   g.strokeStyle='#6b7280';g.lineWidth=Math.max(3,.025*ppm);
+   g.beginPath();g.moveTo(X(.09),Y(S.bh));g.lineTo(X(.09),Y(S.bh+.26));
+   g.quadraticCurveTo(X(.09),Y(S.bh+.3),X(.2),Y(S.bh+.3));
+   g.lineTo(X(.26),Y(S.bh+.3));g.lineTo(X(.26),Y(S.bh+.22));g.stroke();g.restore()}
+   else if(cutType==='hob'){
+    solid(.04,.56,S.bh-.62,S.bh-.06,'#3f454d');
+    solid(.1,.5,S.bh-.54,S.bh-.16,'#14181d');
+    solid(.08,.52,S.bh-.02,S.bh+.012,'#22262b')}
+   else if(cutType==='fridge'){
+    solid(0,.58,0,1.85,'#c7cbcf');
+    solid(.02,.54,.06,1.79,'#eef1f3');
+    solid(.02,.54,.72,.75,'#9aa3ad')}
+   else if(cutType==='tower'){
+    solid(.04,.56,.55,1.05,'#3f454d');
+    solid(.1,.5,.63,.97,'#14181d');
+    if(S.micro)solid(.04,.56,1.08,1.42,'#59616a')}
+   else if(cutType==='dw'){
+    solid(.04,.56,.12,S.bh-.06,'#59616a');
+    solid(.08,.52,.2,S.bh-.16,'#d7dde2')}
+   else{
+    for(let i=1;i<=S.sh;i++){const yy=.1+(S.bh-.14)*i/(S.sh+1);solid(.02,.54,yy-.009,yy+.009,'#e3d5bd')}}
+   /* خزانة علوية بسماكاتها وتراجعها عن الكونتر */
+   /* إطار الخزانة السفلية كاملة حتى تبين كشكل واحد */
+   g.save();g.strokeStyle=S.night?'#eaf3ff':'#1e3a5f';g.lineWidth=3;
+   g.strokeRect(X(0),Y(S.bh),.63*ppm,S.bh*ppm);g.restore();
+   const upSp=S.up&&cutUnit?cutUnit.upSpan:null;
+   if(upSp){
+    g.save();g.fillStyle='rgba(14,165,233,.18)';
+    g.fillRect(X(0),Y(upSp[1]),.35*ppm,(upSp[1]-upSp[0])*ppm);
+    g.strokeStyle=S.night?'#eaf3ff':'#1e3a5f';g.lineWidth=3;
+    g.strokeRect(X(0),Y(upSp[1]),.35*ppm,(upSp[1]-upSp[0])*ppm);g.restore();
+    hatch(0,.018,upSp[0],upSp[1]);
+    hatch(0,.33,upSp[0],upSp[0]+.018);
+    hatch(0,.33,upSp[1]-.018,upSp[1]);
+    solid(.33,.35,upSp[0],upSp[1],'#e8e2d6');
+    for(let i=1;i<=S.sh;i++){const yy=upSp[0]+(upSp[1]-upSp[0])*i/(S.sh+1);solid(.02,.32,yy-.009,yy+.009,'#e3d5bd')}}
+   /* تفاصيل مرسومة بالمقطع: إطار الواجهة والمفصلات والقبضة والرف والبلاط */
+   g.save();g.strokeStyle=S.night?'#eaf3ff':'#16324f';g.lineWidth=2.2;
+   const sframe=(z0,z1,y0,y1)=>{g.strokeRect(X(z0),Y(y1),(z1-z0)*ppm,(y1-y0)*ppm);
+    g.save();g.lineWidth=1.5;g.strokeRect(X(z0)+5,Y(y1)+5,(z1-z0)*ppm-10,(y1-y0)*ppm-10);g.restore()};
+   sframe(.02,.6,.02,S.bh-.02);                    /* إطار الخزانة السفلية */
+   g.beginPath();g.moveTo(X(.02),Y(.1));g.lineTo(X(.6),Y(.1));g.stroke();
+   if(cutType==='drawers'){for(let i=1;i<3;i++){g.beginPath();
+     g.moveTo(X(.56),Y(.1+(S.bh-.14)*i/3));g.lineTo(X(.6),Y(.1+(S.bh-.14)*i/3));g.stroke()}}
+   /* مفصلات وقبضة باب الخزانة */
+   g.fillStyle=S.night?'#eaf3ff':'#16324f';
+   for(const hy of[.22,S.bh-.24])g.fillRect(X(.545),Y(hy)-4,10,8);
+   g.save();g.lineWidth=4;g.lineCap='round';g.beginPath();
+   g.moveTo(X(.615),Y(S.bh-.14));g.lineTo(X(.615),Y(S.bh-.3));g.stroke();g.restore();
+   /* فواصل البلاط الخلفي */
+   g.save();g.lineWidth=1;g.strokeStyle='rgba(22,50,79,.5)';
+   for(let y=S.bh+.12;y<S.wb;y+=.12){g.beginPath();
+    g.moveTo(X(0),Y(y));g.lineTo(X(.03),Y(y));g.stroke()}g.restore();
+   if(upSp){sframe(.02,.35,upSp[0],upSp[1]);       /* إطار الخزانة العلوية */
+    for(const hy of[upSp[0]+.14,upSp[1]-.14])g.fillRect(X(.315),Y(hy)-4,10,8);
+    g.save();g.lineWidth=4;g.lineCap='round';g.beginPath();
+    g.moveTo(X(.375),Y(upSp[0]+.1));g.lineTo(X(.375),Y(upSp[0]+.26));g.stroke();g.restore();
+    /* شريط الإضاءة المخفية تحت الخزانة العلوية */
+    g.save();g.fillStyle='#f59e0b';g.fillRect(X(.24),Y(upSp[0])-.008*ppm,.09*ppm,Math.max(3,.008*ppm));g.restore()}
+   g.restore();
+   /* الخزن العلوية عالجدار خلف خط القطع، مفصّلة حتى لو القطع عند شباك */
+   if(S.up&&!upSp){
+    g.save();g.strokeStyle=S.night?'#eaf3ff':'#16324f';
+    g.lineWidth=2.8;
+    g.fillStyle='rgba(14,165,233,.22)';
+    g.fillRect(X(0),Y(S.wb+S.wh),.35*ppm,S.wh*ppm);
+    g.strokeRect(X(0),Y(S.wb+S.wh),.35*ppm,S.wh*ppm);
+    g.lineWidth=1.8;
+    g.strokeRect(X(0)+5,Y(S.wb+S.wh)+5,.35*ppm-10,S.wh*ppm-10);
+    g.strokeRect(X(0)+13,Y(S.wb+S.wh)+13,.35*ppm-26,S.wh*ppm-26);
+    /* سماكات جدران الخزانة العلوية: ظهر وسقف وقاعدة وواجهة */
+    g.lineWidth=2.2;
+    g.strokeRect(X(0),Y(S.wb+S.wh),.018*ppm,S.wh*ppm);
+    g.strokeRect(X(0),Y(S.wb+.018),.35*ppm,.018*ppm);
+    g.strokeRect(X(0),Y(S.wb+S.wh),.35*ppm,.018*ppm);
+    g.strokeRect(X(.33),Y(S.wb+S.wh),.02*ppm,S.wh*ppm);
+    /* رف وقبضة ومفصلات الخزانة العلوية الخلفية */
+    for(let i=1;i<=S.sh;i++){const yy=S.wb+S.wh*i/(S.sh+1);g.beginPath();g.moveTo(X(.02),Y(yy));g.lineTo(X(.33),Y(yy));g.stroke()}
+    g.lineWidth=4;g.lineCap='round';g.beginPath();
+    g.moveTo(X(.375),Y(S.wb+.1));g.lineTo(X(.375),Y(S.wb+.26));g.stroke();
+    g.fillStyle=S.night?'#eaf3ff':'#16324f';
+    for(const hy of[S.wb+.14,S.wb+S.wh-.14])g.fillRect(X(.315),Y(hy)-4,10,8);
+    g.fillStyle='#f59e0b';g.fillRect(X(.24),Y(S.wb)-.008*ppm,.09*ppm,Math.max(3,.008*ppm));
+    g.restore();
+    g.fillStyle=ink;g.font='800 15px Cairo,Tajawal,sans-serif';g.textAlign='left';
+    g.fillText('خزن علوية عالجدار',X(.42),Y(S.wb+S.wh/2))}
+   /* كل ما وراء خط القطع مرسوم بتفاصيله: جزيرة وطاولة ومعلّقات وفتحات */
+   g.save();g.strokeStyle=S.night?'#eaf3ff':'#16324f';
+   g.lineWidth=2.6;g.setLineDash([]);
+   const bg=(z0,z1,y0,y1,fill)=>{if(fill){g.fillStyle=fill;
+     g.fillRect(X(z0),Y(y1),(z1-z0)*ppm,(y1-y0)*ppm)}
+    g.strokeRect(X(z0),Y(y1),(z1-z0)*ppm,(y1-y0)*ppm)};
+   /* خزن أجنحة الـU بخلفية المقطع: واجهتها كاملة مرسومة، فوق وتحت */
+   for(const side of['L','R']){const wg=LAY.wings&&LAY.wings[side];
+    if(!wg||!wg.units)continue;
+    for(const u of wg.units){
+     const z0=u.z,z1=u.z+u.w;
+     const uh=['fridge','tower','pantry','panel'].includes(u.type)
+      ?(u.type==='fridge'?1.85:Math.min(H,S.wb+S.wh)):S.bh;
+     bg(z0,z1,0,uh,'rgba(37,99,235,.13)');
+     g.strokeRect(X(z0)+5,Y(uh)+5,u.w*ppm-10,uh*ppm-10);
+     g.strokeRect(X(z0)+13,Y(uh)+13,u.w*ppm-26,uh*ppm-26);
+     if(u.type==='fridge'){g.beginPath();g.moveTo(X(z0),Y(.74));g.lineTo(X(z1),Y(.74));g.stroke()}
+     if(u.type==='tower'){bg(z0+.06,z1-.06,.58,1.02,'rgba(15,23,42,.45)')}
+     if(u.type==='drawers'){for(let i=1;i<3;i++){g.beginPath();
+       g.moveTo(X(z0),Y(.1+(S.bh-.14)*i/3));g.lineTo(X(z1),Y(.1+(S.bh-.14)*i/3));g.stroke()}}
+     else if(u.w>.68){g.beginPath();g.moveTo(X(z0+u.w/2),Y(.1));
+       g.lineTo(X(z0+u.w/2),Y(S.bh-.04));g.stroke()}
+     g.save();g.lineWidth=4;g.lineCap='round';g.beginPath();
+     g.moveTo(X(z1-.07),Y(S.bh-.14));g.lineTo(X(z1-.07),Y(S.bh-.3));g.stroke();g.restore();
+     if(S.up&&u.upSpan&&['base','drawers','sink','dw'].includes(u.type)){
+      for(const[pz,pw]of upParts(z0,u.w)){
+       bg(pz,pz+pw,u.upSpan[0],u.upSpan[1],'rgba(14,165,233,.18)');
+       g.strokeRect(X(pz)+5,Y(u.upSpan[1])+5,pw*ppm-10,(u.upSpan[1]-u.upSpan[0])*ppm-10);
+       g.strokeRect(X(pz)+13,Y(u.upSpan[1])+13,pw*ppm-26,(u.upSpan[1]-u.upSpan[0])*ppm-26);
+       g.save();g.lineWidth=4;g.lineCap='round';g.beginPath();
+       g.moveTo(X(pz+pw-.07),Y(u.upSpan[0]+.1));g.lineTo(X(pz+pw-.07),Y(u.upSpan[0]+.26));
+       g.stroke();g.restore();
+       g.save();g.setLineDash([6,5]);g.lineWidth=1.4;g.beginPath();
+       g.moveTo(X(pz+.03),Y((u.upSpan[0]+u.upSpan[1])/2));
+       g.lineTo(X(pz+pw-.03),Y((u.upSpan[0]+u.upSpan[1])/2));g.stroke();g.restore()}}}}
+   if(LAY.isl){const isl=LAY.isl;
+    bg(isl.z,isl.z+isl.d,0,S.bh,'rgba(37,99,235,.14)');       /* الجزيرة */
+    g.strokeRect(X(isl.z)+5,Y(S.bh)+5,isl.d*ppm-10,S.bh*ppm-10);
+    g.beginPath();g.moveTo(X(isl.z+.03),Y(.45));g.lineTo(X(isl.z+isl.d-.03),Y(.45));g.stroke();
+    for(let i=1;i<3;i++){g.beginPath();
+     g.moveTo(X(isl.z),Y(.1+(S.bh-.14)*i/3));g.lineTo(X(isl.z+isl.d),Y(.1+(S.bh-.14)*i/3));g.stroke()}
+    g.save();g.lineWidth=4;g.lineCap='round';g.beginPath();
+    g.moveTo(X(isl.z+.07),Y(S.bh-.14));g.lineTo(X(isl.z+.07),Y(S.bh-.3));g.stroke();g.restore();
+    bg(isl.z-.03,isl.z+isl.d+.03,S.bh-.045,S.bh,null);        /* سطحها */
+    g.beginPath();g.moveTo(X(isl.z),Y(.1));g.lineTo(X(isl.z+isl.d),Y(.1));g.stroke();
+    /* مقاعد الجزيرة */
+    const sz=isl.z+isl.d+.29;
+    g.beginPath();g.moveTo(X(sz-.19),Y(.68));g.lineTo(X(sz+.19),Y(.68));
+    g.moveTo(X(sz),Y(.68));g.lineTo(X(sz),Y(.03));
+    g.moveTo(X(sz-.16),Y(.03));g.lineTo(X(sz+.16),Y(.03));g.stroke();
+    /* المعلّقات فوق الجزيرة */
+    for(const pz of[isl.z+isl.d/2]){
+     g.beginPath();g.moveTo(X(pz),Y(H));g.lineTo(X(pz),Y(2.02));g.stroke();
+     g.beginPath();g.moveTo(X(pz-.13),Y(1.86));g.lineTo(X(pz-.05),Y(2.03));
+     g.lineTo(X(pz+.05),Y(2.03));g.lineTo(X(pz+.13),Y(1.86));g.closePath();g.stroke()}}
+   if(LAY.dine){const dn=LAY.dine;
+    bg(dn.z,dn.z+dn.tw,.72,.76,'rgba(185,138,90,.18)');       /* طاولة الطعام */
+    for(const lz of[dn.z+.06,dn.z+dn.tw-.06]){
+     g.beginPath();g.moveTo(X(lz),Y(.72));g.lineTo(X(lz),Y(0));g.stroke()}
+    /* كرسي بجانب الطاولة */
+    const cz=dn.z+dn.tw+.28;
+    g.beginPath();g.moveTo(X(cz-.21),Y(.45));g.lineTo(X(cz+.21),Y(.45));
+    g.lineTo(X(cz+.21),Y(.87));g.moveTo(X(cz-.18),Y(.45));g.lineTo(X(cz-.18),Y(0));
+    g.moveTo(X(cz+.18),Y(.45));g.lineTo(X(cz+.18),Y(0));g.stroke()}
+   /* تسميات الخلفية */
+   g.save();g.font='800 15px Cairo,Tajawal,sans-serif';g.fillStyle=ink;g.textAlign='center';
+   if(LAY.isl)g.fillText('جزيرة',X(LAY.isl.z+LAY.isl.d/2),Y(.45));
+   if(LAY.isl)g.fillText('معلّقة',X(LAY.isl.z+LAY.isl.d/2),Y(1.72));
+   if(LAY.dine)g.fillText('طاولة',X(LAY.dine.z+LAY.dine.tw/2),Y(.55));
+   g.restore();
+   /* سبوتات السقف */
+   g.setLineDash([]);
+   for(let z=.8;z<D;z+=1.6){g.beginPath();
+    g.moveTo(X(z-.07),Y(H-.02));g.lineTo(X(z+.07),Y(H-.02));g.stroke()}
+   /* فتحات الجدار المقابل والجانبي */
+   g.setLineDash([]);
+   for(const wn of(LAY.wins||[LAY.win])){
+    if(wn.wall==='front')bg(D-.02,D,wn.sill,wn.top,'rgba(56,189,248,.25)');
+    if(wn.wall==='left'||wn.wall==='right')
+     bg(wn.start,wn.end,wn.sill,wn.top,'rgba(56,189,248,.15)')}
+   for(const dr of(LAY.doors||[LAY.door])){
+    if(dr.wall==='front')bg(D-.02,D,0,dr.h,'rgba(217,180,130,.30)');
+    if(dr.wall==='left'||dr.wall==='right')
+     bg(dr.start,dr.end,0,dr.h,'rgba(217,180,130,.18)')}
+   g.restore();
+   g.fillStyle=ink;g.font='800 16px Cairo,Tajawal,sans-serif';g.textAlign='left';
+   g.fillText(cutUnit?TY[cutUnit.type]:'خزانة',X(.55),Y(S.bh-.1));
+   g.fillText('خزانة',X(.6),Y(.45));
+   g.fillText('تراجع القاعدة',X(.52),Y(.05));
+   if(upSp)g.fillText('خزانة علوية',X(.38),Y((upSp[0]+upSp[1])/2));
+   g.textAlign='center';g.font='700 19px Cairo,Tajawal,sans-serif';
+   dimH(0,D,padT+cap.H+46,cm(D));
+   dimH(0,.6,padT+cap.H+46,'');
+   g.fillText('عمق الكونتر '+cm(.6),X(.3),padT+cap.H+74);
+   dimV(0,H,padL-42,cm(H));
+   dimV(0,S.bh,c.width-padR+42,'سطح العمل '+cm(S.bh));
+   dimV(S.wb,Math.min(H,S.wb+S.wh),c.width-padR+42,'الخزن العلوي '+cm(S.wh))}};
+ if(img.complete)draw();else img.onload=draw;
+ c._ready=new Promise(res=>{if(img.complete)res();else img.onload=()=>{draw();res()}});
+ return c}
+async function exportViewPNG(kind){
+ const c=composeView(kind,220);
+ if(!c){exportPNG(kind);return}
+ await c._ready;
+ c.toBlob(b=>download('kitchen-'+kind+'.png',b),'image/png')}
+async function exportViewSVG(kind){
+ const c=composeView(kind,220);
+ if(!c){exportSVG(kind);return}
+ await c._ready;
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+c.width+'" height="'+c.height
+  +'" viewBox="0 0 '+c.width+' '+c.height+'"><image width="'+c.width+'" height="'+c.height
+  +'" href="'+c.toDataURL('image/png')+'"/></svg>';
+ download('kitchen-'+kind+'.svg',new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))}
+function exportSVG(kind){const svg=kind==='plan'?planSVG():sectionSVG();
+ download(kind==='plan'?'kitchen-plan.svg':'kitchen-section.svg',new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))}
+function exportPNG(kind){const svg=kind==='plan'?planSVG():sectionSVG();
+ const img=new Image();const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+ img.onload=()=>{const k=3,c=document.createElement('canvas');
+  c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);
+  c.toBlob(b=>download(kind==='plan'?'kitchen-plan.png':'kitchen-section.png',b),'image/png')};
+ img.src=url}
+function exportPrint(){const w=window.open('','_blank');
+ if(!w){alert('المتصفح منع نافذة الطباعة — جرّب تصدير PNG أو SVG');return}
+ const imgs=['plan','elevation','section'].map(k=>{
+  const c=composeView(k,200);
+  return c?'<img src="'+c.toDataURL('image/png')+'">':''}).join('');
+ w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مخططات المطبخ</title>'
+ +'<style>body{font-family:Tajawal,sans-serif;text-align:center}img{max-width:100%;height:auto;page-break-after:always}</style></head><body>'
+ +(imgs||planSVG()+sectionSVG())+'<scr'+'ipt>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>');
+ w.document.close()}
+
+/* ===== تصدير النموذج ثلاثي الأبعاد: OBJ / GLB / IFC من نفس مشهد العرض ===== */
+function collectMeshes(){
+ if(!HAS3D||!root){alert('العرض ثلاثي الأبعاد غير متاح حالياً — تأكد من الاتصال بالإنترنت');return null}
+ root.updateMatrixWorld(true);
+ const out=[];
+ root.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position)out.push(o)});
+ return out}
+function meshColorHex(o){
+ const m=Array.isArray(o.material)?o.material[0]:o.material;
+ if(!m)return'#cccccc';
+ if(m.map&&typeof woodTex!=='undefined'&&m.map===woodTex)return'#b98a5a';
+ if(m.map&&typeof tileTex!=='undefined'&&m.map===tileTex)return'#dfe9ec';
+ return m.color?'#'+m.color.getHexString():'#cccccc'}
+function bakedMesh(o){
+ const g=o.geometry,pos=g.attributes.position,nor=g.attributes.normal;
+ const nm=new T.Matrix3().getNormalMatrix(o.matrixWorld);
+ const P=new Float32Array(pos.count*3),N=new Float32Array(pos.count*3);
+ const v=new T.Vector3();
+ for(let i=0;i<pos.count;i++){
+  v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);
+  P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z;
+  if(nor){v.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize()}
+  else v.set(0,1,0);
+  N[i*3]=v.x;N[i*3+1]=v.y;N[i*3+2]=v.z}
+ let idx;
+ if(g.index)idx=Uint32Array.from(g.index.array);
+ else{idx=new Uint32Array(pos.count);for(let i=0;i<pos.count;i++)idx[i]=i}
+ const m=Array.isArray(o.material)?o.material[0]:o.material;
+ return{P,N,idx,hex:meshColorHex(o),
+  opacity:m&&m.opacity!=null?m.opacity:1,
+  transparent:!!(m&&m.transparent),
+  doubleSide:!!(m&&m.side===T.DoubleSide),
+  roughness:m&&m.roughness!=null?m.roughness:.7,
+  metalness:m&&m.metalness!=null?m.metalness:0,
+  name:(o.userData&&o.userData.info)||'element'}}
+function exportOBJ(){
+ const meshes=collectMeshes();if(!meshes)return;
+ let s='# Ask Hamido — Furniture / Kitchen BIM\n# Units: metres, Y up\n';
+ let base=1;
+ meshes.forEach((o,i)=>{
+  const b=bakedMesh(o),c=new T.Color(b.hex);
+  s+='o element_'+(i+1)+'\nusemtl '+b.hex.replace('#','mat_')+'\n';
+  for(let j=0;j<b.P.length;j+=3)
+   s+='v '+b.P[j].toFixed(4)+' '+b.P[j+1].toFixed(4)+' '+b.P[j+2].toFixed(4)
+     +' '+c.r.toFixed(3)+' '+c.g.toFixed(3)+' '+c.b.toFixed(3)+'\n';
+  for(let j=0;j<b.N.length;j+=3)
+   s+='vn '+b.N[j].toFixed(4)+' '+b.N[j+1].toFixed(4)+' '+b.N[j+2].toFixed(4)+'\n';
+  for(let j=0;j<b.idx.length;j+=3)
+   s+='f '+(base+b.idx[j])+'//'+(base+b.idx[j])+' '+(base+b.idx[j+1])+'//'+(base+b.idx[j+1])
+     +' '+(base+b.idx[j+2])+'//'+(base+b.idx[j+2])+'\n';
+  base+=b.P.length/3});
+ download('kitchen-furniture.obj',new Blob([s],{type:'text/plain;charset=utf-8'}))}
+function exportGLB(){
+ const meshes=collectMeshes();if(!meshes)return;
+ const chunks=[],bufferViews=[],accessors=[],materials=[],matIndex=new Map(),gltfMeshes=[],nodes=[];
+ let byteOffset=0;
+ const addBuffer=(arr,target)=>{
+  const bytes=new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength);
+  const pad=(4-(bytes.length%4))%4;
+  bufferViews.push({buffer:0,byteOffset,byteLength:bytes.length,...(target?{target}:{})});
+  chunks.push(bytes);if(pad)chunks.push(new Uint8Array(pad));
+  byteOffset+=bytes.length+pad;
+  return bufferViews.length-1};
+ meshes.forEach((o,i)=>{
+  const b=bakedMesh(o);
+  const posView=addBuffer(b.P,34962),norView=addBuffer(b.N,34962),idxView=addBuffer(b.idx,34963);
+  const min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+  for(let j=0;j<b.P.length;j+=3)for(let k=0;k<3;k++){
+   min[k]=Math.min(min[k],b.P[j+k]);max[k]=Math.max(max[k],b.P[j+k])}
+  const posAcc=accessors.push({bufferView:posView,componentType:5126,count:b.P.length/3,type:'VEC3',min,max})-1;
+  const norAcc=accessors.push({bufferView:norView,componentType:5126,count:b.N.length/3,type:'VEC3'})-1;
+  const idxAcc=accessors.push({bufferView:idxView,componentType:5125,count:b.idx.length,type:'SCALAR'})-1;
+  const key=[b.hex,b.opacity,b.doubleSide,b.roughness,b.metalness].join('|');
+  if(!matIndex.has(key)){
+   const c=new T.Color(b.hex);
+   matIndex.set(key,materials.push({
+    name:b.hex,doubleSided:b.doubleSide,
+    ...(b.transparent&&b.opacity<1?{alphaMode:'BLEND'}:{}),
+    pbrMetallicRoughness:{baseColorFactor:[c.r,c.g,c.b,b.opacity],
+     roughnessFactor:b.roughness,metallicFactor:b.metalness}})-1)}
+  gltfMeshes.push({name:'element_'+(i+1),primitives:[{
+   attributes:{POSITION:posAcc,NORMAL:norAcc},indices:idxAcc,material:matIndex.get(key)}]});
+  nodes.push({name:'element_'+(i+1),mesh:i})});
+ const gltf={asset:{version:'2.0',generator:'Ask Hamido Furniture — Kitchen BIM'},
+  scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes:gltfMeshes,materials,
+  accessors,bufferViews,buffers:[{byteLength:byteOffset}]};
+ const jsonBytes=new TextEncoder().encode(JSON.stringify(gltf));
+ const jsonPad=(4-(jsonBytes.length%4))%4;
+ const binLen=byteOffset,total=12+8+jsonBytes.length+jsonPad+8+binLen;
+ const out=new DataView(new ArrayBuffer(total)),u8=new Uint8Array(out.buffer);
+ let p=0;
+ const u32=v=>{out.setUint32(p,v,true);p+=4};
+ u32(0x46546C67);u32(2);u32(total);
+ u32(jsonBytes.length+jsonPad);u32(0x4E4F534A);
+ u8.set(jsonBytes,p);p+=jsonBytes.length;
+ for(let i=0;i<jsonPad;i++)u8[p++]=0x20;
+ u32(binLen);u32(0x004E4942);
+ for(const ch of chunks){u8.set(ch,p);p+=ch.length}
+ download('kitchen-furniture.glb',new Blob([out.buffer],{type:'model/gltf-binary'}))}
+function exportIFC(){
+ const meshes=collectMeshes();if(!meshes)return;
+ const lines=[];let id=0;
+ const E=s=>{lines.push('#'+(++id)+'='+s+';');return id};
+ const guid=n=>{const ch='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
+  let s='',x=(n*2654435761)>>>0;
+  for(let i=0;i<22;i++){x=(x*1664525+1013904223)>>>0;s+=ch[x%64]}return s};
+ const org=E("IFCORGANIZATION($,'Ask Hamido',$,$,$)");
+ const person=E("IFCPERSON($,'Mohammad','Hamido',$,$,$,$,$,$)");
+ const pao=E('IFCPERSONANDORGANIZATION(#'+person+',#'+org+',$)');
+ const app=E('IFCAPPLICATION(#'+org+",'1.0','Ask Hamido Furniture','FURNITURE')");
+ const owner=E('IFCOWNERHISTORY(#'+pao+',#'+app+',$,.ADDED.,$,$,$,'+Math.floor(Date.now()/1000)+')');
+ const len=E('IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)');
+ const area=E('IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)');
+ const vol=E('IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)');
+ const ang=E('IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.)');
+ const units=E('IFCUNITASSIGNMENT((#'+len+',#'+area+',#'+vol+',#'+ang+'))');
+ const origin=E('IFCCARTESIANPOINT((0.,0.,0.))');
+ const zDir=E('IFCDIRECTION((0.,0.,1.))'),xDir=E('IFCDIRECTION((1.,0.,0.))');
+ const axis=E('IFCAXIS2PLACEMENT3D(#'+origin+',#'+zDir+',#'+xDir+')');
+ const ctx=E("IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-5,#"+axis+',$)');
+ const project=E("IFCPROJECT('"+guid(1)+"',#"+owner+",'Kitchen Furniture',$,$,$,$,(#"+ctx+'),#'+units+')');
+ const placement=E('IFCLOCALPLACEMENT($,#'+axis+')');
+ const site=E("IFCSITE('"+guid(2)+"',#"+owner+",'Site',$,$,#"+placement+',$,$,.ELEMENT.,$,$,$,$,$)');
+ const building=E("IFCBUILDING('"+guid(3)+"',#"+owner+",'Building',$,$,#"+placement+',$,$,.ELEMENT.,$,$,$)');
+ const storey=E("IFCBUILDINGSTOREY('"+guid(4)+"',#"+owner+",'Kitchen',$,$,#"+placement+",$,$,.ELEMENT.,0.)");
+ E("IFCRELAGGREGATES('"+guid(5)+"',#"+owner+',$,$,#'+project+',(#'+site+'))');
+ E("IFCRELAGGREGATES('"+guid(6)+"',#"+owner+',$,$,#'+site+',(#'+building+'))');
+ E("IFCRELAGGREGATES('"+guid(7)+"',#"+owner+',$,$,#'+building+',(#'+storey+'))');
+ const productIds=[];
+ const f4=v=>(Math.round(v*10000)/10000).toFixed(4);
+ meshes.forEach((o,i)=>{
+  const b=bakedMesh(o),seen=new Map(),pts=[],faces=[];
+  const ptIndex=j=>{
+   /* IFC: Z للأعلى — نحوّل (x,y,z) إلى (x,-z,y) */
+   const x=f4(b.P[j]),y=f4(-b.P[j+2]),z=f4(b.P[j+1]),k=x+','+y+','+z;
+   if(!seen.has(k)){seen.set(k,pts.length+1);pts.push('('+x+','+y+','+z+')')}
+   return seen.get(k)};
+  for(let j=0;j<b.idx.length;j+=3){
+   const a=ptIndex(b.idx[j]*3),c=ptIndex(b.idx[j+1]*3),d=ptIndex(b.idx[j+2]*3);
+   if(a!==c&&c!==d&&a!==d)faces.push('('+a+','+d+','+c+')')}
+  if(!faces.length)return;
+  const list=E('IFCCARTESIANPOINTLIST3D(('+pts.join(',')+'))');
+  const faceSet=E('IFCTRIANGULATEDFACESET(#'+list+',$,.T.,('+faces.join(',')+'),$)');
+  const rep=E("IFCSHAPEREPRESENTATION(#"+ctx+",'Body','Tessellation',(#"+faceSet+'))');
+  const shape=E('IFCPRODUCTDEFINITIONSHAPE($,$,(#'+rep+'))');
+  const prod=E("IFCFURNISHINGELEMENT('"+guid(100+i)+"',#"+owner+",'element_"+(i+1)+" "+b.hex+"',$,$,#"+placement+',#'+shape+',$)');
+  productIds.push(prod)});
+ if(productIds.length)
+  E("IFCRELCONTAINEDINSPATIALSTRUCTURE('"+guid(8)+"',#"+owner+',$,$,('+productIds.map(x=>'#'+x).join(',')+'),#'+storey+')');
+ const stamp=new Date().toISOString().slice(0,19);
+ const text='ISO-10303-21;\nHEADER;\n'
+  +"FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');\n"
+  +"FILE_NAME('kitchen-furniture.ifc','"+stamp+"',('Mohammad Hamido'),('Ask Hamido'),'Ask Hamido Furniture','','');\n"
+  +"FILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n"+lines.join('\n')+'\nENDSEC;\nEND-ISO-10303-21;\n';
+ download('kitchen-furniture.ifc',new Blob([text],{type:'application/octet-stream'}))}
+function exportModel(form){
+ if(form==='obj')exportOBJ();else if(form==='glb')exportGLB();else if(form==='ifc')exportIFC()}
+
+/* ===== العرض ثلاثي الأبعاد ===== */
+const HAS3D=typeof THREE!=='undefined';
+let T=null,ren,sc,cam,root,OP=[],az=.35,ev=.62,dist=9,tg=null,prevFrame='';
+let MC,MH,MI,MTp,MS,MK,MB,LEDm,woodTex,tileTex;
+let STAT=[],SS=[],GID=0,gOpen=0;const AF=new Map();
+const stat=(par,x0,x1,z0,z1,y0,y1)=>{const e=.006;STAT.push({par,y0,y1,l:[[x0+e,z0+e],[x1-e,z0+e],[x1-e,z1-e],[x0+e,z1-e]]})};
+const aff=par=>{let a=AF.get(par);if(!a){const m=par.matrixWorld.elements;a=[m[0],m[8],m[12],m[2],m[10],m[14]];AF.set(par,a)}return a};
+const wp=(par,x,z)=>{const a=aff(par);return[a[0]*x+a[1]*z+a[2],a[3]*x+a[4]*z+a[5]]};
+/* شكل كل جزء متحرك من الأعلى (مسقط) عند درجة فتح v */
+function shapeOf(e,v){let l,y0,y1;
+ if(e.k==='door'){const a=e.s*1.85*v,dx=-e.s;
+  l=[[e.hx,e.hz],[e.hx+dx*e.w*Math.cos(a),e.hz-dx*e.w*Math.sin(a)]];y0=e.yc-e.h/2;y1=e.yc+e.h/2}
+ else if(e.k==='drawer'){const zf=Math.max(e.z+.03,e.z+.45*v+.02);
+  l=[[e.x+.004,e.z+.025],[e.x+e.w-.004,e.z+.025],[e.x+e.w-.004,zf],[e.x+.004,zf]];y0=e.y;y1=e.y+e.h}
+ else if(e.k==='flip'){const a=1.5*v,zf=Math.max(e.z+.03,e.z+e.h*Math.sin(a)+.02);
+  l=[[e.x+.004,e.z],[e.x+e.w-.004,e.z],[e.x+e.w-.004,zf],[e.x+.004,zf]];y0=e.yb-e.h*Math.cos(a)-.02;y1=e.yb}
+ else{const a=1.5*v,zf=Math.max(e.z+.03,e.z+e.h*Math.sin(a)+.02);
+  l=[[e.x+.004,e.z],[e.x+e.w-.004,e.z],[e.x+e.w-.004,zf],[e.x+.004,zf]];y0=e.yb;y1=e.yb+e.h*Math.cos(a)+.02}
+ return{p:l.map(q=>wp(e.par,q[0],q[1])),y0,y1}}
+function segD(a,b,c,d){const ccw=(p,q,r)=>(r[1]-p[1])*(q[0]-p[0])-(q[1]-p[1])*(r[0]-p[0]);
+ if(ccw(a,c,d)*ccw(b,c,d)<0&&ccw(a,b,c)*ccw(a,b,d)<0)return 0;
+ const pd=(p,q,r)=>{const dx=r[0]-q[0],dy=r[1]-q[1],L2=dx*dx+dy*dy;let t=L2?((p[0]-q[0])*dx+(p[1]-q[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));
+  return Math.hypot(p[0]-q[0]-t*dx,p[1]-q[1]-t*dy)};
+ return Math.min(pd(a,c,d),pd(b,c,d),pd(c,a,b),pd(d,a,b))}
+function inPoly(q,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){
+ if((P[i][1]>q[1])!==(P[j][1]>q[1])&&q[0]<(P[j][0]-P[i][0])*(q[1]-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c}return c}
+function polyD(A,B){let m=1e9;const ea=A.length>2?A.length:1,eb=B.length>2?B.length:1;
+ for(let i=0;i<ea;i++)for(let j=0;j<eb;j++){m=Math.min(m,segD(A[i],A[(i+1)%A.length],B[j],B[(j+1)%B.length]));if(m===0)return 0}
+ if(A.length>2&&inPoly(B[0],A))return 0;if(B.length>2&&inPoly(A[0],B))return 0;return m}
+const shapeHit=(a,b,mg)=>{if(a.y1<=b.y0+.005||b.y1<=a.y0+.005)return false;return polyD(a.p,b.p)<mg};
+/* هل يصطدم الجزء e عند درجة الفتح v بالجدران أو الأجسام الثابتة أو أجزاء مفتوحة أخرى؟ */
+function collides(e,v){const s=shapeOf(e,v),L=LAY.L,D=LAY.D;
+ for(const q of s.p)if(q[0]<-.003||q[0]>L+.003||q[1]<-.003||q[1]>D+.003)return true;
+ for(const st of SS)if(shapeHit(s,st,.002))return true;
+ for(const o of OP){if(o.gid===e.gid||o.v<.012)continue;if(shapeHit(s,shapeOf(o,o.v),.004))return true}
+ return false}
+function limitV(e,nv){if(!collides(e,nv))return nv;let lo=e.v,hi=nv;
+ for(let i=0;i<7;i++){const m=(lo+hi)/2;if(collides(e,m))hi=m;else lo=m}return lo}
+/* الخزن المتعارضة عند الفتح الكامل: تفتح وحدة منها فقط بالسلايدر */
+function computeActive(){const gs={};OP.forEach(e=>(gs[e.gid]=gs[e.gid]||[]).push(e));
+ const act=[];
+ for(const id of Object.keys(gs)){let ok=true;
+  for(const b of act){if(gs[id].some(a=>gs[b].some(c=>shapeHit(shapeOf(a,1),shapeOf(c,1),.004)))){ok=false;break}}
+  gs[id].forEach(e=>e.active=ok);if(ok)act.push(id)}}
+function refreshT(){for(const e of OP)e.t=e.man!=null?e.man:(e.active?gOpen:0)}
+function tapOpen(e){const grp=OP.filter(o=>o.gid===e.gid),isOpen=grp.some(o=>o.t>.02||o.v>.05);
+ grp.forEach(o=>o.man=isOpen?0:1);refreshT()}
+const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+function makeTex(draw,w,h,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;
+ draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);
+ t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
+function init3D(){
+ T=THREE;tg=new T.Vector3();
+ ren=new T.WebGLRenderer({antialias:true});
+ ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+ ren.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+ ren.outputEncoding=T.sRGBEncoding;
+ ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.02;
+ $('#v').appendChild(ren.domElement);
+ sc=new T.Scene();cam=new T.PerspectiveCamera(45,1,.1,80);
+ sc.background=new T.Color(0xffffff); /* خلفية العرض بيضاء دائماً */
+ woodTex=makeTex((g,w,h)=>{g.fillStyle='#b28a5e';g.fillRect(0,0,w,h);
+  const rows=6;for(let i=0;i<rows;i++){const y=i*h/rows;
+   g.fillStyle=['#bb9264','#a97f52','#c19a6b','#b08858'][i%4];g.fillRect(0,y,w,h/rows-2);
+   g.strokeStyle='rgba(90,60,30,.35)';for(let k=0;k<26;k++){g.beginPath();
+    const yy=y+Math.random()*h/rows;g.moveTo(0,yy);
+    g.bezierCurveTo(w*.3,yy+3,w*.6,yy-3,w,yy+2);g.stroke()}
+   g.fillStyle='rgba(70,45,20,.55)';g.fillRect(0,y+h/rows-2,w,2);
+   g.fillRect(((i*197)%w),y,2,h/rows)}},512,512,3,3);
+ tileTex=makeTex((g,w,h)=>{g.fillStyle='#dfe5e2';g.fillRect(0,0,w,h);
+  const tw=128,th=64;for(let y=0;y<h/th;y++)for(let x=-1;x<w/tw+1;x++){
+   const ox=x*tw+(y%2?tw/2:0);
+   g.fillStyle=['#e8edea','#dde6e1','#eef1ee','#d5dfda'][(x+y+8)%4];
+   g.fillRect(ox+2,y*th+2,tw-4,th-4)}},512,256,4,1);
+ bindPointer(ren.domElement);
+ new ResizeObserver(rs).observe($('#v'));rs();
+ (function loop(){requestAnimationFrame(loop);
+  for(const e of OP){let nv=Math.abs(e.t-e.v)<.002?e.t:e.v+(e.t-e.v)*.16;
+   if(nv>e.v+1e-6)nv=limitV(e,nv);e.v=nv;
+   if(e.d)e.o.position.z=.45*e.v;else if(e.f)e.o.rotation.x=1.5*e.v;else if(e.fu)e.o.rotation.x=-1.5*e.v;else e.o.rotation.y=e.s*1.85*e.v}
+  cam.position.set(tg.x+dist*Math.sin(az)*Math.cos(ev),tg.y+dist*Math.sin(ev),tg.z+dist*Math.cos(az)*Math.cos(ev));
+  cam.lookAt(tg);ren.render(sc,cam)})()}
+/* لون الإضاءة من درجة الحرارة بالكلفن (تقريب Planckian) */
+function kelvinRGB(k){
+ const t=clamp(k,1000,12000)/100;
+ let r,g,b;
+ r=t<=66?255:329.698727446*Math.pow(t-60,-0.1332047592);
+ g=t<=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-0.0755148492);
+ b=t>=66?255:t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307;
+ const c=v=>Math.round(clamp(v,0,255));
+ return'rgb('+c(r)+','+c(g)+','+c(b)+')'}
+const ledColor=()=>kelvinRGB(S.ledKelvin||3000);
+const ceilColor=()=>kelvinRGB(S.ceilKelvin||4000);
+/* النهاري: إضاءة طبيعية فقط والصناعية مطفية. الليلي: لا ضوء من الشباك، صناعية فقط.
+   الشدة من اللومن موزعة على مساحة المكان (لوكس تقريبي) حتى لا تكون ضاهجة */
+const roomArea=()=>Math.max(4,(LAY?LAY.L*LAY.D:S.A*S.B));
+const ledLux=()=>S.led?(S.ledLumen||1200)/roomArea():0;
+const ceilLux=()=>S.ceilOn?(S.ceilLumen||1800)/roomArea():0;
+const ledIntensity=()=>S.night&&S.led?clamp(ledLux()/160,0,.85):0;
+const ceilIntensity=()=>S.night&&S.ceilOn?clamp(ceilLux()/220,0,.8):0;
+function rs(){if(!ren)return;const r=$('#v').getBoundingClientRect();
+ ren.setSize(r.width,r.height);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix()}
+const mt=(c,r=.6,m=0,x)=>{const o=new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ if(x)o.emissive=new T.Color(x);return o};
+const bx=(p,w,h,d,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);
+ o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const cy=(p,r,h,x,y,z,m,seg)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,h,seg||20),m);
+ o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+function hd(p,x,y,z,hor){if(S.hand==='bar')hor?bx(p,.15,.013,.015,x,y,z,MH):bx(p,.013,.15,.015,x,y,z,MH);
+ else if(S.hand==='knob'){const k=new T.Mesh(new T.SphereGeometry(.016,10,8),MH);k.position.set(x,y,z);p.add(k)}}
+function doorFront(g,x,y,w,h,z,left,m,up,gid){if(S.hideDoors&&m===MC)return;const p=new T.Group();
+ p.position.set(left?x:x+w,y+h/2,z);g.add(p);
+ const fx=left?w/2:-w/2;
+ bx(p,w-.006,h-.006,.02,fx,0,.01,m);
+ if(w>.24&&h>.24)bx(p,w-.11,h-.11,.008,fx,0,.024,m); /* حشوة بارزة خفيفة */
+ hd(p,left?w-.055:-(w-.055),up?-h/2+.09:(h>1.2?0:h/2-.09),.04);
+ const e={o:p,s:left?-1:1,v:0,t:0,man:null,k:'door',par:g,hx:p.position.x,hz:z,yc:y+h/2,h,w,gid:gid||++GID};p.userData.op=e;OP.push(e)}
+const doors=(g,x,y,w,h,z,up)=>{const id=++GID;return w>.68?(doorFront(g,x,y,w/2,h,z,true,MC,up,id),doorFront(g,x+w/2,y,w/2,h,z,false,MC,up,id)):doorFront(g,x,y,w,h,z,true,MC,up,id)};
+function drawer(g,x,y,w,h,z){const p=new T.Group();g.add(p);
+ bx(p,w-.006,h-.006,.02,x+w/2,y+h/2,z+.01,MC);
+ if(w>.24&&h>.16)bx(p,w-.11,h-.09,.008,x+w/2,y+h/2,z+.024,MC);
+ bx(p,w-.09,h*.55,Math.max(.05,z-.12),x+w/2,y+h*.42,z/2+.04,MI);
+ if(S.hand==='bar')bx(p,.15,.013,.015,x+w/2,y+h-.05,z+.035,MH);
+ else if(S.hand==='knob')cy(p,.016,.02,x+w/2,y+h/2,z+.035,MH).rotation.x=Math.PI/2;
+ const e={o:p,s:0,v:0,t:0,d:1,man:null,k:'drawer',par:g,x,w,y,h,z,gid:++GID};p.userData.op=e;OP.push(e)}
+/* باب يُفتح للأسفل (فرن، جلاية): مفصلة بالأسفل */
+function flap(g,px,py,pz,x,w,h){const p=new T.Group();p.position.set(px,py,pz);g.add(p);
+ const e={o:p,s:0,v:0,t:0,f:1,man:null,k:'flap',par:g,x,w,h,yb:py,z:pz,gid:++GID};p.userData.op=e;OP.push(e);return p}
+function carcase(g,x,w,y0,h,d,sh,m,nt){const t=.018;
+ bx(g,t,h,d,x+t/2,y0+h/2,d/2,m);bx(g,t,h,d,x+w-t/2,y0+h/2,d/2,m);
+ bx(g,w,h,.01,x+w/2,y0+h/2,.006,m);bx(g,w,t,d,x+w/2,y0+t/2,d/2,m);
+ if(!nt)bx(g,w,t,d,x+w/2,y0+h-t/2,d/2,m);
+ for(let i=1;i<=sh;i++)bx(g,w-2*t,t,d-.04,x+w/2,y0+h*i/(sh+1),d/2,m)}
+function core(g,x,w,sh){carcase(g,x,w,.1,S.bh-.14,.58,sh,MC,1);
+ bx(g,w,.1,.48,x+w/2,.05,.27,MK);bx(g,w,.04,.63,x+w/2,S.bh-.02,.305,MTp)}
+/* باب يُفتح لفوق: مفصلة بالأعلى والمقبض بالأسفل */
+function flipDoor(g,x,w,yTop,h,z,gid){if(S.hideDoors)return;const p=new T.Group();p.position.set(x,yTop,z);g.add(p);
+ bx(p,w-.006,h-.006,.02,w/2,-h/2,.01,MC);
+ if(w>.24&&h>.24)bx(p,w-.11,h-.11,.008,w/2,-h/2,.024,MC);
+ hd(p,w/2,-h+.07,.04,true);
+ const e={o:p,s:0,v:0,t:0,fu:1,man:null,k:'flip',par:g,x,w,h,yb:yTop,z,gid};p.userData.op=e;OP.push(e)}
+function flipTop(g,x,w,d){if(S.topMode!=='flip'||!S.up)return;
+ const t0=CTOP(),h=S.H-t0;if(h<.2)return;
+ carcase(g,x,w,t0,h,d,h>.5?1:0,MC);stat(g,x,x+w,0,d,t0,S.H);
+ const id=++GID;
+ if(w>.68){flipDoor(g,x,w/2,S.H,h,d,id);flipDoor(g,x+w/2,w/2,S.H,h,d,id)}else flipDoor(g,x,w,S.H,h,d,id)}
+let LEDN=0;
+function upper(g,x,w,span){const d=.33;
+ const b=span?span[0]:S.wb,h=(span?span[1]:CTOP())-b;
+ if(h<.15)return;
+ for(const[px,pw]of upParts(x,w)){carcase(g,px,pw,b,h,d,S.sh,MC);doors(g,px,b,pw,h,d,1);flipTop(g,px,pw,d);
+  bx(g,pw-.04,.012,.035,px+pw/2,b-.008,d-.05,LEDm);
+  if(S.led&&LEDN++%3===0&&LEDN<=16){const l=new T.PointLight(new T.Color(ledColor()),ledIntensity(),S.night?2.4:1.6);l.position.set(px+pw/2,b-.09,.32);g.add(l)}}}
+function item3d(g,u,main){
+ const t=u.type,x=u.x,w=u.w,bh=S.bh,ch=bh-.14,cx=x+w/2,ov=!!u.overlapWin;
+ if(t==='base'){core(g,x,w,S.sh);doors(g,x,.1,w,ch,.58)}
+ else if(t==='drawers'){core(g,x,w,0);for(let i=0;i<3;i++)drawer(g,x,.1+i*ch/3,w,ch/3,.58)}
+ else if(t==='sink'){core(g,x,w,0);doors(g,x,.1,w,ch,.58);
+  const n=S.sink==='double'?2:1,uw=S.sink==='drain'?(w-.1)*.62:w-.1;
+  for(let i=0;i<n;i++){bx(g,uw/n-.02,.012,.42,x+.05+(i+.5)*uw/n,bh+.002,.32,MB);
+   bx(g,uw/n-.09,.014,.34,x+.05+(i+.5)*uw/n,bh+.004,.32,mt('#394047',.35,.6))}
+  if(S.sink==='drain')bx(g,w-.1-uw-.02,.008,.42,x+.05+uw+(w-.1-uw)/2,bh+.003,.32,MS);
+  for(let i=0;i<S.taps;i++){const o=S.taps===1?0:(i?.07:-.07),tx=x+.05+uw/2+o;
+   cy(g,.016,.24,tx,bh+.12,.09,MS);const sp=cy(g,.013,.2,tx,bh+.235,.17,MS);sp.rotation.x=Math.PI/2;
+   cy(g,.011,.07,tx,bh+.2,.26,MS)}}
+ else if(t==='hob'){core(g,x,w,0);const oh=ch*.72,yo=.1+ch-oh/2;
+  const fp=flap(g,cx,yo-oh/2,.59,x,w,oh);bx(fp,w-.006,oh,.02,0,oh/2,0,MS);bx(fp,w-.15,oh*.55,.006,0,oh/2-.02,.015,MK);
+  bx(fp,.42,.016,.02,0,oh-.05,.03,MH);drawer(g,x,.1,w,ch*.25,.58);
+  bx(g,w-.04,.008,.52,cx,bh+.004,.3,MK);const o=w>.7?.2:.14;
+  for(const i of[-1,1])for(const z of[.19,.41])cy(g,.078,.005,cx+i*o,bh+.01,z,MB);
+  if(S.up&&!ov){bx(g,w,.07,.5,cx,1.64,.25,MS);bx(g,w-.06,.02,.44,cx,1.6,.25,MK);
+   const ct=S.topMode==='ceil'?S.H:CTOP();bx(g,.3,Math.max(.1,ct-1.68),.28,cx,(ct+1.68)/2,.14,MS);
+   stat(g,x,x+w,0,.5,1.6,1.7);stat(g,cx-.15,cx+.15,0,.28,1.7,ct);flipTop(g,x,w,.33)}}
+ else if(t==='panel'){bx(g,w,CTOP(),.6,cx,CTOP()/2,.3,MC);stat(g,x,x+w,0,.6,0,CTOP())}
+ else if(t==='dw'){core(g,x,w,0);const fp=flap(g,cx,.1,.59,x,w,ch);bx(fp,w-.006,ch,.02,0,ch/2,0,MS);
+  bx(fp,w-.1,.03,.006,0,ch-.035,.015,MK);bx(fp,w-.2,.016,.02,0,ch-.09,.03,MH)}
+ else if(t==='fridge'){const f=1.85;bx(g,w-.02,f,.58,cx,f/2,.30,MS);stat(g,x+.01,x+w-.01,0,.6,0,f);
+  bx(g,w-.02,.025,.6,cx,f+.012,.3,MS);
+  doorFront(g,x+.01,f*.4,w-.02,f*.6,.585,true,MS);
+  doorFront(g,x+.01,0,w-.02,f*.4,.585,true,MS);
+  if(S.up&&!ov&&CTOP()>2.13){stat(g,x,x+w,0,.58,1.9,CTOP());carcase(g,x,w,1.9,CTOP()-1.9,.58,1,MC);doorFront(g,x,1.9,w,CTOP()-1.9,.58,true,MC,1);flipTop(g,x,w,.58)}}
+ else if(t==='tower'){carcase(g,x,w,.1,CTOP()-.1,.58,S.sh,MC);bx(g,w,.1,.48,cx,.05,.27,MK);stat(g,x,x+w,0,.58,.1,CTOP());
+  drawer(g,x,.1,w,.4,.58);
+  const fp=flap(g,cx,.55,.59,x,w,.5);bx(fp,w-.006,.5,.02,0,.25,0,MS);bx(fp,w-.15,.28,.006,0,.23,.015,MK);
+  bx(fp,.42,.016,.02,0,.45,.03,MH);
+  if(S.micro){bx(g,w-.006,.34,.02,cx,1.225,.59,MS);bx(g,w-.2,.2,.006,cx-.04,1.225,.605,MK);
+   bx(g,.013,.2,.02,cx+w/2-.06,1.225,.62,MH)}
+  else doorFront(g,x,1.05,w,.35,.58,true,MC);
+  doorFront(g,x,1.4,w,CTOP()-1.4,.58,true,MC);if(!ov)flipTop(g,x,w,.58)}
+ else if(t==='pantry'){carcase(g,x,w,.1,CTOP()-.1,.58,S.sh+2,MC);stat(g,x,x+w,0,.58,.1,CTOP());bx(g,w,.1,.48,cx,.05,.27,MK);
+  doorFront(g,x,.1,w,CTOP()-.1,.58,true,MC);if(!ov)flipTop(g,x,w,.58)}
+ if(main&&S.up&&u.upSpan&&['base','drawers','sink','dw'].includes(t))upper(g,x,w,u.upSpan)}
+/* مجلى أو موقد على الجزيرة: التجهيزات فوق سطح العمل، والوجه نحو جهة الكراسي */
+function islTop(g,u,lx,d){const w=u.w,bh=S.bh,cx=lx+w/2,zc=d/2;
+ if(u.type==='sink'){const n=S.sink==='double'?2:1,uw=S.sink==='drain'?(w-.1)*.62:w-.1;
+  for(let i=0;i<n;i++){const px=lx+.05+(i+.5)*uw/n;bx(g,uw/n-.02,.012,.42,px,bh+.002,zc,MB);bx(g,uw/n-.09,.014,.34,px,bh+.004,zc,mt('#394047',.35,.6))}
+  if(S.sink==='drain')bx(g,w-.1-uw-.02,.008,.42,lx+.05+uw+(w-.1-uw)/2,bh+.003,zc,MS);
+  for(let i=0;i<S.taps;i++){const o=S.taps===1?0:(i?.07:-.07),tx=lx+.05+uw/2+o;
+   cy(g,.016,.24,tx,bh+.12,zc+.23,MS);const sp=cy(g,.013,.2,tx,bh+.235,zc+.14,MS);sp.rotation.x=Math.PI/2;
+   cy(g,.011,.07,tx,bh+.2,zc+.04,MS)}}
+ else if(u.type==='hob'){bx(g,w-.04,.008,.52,cx,bh+.004,zc,MK);const o=w>.7?.2:.14;
+  for(const i of[-1,1])for(const z of[-.11,.11])cy(g,.078,.005,cx+i*o,bh+.01,zc+z,MB)}}
+function corner3d(g,x,right,span){const ch=S.bh-.14,vx=right?x:x+.6;
+ core(g,x,.9,S.sh);stat(g,x,x+.9,0,.58,0,S.bh);
+ if(S.corner==='carousel')for(const y of[.35,.68])cy(g,.26,.015,right?x+.3:x+.6,y,.32,MI);
+ if(S.corner!=='open')doorFront(g,vx,.1,.3,ch,.58,right,MC);
+ if(S.up&&span){const b=span[0],h=span[1]-b;
+  carcase(g,x,.9,b,h,.58,S.sh,MC);doorFront(g,vx,b,.3,h,.58,right,MC,1);flipTop(g,x,.9,.58)}}
+/* جدار بفتحات حقيقية: إحداثيات محلية x على طول الجدار، z لداخل الغرفة */
+function wallGroup(wall,len){
+ const g=new T.Group(),t=.12,H=S.H;
+ const front=wall==='front';
+ const m=mt('#efece5',.95);if(front){m.transparent=true;m.opacity=.16;m.depthWrite=false}
+ const ops=[];
+ const toLocal=(o)=>{if(wall==='back'||wall==='right')return o.start;
+  return len-(o.start+o.w)};
+ for(const wn of(LAY.wins||[LAY.win]))if(wn.wall===wall)
+  ops.push({a:toLocal(wn),w:wn.w,y0:wn.sill,y1:wn.top,kind:'win'});
+ for(const dr of(LAY.doors||[LAY.door]))if(dr.wall===wall)
+  ops.push({a:toLocal(dr),w:dr.w,y0:0,y1:dr.h,kind:'door',swing:dr.swing});
+ ops.sort((p,q)=>p.a-q.a);
+ const seg=(x0,x1,y0,y1)=>{if(x1-x0>.002&&y1-y0>.002){
+  const o=bx(g,x1-x0,y1-y0,t,(x0+x1)/2,(y0+y1)/2,-t/2,m);o.castShadow=false}};
+ let c=0;
+ for(const o of ops){seg(c,o.a,0,H);seg(o.a,o.a+o.w,0,o.y0);seg(o.a,o.a+o.w,o.y1,H);c=o.a+o.w}
+ seg(c,len,0,H);
+ for(const o of ops){const cx=o.a+o.w/2;
+  if(o.kind==='win'){const gl=mt(S.night?'#0b1626':'#a8d2ee',.08,.1);gl.transparent=true;gl.opacity=S.night?.92:.32;
+   const gp=bx(g,o.w,o.y1-o.y0,.012,cx,(o.y0+o.y1)/2,-t/2,gl);gp.castShadow=false;
+   const fm=mt('#f6f6f4',.45);
+   for(const y of[o.y0,o.y1])bx(g,o.w+.06,.055,.07,cx,y,-t/2,fm);
+   for(const x of[o.a,o.a+o.w,cx])bx(g,.05,o.y1-o.y0,.07,x,(o.y0+o.y1)/2,-t/2,fm);
+   bx(g,o.w+.1,.035,.16,cx,o.y0-.02,-.01,fm)}
+  else{const fm=mt('#e8e2d6',.55);
+   for(const x of[o.a,o.a+o.w])bx(g,.06,o.y1,.16,x,o.y1/2,-t/2,fm);
+   bx(g,o.w+.06,.06,.16,cx,o.y1,-t/2,fm);
+   const hingeRight=(o.swing||S.doorSwing)==='right';
+   /* مفصلة محلية: على جدارين معكوسين تنعكس جهة اليمين */
+   const localHingeStart=(wall==='back'||wall==='right')?hingeRight:!hingeRight;
+   const pivot=new T.Group();
+   pivot.position.set(localHingeStart?o.a:o.a+o.w,0,-t/2);g.add(pivot);
+   const leafM=mt('#c9b18c',.5);
+   bx(pivot,o.w-.03,o.y1-.03,.045,localHingeStart?o.w/2:-o.w/2,o.y1/2,0,leafM);
+   bx(pivot,o.w-.2,o.y1*.42,.012,localHingeStart?o.w/2:-o.w/2,o.y1*.68,.03,leafM);
+   bx(pivot,o.w-.2,o.y1*.3,.012,localHingeStart?o.w/2:-o.w/2,o.y1*.24,.03,leafM);
+   const hx=localHingeStart?o.w-.1:-(o.w-.1);
+   bx(pivot,.13,.018,.02,hx,1.02,.05,MH);cy(pivot,.014,.05,hx+(localHingeStart?-.05:.05),1.02,.035,MH).rotation.x=Math.PI/2;
+   pivot.rotation.y=(localHingeStart?-1:1)*.55}}
+ return g}
+function plant(g,x,y,z,s){cy(g,.07*s,.11*s,x,y+.055*s,z,mt('#b5654a',.8));
+ const gm=mt('#4d7c4f',.85);
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
+  const leaf=new T.Mesh(new T.SphereGeometry(.055*s,8,6),gm);
+  leaf.position.set(x+Math.cos(a)*.06*s,y+(.17+((i*37)%10)/60)*s,z+Math.sin(a)*.06*s);
+  leaf.scale.y=1.5;leaf.castShadow=true;g.add(leaf)}}
+function dineChairs(d){
+ const q=[],o=.24;
+ if(!d.sides){ /* توافق مع التوزيع القديم */
+  const cx=d.x+d.tl/2,cz=d.z+d.tw/2,long=d.rot==='x',per=2,len=long?d.tl:d.tw;
+  for(let i=0;i<per;i++){const t=len*(i+.5)/per;
+   if(long){q.push({x:d.x+t,z:d.z-o,a:0},{x:d.x+t,z:d.z+d.tw+o,a:Math.PI})}
+   else{q.push({x:d.x-o,z:d.z+t,a:Math.PI/2},{x:d.x+d.tl+o,z:d.z+t,a:-Math.PI/2})}}
+  if(d.n===6){if(long)q.push({x:d.x-o,z:cz,a:Math.PI/2},{x:d.x+d.tl+o,z:cz,a:-Math.PI/2});
+   else q.push({x:cx,z:d.z-o,a:0},{x:cx,z:d.z+d.tw+o,a:Math.PI})}
+  return q}
+ for(const s of d.sides){
+  const horiz=s==='N'||s==='S',len=horiz?d.tl:d.tw;
+  const per=len>=1.05?2:1;
+  for(let i=0;i<per;i++){const t=len*(i+.5)/per;
+   if(s==='N')q.push({x:d.x+t,z:d.z-o,a:0});
+   else if(s==='S')q.push({x:d.x+t,z:d.z+d.tw+o,a:Math.PI});
+   else if(s==='W')q.push({x:d.x-o,z:d.z+t,a:Math.PI/2});
+   else q.push({x:d.x+d.tl+o,z:d.z+t,a:-Math.PI/2})}}
+ return q}
+function dining3d(){const d=LAY.dine;if(!d)return;
+ const g=new T.Group();root.add(g);const wood=mt('#9b7b57',.55),leg=MH;
+ bx(g,d.tl,.04,d.tw,d.x+d.tl/2,.74,d.z+d.tw/2,wood);
+ for(const a of[0,1])for(const b of[0,1])cy(g,.03,.72,d.x+.08+a*(d.tl-.16),.36,d.z+.08+b*(d.tw-.16),leg);
+ for(const q of dineChairs(d)){const c=new T.Group();c.position.set(q.x,0,q.z);c.rotation.y=q.a;g.add(c);
+  const m=mt('#7a8c86',.7);
+  bx(c,.42,.04,.42,0,.45,0,m);bx(c,.42,.42,.035,0,.68,-.2,m);
+  for(const a of[-1,1])for(const b of[-1,1])cy(c,.015,.43,a*.18,.215,b*.18,leg,8)}}
+function build3D(){
+ if(!HAS3D)return;
+ const sv=OP.map(e=>({m:e.man,v:e.v}));
+ if(root){sc.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose();
+  if(o.material&&o.material.map!==woodTex&&o.material.map!==tileTex)o.material.dispose&&o.material.dispose()})}
+ root=new T.Group();sc.add(root);OP=[];STAT=[];GID=0;LEDN=0;
+ const{L,D,H}=LAY;
+ MC=mt(S.col,.48);MH=mt('#a9adb2',.3,.55);MI=mt('#d9c7a5',.8);
+ MTp=mt(S.top,.16,.05);MS=mt('#c7cbcf',.34,.32);MK=mt('#262626',.42);MB=mt('#565d64',.32,.4);
+ LEDm=mt('#222',.5,0,S.night&&S.led?ledColor():'#000000');LEDm.emissiveIntensity=S.night&&S.led?clamp(ledLux()/120,.08,1.1):0;
+ if(sc)sc.background=new T.Color(S.night?0x04070f:0xffffff);
+ root.add(new T.HemisphereLight(0xffffff,0x9a8a76,S.night?0:.62));
+ const sun=new T.DirectionalLight(0xfff2dd,S.night?0:.95);sun.castShadow=true;
+ sun.shadow.mapSize.set(1024,1024);
+ Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8,far:30});
+ const wc=LAY.win;
+ const winPos3={back:[wc.center,2.2,-4],front:[wc.center,2.2,D+4],
+  left:[-4,2.2,wc.center],right:[L+4,2.2,wc.center]}[wc.wall];
+ sun.position.set(...winPos3);sun.target.position.set(L/2,.8,D/2);
+ root.add(sun);root.add(sun.target);
+ const fill=new T.DirectionalLight(0xffffff,S.night?0:.28);fill.position.set(L/2+4,7,D+6);root.add(fill);
+ /* أرضية خشب إجرائية */
+ const floorMat=new T.MeshStandardMaterial({map:woodTex,roughness:.62});
+ woodTex.repeat.set(Math.max(2,L/1.7),Math.max(2,D/1.7));
+ const floor=new T.Mesh(new T.BoxGeometry(L,.02,D),floorMat);
+ floor.position.set(L/2,-.01,D/2);floor.receiveShadow=true;root.add(floor);
+ /* جدران */
+ const walls=[['back',L,[0,0,0],0],['left',D,[0,0,D],Math.PI/2],
+  ['right',D,[L,0,0],-Math.PI/2],['front',L,[L,0,D],Math.PI]];
+ for(const[k,len,p,r]of walls){
+  if(k==='front'&&!(LAY.wins||[LAY.win]).some(wn=>wn.wall==='front')&&!(LAY.doors||[LAY.door]).some(dr=>dr.wall==='front'))continue;
+  const g=wallGroup(k,len);g.position.set(...p);g.rotation.y=r;root.add(g)}
+ /* بلاط خلفي backsplash على جدار الخزن حول الشباك */
+ const tileMat=new T.MeshStandardMaterial({map:tileTex,roughness:.32});
+ const bsY0=S.bh,bsY1=S.wb;
+ let bsSegs=[[LAY.x0,LAY.x1]];
+ for(const wn of(LAY.wins||[LAY.win]))if(wn.wall==='back'&&wn.sill<bsY1)
+  bsSegs=bsSegs.flatMap(([a,b])=>[[a,Math.min(b,wn.start)],[Math.max(a,wn.end),b]]);
+ for(const dr of(LAY.doors||[LAY.door]))if(dr.wall==='back')
+  bsSegs=bsSegs.flatMap(([a,b])=>[[a,Math.min(b,dr.start)],[Math.max(a,dr.end),b]]);
+ for(const[a,b]of bsSegs){if(b-a<.05)continue;
+  const p=new T.Mesh(new T.PlaneGeometry(b-a,bsY1-bsY0),tileMat);
+  p.position.set((a+b)/2,(bsY0+bsY1)/2,.008);p.receiveShadow=true;root.add(p)}
+ /* إضاءة السقف: سبوتات غائرة بشبكة منتظمة، لومن وكلفن مستقلان */
+ {const nx=Math.max(2,Math.round(L/1.6)),nz=Math.max(1,Math.round(D/1.8));
+  const fixM=mt('#2b2f36',.4,.3),discM=mt('#fff6e0',.3,0,S.night&&S.ceilOn?ceilColor():'#000000');
+  discM.emissiveIntensity=S.night&&S.ceilOn?clamp(ceilLux()/150,.08,1.1):0;
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+   const px=L*(i+.5)/nx,pz=D*(j+.5)/nz;
+   cy(root,.075,.025,px,H-.015,pz,fixM,20);
+   cy(root,.055,.012,px,H-.03,pz,discM,20)}
+  if(S.ceilOn&&ceilIntensity()>0){
+   const nL=Math.min(4,nx*nz);
+   for(let i=0;i<nL;i++){
+    const px=L*((i%nx)+.5)/nx,pz=D*(Math.floor(i/nx)%nz+.5)/nz;
+    const cl=new T.PointLight(new T.Color(ceilColor()),ceilIntensity(),Math.max(L,D)*1.15);
+    cl.position.set(px,H-.18,pz);root.add(cl)}}}
+ /* وحدات الجدار الرئيسي */
+ const g=new T.Group();root.add(g);
+ for(const u of LAY.units)item3d(g,u,true);
+ const cwin=side=>upSpanFor((LAY.wins||[LAY.win]).filter(w=>{
+  if(w.wall==='back')return side==='L'?w.start<.9-.01:w.end>L-.9+.01;
+  if(w.wall==='left'&&side==='L')return w.start<.6-.01;
+  if(w.wall==='right'&&side==='R')return w.start<.6-.01;
+  return false}));
+ if(S.retL)corner3d(g,0,false,cwin('L'));
+ if(S.retR)corner3d(g,L-.9,true,cwin('R'));
+ /* أجنحة */
+ for(const side of['L','R']){const wg=LAY.wings[side];if(!wg||!wg.len)continue;
+  const r=new T.Group();root.add(r);
+  if(side==='L'){r.rotation.y=Math.PI/2;r.position.set(0,0,D)}
+  else{r.rotation.y=-Math.PI/2;r.position.set(L,0,0)}
+  /* إحداثي محلي: x يقابل z بالعكس على اليسار */
+  for(const u of wg.units){const lx=side==='L'?D-(u.z+u.w):u.z;
+   item3d(r,{type:u.type,x:lx,w:u.w},false);stat(r,lx,lx+u.w,0,.58,0,S.bh);
+   if(S.up&&u.upSpan&&['base','drawers','sink','dw'].includes(u.type))upper(r,lx,u.w,u.upSpan)}}
+ /* جزيرة + مقاعد + إضاءة معلقة */
+ if(LAY.isl){const isl=LAY.isl,ig=new T.Group();ig.position.set(isl.x,0,isl.z);root.add(ig);
+  bx(ig,isl.w,S.bh-.14,isl.d-.05,isl.w/2,.1+(S.bh-.14)/2,isl.d/2+.025,MC);
+  bx(ig,isl.w-.1,.1,isl.d-.12,isl.w/2,.05,isl.d/2,MK);stat(ig,0,isl.w,.05,isl.d,0,S.bh);
+  bx(ig,isl.w+.05,.045,isl.d+.05,isl.w/2,S.bh-.022,isl.d/2,MTp);
+  const ch=S.bh-.14;
+  /* أبواب وأدراج الجزيرة تفتح من الجهة المقابلة للكراسي (جهة المطبخ)، فنقلبها بمجموعة مدوّرة 180° */
+  const fg=new T.Group();fg.position.set(isl.x+isl.w,0,isl.z+isl.d);fg.rotation.y=Math.PI;root.add(fg);
+  for(const u of isl.units){const lx=u.x-isl.x,fx=isl.w-(lx+u.w);
+   if(u.type==='drawers')for(let j=0;j<3;j++)drawer(fg,fx,.1+j*ch/3,u.w,ch/3,isl.d-.05);
+   else doorFront(fg,fx,.1,u.w,ch,isl.d-.05,true,MC);
+   islTop(ig,u,lx,isl.d)}
+  const nS=Math.max(1,Math.floor(isl.w/.75));
+  for(let i=0;i<nS;i++){const sx=isl.w*(i+.5)/nS,sz=isl.d+.29;
+   cy(ig,.19,.045,sx,.66,sz,mt('#8a6a4a',.6));
+   cy(ig,.025,.64,sx,.32,sz,MH);
+   cy(ig,.16,.02,sx,.01,sz,MH)}
+  const nP=isl.w>2.4?3:2;
+  for(let i=0;i<nP;i++){const px=isl.w*(i+.5)/nP;
+   cy(ig,.006,H-2.02,px,(H+2.02)/2,isl.d/2,MK,6);
+   const shade=new T.Mesh(new T.CylinderGeometry(.05,.13,.17,20,1,true),mt('#2f3a3a',.45,.3));
+   shade.position.set(px,1.95,isl.d/2);shade.castShadow=true;ig.add(shade);
+   const bulb=new T.Mesh(new T.SphereGeometry(.032,12,10),mt('#fff3d6',.3,0,S.night&&S.ceilOn?ceilColor():'#000000'));
+   bulb.position.set(px,1.9,isl.d/2);ig.add(bulb)}
+  const pl=new T.PointLight(new T.Color(ceilColor()),ceilIntensity()*.9,S.night?6:4.5);pl.position.set(isl.w/2,1.82,isl.d/2);ig.add(pl);
+  const bowl=cy(ig,.15,.05,.34,S.bh+.025,isl.d/2,mt('#e8e2d6',.35));
+  for(let i=0;i<5;i++){const f=new T.Mesh(new T.SphereGeometry(.042,12,10),
+   mt(['#d94f30','#e8a33d','#9dbb4f','#d94f30','#e8a33d'][i],.55));
+   f.position.set(.34+Math.cos(i*2.2)*.07,S.bh+.075,isl.d/2+Math.sin(i*2.2)*.07);
+   f.castShadow=true;ig.add(f)}}
+ dining3d();
+ /* إكسسوارات سطح العمل */
+ const sinkU=LAY.units.find(u=>u.type==='sink');
+ const hobU=LAY.units.find(u=>u.type==='hob');
+ if(hobU){const kx=hobU.x+hobU.w/2-.16;
+  cy(root,.085,.17,kx,S.bh+.085,.3,MS);cy(root,.05,.04,kx,S.bh+.19,.3,MK)}
+ root.updateMatrixWorld(true);AF.clear();
+ SS=STAT.map(q=>({p:q.l.map(c=>wp(q.par,c[0],c[1])),y0:q.y0,y1:q.y1}));
+ computeActive();
+ if(sv.length===OP.length)OP.forEach((e,i)=>{e.man=sv[i].m;e.v=sv[i].v});
+ refreshT();
+ tg.set(L/2,.95,D/2);
+ const frameKey=L.toFixed(2)+'x'+D.toFixed(2)+S.side;
+ if(frameKey!==prevFrame){prevFrame=frameKey;
+  const vr=$('#v').getBoundingClientRect(),asp=vr.width/Math.max(1,vr.height);
+  dist=Math.max(L,D)*(asp<1?2.15:1.5)+1.1;az=.35;ev=.62}}
+function bindPointer(el){
+ const rc=new T.Raycaster(),mv=new T.Vector2();
+ let ptr={},cand=null,moved=0,pinch=0,multi=false;
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);
+  ptr[e.pointerId]=[e.clientX,e.clientY];
+  if(Object.keys(ptr).length===1){moved=0;multi=false;cand=null;
+   if(root){const r=el.getBoundingClientRect();
+    mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+    rc.setFromCamera(mv,cam);
+    const hs=rc.intersectObjects(root.children,true).filter(h=>!(h.object.material&&h.object.material.transparent));
+    let o=hs[0]&&hs[0].object;while(o&&!o.userData.op)o=o.parent;
+    cand=o?o.userData.op:null}}
+  else{multi=true;cand=null}};
+ el.onpointermove=e=>{const p=ptr[e.pointerId];if(!p)return;
+  const dx=e.clientX-p[0],dy=e.clientY-p[1];
+  ptr[e.pointerId]=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);
+  const k=Object.values(ptr);
+  if(k.length===2){const d=Math.hypot(k[0][0]-k[1][0],k[0][1]-k[1][1]);
+   if(pinch)dist=clamp(dist*pinch/d,2.2,26);pinch=d}
+  else{az-=dx*.006;ev=clamp(ev+dy*.006,.06,1.45)}};
+ el.onpointerup=el.onpointercancel=e=>{delete ptr[e.pointerId];
+  if(e.type==='pointerup'&&cand&&!multi&&moved<12)tapOpen(cand);
+  if(!Object.keys(ptr).length){cand=null;pinch=0}};
+ el.onwheel=e=>{e.preventDefault();dist=clamp(dist*(1+e.deltaY*.001),2.2,26)}}
+$('#os').oninput=ev=>{gOpen=+ev.target.value/100;OP.forEach(o=>o.man=null);refreshT();$('#obv').textContent=Math.round(gOpen*100)+'%'};
+
+/* ===== واجهة التحكم ===== */
+const WS=[.3,.4,.45,.5,.6,.7,.8,.9,1,1.2];
+const COL=[['أبيض','#f4f2ee'],['عاجي','#e8e2d6'],['رمادي','#8d9196'],['كحلي','#2f4057'],['أخضر','#6f8a73'],['بلوط','#b98a5a'],['جوز','#6b4a33'],['أسود','#2a2a2a']];
+const TOP=[['رخام','#e6e3de'],['غرانيت','#3a3b3f'],['خشب','#a9794a'],['إسمنت','#9b9c9c']];
+const WALLS=[['back','جدار الخزن'],['left','اليسار'],['right','اليمين'],['front','المقابل']];
+const fmt=(k,v)=>(k==='ledLumen'||k==='ceilLumen')?Math.round(v)+' لومن':(k==='ledKelvin'||k==='ceilKelvin')?Math.round(v)+' K':['sill','winH','bh','wb','wh','clr'].includes(k)?Math.round(v*100)+' سم':(+v).toFixed(2).replace(/0$/,'')+' م';
+const R=(k,l,mn,mx,st)=>'<label><span>'+l+': <span class="val" data-val="'+k+'">'+fmt(k,S[k])+'</span></span>'
+ +'<input type="range" data-k="'+k+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+S[k]+'"></label>';
+const SEG=(k,l,opts)=>'<div class="w"><label style="margin-bottom:4px">'+l+'</label><div class="seg">'
+ +opts.map(([v,t])=>'<button data-set="'+k+':'+v+'" class="'+(String(S[k])===String(v)?'on':'')+'">'+t+'</button>').join('')+'</div></div>';
+const C=(k,l)=>'<label class="c"><input type="checkbox" data-k="'+k+'" '+(S[k]?'checked':'')+'>'+l+'</label>';
+const SEL=(k,l,opts,num)=>'<label>'+l+'<select data-k="'+k+'" '+(num?'data-num="1"':'')+'>'
+ +opts.map(([v,t])=>'<option value="'+v+'"'+(String(S[k])===String(v)?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';
+const SW=(k,a)=>'<div class="sw w">'+a.map(([n,c])=>'<button title="'+n+'" data-color="'+k+':'+c+'" class="'+(S[k]===c?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>';
+const TN=['الغرفة والباب','التصميم والجزيرة','الخزن','الستايل','🌙 الإضاءة والليلي','تصدير'];
+function summaryHTML(){
+ if(!LAY)return'';
+ let h='جدار الخزن: <b>'+LAY.info.count+' وحدة</b> · المستخدم <b>'+LAY.info.used.toFixed(2)+' م</b> من المتاح <b>'+LAY.info.avail.toFixed(2)+' م</b>';
+ if(LAY.added)h+=' · أُضيفت '+LAY.added+' وحدة خزن تلقائياً لملء الفراغ';
+ if(LAY.sinkAligned)h+=' · <b>المجلى تحت الشباك ✓</b>';
+ for(const w of LAY.warn)h+='<br><span class="warn">⚠ '+esc(w)+'</span>';
+ for(const n of LAY.note)h+='<br>'+esc(n);
+ return h}
+function modsUI(){
+ return S.mods.map((m,i)=>'<div class="row w"><select data-mod-type="'+i+'">'
+  +Object.entries(TY).filter(([k])=>k!=='panel').map(([k,v])=>'<option value="'+k+'"'+(k===m[0]?' selected':'')+'>'+v+'</option>').join('')
+  +'</select><select style="flex:.55" data-mod-w="'+i+'">'
+  +WS.map(w=>'<option value="'+w+'"'+(w===m[1]?' selected':'')+'>'+Math.round(w*100)+' سم</option>').join('')
+  +'</select><button data-mod-move="'+i+':-1">▲</button><button data-mod-move="'+i+':1">▼</button>'
+  +'<button data-mod-del="'+i+'">✕</button></div>').join('')
+  +'<button class="btn w" data-act="addMod">+ إضافة وحدة</button>'
+  +'<button class="btn alt w" data-act="resetMods">استعادة الوحدات الأساسية</button>'}
+let pickingDoor2=false,pickingWin2=false;
+function win2UI(){
+ if(!S.win2.on){
+  if(pickingWin2)return '<h4 class="w">الشباك الثاني</h4>'
+   +'<div class="note w">اكبس الجدار اللي بدك الشباك الثاني عليه:</div>'
+   +'<div class="seg w"><button data-win2wall="back">جدار الخزن</button>'
+   +'<button data-win2wall="left">اليسار</button>'
+   +'<button data-win2wall="right">اليمين</button>'
+   +'<button data-win2wall="front">المقابل</button></div>'
+   +'<button class="btn alt w" data-act="cancelWin2">إلغاء</button>';
+  return '<h4 class="w">الشباك الثاني</h4>'
+   +'<button class="btn w" data-act="addWin2">+ إضافة شباك ثانٍ</button>'
+   +'<div class="note w">إذا المطبخ له شباكين: اكبس «إضافة شباك ثانٍ» وبعدين اكبس الجدار اللي عليه الشباك. الخزن العلوية والأجهزة الطويلة بتتفاداه تلقائياً.</div>'}
+ const d=S.win2;
+ const segW=opts=>'<div class="w"><label style="margin-bottom:4px">ضلع الشباك الثاني</label><div class="seg">'
+  +opts.map(([v,txt])=>'<button data-win2wall-set="'+v+'" class="'+(d.wall===v?'on':'')+'">'+txt+'</button>').join('')+'</div></div>';
+ const rng=(key,label,mn,mx,st)=>'<label><span>'+label+': <span class="val" data-val="win2'+key+'">'
+  +fmt(key==='pos'?'winPos':key==='h'?'winH':key==='sill'?'sill':'winW',d[key])+'</span></span>'
+  +'<input type="range" data-win2range="'+key+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+d[key]+'"></label>';
+ return '<h4 class="w">الشباك الثاني — إعدادات منفصلة</h4>'
+  +segW(WALLS)
+  +rng('pos','موضع الشباك الثاني من بداية الضلع',0,8,.05)
+  +rng('w','عرض الشباك الثاني',.6,3,.1)
+  +rng('h','ارتفاع الشباك الثاني',.6,1.8,.05)
+  +rng('sill','ارتفاع حافة الشباك الثاني عن الأرض',.5,1.6,.05)
+  +'<button class="btn alt w" data-act="delWin2">حذف الشباك الثاني</button>'}
+function door2UI(){
+ if(!S.door2.on){
+  if(pickingDoor2)return '<h4 class="w">الباب الثاني</h4>'
+   +'<div class="note w">اكبس الجدار اللي بدك الباب الثاني عليه:</div>'
+   +'<div class="seg w"><button data-door2wall="back">جدار الخزن</button>'
+   +'<button data-door2wall="left">اليسار</button>'
+   +'<button data-door2wall="right">اليمين</button>'
+   +'<button data-door2wall="front">المقابل</button></div>'
+   +'<button class="btn alt w" data-act="cancelDoor2">إلغاء</button>';
+  return '<h4 class="w">الباب الثاني</h4>'
+   +'<button class="btn w" data-act="addDoor2">+ إضافة باب ثانٍ</button>'
+   +'<div class="note w">إذا المطبخ له بابين: اكبس «إضافة باب ثانٍ» وبعدين اكبس الجدار اللي عليه الباب، وإعداداته منفصلة عن الباب الأول.</div>'}
+ const d=S.door2;
+ const seg2=(key,label,opts)=>'<div class="w"><label style="margin-bottom:4px">'+label+'</label><div class="seg">'
+  +opts.map(([v,txt])=>'<button data-door2set="'+key+':'+v+'" class="'+(String(d[key])===String(v)?'on':'')+'">'+txt+'</button>').join('')+'</div></div>';
+ return '<h4 class="w">الباب الثاني — إعدادات منفصلة</h4>'
+  +seg2('wall','ضلع الباب الثاني',WALLS)
+  +'<label><span>موضع الباب الثاني من بداية الضلع: <span class="val" data-val="door2pos">'+fmt('doorPos',d.pos)+'</span></span>'
+  +'<input type="range" data-door2pos="1" min="0" max="8" step=".05" value="'+d.pos+'"></label>'
+  +seg2('w','عرض الباب الثاني',[[.8,'80 سم'],[.9,'90 سم'],[1,'100 سم']])
+  +seg2('swing','مفصلة الباب الثاني (يفتح للداخل)',[['right','يمين'],['left','يسار']])
+  +'<button class="btn alt w" data-act="delDoor2">حذف الباب الثاني</button>'}
+function render(){
+ $('#tb').innerHTML=TN.map((n,i)=>'<button class="'+(i===tab?'on':'')+'" data-tab="'+i+'">'+n+'</button>').join('');
+ const P=[
+  R('A','الضلع الأول',2.4,9,.1)+R('B','الضلع الثاني',2.4,9,.1)
+  +R('H','ارتفاع السقف',2.3,3.4,.05)
+  +SEG('side','جدار الخزن على',[['A','الضلع الأول'],['B','الضلع الثاني']])
+  +'<h4 class="w">باب المطبخ</h4>'
+  +SEG('door','ضلع الباب',WALLS)
+  +R('doorPos','موضع الباب من بداية الضلع',0,8,.05)
+  +SEG('doorW','عرض الباب',[[.8,'80 سم'],[.9,'90 سم'],[1,'100 سم']])
+  +SEG('doorSwing','مفصلة الباب (يفتح للداخل)',[['right','يمين'],['left','يسار']])
+  +door2UI()
+  +'<h4 class="w">الشباك</h4>'
+  +SEG('win','ضلع الشباك',WALLS)
+  +R('winPos','موضع الشباك من بداية الضلع',0,8,.05)
+  +R('winW','عرض الشباك',.6,3,.1)+R('winH','ارتفاع الشباك',.6,1.8,.05)
+  +R('sill','ارتفاع حافة الشباك عن الأرض',.5,1.6,.05)
+  +win2UI()
+  +C('sinkUnder','المجلى تحت الشباك (إذا كان على جدار الخزن)'),
+  '<div class="bigToggle '+(S.isl?'':'off')+'"><span>'+(S.isl?'الجزيرة موجودة':'بدون جزيرة')+'</span>'
+  +'<button data-act="toggleIsl">'+(S.isl?'إلغاء الجزيرة':'إضافة جزيرة')+'</button></div>'
+  +(S.isl?R('islW','عرض الجزيرة',1,4,.1)+R('islD','عمق الجزيرة',.7,1.2,.05)
+    +R('clr','الممر بين الجزيرة والخزن',.7,1.8,.05):'')
+  +C('dine','طاولة طعام تلقائية (تكبر وتصغر مع المطبخ)')
+  +SEL('shape','شكل المطبخ',[['none','بدون جناح'],['L','شكل L — جناح على اليسار'],['R','شكل L — جناح على اليمين'],['U','شكل U — جناحين']])
+  +R('retLen','طول الجناح المطلوب',.6,4,.1)
+  +SEL('corner','حل الزاوية',[['blind','باب أعمى'],['carousel','صينية دوّارة'],['open','رفوف مفتوحة']])
+  +'<div class="note w" id="sumBox">'+summaryHTML()+'</div>',
+  '<div class="note w">هذه قائمتك المطلوبة، والمحرك يضبطها على طول الجدار الفعلي: يكبّر الفراغ فتنضاف وحدات، ويصغّر فتندمج/تنحذف — ولا يخرج شيء عن الجدار أبداً.<br><span id="sumBox">'+summaryHTML()+'</span></div>'
+  +modsUI()
+  +SEL('sh','عدد رفوف كل خزانة',[[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4']],1)
+  +SEL('bh','ارتفاع الخزن السفلي',[[.85,'85 سم'],[.87,'87 سم'],[.9,'90 سم'],[.95,'95 سم']],1)
+  +SEL('wh','ارتفاع الخزن العلوي',[[.6,'60 سم'],[.72,'72 سم'],[.9,'90 سم']],1)
+  +SEL('wb','بداية الخزن العلوي عن الأرض',[[1.4,'140 سم'],[1.45,'145 سم'],[1.5,'150 سم']],1)
+  +SEL('sink','نوع المجلى',[['single','حوض واحد'],['double','حوضين'],['drain','حوض + نشافة']])
+  +SEL('taps','عدد الحنفيات',[[1,'1'],[2,'2']],1)
+  +SEG('topMode','نهاية الخزن العلوية والعمودية',[['level','بنفس المستوى'],['ceil','لحد السقف'],['flip','خزن تنفتح لفوق']])
+  +C('up','خزن علوية وشفاط')+C('micro','مكان ميكروويف بالعمود')+C('led','إضاءة LED تحت العلوي'),
+  '<h4 class="w">لون الخزن</h4>'+SW('col',COL)
+  +'<h4 class="w">سطح العمل</h4>'+SW('top',TOP)
+  +SEL('hand','المقابض',[['bar','عصا معدنية'],['knob','مقبض دائري'],['none','بدون مقابض']])
+  +'<div class="note w">انقر على أي باب أو درج أو براد أو فرن لفتحه/إغلاقه. سلايدر «فتح الخزن» تحت يفتح الكل تدريجياً، والخزن اللي بتتعارض مع بعض بتفتح وحدة منها بس. دوّر المشهد بالسحب وقرّب بإصبعين.</div>',
+  '<div class="bigToggle '+(S.night?'':'off')+'"><span>'+(S.night?'الوضع الليلي شغّال':'الوضع الليلي مطفي')+'</span>'
+  +'<button data-act="toggleNight">'+(S.night?'رجوع للنهاري':'تشغيل الليلي')+'</button></div>'
+  +'<div class="note w">بالنهاري الإضاءة طبيعية من الشباك بس، والإضاءة الصناعية مطفية. وبالليلي ما بيفوت ضو من الشباك أبداً، وبتشتغل بس الإضاءة الصناعية: المخفية والسقف، وشدتها محسوبة على مساحة مطبخك ('+(LAY?Math.round(LAY.L*LAY.D):Math.round(S.A*S.B))+' م²) حتى تضوي المكان بشكل مناسب بلا وهج.</div>'
+  +'<h4 class="w">الإضاءة المخفية (تحت الخزن العلوي)</h4>'
+  +C('led','تشغيل الإضاءة المخفية')
+  +R('ledLumen','قوة الإضاءة المخفية',0,3000,50)
+  +R('ledKelvin','دفء لون المخفية',2200,6500,100)
+  +SEG('ledKelvin','درجات جاهزة للمخفية',[[2700,'2700 دافئ'],[3000,'3000'],[4000,'4000 طبيعي'],[5000,'5000 بارد']])
+  +'<h4 class="w">إضاءة السقف (السبوتات والمعلّقات)</h4>'
+  +C('ceilOn','تشغيل إضاءة السقف')
+  +R('ceilLumen','قوة إضاءة السقف',0,4000,50)
+  +R('ceilKelvin','دفء لون السقف',2200,6500,100)
+  +SEG('ceilKelvin','درجات جاهزة للسقف',[[2700,'2700 دافئ'],[3000,'3000'],[4000,'4000 طبيعي'],[5000,'5000 بارد']])
+  +'<div class="note w">اللومن هو شدة الإضاءة، والكلفن هو دفء لونها: كل ما قلّ الرقم صار اللون أدفأ وأصفر، وكل ما زاد صار أبيض مائل للأزرق. على مساحة مطبخك الحالية المخفية بتعطي تقريباً '+Math.round((S.led?S.ledLumen:0)/Math.max(4,LAY?LAY.L*LAY.D:S.A*S.B))+' لوكس والسقف '+Math.round((S.ceilOn?S.ceilLumen:0)/Math.max(4,LAY?LAY.L*LAY.D:S.A*S.B))+' لوكس. جرّب تطفي السقف وتخلّي المخفية لحالها بالليلي.</div>',
+  '<div class="note w" id="sumBox">'+summaryHTML()+'</div>'
+  +SEG('prevKind','المعاينة',[['plan','المسقط Top'],['elevation','الواجهة Front'],['section','المقطع']])
+  +(prevKind==='elevation'?'<button class="w" data-tog="hideDoors" style="padding:11px;border-radius:10px;font:700 14px inherit;border:1px solid #888;cursor:pointer;background:'+(S.hideDoors?'#0ea5e9':'#fff')+';color:'+(S.hideDoors?'#fff':'#111')+'">'+(S.hideDoors?'🚪 إظهار الأبواب':'🚪 إخفاء أبواب الخزن (شوف الرفوف)')+'</button>':'')
+  +'<div id="prev" class="w"></div>'
+  +'<label class="w"><span>موضع خط القطع A-A على جدار الخزن: <span class="val" data-val="cutX">'
+  +(S.cutX!=null?fmt('cutX',S.cutX):'عند المجلى')+'</span></span>'
+  +'<input type="range" data-k="cutX" min="0" max="9" step=".05" value="'
+  +(S.cutX!=null?S.cutX:(LAY&&LAY.units.find(u=>u.type==='sink')?LAY.units.find(u=>u.type==='sink').x+LAY.units.find(u=>u.type==='sink').w/2:2.5))+'"></label>'
+  +'<div class="note w">اسحب سلايدر خط القطع يمين ويسار، والمقطع بيتحرك معه وبيبين تفاصيل الوحدة اللي عم يقطعها، وخط القطع الأحمر A-A بيبين موضعه على المسقط.</div>'
+  +'<div class="note w">المسقط Top View والواجهة Front View والمقطع العمودي على الكونتر، كلها مأخوذة من الـ3D نفسه مع الأبعاد، مو رسم منفصل.</div>'
+  +'<h4 class="w">المسقط — Top View بالأبعاد</h4>'
+  +'<div class="expBtns w"><button class="btn" data-exp="plan-png">تنزيل مسقط PNG</button>'
+  +'<button class="btn alt" data-exp="plan-svg">تنزيل مسقط SVG</button></div>'
+  +'<h4 class="w">الواجهة — Front View بالأبعاد</h4>'
+  +'<div class="expBtns w"><button class="btn" data-exp="elevation-png">تنزيل واجهة PNG</button>'
+  +'<button class="btn alt" data-exp="elevation-svg">تنزيل واجهة SVG</button></div>'
+  +'<h4 class="w">مقطع عمودي على الكونتر بالأبعاد</h4>'
+  +'<div class="expBtns w"><button class="btn" data-exp="section-png">تنزيل مقطع PNG</button>'
+  +'<button class="btn alt" data-exp="section-svg">تنزيل مقطع SVG</button></div>'
+  +'<button class="btn alt w" data-exp="print">طباعة / حفظ PDF (المسقط والواجهة والمقطع)</button>'
+  +'<h4 class="w">النموذج ثلاثي الأبعاد</h4>'
+  +'<div class="expBtns w"><button class="btn" data-exp="model-obj">تصدير OBJ</button>'
+  +'<button class="btn" data-exp="model-glb">تصدير GLB</button></div>'
+  +'<button class="btn w" data-exp="model-ifc">تصدير IFC</button>'
+  +'<div class="note w">OBJ وGLB للعرض والرندر، وIFC لبرامج الـBIM (Revit / ArchiCAD). الوحدات بالمتر.</div>'
+  +'<div class="note w">الأبعاد كلها خارج الرسم ولا تغطي التفاصيل، وبوحدة السنتيمتر.</div>'];
+ $('#bd').innerHTML=P[tab];
+ if(!$('#sumBox'))$('#bd').insertAdjacentHTML('beforeend','<div class="note w" id="sumBox">'+summaryHTML()+'</div>');
+ if(tab===5)updatePreview()}
+let prevKind='plan';
+function updatePreview(){const p=$('#prev');if(!p||!LAY)return;
+ const c=composeView(prevKind,150);
+ if(c){c.style.width='100%';c.style.height='auto';p.innerHTML='';p.appendChild(c)}
+ else p.innerHTML=prevKind==='plan'?planSVG():sectionSVG()}
+/* حل التعارضات تلقائياً بدون ما تتدخل: ترتيب الوحدات حول الشباك، إزاحة الجزيرة عن الباب والكراسي، تحريك الباب */
+let ORD={},ORD_N=0;
+/* ترتيب بناء: خزن منخفضة تغطي عرض الشباك حول المجلى، والبراد/الموقد/العمود خارجه */
+function windowOrder(S,l,modsIn){
+ const mods=(modsIn||S.mods).map(m=>m.slice()),sinkI=mods.findIndex(m=>m[0]==='sink');
+ const sw=sinkI>=0?clamp(mods[sinkI][1],RANGE.sink[0],RANGE.sink[1]):0;
+ const ts=clamp(l.win.center-sw/2,l.x0,Math.max(l.x0,l.x1-sw));
+ const needL=Math.max(0,ts-Math.max(l.win.start,l.x0)),needR=Math.max(0,Math.min(l.win.end,l.x1)-(ts+sw));
+ const others=mods.filter((m,i)=>i!==sinkI),low=others.filter(m=>!WBLOCK.includes(m[0]));
+ const cover=need=>{const c=[];let t=0;while(t<need-1e-6&&low.length){const m=low.shift();c.push(m);t+=m[1]}return c};
+ const cL=cover(needL),cR=cover(needR),sum=a=>a.reduce((t,m)=>t+m[1],0);
+ const idx=new Map(mods.map((m,i)=>[m,i])),L=[],R=[];
+ for(const m of others){if(cL.includes(m)||cR.includes(m))continue;(sinkI<0||idx.get(m)<sinkI?L:R).push(m)}
+ const capL=ts-l.x0-sum(cL),capR=l.x1-(ts+sw)-sum(cR);
+ while(L.length&&sum(L)>capL+.001&&sum(R)+L[L.length-1][1]<=capR+.001)R.unshift(L.pop());
+ while(R.length&&sum(R)>capR+.001&&sum(L)+R[0][1]<=capL+.001)L.push(R.shift());
+ return[...L,...cL,...(sinkI>=0?[mods[sinkI]]:[]),...cR,...R]}
+const needSink=(S,q)=>S.sinkUnder&&q.win.wall==='back'&&q.units.some(u=>u.type==='sink')&&!q.sinkAligned;
+const winScore=(S,q)=>(q.conf.winBlock||0)*1000+(q.conf.heat||0)*500+(needSink(S,q)?100:0)+q.warn.length*10;
+/* بحث عن أفضل ترتيب للوحدات حول الشباك */
+function searchOrder(S,start){
+ let cur=start.map(m=>m.slice());S.effMods=cur;
+ let l=computeLayout(S),best=winScore(S,l),g=0;
+ {const cand=windowOrder(S,l,cur);S.effMods=cand;const sc=winScore(S,computeLayout(S));if(sc<best){cur=cand;best=sc}}
+ while(g++<4&&best>=100){let pick=null;
+  for(let i=0;i<cur.length;i++)for(let j=0;j<cur.length;j++){if(j===i)continue;
+   const o=cur.map(m=>m.slice()),[m]=o.splice(i,1);o.splice(j,0,m);S.effMods=o;
+   const sc=winScore(S,computeLayout(S));
+   if(!pick||sc+Math.abs(i-j)*.1<pick.sc+pick.d*.1)pick={sc,o,d:Math.abs(i-j)}}
+  if(!pick||pick.sc>=best)break;
+  cur=pick.o;best=pick.sc}
+ S.effMods=cur;return{mods:cur,score:best}}
+const DROP_RANK=['pantry','tower','hob','fridge'],DROP_PRE=['pantry','tower','dw'];
+function autoFixOnce(S){
+ const out=[],hard=l=>l.conf.doorCorner||l.conf.doorIsl||l.conf.doorWing||l.conf.doorUnit,soft=l=>hard(l)||l.conf.wingCut;
+ S.effMods=null;S.offTypes=[];S.islOff=0;S.islClrEff=null;S.islDEff=null;S.islHide=false;
+ let l=computeLayout(S);
+ /* 1) لا براد ولا عمود ولا موقد ولا خزانة مؤن قدام الشباك أبداً، والمجلى تحت الشباك قدر الإمكان */
+ if(l.conf.winBlock||needSink(S,l)||l.conf.heat){
+  const key=JSON.stringify([S.A,S.B,S.side,S.win,S.winPos,S.winW,JSON.stringify(S.win2),S.door,S.doorPos,S.doorW,JSON.stringify(S.door2),S.mods,S.sinkUnder,S.retL,S.retR,S.retLen,S.isl,S.islD,S.clr,S.corner]);
+  if(!(key in ORD)){
+   let r=searchOrder(S,S.mods),dropped=[],g=0;
+   S.effMods=r.mods;let q=computeLayout(S);
+   /* إن لم يتسع الجدار لترتيب يبعد الأجهزة الطويلة عن الشباك: تُحذف وحدة (الأقل أهمية أولاً) بدل أن تُترك أمام الشباك */
+   const offT=[];
+   while(q.conf.winBlock&&g++<6){
+    const blk=q.units.filter(u=>u.overlapWin&&WBLOCK.includes(u.type)).sort((a,b)=>DROP_RANK.indexOf(a.type)-DROP_RANK.indexOf(b.type));
+    if(!blk.length)break;
+    const hasHob=r.mods.some(m=>m[0]==='hob');
+    /* نضحّي أولاً بوحدات غير أساسية (مؤن، عمود، جلاية) لنفسح مكاناً */
+    const pre=DROP_PRE.find(t=>r.mods.some(m=>m[0]===t)&&!(t==='tower'&&!hasHob));
+    const t=pre||blk[0].type;
+    if(!pre){
+     /* البراد والفرن ما بينحذفوا أبداً: ينتقلوا لجناح أو للجزيرة بدل ما يضلّوا أمام الشباك */
+     if(offT.includes(t))break;
+     offT.push(t);S.offTypes=offT.slice();const q2=computeLayout(S);
+     if(q2.units.some(u=>u.type===t&&u.overlapWin)){offT.pop();S.offTypes=offT.slice();break}
+     q=q2;continue}
+    const i=r.mods.map(m=>m[0]).lastIndexOf(t);if(i<0)break;
+    dropped.push(t);const rest=r.mods.filter((m,j)=>j!==i);
+    r=searchOrder(S,rest);S.effMods=r.mods;q=computeLayout(S)}
+   /* إن بقي البراد ملاصقاً للفرن رغم كل الترتيبات: يوضع بينهما فاصل بسماكة 20 سم — فقط وهم ملتصقين؛ وإن ما اتسع الفاصل نشيل خزنة غير أساسية */
+   let panel=false;const dropH=[];
+   const tryPanel=()=>{let g3=0;
+    while(q.conf.heat&&g3++<2){
+     const us=q.units.slice().sort((a,b)=>a.x-b.x);let pair=null;
+     for(let i=0;i<us.length-1&&!pair;i++){const a=us[i],b=us[i+1];
+      if(b.x-(a.x+a.w)<.1&&((a.type==='fridge'&&HEAT.includes(b.type))||(b.type==='fridge'&&HEAT.includes(a.type))))pair=[a.type,b.type]}
+     if(!pair)break;
+     const ia=r.mods.findIndex(m=>m[0]===pair[0]),ib=r.mods.findIndex(m=>m[0]===pair[1]);if(ia<0||ib<0)break;
+     const nm=r.mods.map(m=>m.slice());nm.splice(Math.min(ia,ib)+1,0,['panel',.2]);
+     S.effMods=nm;const q2=computeLayout(S);
+     if((q2.conf.winBlock||0)>(q.conf.winBlock||0)){S.effMods=r.mods;break}
+     r={mods:nm,score:0};q=q2;panel=true}};
+   tryPanel();
+   let g4=0;
+   while(q.conf.heat&&g4++<3){
+    const hasHob=r.mods.some(m=>m[0]==='hob');
+    const t=['pantry','dw','tower'].find(t=>r.mods.some(m=>m[0]===t)&&!(t==='tower'&&!hasHob));
+    if(!t)break;
+    const i=r.mods.map(m=>m[0]).lastIndexOf(t);
+    dropH.push(t);r=searchOrder(S,r.mods.filter((m,j)=>j!==i&&m[0]!=='panel'));S.effMods=r.mods;q=computeLayout(S);
+    tryPanel()}
+   const changed=dropped.length>0||dropH.length>0||panel||JSON.stringify(r.mods)!==JSON.stringify(S.mods);
+   if(ORD_N++>40){for(const k in ORD)delete ORD[k];ORD_N=0}
+   ORD[key]={m:changed?r.mods:null,d:dropped,dh:dropH,p:panel,off:(S.offTypes||[]).slice()}}
+  const o=ORD[key];S.effMods=o.m;S.offTypes=(o.off||[]).slice();
+  if(o.m)out.push('رُتّبت الوحدات تلقائياً: الشباك فوق خزن منخفضة والمجلى تحته، والبراد/الموقد بعيدين عنه');
+  if(o.p)out.push('وُضع فاصل بسماكة 20 سم بين البراد والفرن لأن الجدار ما بيسمح بإبعادهم عن بعض');
+  for(const t of o.d)out.push('حُذف '+TY[t]+' لأن الجدار لا يتسع له بعيداً عن الشباك — لا يجوز وضعه أمام الشباك');
+  for(const t of(o.dh||[]))out.push('حُذف '+TY[t]+' لإبعاد البراد عن الفرن — الجدار ما بيتسع للاثنين مع فاصل');
+  for(const t of(o.off||[]))out.push('نُقل '+TY[t]+' بعيداً عن الشباك (جناح أو جزيرة) — ما بيصير يكون أمام الشباك');
+  l=computeLayout(S)}
+ /* 2) كراسي الجزيرة لازم ما تلمس الحائط: نصغّر الممر الأمامي ثم عمق الجزيرة، وإلا تُلغى الجزيرة */
+ if(S.isl&&l.conf.chairWall){
+  let ok=false;
+  const depths=[S.islD];for(let d=Math.min(S.islD,.9)-.05;d>=.7-1e-9;d-=.05)depths.push(Math.round(d*100)/100);
+  const clrs=[S.clr];for(let c=S.clr-.05;c>=.9-1e-9;c-=.05)clrs.push(Math.round(c*100)/100);
+  search:for(const d of depths)for(const c of clrs){
+   S.islDEff=d<S.islD-1e-9?d:null;S.islClrEff=c<S.clr-1e-9?c:null;
+   if(!computeLayout(S).conf.chairWall){ok=true;break search}}
+  if(ok){out.push('صُغّر الممر/عمق الجزيرة تلقائياً حتى يبقى مسار حركة 90 سم على الأقل خلف الكراسي')}
+  else{S.islDEff=null;S.islClrEff=null;S.islHide=true;out.push('أُلغيت الجزيرة تلقائياً: المطبخ صغير ولا يتسع لها مع مسار حركة 90 سم على الأقل خلف الكراسي')}
+  l=computeLayout(S)}
+ if(!soft(l))return out;
+ /* 3) تعارض الباب مع الجزيرة/الكراسي: تنزاح الجزيرة */
+ if(S.isl&&!S.islHide&&l.conf.doorIsl&&!l.conf.doorCorner&&!l.conf.doorWing&&!l.conf.doorUnit){
+  const offs=[0];for(let k=1;k<=40;k++)offs.push(k*.1,-k*.1);
+  const keepClr=S.islClrEff,baseClr=S.islClrEff!=null?S.islClrEff:S.clr;
+  const clrs=[baseClr];for(let c=baseClr-.05;c>=.9-1e-9;c-=.05)clrs.push(c);
+  for(const c of clrs){for(const o of offs){S.islClrEff=c;S.islOff=o;
+    const q=computeLayout(S);
+    if(!hard(q)&&!q.conf.chairWall){out.push('أُزيحت الجزيرة تلقائياً بعيداً عن فتحة الباب والكراسي');return out}}}
+  S.islClrEff=keepClr;S.islOff=0}
+ /* 4) تحريك الباب الثاني أولاً إن وُجد، ثم الباب، لأقرب مكان خالٍ */
+ if(S.door2&&S.door2.on&&l.door2){
+  const cur2=S.door2.pos,mx2=Math.max(.02,l.door2.wallLen-S.door2.w-.02);
+  const scan2=test=>{let best=null;for(let p=.02;p<=mx2+1e-9;p+=.05){S.door2.pos=p;
+    if(!test(computeLayout(S)))continue;
+    const d=Math.abs(p-cur2);if(!best||d<best.d)best={p,d}}return best};
+  const b2=scan2(q=>!soft(q))||scan2(q=>!hard(q));
+  if(b2){S.door2.pos=Math.round(b2.p*100)/100;
+   if(Math.abs(S.door2.pos-cur2)>.02)out.push('نُقل الباب الثاني تلقائياً إلى '+Math.round(S.door2.pos*100)+' سم لتفادي التعارض مع الجناح/الجزيرة');
+   return out}
+  S.door2.pos=cur2}
+ const cur=S.doorPos,mx=Math.max(.02,l.door.wallLen-S.doorW-.02);
+ const scan=test=>{let best=null;for(let p=.02;p<=mx+1e-9;p+=.05){S.doorPos=p;if(!test(computeLayout(S)))continue;
+   const d=Math.abs(p-cur);if(!best||d<best.d)best={p,d}}return best};
+ let b=scan(q=>!soft(q))||scan(q=>!hard(q));
+ if(b){S.doorPos=Math.round(b.p*100)/100;if(Math.abs(S.doorPos-cur)>.02)out.push('نُقل الباب تلقائياً إلى '+Math.round(S.doorPos*100)+' سم لتفادي التعارض مع الجناح/الجزيرة')}
+ else{S.doorPos=cur;const w0=S.islW;
+  if(S.isl&&!S.islHide){
+   for(let w=w0-.1;w>=.8-1e-9;w-=.1){S.islW=Math.round(w*100)/100;if(!hard(computeLayout(S))){out.push('صُغّرت الجزيرة تلقائياً إلى '+S.islW.toFixed(1)+' م لتفادي تعارض الباب');return out}}
+   S.islW=w0;
+   /* آخر حل: الباب لا يتحرك والجزيرة لا تصغر أكثر — تُلغى الجزيرة بدل أن يضرب الباب الكراسي */
+   if(l.conf.doorIsl){S.islHide=true;out.push('أُلغيت الجزيرة تلقائياً لأن الباب كان سيضرب الكراسي')}}
+  S.islW=w0}
+ return out}
+/* الباب قد يتحرك أثناء الحل، فنعيد ترتيب الشباك/الجزيرة على موضعه الجديد حتى يستقر الحل */
+function autoFix(S){const all=[];
+ for(let i=0;i<3;i++){const p=S.doorPos;all.push(...autoFixOnce(S));if(Math.abs(S.doorPos-p)<.001)break}
+ return[...new Set(all)]}
+function syncSliders(){for(const k of['doorPos','islW']){const el=document.querySelector('input[data-k="'+k+'"]');
+ if(el){el.value=S[k];const v=document.querySelector('[data-val="'+k+'"]');if(v)v.textContent=fmt(k,S[k])}}}
+function build(){
+ const fx=autoFix(S);if(fx.length)syncSliders();
+ LAY=computeLayout(S);fx.forEach(n=>LAY.note.push(n));
+ LAY.dine=placeDining(S,LAY);
+ if(S.dine)LAY.note.push(LAY.dine
+  ?'طاولة طعام لـ '+LAY.dine.n+' أشخاص ('+Math.round(Math.max(LAY.dine.tl,LAY.dine.tw)*100)+'×'+Math.round(Math.min(LAY.dine.tl,LAY.dine.tw)*100)+' سم) '
+   +({free:'بمكان حر مناسب',wall:'ملاصقة لجدار والكراسي حولها',corner:'بالزاوية والكراسي على حرف L',L:'والكراسي على حرف L'})[LAY.dine.kind||'free']
+   +' مع مسار حركة '+Math.round(LAY.dine.pass*100)+' سم خلف الكراسي'
+  :'لم تُضف طاولة طعام: المطبخ صغير ولا يبقى مسار حركة 90 سم على الأقل بين الكراسي والكونتر/الحائط');
+ const sb=$('#sumBox');if(sb)sb.innerHTML=summaryHTML();
+ if(tab===5)updatePreview();
+ /* ضبط حدود سلايدرات المواضع على طول الضلع الفعلي */
+ const dp=document.querySelector('input[data-k="doorPos"]');
+ if(dp)dp.max=Math.max(.1,LAY.door.wallLen-S.doorW);
+ const wp=document.querySelector('input[data-k="winPos"]');
+ if(wp)wp.max=Math.max(.1,LAY.win.wallLen-S.winW);
+ const d2p=document.querySelector('input[data-door2pos]');
+ if(d2p&&LAY.door2)d2p.max=Math.max(.1,LAY.door2.wallLen-S.door2.w);
+ const cxp=document.querySelector('input[data-k="cutX"]');
+ if(cxp)cxp.max=Math.max(.1,LAY.L-.05);
+ const w2p=document.querySelector('input[data-win2range="pos"]');
+ if(w2p&&LAY.win2)w2p.max=Math.max(.1,LAY.win2.wallLen-S.win2.w);
+ build3D()}
+function apply(rerender){build();if(rerender)render()}
+$('#bd').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
+ if(t.dataset.modType!==undefined){S.mods[+t.dataset.modType][0]=t.value;apply();return}
+ if(t.dataset.modW!==undefined){S.mods[+t.dataset.modW][1]=+t.value;apply();return}
+ if(t.dataset.win2range!==undefined){const k=t.dataset.win2range;S.win2[k]=+t.value;
+  const v=document.querySelector('[data-val="win2'+k+'"]');
+  if(v)v.textContent=fmt(k==='pos'?'winPos':k==='h'?'winH':k==='sill'?'sill':'winW',S.win2[k]);
+  apply();return}
+ if(t.dataset.door2pos!==undefined){S.door2.pos=+t.value;
+  const v=document.querySelector('[data-val="door2pos"]');
+  if(v)v.textContent=fmt('doorPos',S.door2.pos);apply();return}
+ if(!k)return;
+ if(t.type==='checkbox'){S[k]=t.checked;apply(k==='retL'||k==='retR'?false:false);return}
+ if(t.tagName==='SELECT'){S[k]=t.dataset.num?+t.value:t.value;
+  if(k==='shape'){S.retL=t.value==='L'||t.value==='U';S.retR=t.value==='R'||t.value==='U'}
+  apply();return}
+ S[k]=+t.value;
+ const val=document.querySelector('[data-val="'+k+'"]');
+ if(val)val.textContent=fmt(k,S[k]);
+ apply()});
+$('#bd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tog){S[b.dataset.tog]=!S[b.dataset.tog];apply();render();return}
+ if(b.dataset.set){const[k,v]=b.dataset.set.split(':');
+  if(k==='prevKind'){prevKind=v;S.prevKind=v;render();return}
+  S[k]=['doorW','ledKelvin','ceilKelvin'].includes(k)?+v:v;apply();render();return}
+ if(b.dataset.color){const[k,c]=b.dataset.color.split(':');S[k]=c;apply();render();return}
+ if(b.dataset.modDel!==undefined){S.mods.splice(+b.dataset.modDel,1);apply();render();return}
+ if(b.dataset.modMove){const[i,d]=b.dataset.modMove.split(':').map(Number);
+  const j=i+d;if(j<0||j>=S.mods.length)return;
+  [S.mods[i],S.mods[j]]=[S.mods[j],S.mods[i]];apply();render();return}
+ if(b.dataset.exp){const[kind,form]=b.dataset.exp.split('-');
+  if(kind==='print')exportPrint();
+  else if(kind==='model')exportModel(form);
+  else if(form==='png')exportViewPNG(kind);else exportViewSVG(kind);return}
+ if(b.dataset.win2wall){S.win2.on=true;S.win2.wall=b.dataset.win2wall;
+  S.win2.pos=.8;pickingWin2=false;apply();render();return}
+ if(b.dataset.win2wallSet){S.win2.wall=b.dataset.win2wallSet;apply();render();return}
+ if(b.dataset.act==='addWin2'){pickingWin2=true;render();return}
+ if(b.dataset.act==='cancelWin2'){pickingWin2=false;render();return}
+ if(b.dataset.act==='delWin2'){S.win2.on=false;pickingWin2=false;apply();render();return}
+ if(b.dataset.door2wall){S.door2.on=true;S.door2.wall=b.dataset.door2wall;
+  S.door2.pos=.6;pickingDoor2=false;apply();render();return}
+ if(b.dataset.door2set){const[k,v]=b.dataset.door2set.split(':');
+  S.door2[k]=k==='w'?+v:v;apply();render();return}
+ if(b.dataset.act==='addDoor2'){pickingDoor2=true;render()}
+ else if(b.dataset.act==='cancelDoor2'){pickingDoor2=false;render()}
+ else if(b.dataset.act==='delDoor2'){S.door2.on=false;pickingDoor2=false;apply();render()}
+ else if(b.dataset.act==='toggleNight'){S.night=!S.night;apply();render()}
+ else if(b.dataset.act==='toggleIsl'){S.isl=!S.isl;apply();render()}
+ else if(b.dataset.act==='addMod'){S.mods.push(['base',.6]);apply();render()}
+ else if(b.dataset.act==='resetMods'){S.mods=defaultState().mods;apply();render()}});
+$('#tb').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');
+ if(!b)return;tab=+b.dataset.tab;render()});
+if(HAS3D)init3D();
+else{const n=$('#no3d');n.style.display='flex';
+ n.innerHTML='تعذّر تحميل مكتبة العرض ثلاثي الأبعاد (Three.js) — تأكد من الاتصال بالإنترنت وأعد تحميل الصفحة.<br>التحكم والمسقط والمقطع والتصدير تعمل بدونها.'}
+build();render();
+</script></body></html>
