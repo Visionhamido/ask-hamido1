@@ -1510,6 +1510,11 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
 <button aria-label="تبديل الصوت" class="w-10 h-10 rounded-xl bg-white/10  border border-white/20 text-sky-200 flex items-center justify-center transition-all cursor-pointer" id="soundToggleBtn" onclick="toggleSoundMute()" title="تشغيل / كتم المؤثرات الصوتية" type="button">
 <i class="fa-solid fa-volume-high text-base" id="soundIcon"></i>
 </button>
+<!-- Subscription days-left badge (subscribed students only) -->
+<div class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-300/35 text-[11px] sm:text-xs font-extrabold text-amber-100 whitespace-nowrap" id="subscriptionDaysBadge" role="status">
+<i class="fa-solid fa-hourglass-half text-amber-300"></i>
+<span id="subscriptionDaysText"></span>
+</div>
 <!-- Logged-in Status Pill -->
 <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs text-blue-100" id="userStatusPill">
 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -3155,6 +3160,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         adminNavBtn.classList.add('hidden');
       }
 
+      if (!userObj || isAdmin) hamidoUpdateSubscriptionBadge(0);
       if (userObj) {
         headerUserName.textContent = userObj.name || userObj.email;
         navAuthLabel.textContent = 'الحساب';
@@ -4599,8 +4605,33 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
        A verified account may enter only after the admin approves it
        (Firestore document approvals/{uid} with status 'approved').
        ======================================================================== */
+    // Small top-bar badge: days left in the student's subscription.
+    // Hidden for the admin and for accounts with no subscription configured.
+    function hamidoUpdateSubscriptionBadge(expiresAt) {
+      const badge = document.getElementById('subscriptionDaysBadge');
+      const label = document.getElementById('subscriptionDaysText');
+      if (!badge || !label) return;
+      const remainingMs = Number(expiresAt) - Date.now();
+      if (window.hamidoIsAdmin === true || window.HX_PREVIEW || !expiresAt || remainingMs <= 0) {
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+        return;
+      }
+      const daysLeft = Math.ceil(remainingMs / 86400000);
+      label.textContent = daysLeft === 1 ? 'باقي يوم واحد'
+        : daysLeft === 2 ? 'باقي يومان'
+        : daysLeft <= 10 ? `باقي ${daysLeft} أيام`
+        : `باقي ${daysLeft} يوماً`;
+      badge.title = 'ينتهي اشتراكك في ' + new Date(Number(expiresAt)).toLocaleDateString('ar-SY', { day: 'numeric', month: 'long', year: 'numeric' });
+      badge.setAttribute('aria-label', label.textContent + ' من اشتراكك');
+      badge.classList.remove('hidden');
+      badge.classList.add('flex');
+    }
+    window.hamidoUpdateSubscriptionBadge = hamidoUpdateSubscriptionBadge;
+    setInterval(() => hamidoUpdateSubscriptionBadge(window.hamidoSubscriptionExpiresAt || 0), 60000);
+
     async function hamidoCheckAccess(user) {
-      if (window.hamidoIsAdmin === true) { window.hamidoEntitlement = { plan: 'all', tools: [] }; return 'approved'; }
+      if (window.hamidoIsAdmin === true) { window.hamidoEntitlement = { plan: 'all', tools: [] }; window.hamidoSubscriptionExpiresAt = 0; hamidoUpdateSubscriptionBadge(0); return 'approved'; }
       try {
         await whenFirebase();
         const { doc, getDoc, updateDoc, serverTimestamp, Timestamp } = window.fb;
@@ -4608,8 +4639,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         const snap = await getDoc(ref);
         const data = snap.exists() ? snap.data() : null;
         const status = data ? data.status : null;
-        if (status === 'rejected') return 'rejected';
-        if (status !== 'approved') return 'pending';
+        if (status === 'rejected') { hamidoUpdateSubscriptionBadge(0); return 'rejected'; }
+        if (status !== 'approved') { hamidoUpdateSubscriptionBadge(0); return 'pending'; }
         const days = Number(data.subDays) || (Number(data.subMonths) ? Number(data.subMonths) * 30 : 0);
         window.hamidoEntitlement = {
           plan: data.plan === 'custom' ? 'custom' : 'all',
@@ -4618,6 +4649,20 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         if (days > 0) {
           const firstMs = data.firstLoginAt && data.firstLoginAt.toDate ? data.firstLoginAt.toDate().getTime() : 0;
           window.hamidoSubscriptionExpiresAt = firstMs ? firstMs + days * 86400000 : 0;
+          if (!firstMs) {
+            // First actual entry after approval: stamp once; never reset by device/browser.
+            try {
+              const stampedExpiry = Date.now() + days * 86400000;
+              await updateDoc(ref, {
+                firstLoginAt: serverTimestamp(),
+                expiresAt: Timestamp.fromMillis(stampedExpiry)
+              });
+              window.hamidoSubscriptionExpiresAt = stampedExpiry;
+            } catch (stampError) { console.warn('تعذّر تثبيت أول دخول:', stampError); }
+          } else if (Date.now() >= firstMs + days * 86400000) {
+            hamidoUpdateSubscriptionBadge(0);
+            return 'expired';
+          }
           if (window.hamidoExpiryTimer) clearTimeout(window.hamidoExpiryTimer);
           if (window.hamidoSubscriptionExpiresAt) {
             const wait = Math.min(window.hamidoSubscriptionExpiresAt - Date.now(), 2147483647);
@@ -4625,17 +4670,10 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
               if (typeof window.hamidoForceExpiredLogout === 'function') window.hamidoForceExpiredLogout();
             }, wait);
           }
-          if (!firstMs) {
-            // First actual entry after approval: stamp once; never reset by device/browser.
-            try {
-              await updateDoc(ref, {
-                firstLoginAt: serverTimestamp(),
-                expiresAt: Timestamp.fromMillis(Date.now() + days * 86400000)
-              });
-            } catch (stampError) { console.warn('تعذّر تثبيت أول دخول:', stampError); }
-          } else if (Date.now() >= firstMs + days * 86400000) {
-            return 'expired';
-          }
+          hamidoUpdateSubscriptionBadge(window.hamidoSubscriptionExpiresAt);
+        } else {
+          window.hamidoSubscriptionExpiresAt = 0;
+          hamidoUpdateSubscriptionBadge(0);
         }
         return 'approved';
       } catch (e) {
@@ -4716,6 +4754,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       try {
         window.hamidoSubscriptionExpiresAt = 0;
         window.hamidoEntitlement = null;
+        hamidoUpdateSubscriptionBadge(0);
         if (window.hamidoExpiryTimer) clearTimeout(window.hamidoExpiryTimer);
         await handleLogout({ silentToast: true });
         try { localStorage.removeItem(HAMEDO_ACTIVE_USER_KEY); } catch (e) {}
