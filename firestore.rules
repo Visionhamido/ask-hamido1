@@ -22,8 +22,8 @@ service cloud.firestore {
       // first-login stamp; only the admin may clear it (omit it) to renew an
       // expired subscription so a fresh counter starts at the next entry.
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['status', 'email', 'name', 'decidedAt', 'subMonths', 'subDays', 'plan', 'tools', 'firstLoginAt', 'expiresAt'])
-        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.keys().hasOnly(['status', 'email', 'name', 'decidedAt', 'subMonths', 'subDays', 'plan', 'tools', 'firstLoginAt', 'expiresAt', 'mobileDeviceId', 'desktopDeviceId'])
+        && request.resource.data.status in ['approved', 'rejected', 'cancelled']
         && (!('subMonths' in request.resource.data) || request.resource.data.subMonths in [0, 1, 2, 3])
         && (!('subDays' in request.resource.data) || request.resource.data.subDays == (request.resource.data.subMonths == 0 ? 3 : request.resource.data.subMonths * 30))
         && (!('plan' in request.resource.data) || request.resource.data.plan in ['all', 'custom', 'visitor'])
@@ -31,9 +31,28 @@ service cloud.firestore {
         && (!('tools' in request.resource.data) || (request.resource.data.tools is list && request.resource.data.tools.size() <= 20))
         && (!('firstLoginAt' in request.resource.data) || request.resource.data.firstLoginAt is timestamp)
         && (!('expiresAt' in request.resource.data) || request.resource.data.expiresAt is timestamp)
+        && (!('mobileDeviceId' in request.resource.data) || (request.resource.data.mobileDeviceId is string && request.resource.data.mobileDeviceId.size() >= 16 && request.resource.data.mobileDeviceId.size() <= 80))
+        && (!('desktopDeviceId' in request.resource.data) || (request.resource.data.desktopDeviceId is string && request.resource.data.desktopDeviceId.size() >= 16 && request.resource.data.desktopDeviceId.size() <= 80))
         && (request.method == 'create' || !('firstLoginAt' in resource.data)
             || !('firstLoginAt' in request.resource.data)
             || request.resource.data.firstLoginAt == resource.data.firstLoginAt);
+      // The student claims an empty device slot exactly once (one mobile +
+      // one laptop/browser). Only the admin can clear/change a claimed slot.
+      allow update: if isVerified() && request.auth.uid == uid
+        && resource.data.status == 'approved'
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mobileDeviceId'])
+            && !('mobileDeviceId' in resource.data)
+            && request.resource.data.mobileDeviceId is string
+            && request.resource.data.mobileDeviceId.size() >= 16
+            && request.resource.data.mobileDeviceId.size() <= 80)
+          ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['desktopDeviceId'])
+            && !('desktopDeviceId' in resource.data)
+            && request.resource.data.desktopDeviceId is string
+            && request.resource.data.desktopDeviceId.size() >= 16
+            && request.resource.data.desktopDeviceId.size() <= 80)
+        );
       // The student stamps first entry exactly once; nothing else may change.
       allow update: if isVerified() && request.auth.uid == uid
         && resource.data.status == 'approved'

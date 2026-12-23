@@ -143,7 +143,7 @@
     accountsByUid.clear();
     usersSnap.forEach(d => {
       const data = d.data();
-      users.push(data);
+      users.push({ uid: d.id, ...data });
       accountsByUid.set(d.id, data);
     });
     adminAccountsLoaded = true;
@@ -153,7 +153,7 @@
           <div class="p-3 rounded-xl bg-white border border-slate-200">
             <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-black text-slate-900">${i + 1}. ${escapeHTML(u.name || 'بدون اسم')}</span>
-              <span class="text-[10px] text-slate-400">${fmtDate(u.createdAt)}</span>
+              <span class="flex items-center gap-1.5 shrink-0"><span class="text-[10px] text-slate-400">${fmtDate(u.createdAt)}</span>${(u.email || '').toLowerCase() !== ADMIN.toLowerCase() ? `<button type="button" data-cancel-sub="${escapeHTML(u.uid || '')}" title="إلغاء الاشتراك فوراً" aria-label="إلغاء الاشتراك" class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-black cursor-pointer">✕</button>` : ''}</span>
             </div>
             <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(u.email || '')} • ${escapeHTML(u.specialty || '')}</p>
           </div>`).join('')
@@ -232,6 +232,8 @@
           <div class="grid grid-cols-2 gap-x-2">${HX_TOOLS.map(([v,l]) => `<label class="flex items-center gap-1 text-[11px] text-slate-700"><input type="checkbox" data-sub-tool value="${v}" ${chosen.includes(v)?'checked':''}> ${l}</label>`).join('')}</div>
         </div></details>
       ${left !== null ? `<span class="text-[10px] font-extrabold ${left ? 'text-emerald-700' : 'text-rose-700'}">${left ? 'المتبقي ' + left + ' يوم' : 'منتهي — احفظ للتجديد بعداد جديد'}</span>` : '<span class="text-[10px] text-slate-400">يبدأ العداد عند أول دخول</span>'}
+      <span class="text-[10px] text-slate-500">الأجهزة: موبايل ${a.mobileDeviceId ? 'مسجّل' : '—'} • لابتوب ${a.desktopDeviceId ? 'مسجّل' : '—'}</span>
+      ${(a.mobileDeviceId || a.desktopDeviceId) ? `<button type="button" data-release-devices="${escapeHTML(uid)}" class="py-1 px-2 rounded-lg bg-slate-700 text-white text-[10px] font-extrabold cursor-pointer">تحرير الأجهزة</button>` : ''}
     </div>`;
   }
   function accessRow(r, actions) {
@@ -240,7 +242,7 @@
       <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <span class="text-sm font-black text-slate-900 truncate">${escapeHTML(u.name || 'بدون اسم')}</span>
-          <span class="text-[10px] text-slate-400 shrink-0">${fmtDate(u.createdAt)}</span>
+          <span class="flex items-center gap-1.5 shrink-0"><span class="text-[10px] text-slate-400">${fmtDate(u.createdAt)}</span><button type="button" data-cancel-sub="${escapeHTML(r.uid)}" title="إلغاء الاشتراك فوراً" aria-label="إلغاء الاشتراك" class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-black cursor-pointer">✕</button></span>
         </div>
         <p class="text-[11px] text-slate-500 truncate" dir="ltr" style="text-align:right">${escapeHTML(u.email || '')}</p>
         <p class="text-[11px] text-slate-500">${escapeHTML(u.specialty || '')}</p>
@@ -266,7 +268,7 @@
       rows.push({ uid, u, status: (approvalsByUid.get(uid) || {}).status || 'pending' });
     });
     rows.sort((a, b) => timestampMs(b.u.createdAt) - timestampMs(a.u.createdAt));
-    const pending = rows.filter(r => r.status === 'pending');
+    const pending = rows.filter(r => r.status === 'pending' || r.status === 'cancelled');
     const approved = rows.filter(r => r.status === 'approved');
     const rejected = rows.filter(r => r.status === 'rejected');
 
@@ -319,6 +321,10 @@
       plan,
       tools: plan === 'custom' ? tools : []
     };
+    if (status === 'approved') {
+      if (prev.mobileDeviceId) data.mobileDeviceId = prev.mobileDeviceId;
+      if (prev.desktopDeviceId) data.desktopDeviceId = prev.desktopDeviceId;
+    }
     if (prev.firstLoginAt && status === 'approved') {
       const firstMs = prev.firstLoginAt.toDate ? prev.firstLoginAt.toDate().getTime() : 0;
       const prevDays = Number(prev.subDays) || (Number(prev.subMonths) ? Number(prev.subMonths) * 30 : 0);
@@ -337,7 +343,51 @@
     approvalsByUid.set(uid, { ...prev, ...data });
   }
 
+  async function cancelSubscription(uid) {
+    const u = accountsByUid.get(uid) || {};
+    if (!window.confirm(`إلغاء اشتراك ${u.name || u.email || 'هذا الحساب'} فوراً؟ سيُسجَّل خروجه من كل الجلسات ولن يدخل إلا بقبول جديد منك.`)) return;
+    const { doc, setDoc, serverTimestamp } = window.fb;
+    await setDoc(doc(window.db, 'approvals', uid), {
+      status: 'cancelled',
+      email: String(u.email || '').toLowerCase(),
+      name: String(u.name || '').slice(0, 100),
+      decidedAt: serverTimestamp()
+    });
+    approvalsByUid.set(uid, { status: 'cancelled', email: u.email || '', name: u.name || '' });
+    showToast('أُلغي الاشتراك، وسيُسجَّل خروج الحساب من كل الجلسات', 'info');
+    renderAccessPanel();
+  }
+  async function releaseDevices(uid) {
+    const u = accountsByUid.get(uid) || {};
+    if (!window.confirm(`تحرير أجهزة ${u.name || u.email || 'هذا الحساب'}؟ سيستطيع تسجيل موبايل ولابتوب جديدين عند دخوله التالي.`)) return;
+    const prev = approvalsByUid.get(uid) || {};
+    const { doc, setDoc } = window.fb;
+    const data = { ...prev };
+    delete data.mobileDeviceId;
+    delete data.desktopDeviceId;
+    await setDoc(doc(window.db, 'approvals', uid), data);
+    approvalsByUid.set(uid, data);
+    showToast('حُرّرت أجهزة الحساب', 'success');
+    renderAccessPanel();
+  }
+
   document.addEventListener('click', async e => {
+    const cancelBtn = e.target.closest('[data-cancel-sub]');
+    const releaseBtn = e.target.closest('[data-release-devices]');
+    if (cancelBtn || releaseBtn) {
+      if (!isAdmin()) return;
+      const btn = cancelBtn || releaseBtn;
+      btn.disabled = true;
+      try {
+        if (cancelBtn) await cancelSubscription(cancelBtn.dataset.cancelSub);
+        else await releaseDevices(releaseBtn.dataset.releaseDevices);
+      } catch (err) {
+        console.error('تعذّر تنفيذ إجراء الحساب:', err);
+        btn.disabled = false;
+        showToast('تعذّر التنفيذ، تحقق من قواعد Firestore', 'error');
+      }
+      return;
+    }
     const single = e.target.closest('#adminAccessPanel [data-access]');
     const all = e.target.closest('#adminAccessPanel [data-access-all]');
     if (!single && !all) return;

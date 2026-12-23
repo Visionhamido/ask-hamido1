@@ -2583,7 +2583,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     function hamidoToolAssetUrl(filename) {
       const clean = String(filename).split('?')[0];
       const ver = clean === 'board-composer.html' ? '20261223-static2'
-        : clean === 'admin.js' ? '20261223-visitor-export-guard' : '20261216-video9';
+        : clean === 'admin.js' ? '20261223-cancel-device-limit' : '20261216-video9';
       return new URL(`tools/${clean}?v=${ver}`, HAMIDO_ASSET_BASE).href;
     }
 
@@ -3235,8 +3235,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         if (!isAdmin) {
           const access = await hamidoCheckAccess(cred.user);
           if (access !== 'approved') {
-            if (access === 'expired' && typeof window.hamidoForceExpiredLogout === 'function') {
-              await window.hamidoForceExpiredLogout();
+            if (['expired','cancelled','device-limit'].includes(access) && typeof window.hamidoForceExpiredLogout === 'function') {
+              await window.hamidoForceExpiredLogout(access);
             } else {
               applyUserSession(null, false);
               hamidoShowAccessGate(access);
@@ -4633,6 +4633,24 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     window.hamidoUpdateSubscriptionBadge = hamidoUpdateSubscriptionBadge;
     setInterval(() => hamidoUpdateSubscriptionBadge(window.hamidoSubscriptionExpiresAt || 0), 60000);
 
+    function hamidoDeviceSlot() {
+      const ua = navigator.userAgent || '';
+      const mobileUA = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua);
+      const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      return (mobileUA || (coarse && Math.min(screen.width || 9999, screen.height || 9999) <= 820))
+        ? 'mobileDeviceId' : 'desktopDeviceId';
+    }
+    function hamidoDeviceId() {
+      try {
+        let id = localStorage.getItem('hamidoDeviceId');
+        if (!id || id.length < 16) {
+          id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+            : 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+          localStorage.setItem('hamidoDeviceId', id);
+        }
+        return id;
+      } catch (e) { return ''; }
+    }
     async function hamidoCheckAccess(user) {
       if (window.hamidoIsAdmin === true) { try { localStorage.removeItem('hamidoVisitorGuardUntil'); } catch (e) {} window.hamidoEntitlement = { plan: 'all', tools: [] }; window.hamidoSubscriptionExpiresAt = 0; hamidoUpdateSubscriptionBadge(0); return 'approved'; }
       try {
@@ -4642,6 +4660,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         const snap = await getDoc(ref);
         const data = snap.exists() ? snap.data() : null;
         const status = data ? data.status : null;
+        if (status === 'cancelled') { hamidoUpdateSubscriptionBadge(0); return 'cancelled'; }
         if (status === 'rejected') { hamidoUpdateSubscriptionBadge(0); return 'rejected'; }
         if (status !== 'approved') { hamidoUpdateSubscriptionBadge(0); return 'pending'; }
         const days = Number(data.subDays) || (Number(data.subMonths) ? Number(data.subMonths) * 30 : 0);
@@ -4665,6 +4684,21 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
             localStorage.removeItem('hamidoVisitorGuardUntil');
           }
         } catch (guardError) { console.warn('تعذّر تفعيل حارس الزائر:', guardError); }
+        // One mobile + one laptop/browser per account. The slot stores a
+        // random browser/device id (not a hardware fingerprint).
+        const deviceSlot = hamidoDeviceSlot();
+        const deviceId = hamidoDeviceId();
+        if (deviceId) {
+          const registeredDevice = data[deviceSlot] || '';
+          if (registeredDevice && registeredDevice !== deviceId) {
+            hamidoUpdateSubscriptionBadge(0);
+            return 'device-limit';
+          }
+          if (!registeredDevice) {
+            try { await updateDoc(ref, { [deviceSlot]: deviceId }); }
+            catch (deviceError) { console.warn('تعذّر تسجيل هذا الجهاز (انشر قواعد Firebase الجديدة):', deviceError); }
+          }
+        }
         if (days > 0) {
           const firstMs = data.firstLoginAt && data.firstLoginAt.toDate ? data.firstLoginAt.toDate().getTime() : 0;
           window.hamidoSubscriptionExpiresAt = firstMs ? firstMs + days * 86400000 : 0;
@@ -4734,6 +4768,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         pending: ['⏳', 'طلبك قيد المراجعة', 'تم تسجيل حسابك وتأكيد إيميلك. الدخول للمنصة يحتاج موافقة المشرف. ارجع بعد قليل واضغط «تحديث الحالة».'],
         rejected: ['⛔', 'لم تتم الموافقة على حسابك', 'المشرف لم يوافق على دخول هذا الحساب حالياً. إذا كنت تعتقد أن هذا خطأ، تواصل مع المشرف.'],
         error: ['⚠️', 'تعذّر التحقق من حالة حسابك', 'تأكد من اتصال الإنترنت ثم اضغط «تحديث الحالة».'],
+        cancelled: ['✕', 'أُلغي اشتراكك', 'ألغى المشرف اشتراك هذا الحساب وتم تسجيل خروجك من كل الأجهزة. للدخول من جديد تحتاج قبولاً جديداً من المشرف.'],
+        'device-limit': ['📱', 'هذا الحساب مسجّل على جهاز آخر', 'الاشتراك يعمل على موبايل واحد ولابتوب أو متصفح واحد فقط، وهذا الجهاز غير مسجّل على حسابك. إذا غيّرت جهازك، تواصل مع المشرف ليحرّر أجهزتك.'],
         expired: ['⌛', 'انتهى اشتراكك', 'انتهت مدة اشتراكك وتم تسجيل خروجك من كل الأجهزة. تواصل مع المشرف للتجديد، وبعد التجديد سجّل دخولك من جديد ليبدأ عدادك الجديد.']
       };
       const t = texts[state] || texts.pending;
@@ -4767,7 +4803,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     // not a ban: after Mo renews (admin resets the stamp), the student signs in
     // again and a fresh counter starts at that first entry.
     let hamidoExpiredLogoutInProgress = false;
-    async function hamidoForceExpiredLogout() {
+    async function hamidoForceExpiredLogout(state = 'expired') {
       if (hamidoExpiredLogoutInProgress || window.hamidoIsAdmin === true) return;
       hamidoExpiredLogoutInProgress = true;
       try {
@@ -4779,12 +4815,13 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         await handleLogout({ silentToast: true });
         try { localStorage.removeItem(HAMEDO_ACTIVE_USER_KEY); } catch (e) {}
         try { sessionStorage.removeItem(HAMEDO_ACTIVE_USER_KEY); } catch (e) {}
-        hamidoShowAccessGate('expired');
+        hamidoShowAccessGate(state);
       } finally {
         hamidoExpiredLogoutInProgress = false;
       }
     }
     window.hamidoForceExpiredLogout = hamidoForceExpiredLogout;
+    window.hamidoForceAccessLogout = hamidoForceExpiredLogout;
 
     // Re-verify against Firestore periodically and whenever the tab regains
     // focus, so expiry (or an admin change) ends open sessions on all devices.
@@ -4799,7 +4836,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       hamidoAccessRecheckBusy = true;
       try {
         const state = await hamidoCheckAccess(user);
-        if (state === 'expired') await hamidoForceExpiredLogout();
+        if (['expired','cancelled','device-limit'].includes(state)) await hamidoForceExpiredLogout(state);
       } finally { hamidoAccessRecheckBusy = false; }
     }
     setInterval(hamidoRecheckAccess, 60000);
@@ -5076,8 +5113,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     // Verified accounts still need the admin's approval before entering.
     if (firebaseUserIsValid && !window.hamidoIsAdmin && typeof window.hamidoCheckAccess === 'function') {
       const accessState = await window.hamidoCheckAccess(user);
-      if (accessState === 'expired' && typeof window.hamidoForceExpiredLogout === 'function') {
-        await window.hamidoForceExpiredLogout();
+      if (['expired','cancelled','device-limit'].includes(accessState) && typeof window.hamidoForceExpiredLogout === 'function') {
+        await window.hamidoForceExpiredLogout(accessState);
         setHamidoPresence(false);
         return;
       }
