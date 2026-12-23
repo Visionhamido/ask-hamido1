@@ -208,15 +208,17 @@
   ];
   function subControls(uid) {
     const a = approvalsByUid.get(uid) || {};
-    const months = [1,2,3].includes(Number(a.subMonths)) ? Number(a.subMonths) : 1;
-    const plan = a.plan === 'custom' ? 'custom' : 'all';
+    const months = [0,1,2,3].includes(Number(a.subMonths)) && a.subMonths !== undefined ? Number(a.subMonths) : 1;
+    const isVisitor = months === 0;
+    const plan = isVisitor ? 'all' : (a.plan === 'custom' ? 'custom' : 'all');
     const chosen = Array.isArray(a.tools) ? a.tools : [];
     const first = a.firstLoginAt && a.firstLoginAt.toDate ? a.firstLoginAt.toDate() : null;
-    const days = Number(a.subDays) || months * 30;
+    const days = Number(a.subDays) || (isVisitor ? 1 : months * 30);
     const left = first ? Math.max(0, Math.ceil((first.getTime() + days * 86400000 - Date.now()) / 86400000)) : null;
     return `<div data-sub-row="${escapeHTML(uid)}" class="flex flex-wrap gap-1.5 items-center">
-      <details class="relative"><summary class="py-1.5 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-extrabold text-slate-700 cursor-pointer list-none">المدة: ${months === 1 ? 'شهر' : months === 2 ? 'شهران' : '3 شهور'} ▾</summary>
+      <details class="relative"><summary class="py-1.5 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-extrabold text-slate-700 cursor-pointer list-none">المدة: ${isVisitor ? 'زائر — يوم واحد' : months === 1 ? 'شهر' : months === 2 ? 'شهران' : '3 شهور'} ▾</summary>
         <select data-sub-months class="mt-1 w-full py-1.5 px-2 rounded-lg border border-slate-200 text-xs font-bold bg-white">
+          <option value="0" ${months===0?'selected':''}>زائر — يوم واحد (كل الأدوات)</option>
           <option value="1" ${months===1?'selected':''}>شهر (30 يوم)</option>
           <option value="2" ${months===2?'selected':''}>شهران (60 يوم)</option>
           <option value="3" ${months===3?'selected':''}>3 شهور (90 يوم)</option>
@@ -298,9 +300,11 @@
     const u = accountsByUid.get(uid) || {};
     const prev = approvalsByUid.get(uid) || {};
     const row = document.querySelector(`[data-sub-row="${CSS.escape(uid)}"]`);
-    const months = row ? Number(row.querySelector('[data-sub-months]').value) : ([1,2,3].includes(Number(prev.subMonths)) ? Number(prev.subMonths) : 1);
+    const months = row ? Number(row.querySelector('[data-sub-months]').value) : ([0,1,2,3].includes(Number(prev.subMonths)) && prev.subMonths !== undefined ? Number(prev.subMonths) : 1);
+    const isVisitor = months === 0;
+    const subDays = isVisitor ? 1 : months * 30;
     const planEl = row ? row.querySelector('[data-sub-plan]:checked') : null;
-    const plan = planEl ? planEl.value : (prev.plan === 'custom' ? 'custom' : 'all');
+    const plan = isVisitor ? 'all' : (planEl ? planEl.value : (prev.plan === 'custom' ? 'custom' : 'all'));
     const tools = row ? [...row.querySelectorAll('[data-sub-tool]:checked')].map(x => x.value)
       : (Array.isArray(prev.tools) ? prev.tools : []);
     const data = {
@@ -309,7 +313,7 @@
       name: String(u.name || '').slice(0, 100),
       decidedAt: serverTimestamp(),
       subMonths: months,
-      subDays: months * 30,
+      subDays,
       plan,
       tools: plan === 'all' ? [] : tools
     };
@@ -317,13 +321,14 @@
       const firstMs = prev.firstLoginAt.toDate ? prev.firstLoginAt.toDate().getTime() : 0;
       const prevDays = Number(prev.subDays) || (Number(prev.subMonths) ? Number(prev.subMonths) * 30 : 0);
       const alreadyExpired = firstMs && prevDays && Date.now() >= firstMs + prevDays * 86400000;
-      if (alreadyExpired) {
+      const wasVisitor = Number(prev.subMonths) === 0 || Number(prev.subDays) === 1;
+      if (alreadyExpired || wasVisitor !== isVisitor) {
         // Renewal after expiry: omit firstLoginAt/expiresAt so the counter
         // resets and starts again at the student's next first entry.
         // (Not a ban — the same account signs in again with a fresh period.)
       } else {
         data.firstLoginAt = prev.firstLoginAt;
-        if (firstMs && Timestamp) data.expiresAt = Timestamp.fromMillis(firstMs + months * 30 * 86400000);
+        if (firstMs && Timestamp) data.expiresAt = Timestamp.fromMillis(firstMs + subDays * 86400000);
       }
     }
     await setDoc(doc(window.db, 'approvals', uid), data);

@@ -2582,7 +2582,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     })();
     function hamidoToolAssetUrl(filename) {
       const clean = String(filename).split('?')[0];
-      const ver = clean === 'board-composer.html' ? '20261223-static2' : '20261216-video9';
+      const ver = clean === 'board-composer.html' ? '20261223-static2'
+        : clean === 'admin.js' ? '20261223-visitor1' : '20261216-video9';
       return new URL(`tools/${clean}?v=${ver}`, HAMIDO_ASSET_BASE).href;
     }
 
@@ -4618,7 +4619,9 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         return;
       }
       const daysLeft = Math.ceil(remainingMs / 86400000);
-      label.textContent = daysLeft === 1 ? 'باقي يوم واحد'
+      const hoursLeft = Math.ceil(remainingMs / 3600000);
+      label.textContent = remainingMs <= 86400000
+        ? (hoursLeft <= 1 ? 'باقي أقل من ساعة' : `باقي ${hoursLeft} ساعة`)
         : daysLeft === 2 ? 'باقي يومان'
         : daysLeft <= 10 ? `باقي ${daysLeft} أيام`
         : `باقي ${daysLeft} يوماً`;
