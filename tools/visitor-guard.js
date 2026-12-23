@@ -120,40 +120,86 @@
   }
 
   // Screenshot / recording deterrence (best effort, not a guarantee):
-  // cover + blur when the window loses focus or is hidden, react to
-  // PrintScreen and print/save shortcuts, and watermark the page.
+  // Browsers cannot stop OS screenshots, external recorders, or a phone
+  // camera. What we can do: react the instant a known capture shortcut is
+  // pressed, cover the page the moment the window loses focus or is hidden
+  // (snipping tools and recorders usually steal focus), block the browser's
+  // own screen-sharing API, and watermark everything.
   var cover = document.createElement('div');
   cover.id = 'hamidoVisitorCover';
   cover.setAttribute('dir', 'rtl');
-  cover.style.cssText = 'position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.96);color:#fff;font-weight:900;font-size:20px;text-align:center;padding:24px';
+  cover.style.cssText = 'position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.98);color:#fff;font-weight:900;font-size:20px;text-align:center;padding:24px';
   cover.textContent = 'نسخة زائر — Ask Hamido';
   function ensureCover() { if (document.body && !cover.isConnected) document.body.appendChild(cover); }
-  function setCover(on) { ensureCover(); cover.style.display = on && active() ? 'flex' : 'none'; }
+  var coverTimer = null;
+  function setCover(on, holdMs) {
+    ensureCover();
+    if (coverTimer) { clearTimeout(coverTimer); coverTimer = null; }
+    cover.style.display = on && active() ? 'flex' : 'none';
+    if (on && holdMs) coverTimer = setTimeout(function () {
+      if (document.hasFocus() && !document.hidden) cover.style.display = 'none';
+    }, holdMs);
+  }
   window.addEventListener('blur', function () { setCover(true); });
-  window.addEventListener('focus', function () { setTimeout(function () { setCover(false); }, 250); });
+  window.addEventListener('focus', function () { setTimeout(function () { if (!document.hidden) setCover(false); }, 400); });
   document.addEventListener('visibilitychange', function () { setCover(document.hidden); });
+  document.addEventListener('mouseleave', function () { setCover(true); });
+  document.addEventListener('mouseenter', function () { if (document.hasFocus() && !document.hidden) setTimeout(function(){setCover(false);},300); });
+  window.addEventListener('pagehide', function () { setCover(true); });
   window.addEventListener('beforeprint', function () { setCover(true); });
   window.addEventListener('afterprint', function () { setCover(false); });
+  try {
+    var printMq = window.matchMedia('print');
+    var onPrintMq = function (e) { setCover(!!e.matches); };
+    if (printMq.addEventListener) printMq.addEventListener('change', onPrintMq);
+    else if (printMq.addListener) printMq.addListener(onPrintMq);
+  } catch (e) {}
+
+  function isCaptureShortcut(e) {
+    var key = String(e.key || '').toLowerCase();
+    var code = String(e.code || '');
+    if (key === 'printscreen' || code === 'PrintScreen') return true; // PrtSc / Alt+PrtSc
+    // Windows Snipping Tool / Game Bar, macOS screenshot & recording
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && ['s','3','4','5','6'].includes(key)) return true;
+    if (e.metaKey && key === 'g') return true; // Win+G game bar (best effort)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && key === 'r') return true; // common record toggle
+    return false;
+  }
+  function captureAttempt(e) {
+    if (!active()) return;
+    if (e) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+    setCover(true, 2500);
+    try { navigator.clipboard && navigator.clipboard.writeText(''); } catch (err) {}
+  }
   document.addEventListener('keydown', function (e) {
     if (!active()) return;
     var key = String(e.key || '').toLowerCase();
-    if ((e.ctrlKey || e.metaKey) && (key === 'p' || key === 's')) block(e, 'export');
-    if (key === 'printscreen') { setCover(true); setTimeout(function () { setCover(false); }, 1200); }
+    if ((e.ctrlKey || e.metaKey) && (key === 'p' || key === 's')) return block(e, 'export');
+    if (isCaptureShortcut(e)) captureAttempt(e);
   }, true);
   document.addEventListener('keyup', function (e) {
-    if (!active()) return;
-    if (String(e.key || '').toLowerCase() === 'printscreen') {
-      setCover(true);
-      try { navigator.clipboard && navigator.clipboard.writeText(''); } catch (err) {}
-      setTimeout(function () { setCover(false); }, 1200);
-    }
+    if (active() && isCaptureShortcut(e)) captureAttempt(e);
   }, true);
+  ['copy', 'cut'].forEach(function (name) {
+    document.addEventListener(name, function (e) { if (active()) e.preventDefault(); }, true);
+  });
+
+  // Block the browser's own screen capture/sharing API for visitors.
+  try {
+    if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+      var nativeDisplayMedia = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getDisplayMedia = function () {
+        if (active()) { setCover(true, 2500); return Promise.reject(new DOMException('Screen capture is disabled for visitors', 'NotAllowedError')); }
+        return nativeDisplayMedia.apply(null, arguments);
+      };
+    }
+  } catch (e) {}
 
   function watermark() {
     if (!document.body || document.getElementById('hamidoVisitorWatermark')) return;
     var w = document.createElement('div');
     w.id = 'hamidoVisitorWatermark';
-    w.style.cssText = 'position:fixed;inset:-20%;z-index:2147483645;pointer-events:none;overflow:hidden;opacity:.10;transform:rotate(-24deg);display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;color:#0f172a;font-weight:900;font-size:28px;white-space:nowrap';
+    w.style.cssText = 'position:fixed;inset:-20%;z-index:2147483645;pointer-events:none;overflow:hidden;opacity:.15;transform:rotate(-24deg);display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;color:#0f172a;font-weight:900;font-size:28px;white-space:nowrap';
     w.innerHTML = Array(24).fill('<span style="margin:36px">نسخة زائر • Ask Hamido</span>').join('');
     document.body.appendChild(w);
     ensureCover();
