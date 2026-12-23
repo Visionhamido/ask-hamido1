@@ -1,3 +1,12 @@
+<style id="bd-layout-inline">
+#view-bubble .bd-layout{display:grid!important;grid-template-columns:270px minmax(0,1fr)!important;gap:20px;align-items:start}
+#view-bubble .bd-aside{display:block!important;visibility:visible!important;opacity:1!important;min-width:0;grid-column:auto!important}
+#view-bubble .bd-main{display:block!important;min-width:0;grid-column:auto!important;overflow:hidden}
+#view-bubble #bd-canvas-wrap{overflow:hidden;max-width:100%}
+#view-bubble #bd-svg{overflow:hidden!important;max-width:100%}
+@media(max-width:1150px){#view-bubble .bd-layout{grid-template-columns:230px minmax(0,1fr)!important}}
+@media(max-width:700px){#view-bubble .bd-layout{grid-template-columns:200px minmax(0,1fr)!important;gap:10px}}
+</style>
 <section class="view-section" id="view-bubble">
 <div class="glass-card rounded-3xl p-5 sm:p-8 mb-6">
 <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
