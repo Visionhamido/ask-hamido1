@@ -2928,6 +2928,14 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         showToast('يرجى تسجيل الدخول أولاً للوصول إلى المنصة', 'error');
         targetView = 'auth';
       }
+      const HX_TOOL_VIEWS = ['library','scale','terms','calc','bubble','designlab','concept','walls','simulation','map','furniture','board','ai'];
+      if (HX_TOOL_VIEWS.includes(targetView) && window.hamidoIsAdmin !== true && !window.HX_PREVIEW
+          && window.hamidoEntitlement && window.hamidoEntitlement.plan === 'custom'
+          && !window.hamidoEntitlement.tools.includes(targetView)) {
+        soundEngine.playClick();
+        showToast('هذه الأداة غير مشمولة باشتراكك الحالي.', 'error');
+        return;
+      }
 
       const requestId = ++hamidoNavigationRequestId;
       if (!HAMIDO_LAZY_TOOL_ASSETS[targetView]) {
@@ -4580,15 +4588,36 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
        (Firestore document approvals/{uid} with status 'approved').
        ======================================================================== */
     async function hamidoCheckAccess(user) {
-      if (window.hamidoIsAdmin === true) return 'approved';
+      if (window.hamidoIsAdmin === true) { window.hamidoEntitlement = { plan: 'all', tools: [] }; return 'approved'; }
       try {
         await whenFirebase();
-        const { doc, getDoc } = window.fb;
-        const snap = await getDoc(doc(window.db, 'approvals', user.uid));
-        const status = snap.exists() ? snap.data().status : null;
-        if (status === 'approved') return 'approved';
+        const { doc, getDoc, updateDoc, serverTimestamp, Timestamp } = window.fb;
+        const ref = doc(window.db, 'approvals', user.uid);
+        const snap = await getDoc(ref);
+        const data = snap.exists() ? snap.data() : null;
+        const status = data ? data.status : null;
         if (status === 'rejected') return 'rejected';
-        return 'pending';
+        if (status !== 'approved') return 'pending';
+        const days = Number(data.subDays) || (Number(data.subMonths) ? Number(data.subMonths) * 30 : 0);
+        window.hamidoEntitlement = {
+          plan: data.plan === 'custom' ? 'custom' : 'all',
+          tools: Array.isArray(data.tools) ? data.tools : []
+        };
+        if (days > 0) {
+          const firstMs = data.firstLoginAt && data.firstLoginAt.toDate ? data.firstLoginAt.toDate().getTime() : 0;
+          if (!firstMs) {
+            // First actual entry after approval: stamp once; never reset by device/browser.
+            try {
+              await updateDoc(ref, {
+                firstLoginAt: serverTimestamp(),
+                expiresAt: Timestamp.fromMillis(Date.now() + days * 86400000)
+              });
+            } catch (stampError) { console.warn('تعذّر تثبيت أول دخول:', stampError); }
+          } else if (Date.now() >= firstMs + days * 86400000) {
+            return 'expired';
+          }
+        }
+        return 'approved';
       } catch (e) {
         console.warn('تعذّر التحقق من حالة الموافقة:', e);
         return 'error';
@@ -4627,7 +4656,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       const texts = {
         pending: ['⏳', 'طلبك قيد المراجعة', 'تم تسجيل حسابك وتأكيد إيميلك. الدخول للمنصة يحتاج موافقة المشرف. ارجع بعد قليل واضغط «تحديث الحالة».'],
         rejected: ['⛔', 'لم تتم الموافقة على حسابك', 'المشرف لم يوافق على دخول هذا الحساب حالياً. إذا كنت تعتقد أن هذا خطأ، تواصل مع المشرف.'],
-        error: ['⚠️', 'تعذّر التحقق من حالة حسابك', 'تأكد من اتصال الإنترنت ثم اضغط «تحديث الحالة».']
+        error: ['⚠️', 'تعذّر التحقق من حالة حسابك', 'تأكد من اتصال الإنترنت ثم اضغط «تحديث الحالة».'],
+        expired: ['⌛', 'انتهى اشتراكك', 'انتهت مدة اشتراكك في المنصة. تواصل مع المشرف للتجديد ثم اضغط «تحديث الحالة».']
       };
       const t = texts[state] || texts.pending;
       document.getElementById('hamidoGateIcon').textContent = t[0];
@@ -4722,7 +4752,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         Object.assign(window.fb, {
           doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc, updateDoc: fs.updateDoc,
           collection: fs.collection, addDoc: fs.addDoc, getDocs: fs.getDocs,
-          query: fs.query, where: fs.where, serverTimestamp: fs.serverTimestamp,
+          query: fs.query, where: fs.where, serverTimestamp: fs.serverTimestamp, Timestamp: fs.Timestamp,
           runTransaction: fs.runTransaction
         });
         window.dispatchEvent(new Event('hamedo-firebase-ready'));

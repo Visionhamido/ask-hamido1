@@ -201,6 +201,35 @@
     return panel;
   }
 
+  const HX_TOOLS = [
+    ['library','المكتبة'],['scale','مقياس الرسم'],['terms','المصطلحات'],['calc','الحاسبات'],
+    ['bubble','مخطط العلاقات'],['designlab','مختبر التصميم'],['concept','الكونسبت'],['walls','التنفيذية'],
+    ['simulation','المحاكاة'],['map','الخريطة'],['furniture','الأثاث'],['board','Board Composer'],['ai','المساعد الذكي']
+  ];
+  function subControls(uid) {
+    const a = approvalsByUid.get(uid) || {};
+    const months = [1,2,3].includes(Number(a.subMonths)) ? Number(a.subMonths) : 1;
+    const plan = a.plan === 'custom' ? 'custom' : 'all';
+    const chosen = Array.isArray(a.tools) ? a.tools : [];
+    const first = a.firstLoginAt && a.firstLoginAt.toDate ? a.firstLoginAt.toDate() : null;
+    const days = Number(a.subDays) || months * 30;
+    const left = first ? Math.max(0, Math.ceil((first.getTime() + days * 86400000 - Date.now()) / 86400000)) : null;
+    return `<div data-sub-row="${escapeHTML(uid)}" class="flex flex-wrap gap-1.5 items-center">
+      <details class="relative"><summary class="py-1.5 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-extrabold text-slate-700 cursor-pointer list-none">المدة: ${months === 1 ? 'شهر' : months === 2 ? 'شهران' : '3 شهور'} ▾</summary>
+        <select data-sub-months class="mt-1 w-full py-1.5 px-2 rounded-lg border border-slate-200 text-xs font-bold bg-white">
+          <option value="1" ${months===1?'selected':''}>شهر (30 يوم)</option>
+          <option value="2" ${months===2?'selected':''}>شهران (60 يوم)</option>
+          <option value="3" ${months===3?'selected':''}>3 شهور (90 يوم)</option>
+        </select></details>
+      <details class="relative flex-1 min-w-[140px]"><summary class="py-1.5 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-extrabold text-slate-700 cursor-pointer list-none">الأدوات: ${plan === 'all' ? 'الباقة الشاملة' : chosen.length + ' أداة'} ▾</summary>
+        <div class="mt-1 p-2 rounded-lg border border-slate-200 bg-white space-y-1">
+          <label class="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800"><input type="radio" name="plan-${escapeHTML(uid)}" data-sub-plan value="all" ${plan==='all'?'checked':''}> الباقة الشاملة</label>
+          <label class="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800"><input type="radio" name="plan-${escapeHTML(uid)}" data-sub-plan value="custom" ${plan==='custom'?'checked':''}> أدوات محددة</label>
+          <div class="grid grid-cols-2 gap-x-2">${HX_TOOLS.map(([v,l]) => `<label class="flex items-center gap-1 text-[11px] text-slate-700"><input type="checkbox" data-sub-tool value="${v}" ${chosen.includes(v)?'checked':''}> ${l}</label>`).join('')}</div>
+        </div></details>
+      ${left !== null ? `<span class="text-[10px] font-extrabold ${left ? 'text-emerald-700' : 'text-rose-700'}">المتبقي ${left} يوم</span>` : '<span class="text-[10px] text-slate-400">يبدأ العداد عند أول دخول</span>'}
+    </div>`;
+  }
   function accessRow(r, actions) {
     const u = r.u;
     return `
@@ -211,7 +240,7 @@
         </div>
         <p class="text-[11px] text-slate-500 truncate" dir="ltr" style="text-align:right">${escapeHTML(u.email || '')}</p>
         <p class="text-[11px] text-slate-500">${escapeHTML(u.specialty || '')}</p>
-        <div class="flex gap-2">${actions}</div>
+        ${subControls(r.uid)}<div class="flex gap-2">${actions}</div>
       </div>`;
   }
 
@@ -255,7 +284,7 @@
       </div>
       <details class="rounded-xl bg-white border border-slate-200 p-2">
         <summary class="text-xs font-extrabold text-slate-700 cursor-pointer">الحسابات الموافَق عليها (${approved.length})</summary>
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 mt-2">${approved.length ? approved.map(r => accessRow(r, revokeBtn(r.uid))).join('') : '<p class="text-xs text-slate-500">لا يوجد.</p>'}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 mt-2">${approved.length ? approved.map(r => accessRow(r, accessBtn(r.uid, 'approved', '<i class="fa-solid fa-floppy-disk ml-1"></i> حفظ الاشتراك', 'bg-blue-700') + revokeBtn(r.uid))).join('') : '<p class="text-xs text-slate-500">لا يوجد.</p>'}</div>
       </details>
       <details class="rounded-xl bg-white border border-slate-200 p-2">
         <summary class="text-xs font-extrabold text-slate-700 cursor-pointer">الحسابات المرفوضة (${rejected.length})</summary>
@@ -265,15 +294,32 @@
   }
 
   async function writeAccess(uid, status) {
-    const { doc, setDoc, serverTimestamp } = window.fb;
+    const { doc, setDoc, serverTimestamp, Timestamp } = window.fb;
     const u = accountsByUid.get(uid) || {};
-    await setDoc(doc(window.db, 'approvals', uid), {
+    const prev = approvalsByUid.get(uid) || {};
+    const row = document.querySelector(`[data-sub-row="${CSS.escape(uid)}"]`);
+    const months = row ? Number(row.querySelector('[data-sub-months]').value) : ([1,2,3].includes(Number(prev.subMonths)) ? Number(prev.subMonths) : 1);
+    const planEl = row ? row.querySelector('[data-sub-plan]:checked') : null;
+    const plan = planEl ? planEl.value : (prev.plan === 'custom' ? 'custom' : 'all');
+    const tools = row ? [...row.querySelectorAll('[data-sub-tool]:checked')].map(x => x.value)
+      : (Array.isArray(prev.tools) ? prev.tools : []);
+    const data = {
       status,
       email: String(u.email || '').toLowerCase(),
       name: String(u.name || '').slice(0, 100),
-      decidedAt: serverTimestamp()
-    });
-    approvalsByUid.set(uid, { status });
+      decidedAt: serverTimestamp(),
+      subMonths: months,
+      subDays: months * 30,
+      plan,
+      tools: plan === 'all' ? [] : tools
+    };
+    if (prev.firstLoginAt) {
+      data.firstLoginAt = prev.firstLoginAt;
+      const firstMs = prev.firstLoginAt.toDate ? prev.firstLoginAt.toDate().getTime() : 0;
+      if (firstMs && Timestamp) data.expiresAt = Timestamp.fromMillis(firstMs + months * 30 * 86400000);
+    }
+    await setDoc(doc(window.db, 'approvals', uid), data);
+    approvalsByUid.set(uid, { ...prev, ...data });
   }
 
   document.addEventListener('click', async e => {
