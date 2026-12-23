@@ -227,7 +227,7 @@
           <label class="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800"><input type="radio" name="plan-${escapeHTML(uid)}" data-sub-plan value="custom" ${plan==='custom'?'checked':''}> أدوات محددة</label>
           <div class="grid grid-cols-2 gap-x-2">${HX_TOOLS.map(([v,l]) => `<label class="flex items-center gap-1 text-[11px] text-slate-700"><input type="checkbox" data-sub-tool value="${v}" ${chosen.includes(v)?'checked':''}> ${l}</label>`).join('')}</div>
         </div></details>
-      ${left !== null ? `<span class="text-[10px] font-extrabold ${left ? 'text-emerald-700' : 'text-rose-700'}">المتبقي ${left} يوم</span>` : '<span class="text-[10px] text-slate-400">يبدأ العداد عند أول دخول</span>'}
+      ${left !== null ? `<span class="text-[10px] font-extrabold ${left ? 'text-emerald-700' : 'text-rose-700'}">${left ? 'المتبقي ' + left + ' يوم' : 'منتهي — احفظ للتجديد بعداد جديد'}</span>` : '<span class="text-[10px] text-slate-400">يبدأ العداد عند أول دخول</span>'}
     </div>`;
   }
   function accessRow(r, actions) {
@@ -313,10 +313,18 @@
       plan,
       tools: plan === 'all' ? [] : tools
     };
-    if (prev.firstLoginAt) {
-      data.firstLoginAt = prev.firstLoginAt;
+    if (prev.firstLoginAt && status === 'approved') {
       const firstMs = prev.firstLoginAt.toDate ? prev.firstLoginAt.toDate().getTime() : 0;
-      if (firstMs && Timestamp) data.expiresAt = Timestamp.fromMillis(firstMs + months * 30 * 86400000);
+      const prevDays = Number(prev.subDays) || (Number(prev.subMonths) ? Number(prev.subMonths) * 30 : 0);
+      const alreadyExpired = firstMs && prevDays && Date.now() >= firstMs + prevDays * 86400000;
+      if (alreadyExpired) {
+        // Renewal after expiry: omit firstLoginAt/expiresAt so the counter
+        // resets and starts again at the student's next first entry.
+        // (Not a ban — the same account signs in again with a fresh period.)
+      } else {
+        data.firstLoginAt = prev.firstLoginAt;
+        if (firstMs && Timestamp) data.expiresAt = Timestamp.fromMillis(firstMs + months * 30 * 86400000);
+      }
     }
     await setDoc(doc(window.db, 'approvals', uid), data);
     approvalsByUid.set(uid, { ...prev, ...data });

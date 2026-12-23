@@ -2917,6 +2917,14 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     }
 
     function switchView(targetView, navigationOptions = {}) {
+      // Subscription expiry is enforced on every navigation, on every device:
+      // each signed-in session checks its own expiry and signs itself out.
+      if (targetView !== 'auth' && window.hamidoIsAdmin !== true && !window.HX_PREVIEW
+          && window.hamidoSubscriptionExpiresAt && Date.now() >= window.hamidoSubscriptionExpiresAt
+          && typeof window.hamidoForceExpiredLogout === 'function') {
+        window.hamidoForceExpiredLogout();
+        return;
+      }
       // Apply access guards before downloading a protected tool.
       if (targetView === 'admin' && window.hamidoIsAdmin !== true) {
         soundEngine.playClick();
@@ -3220,8 +3228,12 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         if (!isAdmin) {
           const access = await hamidoCheckAccess(cred.user);
           if (access !== 'approved') {
-            applyUserSession(null, false);
-            hamidoShowAccessGate(access);
+            if (access === 'expired' && typeof window.hamidoForceExpiredLogout === 'function') {
+              await window.hamidoForceExpiredLogout();
+            } else {
+              applyUserSession(null, false);
+              hamidoShowAccessGate(access);
+            }
             return;
           }
         }
@@ -3280,7 +3292,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     }
 
     let hamidoLogoutInProgress = false;
-    async function handleLogout() {
+    async function handleLogout(options = {}) {
       if (hamidoLogoutInProgress) return false;
       hamidoLogoutInProgress = true;
       soundEngine.playClick();
@@ -3321,7 +3333,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       } catch (e) {}
       if (typeof window.hxShowWelcome === 'function') window.hxShowWelcome();
       hamidoLogoutInProgress = false;
-      showToast('تم تسجيل الخروج بنجاح', 'info');
+      if (!options.silentToast) showToast('تم تسجيل الخروج بنجاح', 'info');
       return true;
     }
 
@@ -4605,6 +4617,14 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         };
         if (days > 0) {
           const firstMs = data.firstLoginAt && data.firstLoginAt.toDate ? data.firstLoginAt.toDate().getTime() : 0;
+          window.hamidoSubscriptionExpiresAt = firstMs ? firstMs + days * 86400000 : 0;
+          if (window.hamidoExpiryTimer) clearTimeout(window.hamidoExpiryTimer);
+          if (window.hamidoSubscriptionExpiresAt) {
+            const wait = Math.min(window.hamidoSubscriptionExpiresAt - Date.now(), 2147483647);
+            if (wait > 0) window.hamidoExpiryTimer = setTimeout(() => {
+              if (typeof window.hamidoForceExpiredLogout === 'function') window.hamidoForceExpiredLogout();
+            }, wait);
+          }
           if (!firstMs) {
             // First actual entry after approval: stamp once; never reset by device/browser.
             try {
@@ -4657,7 +4677,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         pending: ['⏳', 'طلبك قيد المراجعة', 'تم تسجيل حسابك وتأكيد إيميلك. الدخول للمنصة يحتاج موافقة المشرف. ارجع بعد قليل واضغط «تحديث الحالة».'],
         rejected: ['⛔', 'لم تتم الموافقة على حسابك', 'المشرف لم يوافق على دخول هذا الحساب حالياً. إذا كنت تعتقد أن هذا خطأ، تواصل مع المشرف.'],
         error: ['⚠️', 'تعذّر التحقق من حالة حسابك', 'تأكد من اتصال الإنترنت ثم اضغط «تحديث الحالة».'],
-        expired: ['⌛', 'انتهى اشتراكك', 'انتهت مدة اشتراكك في المنصة. تواصل مع المشرف للتجديد ثم اضغط «تحديث الحالة».']
+        expired: ['⌛', 'انتهى اشتراكك', 'انتهت مدة اشتراكك وتم تسجيل خروجك من كل الأجهزة. تواصل مع المشرف للتجديد، وبعد التجديد سجّل دخولك من جديد ليبدأ عدادك الجديد.']
       };
       const t = texts[state] || texts.pending;
       document.getElementById('hamidoGateIcon').textContent = t[0];
@@ -4683,6 +4703,49 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       // handleLogout performs the real Firebase sign-out and shows Welcome.
       if (await handleLogout()) hamidoHideAccessGate();
     }
+
+    // Expired subscription: sign this session out of Firebase, clear the local
+    // session cache, and show the renewal message. Every device/page runs the
+    // same check (load, navigation, focus, timer), so all sessions end. This is
+    // not a ban: after Mo renews (admin resets the stamp), the student signs in
+    // again and a fresh counter starts at that first entry.
+    let hamidoExpiredLogoutInProgress = false;
+    async function hamidoForceExpiredLogout() {
+      if (hamidoExpiredLogoutInProgress || window.hamidoIsAdmin === true) return;
+      hamidoExpiredLogoutInProgress = true;
+      try {
+        window.hamidoSubscriptionExpiresAt = 0;
+        window.hamidoEntitlement = null;
+        if (window.hamidoExpiryTimer) clearTimeout(window.hamidoExpiryTimer);
+        await handleLogout({ silentToast: true });
+        try { localStorage.removeItem(HAMEDO_ACTIVE_USER_KEY); } catch (e) {}
+        try { sessionStorage.removeItem(HAMEDO_ACTIVE_USER_KEY); } catch (e) {}
+        hamidoShowAccessGate('expired');
+      } finally {
+        hamidoExpiredLogoutInProgress = false;
+      }
+    }
+    window.hamidoForceExpiredLogout = hamidoForceExpiredLogout;
+
+    // Re-verify against Firestore periodically and whenever the tab regains
+    // focus, so expiry (or an admin change) ends open sessions on all devices.
+    let hamidoAccessRecheckBusy = false;
+    async function hamidoRecheckAccess() {
+      const user = window.auth && window.auth.currentUser;
+      if (!user || window.hamidoIsAdmin === true || window.HX_PREVIEW || hamidoAccessRecheckBusy) return;
+      if (window.hamidoSubscriptionExpiresAt && Date.now() >= window.hamidoSubscriptionExpiresAt) {
+        await hamidoForceExpiredLogout();
+        return;
+      }
+      hamidoAccessRecheckBusy = true;
+      try {
+        const state = await hamidoCheckAccess(user);
+        if (state === 'expired') await hamidoForceExpiredLogout();
+      } finally { hamidoAccessRecheckBusy = false; }
+    }
+    setInterval(hamidoRecheckAccess, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) hamidoRecheckAccess(); });
+    window.addEventListener('focus', hamidoRecheckAccess);
 
     // Boot Application
     window.addEventListener('DOMContentLoaded', () => {
@@ -4954,6 +5017,11 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     // Verified accounts still need the admin's approval before entering.
     if (firebaseUserIsValid && !window.hamidoIsAdmin && typeof window.hamidoCheckAccess === 'function') {
       const accessState = await window.hamidoCheckAccess(user);
+      if (accessState === 'expired' && typeof window.hamidoForceExpiredLogout === 'function') {
+        await window.hamidoForceExpiredLogout();
+        setHamidoPresence(false);
+        return;
+      }
       if (accessState !== 'approved') {
         applyUserSession(null, false);
         window.hamidoPendingRestoreView = null;
