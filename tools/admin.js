@@ -201,10 +201,8 @@
     return panel;
   }
 
-  // Visitor (3 days): light tools only. Heavy tools (designlab, concept,
-  // walls/execution incl. execution plan + BIM, furniture, board) stay
-  // for subscribers and are blocked automatically for visitors.
-  const HX_VISITOR_TOOLS = ['library','scale','terms','calc','bubble','simulation','map','ai'];
+  // Visitor (3 days): every tool opens, but export/download/print and
+  // uploading own files are blocked (tools/visitor-guard.js).
   const HX_TOOLS = [
     ['library','المكتبة'],['scale','مقياس الرسم'],['terms','المصطلحات'],['calc','الحاسبات'],
     ['bubble','مخطط العلاقات'],['designlab','مختبر التصميم'],['concept','الكونسبت'],['walls','التنفيذية'],
@@ -222,12 +220,12 @@
     return `<div data-sub-row="${escapeHTML(uid)}" class="flex flex-wrap gap-1.5 items-center">
       <details class="relative"><summary class="py-1.5 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-extrabold text-slate-700 cursor-pointer list-none">المدة: ${isVisitor ? 'زائر — 3 أيام' : months === 1 ? 'شهر' : months === 2 ? 'شهران' : '3 شهور'} ▾</summary>
         <select data-sub-months class="mt-1 w-full py-1.5 px-2 rounded-lg border border-slate-200 text-xs font-bold bg-white">
-          <option value="0" ${months===0?'selected':''}>زائر — 3 أيام (أدوات خفيفة)</option>
+          <option value="0" ${months===0?'selected':''}>زائر — 3 أيام (كل الأدوات، بلا تصدير أو رفع)</option>
           <option value="1" ${months===1?'selected':''}>شهر (30 يوم)</option>
           <option value="2" ${months===2?'selected':''}>شهران (60 يوم)</option>
           <option value="3" ${months===3?'selected':''}>3 شهور (90 يوم)</option>
         </select></details>
-      <details class="relative flex-1 min-w-[140px]"><summary class="py-1.5 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-extrabold text-slate-700 cursor-pointer list-none">الأدوات: ${plan === 'all' ? 'الباقة الشاملة' : plan === 'visitor' ? 'أدوات خفيفة (زائر)' : chosen.length + ' أداة'} ▾</summary>
+      <details class="relative flex-1 min-w-[140px]"><summary class="py-1.5 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-extrabold text-slate-700 cursor-pointer list-none">الأدوات: ${plan === 'all' ? 'الباقة الشاملة' : plan === 'visitor' ? 'كل الأدوات — بلا تصدير (زائر)' : chosen.length + ' أداة'} ▾</summary>
         <div class="mt-1 p-2 rounded-lg border border-slate-200 bg-white space-y-1">
           <label class="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800"><input type="radio" name="plan-${escapeHTML(uid)}" data-sub-plan value="all" ${plan==='all'?'checked':''}> الباقة الشاملة</label>
           <label class="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800"><input type="radio" name="plan-${escapeHTML(uid)}" data-sub-plan value="custom" ${plan==='custom'?'checked':''}> أدوات محددة</label>
@@ -319,7 +317,7 @@
       subMonths: months,
       subDays,
       plan,
-      tools: plan === 'all' ? [] : plan === 'visitor' ? HX_VISITOR_TOOLS.slice() : tools
+      tools: plan === 'custom' ? tools : []
     };
     if (prev.firstLoginAt && status === 'approved') {
       const firstMs = prev.firstLoginAt.toDate ? prev.firstLoginAt.toDate().getTime() : 0;

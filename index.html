@@ -2583,7 +2583,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     function hamidoToolAssetUrl(filename) {
       const clean = String(filename).split('?')[0];
       const ver = clean === 'board-composer.html' ? '20261223-static2'
-        : clean === 'admin.js' ? '20261223-visitor3' : '20261216-video9';
+        : clean === 'admin.js' ? '20261223-visitor-export-guard' : '20261216-video9';
       return new URL(`tools/${clean}?v=${ver}`, HAMIDO_ASSET_BASE).href;
     }
 
@@ -2944,30 +2944,10 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       }
       const HX_TOOL_VIEWS = ['library','scale','terms','calc','bubble','designlab','concept','walls','simulation','map','furniture','board','ai'];
       if (HX_TOOL_VIEWS.includes(targetView) && window.hamidoIsAdmin !== true && !window.HX_PREVIEW
-          && window.hamidoEntitlement && ['custom','visitor'].includes(window.hamidoEntitlement.plan)
+          && window.hamidoEntitlement && window.hamidoEntitlement.plan === 'custom'
           && !window.hamidoEntitlement.tools.includes(targetView)) {
         soundEngine.playClick();
-        if (window.hamidoEntitlement.plan === 'visitor') {
-          // Friendly on-screen message for visitors hitting a heavy tool.
-          let m = document.getElementById('hamidoVisitorToolModal');
-          if (!m) {
-            m = document.createElement('div');
-            m.id = 'hamidoVisitorToolModal';
-            m.setAttribute('dir', 'rtl');
-            m.style.cssText = 'position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,9,16,.72);';
-            m.innerHTML = '<div style="max-width:400px;width:100%;background:#fff;color:#0f172a;border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)">'
-              + '<div style="font-size:40px;margin-bottom:6px">🔒</div>'
-              + '<h2 style="font-size:18px;font-weight:900;margin:0 0 8px">هذه الأداة للمشتركين</h2>'
-              + '<p style="font-size:13px;line-height:1.9;color:#475569;margin:0 0 18px">إذا بدك هالأداة وبقية الأدوات، لازم تكون مشترك بالموقع. حساب الزائر (3 أيام) بيخليك تجرّب الأدوات الخفيفة، والاشتراك بيفتحلك كل شي.</p>'
-              + '<button type="button" id="hamidoVisitorToolClose" style="border:0;border-radius:14px;padding:10px 22px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;background:#1d4ed8;color:#fff">تمام، فهمت</button></div>';
-            document.body.appendChild(m);
-            m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
-            document.getElementById('hamidoVisitorToolClose').addEventListener('click', () => { m.style.display = 'none'; });
-          }
-          m.style.display = 'flex';
-        } else {
-          showToast('هذه الأداة غير مشمولة باشتراكك الحالي.', 'error');
-        }
+        showToast('هذه الأداة غير مشمولة باشتراكك الحالي.', 'error');
         return;
       }
 
@@ -4654,7 +4634,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     setInterval(() => hamidoUpdateSubscriptionBadge(window.hamidoSubscriptionExpiresAt || 0), 60000);
 
     async function hamidoCheckAccess(user) {
-      if (window.hamidoIsAdmin === true) { window.hamidoEntitlement = { plan: 'all', tools: [] }; window.hamidoSubscriptionExpiresAt = 0; hamidoUpdateSubscriptionBadge(0); return 'approved'; }
+      if (window.hamidoIsAdmin === true) { try { localStorage.removeItem('hamidoVisitorGuardUntil'); } catch (e) {} window.hamidoEntitlement = { plan: 'all', tools: [] }; window.hamidoSubscriptionExpiresAt = 0; hamidoUpdateSubscriptionBadge(0); return 'approved'; }
       try {
         await whenFirebase();
         const { doc, getDoc, updateDoc, serverTimestamp, Timestamp } = window.fb;
@@ -4669,6 +4649,22 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           plan: ['custom','visitor'].includes(data.plan) ? data.plan : 'all',
           tools: Array.isArray(data.tools) ? data.tools : []
         };
+        // Visitor (3 days): every tool opens, but export/download/print and
+        // uploading own files are blocked by tools/visitor-guard.js.
+        try {
+          if (window.hamidoEntitlement.plan === 'visitor') {
+            const vf = data.firstLoginAt && data.firstLoginAt.toDate ? data.firstLoginAt.toDate().getTime() : 0;
+            localStorage.setItem('hamidoVisitorGuardUntil', String(vf ? vf + 3 * 86400000 : Date.now() + 3 * 86400000));
+            if (!document.getElementById('hamidoVisitorGuardScript')) {
+              const gs = document.createElement('script');
+              gs.id = 'hamidoVisitorGuardScript';
+              gs.src = 'tools/visitor-guard.js?v=20261223-visitor-export-guard';
+              document.head.appendChild(gs);
+            }
+          } else {
+            localStorage.removeItem('hamidoVisitorGuardUntil');
+          }
+        } catch (guardError) { console.warn('تعذّر تفعيل حارس الزائر:', guardError); }
         if (days > 0) {
           const firstMs = data.firstLoginAt && data.firstLoginAt.toDate ? data.firstLoginAt.toDate().getTime() : 0;
           window.hamidoSubscriptionExpiresAt = firstMs ? firstMs + days * 86400000 : 0;
@@ -4777,6 +4773,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       try {
         window.hamidoSubscriptionExpiresAt = 0;
         window.hamidoEntitlement = null;
+        try { localStorage.removeItem('hamidoVisitorGuardUntil'); } catch (e) {}
         hamidoUpdateSubscriptionBadge(0);
         if (window.hamidoExpiryTimer) clearTimeout(window.hamidoExpiryTimer);
         await handleLogout({ silentToast: true });
