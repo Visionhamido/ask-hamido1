@@ -110,14 +110,31 @@
 </div>
 <!-- Admin Detailed Lists -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-<!-- Most Searched Queries -->
+<!-- Visitors / subscribers classification -->
 <div class="lg:col-span-4 p-5 rounded-2xl bg-slate-50 border border-slate-200">
 <h3 class="text-base font-black text-slate-900 mb-3 flex items-center gap-2">
-<i class="fa-solid fa-fire text-orange-500"></i>
-<span>أكثر الأسئلة والكلمات بحثاً</span>
+<i class="fa-solid fa-user-group text-emerald-600"></i>
+<span>تصنيف الحسابات</span>
 </h3>
-<div class="space-y-2 max-h-80 overflow-y-auto" id="adminTopSearchesList">
-<!-- Populated dynamically -->
+<div class="space-y-2">
+<details class="rounded-xl bg-white border border-slate-200 p-2.5" open="">
+<summary class="text-xs font-extrabold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
+<span><i class="fa-solid fa-eye ml-1 text-sky-600"></i>الزوار</span>
+<span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-xs font-black" id="adminVisitorsCount">0</span>
+</summary>
+<div class="space-y-2 mt-2 max-h-72 overflow-y-auto" id="adminVisitorsList">
+<p class="text-xs text-slate-500">جارٍ التحميل…</p>
+</div>
+</details>
+<details class="rounded-xl bg-white border border-slate-200 p-2.5" open="">
+<summary class="text-xs font-extrabold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
+<span><i class="fa-solid fa-crown ml-1 text-amber-500"></i>المشتركين</span>
+<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-black" id="adminSubscribersCount">0</span>
+</summary>
+<div class="space-y-2 mt-2 max-h-72 overflow-y-auto" id="adminSubscribersList">
+<p class="text-xs text-slate-500">جارٍ التحميل…</p>
+</div>
+</details>
 </div>
 </div>
 <!-- Custom Student Questions -->
