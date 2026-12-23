@@ -2583,7 +2583,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     function hamidoToolAssetUrl(filename) {
       const clean = String(filename).split('?')[0];
       const ver = clean === 'board-composer.html' ? '20261223-static2'
-        : clean === 'admin.js' ? '20261223-visitor1' : '20261216-video9';
+        : clean === 'admin.js' ? '20261223-visitor3' : '20261216-video9';
       return new URL(`tools/${clean}?v=${ver}`, HAMIDO_ASSET_BASE).href;
     }
 
@@ -2944,10 +2944,12 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
       }
       const HX_TOOL_VIEWS = ['library','scale','terms','calc','bubble','designlab','concept','walls','simulation','map','furniture','board','ai'];
       if (HX_TOOL_VIEWS.includes(targetView) && window.hamidoIsAdmin !== true && !window.HX_PREVIEW
-          && window.hamidoEntitlement && window.hamidoEntitlement.plan === 'custom'
+          && window.hamidoEntitlement && ['custom','visitor'].includes(window.hamidoEntitlement.plan)
           && !window.hamidoEntitlement.tools.includes(targetView)) {
         soundEngine.playClick();
-        showToast('هذه الأداة غير مشمولة باشتراكك الحالي.', 'error');
+        showToast(window.hamidoEntitlement.plan === 'visitor'
+          ? 'هذه الأداة للمشتركين فقط. حساب الزائر (3 أيام) يشمل الأدوات الخفيفة، اشترك للوصول إليها.'
+          : 'هذه الأداة غير مشمولة باشتراكك الحالي.', 'error');
         return;
       }
 
@@ -4646,7 +4648,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         if (status !== 'approved') { hamidoUpdateSubscriptionBadge(0); return 'pending'; }
         const days = Number(data.subDays) || (Number(data.subMonths) ? Number(data.subMonths) * 30 : 0);
         window.hamidoEntitlement = {
-          plan: data.plan === 'custom' ? 'custom' : 'all',
+          plan: ['custom','visitor'].includes(data.plan) ? data.plan : 'all',
           tools: Array.isArray(data.tools) ? data.tools : []
         };
         if (days > 0) {
