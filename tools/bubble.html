@@ -44,9 +44,7 @@
 </div>
 
 <div class="glass-card rounded-3xl p-5 sm:p-6" style="background:#fff">
-<button class="bd-btn bd-btn-primary w-full py-3.5" id="bd-suggest-open" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> اقترح المخطط / البرنامج الوظيفي</button>
-<p class="text-[10px] text-slate-500 text-center mt-2">من مكتبة 112 فكرة مشروع — الفراغات المقترحة تتحول لدوائر بنفس نظام الأداة الحالي.</p>
-<div id="bd-suggest-panel" class="hidden mt-4 space-y-3">
+<div id="bd-suggest-panel" class="space-y-3">
 <label class="block text-xs font-extrabold text-slate-700">تخصص إضافي (اختياري)<input class="bd-input mt-1" id="bd-sug-query" list="bd-sug-list" placeholder="اتركه فارغاً لاعتماد نوع المشروع المختار — مثال: متحف معماري" type="text"/></label>
 <datalist id="bd-sug-list"></datalist>
 <div class="grid grid-cols-2 gap-2">
@@ -55,18 +53,8 @@
 <label class="text-xs font-extrabold text-slate-700">عدد المستخدمين (اختياري)<input class="bd-input mt-1" dir="ltr" id="bd-sug-users" min="1" placeholder="اتركه فارغاً للتقدير" type="number"/></label>
 <label class="text-xs font-extrabold text-slate-700">مستوى الخدمة<select class="bd-select mt-1" id="bd-sug-level"><option value="0.85">حد أدنى</option><option value="1" selected>مقترح</option><option value="1.25">مريح</option></select></label>
 </div>
-<button class="bd-btn bd-btn-primary w-full" id="bd-sug-generate" type="button">اقترح البرنامج الوظيفي</button>
-<div id="bd-sug-result" class="text-xs leading-6 text-slate-700"></div>
-<div id="bd-sug-actions" class="hidden space-y-2">
-<button class="bd-btn bd-btn-primary w-full" id="bd-sug-apply" type="button">اعتماد وتحويل إلى دوائر المخطط</button>
-<div class="grid grid-cols-4 gap-1.5">
-<button class="bd-btn bd-btn-light" id="bd-sug-png" type="button">PNG</button>
-<button class="bd-btn bd-btn-light" id="bd-sug-svg" type="button">SVG</button>
-<button class="bd-btn bd-btn-light" id="bd-sug-pdf" type="button">PDF</button>
-<button class="bd-btn bd-btn-light" id="bd-sug-csv" type="button">CSV</button>
-</div>
-<p class="text-[10px] text-slate-400">تصدير جدول جاهز للكرتونة بمظهر فاتح. المساحات تقديرات أولية قابلة للتعديل ما لم تكن موثقة بالمصدر.</p>
-</div>
+<button class="bd-btn bd-btn-primary w-full py-3.5" id="bd-suggest-open" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> اقترح المخطط / البرنامج الوظيفي</button>
+<p class="text-[10px] text-slate-500 text-center">من مكتبة 112 فكرة مشروع — يظهر البرنامج تحت المخطط، والفراغات تتحول لدوائر بنفس نظام الأداة.</p>
 </div>
 </div>
 <div class="glass-card rounded-3xl p-5 sm:p-6">
@@ -176,6 +164,20 @@
 <button class="bd-rel-score" data-bd-score="5" type="button"><span class="bd-rel-score-dot" style="background:#1e3a8a"></span><span>قرب أساسي</span><small class="text-[9px] text-slate-400">5</small></button>
 </div>
 <p class="text-[10px] text-slate-400 mt-3 leading-5">0 يعني أن التجاور غير مرغوب أو يُفضّل الفصل، و5 يعني أن التقارب مهم جداً. هذه درجات تصميمية إرشادية وليست اشتراطات كودية.</p>
+</div>
+<div class="glass-card rounded-3xl p-4 sm:p-6 hidden" id="bd-sug-card">
+<h2 class="text-lg font-black text-slate-900 mb-3">البرنامج الوظيفي المقترح</h2>
+<div id="bd-sug-result" class="text-xs leading-6 text-slate-700"></div>
+<div id="bd-sug-actions" class="hidden space-y-2 mt-3">
+<button class="bd-btn bd-btn-primary w-full" id="bd-sug-apply" type="button">اعتماد وتحويل إلى دوائر المخطط</button>
+<div class="grid grid-cols-4 gap-1.5">
+<button class="bd-btn bd-btn-light" id="bd-sug-png" type="button">PNG</button>
+<button class="bd-btn bd-btn-light" id="bd-sug-svg" type="button">SVG</button>
+<button class="bd-btn bd-btn-light" id="bd-sug-pdf" type="button">PDF</button>
+<button class="bd-btn bd-btn-light" id="bd-sug-csv" type="button">CSV</button>
+</div>
+<p class="text-[10px] text-slate-400">تصدير جدول جاهز للكرتونة بمظهر فاتح. المساحات تقديرات أولية قابلة للتعديل ما لم تكن موثقة بالمصدر.</p>
+</div>
 </div>
 <div class="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-xs leading-6 text-amber-900">
 <div class="font-black mb-1"><i class="fa-solid fa-circle-info ml-1"></i> ملاحظة تصميمية مهمة</div>

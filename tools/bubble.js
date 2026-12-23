@@ -802,7 +802,7 @@
     const location=$('bd-sug-location').value.trim();
     const level=Number($('bd-sug-level').value)||1;
     let users=Number($('bd-sug-users').value)||0; let estimate=null;
-    if(!users){estimate=bdEstimateUsers(idea,land,location);users=estimate.expected;$('bd-sug-users').value=users;}
+    if(!users){estimate=bdEstimateUsers(idea,land,location);users=estimate.expected;$('bd-sug-users').value=users;$('bd-sug-users').dataset.bdAuto='1';}
     const target=Math.max(60,Math.round(land*.55*level));
     const weights=idea.spaces.map(s=>bdWeight(s.n,s.req));
     const sumW=weights.reduce((a,b)=>a+b,0)||1;
@@ -814,6 +814,7 @@
     const rows=spaces.map((s,i)=>`<tr><td><input type="checkbox" data-bd-sug-check="${i}" checked class="accent-blue-700"></td><td><strong>${esc(s.name)}</strong><br><small>${esc(s.why)}</small></td><td>${esc(ZONE_LABELS[s.zone]||s.zone)}</td><td><input class="bd-sug-area" data-bd-sug-area="${i}" type="number" min="1" max="10000" value="${s.area}"> م²</td></tr>`).join('');
     result.innerHTML=`<div class="p-3 rounded-xl bg-blue-50 border border-blue-100 mb-2"><strong>${esc(idea.name)}</strong> — ${esc(idea.fn)}<br>المكان: ${esc(location||'غير محدد')} • الأرض: ${land} م² • المستخدمون: ${users}${estimate?` (تقدير قابل للتعديل: ${estimate.low}–${estimate.high})`:''}<br>إجمالي مستهدف تقريبي: ${target} م² • حالة التوثيق: ${idea.status==='documented_core'?'موثق بعمق في المكتبة':'تقدير أولي موسوم، يحتاج توثيق مصدر'}${idea.excluded&&idea.excluded.length?`<br>مستبعد لعدم العلاقة: ${esc(idea.excluded.join('، '))}`:''}</div><div style="overflow:auto;max-height:420px"><table class="bd-sug-table"><thead><tr><th></th><th>الفراغ وسبب إدراجه</th><th>الفئة</th><th>المساحة</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     $('bd-sug-actions').classList.remove('hidden');
+    const card=$('bd-sug-card'); if(card)card.classList.remove('hidden');
   }
   function bdReadSuggestion(){
     if(!bdSuggestion)return null;
@@ -863,8 +864,24 @@
     const img=new Image();img.onload=()=>{const m=svg.match(/height="(\d+)"/);const h=m?Number(m[1]):800;const c=document.createElement('canvas');c.width=1800;c.height=h*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,1800,h*2);c.toBlob(b=>{if(b)downloadBlob(b,'functional-programme.png');URL.revokeObjectURL(url);},'image/png');};img.src=url;
   }
   const bdList=$('bd-sug-list'); if(bdList)bdList.innerHTML=BD_IDEAS.map(i=>`<option value="${esc(i.name)}">${esc(i.fn)}</option>`).join('');
-  $('bd-suggest-open').addEventListener('click',()=>$('bd-suggest-panel').classList.toggle('hidden'));
-  $('bd-sug-generate').addEventListener('click',bdGenerateSuggestion);
+  // كبسة واحدة: يحدد الطالب النوع والإعدادات ويكبس فيظهر البرنامج تحت المخطط،
+  // وبعدها أي تعديل أثناء الكتابة يحدّث البرنامج مباشرة دون كبسة ثانية.
+  let bdSugLive=false, bdSugTimer=null;
+  $('bd-suggest-open').addEventListener('click',()=>{bdSugLive=true;bdGenerateSuggestion();const card=$('bd-sug-card');if(card)card.scrollIntoView({behavior:'smooth',block:'start'});});
+  ['bd-sug-query','bd-sug-land','bd-sug-location','bd-sug-users','bd-sug-level','bd-program'].forEach(id=>{
+    const el=$(id); if(!el)return;
+    el.addEventListener('input',()=>{
+      if(id==='bd-sug-users')el.dataset.bdAuto='';
+      if(!bdSugLive)return;
+      clearTimeout(bdSugTimer);
+      bdSugTimer=setTimeout(()=>{
+        const u=$('bd-sug-users');
+        if(u&&u.dataset.bdAuto==='1'&&id!=='bd-sug-users')u.value='';
+        bdGenerateSuggestion();
+      },350);
+    });
+    el.addEventListener('change',()=>{if(bdSugLive&&id!=='bd-sug-users'){const u=$('bd-sug-users');if(u&&u.dataset.bdAuto==='1')u.value='';bdGenerateSuggestion();}});
+  });
   $('bd-sug-apply').addEventListener('click',bdApplySuggestion);
   $('bd-sug-png').addEventListener('click',()=>bdExportBoard('png'));
   $('bd-sug-svg').addEventListener('click',()=>bdExportBoard('svg'));
