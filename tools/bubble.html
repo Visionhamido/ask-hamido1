@@ -20,9 +20,9 @@
 <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black">3</span><div><div class="text-xs font-black text-slate-900">ولّد المخطط</div><div class="text-[10px] text-slate-500">اسحب الفقاعات واضبط علاقاتها</div></div></div>
 </div>
 </div>
-<div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start bd-layout">
 <!-- Program builder -->
-<aside class="xl:col-span-4 space-y-5">
+<aside class="xl:col-span-4 space-y-5 bd-aside">
 <div class="glass-card rounded-3xl p-5 sm:p-6">
 <div class="flex items-center justify-between mb-4">
 <h2 class="text-base font-black text-slate-900"><i class="fa-solid fa-building text-blue-600 ml-2"></i>نوع المشروع</h2>
@@ -41,6 +41,33 @@
 <option value="hotel">فندقي وضيافة</option>
 </select>
 <p class="mt-3 text-xs leading-6 text-slate-500" id="bd-program-description"></p>
+</div>
+
+<div class="glass-card rounded-3xl p-5 sm:p-6" style="background:#fff">
+<button class="bd-btn bd-btn-primary w-full py-3.5" id="bd-suggest-open" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> اقترح المخطط / البرنامج الوظيفي</button>
+<p class="text-[10px] text-slate-500 text-center mt-2">من مكتبة 112 فكرة مشروع — الفراغات المقترحة تتحول لدوائر بنفس نظام الأداة الحالي.</p>
+<div id="bd-suggest-panel" class="hidden mt-4 space-y-3">
+<label class="block text-xs font-extrabold text-slate-700">تخصص إضافي (اختياري)<input class="bd-input mt-1" id="bd-sug-query" list="bd-sug-list" placeholder="اتركه فارغاً لاعتماد نوع المشروع المختار — مثال: متحف معماري" type="text"/></label>
+<datalist id="bd-sug-list"></datalist>
+<div class="grid grid-cols-2 gap-2">
+<label class="text-xs font-extrabold text-slate-700">مساحة الأرض م²<input class="bd-input mt-1" dir="ltr" id="bd-sug-land" min="10" type="number" value="1000"/></label>
+<label class="text-xs font-extrabold text-slate-700">المكان<input class="bd-input mt-1" id="bd-sug-location" placeholder="دمشق — حي..." type="text"/></label>
+<label class="text-xs font-extrabold text-slate-700">عدد المستخدمين (اختياري)<input class="bd-input mt-1" dir="ltr" id="bd-sug-users" min="1" placeholder="اتركه فارغاً للتقدير" type="number"/></label>
+<label class="text-xs font-extrabold text-slate-700">مستوى الخدمة<select class="bd-select mt-1" id="bd-sug-level"><option value="0.85">حد أدنى</option><option value="1" selected>مقترح</option><option value="1.25">مريح</option></select></label>
+</div>
+<button class="bd-btn bd-btn-primary w-full" id="bd-sug-generate" type="button">اقترح البرنامج الوظيفي</button>
+<div id="bd-sug-result" class="text-xs leading-6 text-slate-700"></div>
+<div id="bd-sug-actions" class="hidden space-y-2">
+<button class="bd-btn bd-btn-primary w-full" id="bd-sug-apply" type="button">اعتماد وتحويل إلى دوائر المخطط</button>
+<div class="grid grid-cols-4 gap-1.5">
+<button class="bd-btn bd-btn-light" id="bd-sug-png" type="button">PNG</button>
+<button class="bd-btn bd-btn-light" id="bd-sug-svg" type="button">SVG</button>
+<button class="bd-btn bd-btn-light" id="bd-sug-pdf" type="button">PDF</button>
+<button class="bd-btn bd-btn-light" id="bd-sug-csv" type="button">CSV</button>
+</div>
+<p class="text-[10px] text-slate-400">تصدير جدول جاهز للكرتونة بمظهر فاتح. المساحات تقديرات أولية قابلة للتعديل ما لم تكن موثقة بالمصدر.</p>
+</div>
+</div>
 </div>
 <div class="glass-card rounded-3xl p-5 sm:p-6">
 <div class="flex items-center justify-between gap-2 mb-3">
@@ -78,20 +105,21 @@
 </div>
 </aside>
 <!-- Diagram and matrix -->
-<div class="xl:col-span-8 space-y-5">
+<div class="xl:col-span-8 space-y-5 bd-main">
 <div class="glass-card rounded-3xl p-4 sm:p-6">
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
 <div><h2 class="text-lg font-black text-slate-900">مخطط الفقاعات</h2><p class="text-[11px] text-slate-500 mt-1">حجم الفقاعة مرتبط بالمساحة. حدّدها ثم استخدم عجلة الماوس لتعديل الحجم والمساحة معاً، وانقر مرتين لنسخها أو احذفها من لوحة التحكم.</p></div>
 <div class="flex flex-wrap gap-2">
+<button class="bd-btn bd-btn-light" id="bd-zoom-out" type="button" title="تصغير بصرياً دون تغيير المساحات"><i class="fa-solid fa-magnifying-glass-minus"></i> Zoom Out</button>
+<button class="bd-btn bd-btn-light" id="bd-zoom-fit" type="button" title="ملاءمة الشاشة"><i class="fa-solid fa-expand"></i> ملاءمة <span id="bd-zoom-label">100%</span></button>
+<button class="bd-btn bd-btn-light" id="bd-zoom-in" type="button" title="تكبير بصرياً دون تغيير المساحات"><i class="fa-solid fa-magnifying-glass-plus"></i> Zoom In</button>
 <button class="bd-btn bd-btn-light" disabled="" id="bd-reflow" type="button"><i class="fa-solid fa-arrows-rotate"></i> إعادة ترتيب</button>
 <button class="bd-btn bd-btn-light" disabled="" id="bd-export-png" type="button"><i class="fa-solid fa-image"></i> حفظ PNG</button>
 <button class="bd-btn bd-btn-light" disabled="" id="bd-export-json" type="button"><i class="fa-solid fa-file-code"></i> تصدير البيانات</button>
 </div>
 </div>
-<div class="bd-empty" id="bd-empty">
-<div><div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-3xl"><i class="fa-solid fa-circle-nodes"></i></div><h3 class="font-black text-slate-800 mb-2">مخططك الوظيفي سيظهر هنا</h3><p class="text-xs text-slate-500 leading-6 max-w-sm">اختر نوع المبنى والفراغات من اللوحة الجانبية، ثم اضغط «توليد مخطط العلاقات».</p></div>
-</div>
-<div class="hidden" id="bd-canvas-wrap">
+<div class="bd-empty hidden" id="bd-empty" style="display:none"></div>
+<div id="bd-canvas-wrap">
 <svg aria-label="مخطط فقاعات للعلاقات الوظيفية بين الفراغات" id="bd-svg" role="img" viewbox="0 0 900 590"></svg>
 <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
 <div class="flex flex-wrap gap-2">
