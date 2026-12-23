@@ -109,32 +109,6 @@
 <div class="bd-empty hidden" id="bd-empty" style="display:none"></div>
 <div id="bd-canvas-wrap">
 <svg aria-label="مخطط فقاعات للعلاقات الوظيفية بين الفراغات" id="bd-svg" role="img" viewbox="0 0 900 590"></svg>
-<div class="flex flex-wrap items-center justify-between gap-3 mt-4">
-<div class="flex flex-wrap gap-2">
-<button class="bd-btn bd-btn-light" disabled="" id="bd-duplicate-selected" type="button"><i class="fa-regular fa-copy"></i> تكرار الفقاعة المحددة</button>
-<button class="bd-btn" disabled="" id="bd-delete-selected" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3" type="button"><i class="fa-regular fa-trash-can"></i> حذف الفقاعة المحددة</button>
-</div>
-<span class="text-[10px] font-extrabold text-blue-700" id="bd-node-count"></span>
-</div>
-<div class="mt-3 rounded-xl border border-blue-100 bg-blue-50/80 px-3 py-2 text-[10px] leading-6 text-blue-900">
-<i class="fa-solid fa-circle-info ml-1"></i>
-                اسحب الفقاعة لتحريكها، وانقر مرة لتحديدها ثم استخدم عجلة الماوس لتغيير مساحتها. انقر مرتين بالزر الأيسر لتكرارها، أو مرتين بالزر الأيمن لحذفها. يمكنك أيضاً استخدام زري التكرار والحذف أعلاه.
-              </div>
-</div>
-<div class="flex flex-wrap gap-x-4 gap-y-2 mt-4 pt-4 border-t border-slate-100 text-[10px] font-bold text-slate-600">
-<span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#2563eb"></i> عام</span>
-<span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#7c3aed"></i> خاص</span>
-<span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#d97706"></i> خدمي</span>
-<span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#0d9488"></i> موظفون</span>
-<span class="flex items-center gap-1.5"><i class="bd-legend-dot" style="background:#64748b"></i> حركة</span>
-<span class="mr-auto">الفقاعات المتقاربة تندمج بصرياً بروابط عضوية</span>
-</div>
-<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3">
-<div class="rounded-lg bg-slate-50 p-2 text-center"><div class="h-1 rounded bg-rose-400 mb-1.5"></div><span class="text-[9px] font-bold text-slate-600">1 ضعيفة جداً</span></div>
-<div class="rounded-lg bg-slate-50 p-2 text-center"><div class="h-1 rounded bg-slate-400 mb-1.5"></div><span class="text-[9px] font-bold text-slate-600">2 ضعيفة</span></div>
-<div class="rounded-lg bg-slate-50 p-2 text-center"><div class="h-1.5 rounded bg-blue-400 mb-1.5"></div><span class="text-[9px] font-bold text-slate-600">3 متوسطة</span></div>
-<div class="rounded-lg bg-slate-50 p-2 text-center"><div class="h-2 rounded bg-cyan-500 mb-1"></div><span class="text-[9px] font-bold text-slate-600">4 قوية</span></div>
-<div class="rounded-lg bg-slate-50 p-2 text-center"><div class="h-2.5 rounded bg-blue-800 mb-0.5"></div><span class="text-[9px] font-bold text-slate-600">5 أساسية</span></div>
 </div>
 </div>
 <div class="glass-card rounded-3xl p-4 sm:p-6 hidden" id="bd-rel-panel">
@@ -169,7 +143,6 @@
 <h2 class="text-lg font-black text-slate-900 mb-3">البرنامج الوظيفي المقترح</h2>
 <div id="bd-sug-result" class="text-xs leading-6 text-slate-700"></div>
 <div id="bd-sug-actions" class="hidden space-y-2 mt-3">
-<button class="bd-btn bd-btn-primary w-full" id="bd-sug-apply" type="button">اعتماد وتحويل إلى دوائر المخطط</button>
 <div class="grid grid-cols-4 gap-1.5">
 <button class="bd-btn bd-btn-light" id="bd-sug-png" type="button">PNG</button>
 <button class="bd-btn bd-btn-light" id="bd-sug-svg" type="button">SVG</button>

@@ -163,7 +163,7 @@
     const selected = choices.filter(r => r.selected);
     const total = selected.reduce((sum,r) => sum + (Number(r.area)||0),0);
     $('bd-total-area').textContent = `${Math.round(total*10)/10} m²`;
-    $('bd-node-count').textContent = `${selected.length} فراغات مختارة`;
+    (()=>{const e=$('bd-node-count');if(e)e.textContent = `${selected.length} فراغات مختارة`})();
   }
 
   function selectedRooms() {
@@ -201,6 +201,7 @@
   function displayRadius(node) { return node.r; }
   function labelScale(node) { return clamp(displayRadius(node) / 64, .72, 1.4); }
   function clampNodeToCanvas(node) {
+    if(typeof bdZoom!=='undefined'&&bdZoom<1){const w=WIDTH/bdZoom,h=HEIGHT/bdZoom,x0=(WIDTH-w)/2,y0=(HEIGHT-h)/2;node.x=Math.max(x0+node.r+6,Math.min(x0+w-node.r-6,node.x));node.y=Math.max(y0+node.r+6,Math.min(y0+h-node.r-6,node.y));return;}
     const r = displayRadius(node);
     node.x = Math.max(r + 8, Math.min(WIDTH - r - 8, node.x));
     node.y = Math.max(r + 8, Math.min(HEIGHT - r - 8, node.y));
@@ -290,15 +291,15 @@
       <filter id="bd-soft-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity=".12"/></filter>
       <linearGradient id="bd-goo-tint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
     </defs>
-    <rect x="0" y="0" width="${WIDTH}" height="${HEIGHT}" rx="18" fill="#f8fbff"/>
-    <g opacity=".55">${Array.from({length:18},(_,i)=>`<line x1="${i*54}" y1="0" x2="${i*54}" y2="${HEIGHT}" stroke="#dbeafe" stroke-width="1"/>`).join('')}${Array.from({length:12},(_,i)=>`<line x1="0" y1="${i*54}" x2="${WIDTH}" y2="${i*54}" stroke="#dbeafe" stroke-width="1"/>`).join('')}</g>
+    <rect x="-2700" y="-1770" width="6300" height="4130" fill="#f8fbff"/>
+    <g opacity=".55">${Array.from({length:117},(_,i)=>`<line x1="${-2700+i*54}" y1="-1770" x2="${-2700+i*54}" y2="2360" stroke="#dbeafe" stroke-width="1"/>`).join('')}${Array.from({length:77},(_,i)=>`<line x1="-2700" y1="${-1770+i*54}" x2="3600" y2="${-1770+i*54}" stroke="#dbeafe" stroke-width="1"/>`).join('')}</g>
     <g class="bd-metaball-layer" filter="url(#bd-metaball-filter)" opacity=".78" pointer-events="none">${gooMarkup}</g>
     <g>${nodeMarkup}</g>`;
 
     $('bd-empty').classList.add('hidden');
     $('bd-canvas-wrap').classList.remove('hidden');
     $('bd-reflow').disabled=false; $('bd-export-png').disabled=false; $('bd-export-json').disabled=false;
-    $('bd-node-count').textContent=`${nodes.length} فراغات • انقر فقاعة ثم استخدم عجلة الماوس لتغيير مساحتها وحجمها معاً`;
+    const _nc=$('bd-node-count'); if(_nc)_nc.textContent=`${nodes.length} فراغات • انقر فقاعة ثم استخدم عجلة الماوس لتغيير مساحتها وحجمها معاً`;
     if(selectedNodeIndex>=nodes.length)selectedNodeIndex=-1;
     updateSelectedNodeStyle();
   }
@@ -313,9 +314,9 @@
     if (duplicateButton) duplicateButton.disabled = !selected || nodes.length >= 22;
     if (deleteButton) deleteButton.disabled = !selected;
     if(selected){
-      status.textContent=`${nodes.length} فراغات • المحددة: ${selected.name} • عجلة الماوس: تعديل المساحة`;
+      if(status)status.textContent=`${nodes.length} فراغات • المحددة: ${selected.name} • عجلة الماوس: تعديل المساحة`;
     } else {
-      status.textContent=`${nodes.length} فراغات • حدّد فقاعة لتكرارها أو حذفها أو تعديل مساحتها`;
+      if(status)status.textContent=`${nodes.length} فراغات • حدّد فقاعة لتكرارها أو حذفها أو تعديل مساحتها`;
     }
   }
 
@@ -528,7 +529,7 @@
       $('bd-empty').classList.add('hidden');
       $('bd-canvas-wrap').classList.remove('hidden');
       ['bd-reflow','bd-export-png','bd-export-json'].forEach(id => $(id).disabled = true);
-      $('bd-node-count').textContent = 'لا توجد فقاعات في المخطط. اختر فراغات ثم ولّد المخطط من جديد.';
+      (()=>{const e=$('bd-node-count');if(e)e.textContent = 'لا توجد فقاعات في المخطط. اختر فراغات ثم ولّد المخطط من جديد.'})();
       if ($('bd-duplicate-selected')) $('bd-duplicate-selected').disabled = true;
       if ($('bd-delete-selected')) $('bd-delete-selected').disabled = true;
       return;
@@ -633,10 +634,10 @@
   $('bd-reflow').addEventListener('click',()=>{if(!hasDiagram)return;calculatePositions(rooms,false);drawDiagram();});
   $('bd-export-png').addEventListener('click',()=>{if(hasDiagram)exportPng();});
   $('bd-export-json').addEventListener('click',()=>{if(hasDiagram)exportJson();});
-  $('bd-duplicate-selected').addEventListener('click',()=>{
+  $('bd-duplicate-selected')?.addEventListener('click',()=>{
     if(selectedNodeIndex>=0) duplicateBubble(selectedNodeIndex);
   });
-  $('bd-delete-selected').addEventListener('click',()=>{
+  $('bd-delete-selected')?.addEventListener('click',()=>{
     if(selectedNodeIndex>=0) deleteBubble(selectedNodeIndex);
   });
   $('bd-rel-a').addEventListener('change',()=>{
@@ -699,7 +700,7 @@
     }
     lastRightClick = {id: node.id, time: now};
     selectBubble(index);
-    $('bd-node-count').textContent = `لحذف ${node.name}: انقر بالزر الأيمن مرة ثانية خلال أقل من ثانية`;
+    (()=>{const e=$('bd-node-count');if(e)e.textContent = `لحذف ${node.name}: انقر بالزر الأيمن مرة ثانية خلال أقل من ثانية`})();
   });
 
   // Mouse wheel changes the actual room area; the bubble and the m² field stay synchronized.
@@ -825,20 +826,19 @@
     });
     return {...bdSuggestion,spaces};
   }
-  function bdApplySuggestion(){
+  function bdApplySuggestion(silent){
     const sug=bdReadSuggestion(); if(!sug)return;
     const selected=sug.spaces.filter(s=>s.selected);
-    if(selected.length<2){alert('اختر فراغين على الأقل.');return;}
+    if(selected.length<2){if(!silent)alert('اختر فراغين على الأقل.');return;}
     choices=sug.spaces.map(s=>({...s}));
     const forDiagram=selected.slice(0,22);
-    if(selected.length>22)alert('الجدول كامل، لكن المخطط القديم يدعم 22 دائرة كحد أقصى؛ ستظهر أول 22 فراغاً مختاراً في المخطط.');
+    if(selected.length>22&&!silent)alert('الجدول كامل، لكن المخطط القديم يدعم 22 دائرة كحد أقصى؛ ستظهر أول 22 فراغاً مختاراً في المخطط.');
     rooms=forDiagram.map(s=>({...s}));
     selectedNodeIndex=-1;
     buildRelations(programSelect.value,rooms);
     calculatePositions(rooms,false);
     hasDiagram=true;
     renderChoices();renderRelationEditor();drawDiagram();updateSelectedNodeStyle();
-    document.getElementById('bd-svg').scrollIntoView({behavior:'smooth',block:'center'});
   }
   function bdBoardSvg(){
     const sug=bdReadSuggestion(); if(!sug)return '';
@@ -867,7 +867,7 @@
   // كبسة واحدة: يحدد الطالب النوع والإعدادات ويكبس فيظهر البرنامج تحت المخطط،
   // وبعدها أي تعديل أثناء الكتابة يحدّث البرنامج مباشرة دون كبسة ثانية.
   let bdSugLive=false, bdSugTimer=null;
-  $('bd-suggest-open').addEventListener('click',()=>{bdSugLive=true;bdGenerateSuggestion();const card=$('bd-sug-card');if(card)card.scrollIntoView({behavior:'smooth',block:'start'});});
+  $('bd-suggest-open').addEventListener('click',()=>{bdSugLive=true;bdGenerateSuggestion();bdApplySuggestion(true);});
   ['bd-sug-query','bd-sug-land','bd-sug-location','bd-sug-users','bd-sug-level','bd-program'].forEach(id=>{
     const el=$(id); if(!el)return;
     el.addEventListener('input',()=>{
@@ -877,12 +877,12 @@
       bdSugTimer=setTimeout(()=>{
         const u=$('bd-sug-users');
         if(u&&u.dataset.bdAuto==='1'&&id!=='bd-sug-users')u.value='';
-        bdGenerateSuggestion();
+        bdGenerateSuggestion();bdApplySuggestion(true);
       },350);
     });
-    el.addEventListener('change',()=>{if(bdSugLive&&id!=='bd-sug-users'){const u=$('bd-sug-users');if(u&&u.dataset.bdAuto==='1')u.value='';bdGenerateSuggestion();}});
+    el.addEventListener('change',()=>{if(bdSugLive&&id!=='bd-sug-users'){const u=$('bd-sug-users');if(u&&u.dataset.bdAuto==='1')u.value='';bdGenerateSuggestion();bdApplySuggestion(true);}});
   });
-  $('bd-sug-apply').addEventListener('click',bdApplySuggestion);
+  $('bd-sug-result').addEventListener('change',()=>bdApplySuggestion(true));
   $('bd-sug-png').addEventListener('click',()=>bdExportBoard('png'));
   $('bd-sug-svg').addEventListener('click',()=>bdExportBoard('svg'));
   $('bd-sug-pdf').addEventListener('click',()=>bdExportBoard('pdf'));
