@@ -4934,13 +4934,15 @@ function drawIntPersp(x,W,H,variant){
   else drawIntAtrium(x,W,H);
 }
 async function loadExampleLibrary(){
-  if(window.HX_BOARD_EXAMPLE_IMAGES)return;
-  await new Promise(res=>{
-    const sc=document.createElement("script");
-    sc.src="board-example-library.js";
-    sc.onload=res; sc.onerror=res;
-    document.head.appendChild(sc);
-  });
+  if(window.HX_BOARD_EXAMPLE_IMAGES&&window.HX_BOARD_EXAMPLE_IMAGES.length>=8)return;
+  for(const part of ["board-example-library.js","board-example-library-2.js","board-example-library-3.js","board-example-library-4.js"]){
+    await new Promise(res=>{
+      const sc=document.createElement("script");
+      sc.src=part;
+      sc.onload=res; sc.onerror=res;
+      document.head.appendChild(sc);
+    });
+  }
 }
 async function loadExample(){
   await loadExampleLibrary();
