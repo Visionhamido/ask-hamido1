@@ -2947,9 +2947,27 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           && window.hamidoEntitlement && ['custom','visitor'].includes(window.hamidoEntitlement.plan)
           && !window.hamidoEntitlement.tools.includes(targetView)) {
         soundEngine.playClick();
-        showToast(window.hamidoEntitlement.plan === 'visitor'
-          ? 'هذه الأداة للمشتركين فقط. حساب الزائر (3 أيام) يشمل الأدوات الخفيفة، اشترك للوصول إليها.'
-          : 'هذه الأداة غير مشمولة باشتراكك الحالي.', 'error');
+        if (window.hamidoEntitlement.plan === 'visitor') {
+          // Friendly on-screen message for visitors hitting a heavy tool.
+          let m = document.getElementById('hamidoVisitorToolModal');
+          if (!m) {
+            m = document.createElement('div');
+            m.id = 'hamidoVisitorToolModal';
+            m.setAttribute('dir', 'rtl');
+            m.style.cssText = 'position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,9,16,.72);';
+            m.innerHTML = '<div style="max-width:400px;width:100%;background:#fff;color:#0f172a;border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)">'
+              + '<div style="font-size:40px;margin-bottom:6px">🔒</div>'
+              + '<h2 style="font-size:18px;font-weight:900;margin:0 0 8px">هذه الأداة للمشتركين</h2>'
+              + '<p style="font-size:13px;line-height:1.9;color:#475569;margin:0 0 18px">إذا بدك هالأداة وبقية الأدوات، لازم تكون مشترك بالموقع. حساب الزائر (3 أيام) بيخليك تجرّب الأدوات الخفيفة، والاشتراك بيفتحلك كل شي.</p>'
+              + '<button type="button" id="hamidoVisitorToolClose" style="border:0;border-radius:14px;padding:10px 22px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;background:#1d4ed8;color:#fff">تمام، فهمت</button></div>';
+            document.body.appendChild(m);
+            m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
+            document.getElementById('hamidoVisitorToolClose').addEventListener('click', () => { m.style.display = 'none'; });
+          }
+          m.style.display = 'flex';
+        } else {
+          showToast('هذه الأداة غير مشمولة باشتراكك الحالي.', 'error');
+        }
         return;
       }
 
