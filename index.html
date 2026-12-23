@@ -2583,7 +2583,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     function hamidoToolAssetUrl(filename) {
       const clean = String(filename).split('?')[0];
       const ver = clean === 'board-composer.html' ? '20261223-static2'
-        : clean === 'admin.js' ? '20261223-cancel-device-limit' : '20261216-video9';
+        : clean === 'admin.js' ? '20261223-visitor-day1-full' : '20261216-video9';
       return new URL(`tools/${clean}?v=${ver}`, HAMIDO_ASSET_BASE).href;
     }
 
@@ -2948,6 +2948,18 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
           && !window.hamidoEntitlement.tools.includes(targetView)) {
         soundEngine.playClick();
         showToast('هذه الأداة غير مشمولة باشتراكك الحالي.', 'error');
+        return;
+      }
+      // Visitor: day 1 every tool; days 2-3 only Ask Hamido (AI), library,
+      // Bubble Diagram, calculators (quantity + stairs) and interactive map.
+      const HX_VISITOR_LATE_TOOLS = ['library','bubble','calc','map','ai'];
+      if (HX_TOOL_VIEWS.includes(targetView) && !HX_VISITOR_LATE_TOOLS.includes(targetView)
+          && window.hamidoIsAdmin !== true && !window.HX_PREVIEW
+          && window.hamidoEntitlement && window.hamidoEntitlement.plan === 'visitor'
+          && window.hamidoEntitlement.firstLoginAt
+          && Date.now() >= window.hamidoEntitlement.firstLoginAt + 86400000) {
+        soundEngine.playClick();
+        showToast('إذا بدك هالأداة وبقية الأدوات، لازم تكون مشترك بالموقع. باليومين التاني والتالت للزائر بيضل متاح: اسأل حاميدو، المكتبة، Bubble Diagram، حاسبة الكميات والدرج، والخريطة التفاعلية.', 'info');
         return;
       }
 
@@ -4666,10 +4678,24 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
         const days = Number(data.subDays) || (Number(data.subMonths) ? Number(data.subMonths) * 30 : 0);
         window.hamidoEntitlement = {
           plan: ['custom','visitor'].includes(data.plan) ? data.plan : 'all',
-          tools: Array.isArray(data.tools) ? data.tools : []
+          tools: Array.isArray(data.tools) ? data.tools : [],
+          firstLoginAt: data.firstLoginAt && data.firstLoginAt.toDate ? data.firstLoginAt.toDate().getTime() : 0
         };
-        // Visitor (3 days): every tool opens, but export/download/print and
-        // uploading own files are blocked by tools/visitor-guard.js.
+        // Visitor (3 days): day 1 every tool; days 2-3 limited tools only
+        // (enforced in switchView). Export/download/print and uploading own
+        // files are blocked throughout by tools/visitor-guard.js.
+        if (window.hamidoEntitlement.plan === 'visitor' && !window.hamidoVisitorLateTimer) {
+          window.hamidoVisitorLateTimer = setInterval(() => {
+            const ent = window.hamidoEntitlement;
+            if (!ent || ent.plan !== 'visitor' || !ent.firstLoginAt) return;
+            if (Date.now() < ent.firstLoginAt + 86400000) return;
+            const blocked = ['scale','terms','designlab','concept','walls','simulation','furniture','board'];
+            if (blocked.includes(AppState.currentView)) {
+              showToast('خلص اليوم الأول للزائر. إذا بدك بقية الأدوات، لازم تكون مشترك بالموقع.', 'info');
+              switchView('home');
+            }
+          }, 60000);
+        }
         try {
           if (window.hamidoEntitlement.plan === 'visitor') {
             const vf = data.firstLoginAt && data.firstLoginAt.toDate ? data.firstLoginAt.toDate().getTime() : 0;
@@ -4711,6 +4737,7 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
                 expiresAt: Timestamp.fromMillis(stampedExpiry)
               });
               window.hamidoSubscriptionExpiresAt = stampedExpiry;
+              if (window.hamidoEntitlement) window.hamidoEntitlement.firstLoginAt = Date.now();
             } catch (stampError) { console.warn('تعذّر تثبيت أول دخول:', stampError); }
           } else if (Date.now() >= firstMs + days * 86400000) {
             hamidoUpdateSubscriptionBadge(0);

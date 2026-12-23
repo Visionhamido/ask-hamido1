@@ -220,7 +220,7 @@
     return `<div data-sub-row="${escapeHTML(uid)}" class="flex flex-wrap gap-1.5 items-center">
       <details class="relative"><summary class="py-1.5 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-extrabold text-slate-700 cursor-pointer list-none">المدة: ${isVisitor ? 'زائر — 3 أيام' : months === 1 ? 'شهر' : months === 2 ? 'شهران' : '3 شهور'} ▾</summary>
         <select data-sub-months class="mt-1 w-full py-1.5 px-2 rounded-lg border border-slate-200 text-xs font-bold bg-white">
-          <option value="0" ${months===0?'selected':''}>زائر — 3 أيام (كل الأدوات، بلا تصدير أو رفع)</option>
+          <option value="0" ${months===0?'selected':''}>زائر — 3 أيام (يوم أول كل الأدوات، وبعدها أدوات محدودة، بلا تصدير أو رفع)</option>
           <option value="1" ${months===1?'selected':''}>شهر (30 يوم)</option>
           <option value="2" ${months===2?'selected':''}>شهران (60 يوم)</option>
           <option value="3" ${months===3?'selected':''}>3 شهور (90 يوم)</option>
