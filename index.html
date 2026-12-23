@@ -2577,7 +2577,8 @@ d.forEach((b,i)=&gt;{b.onclick=()=&gt;go(i);b.addEventListener(&#x27;animationen
     })();
     function hamidoToolAssetUrl(filename) {
       const clean = String(filename).split('?')[0];
-      return new URL(`tools/${clean}?v=20261216-video9`, HAMIDO_ASSET_BASE).href;
+      const ver = clean === 'board-composer.html' ? '20261223-static2' : '20261216-video9';
+      return new URL(`tools/${clean}?v=${ver}`, HAMIDO_ASSET_BASE).href;
     }
 
     // The Execution section hosts its tools in one shared iframe.

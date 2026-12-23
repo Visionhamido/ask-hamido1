@@ -3278,17 +3278,25 @@ function renderBoard(){
   board.style.aspectRatio=`${m.W} / ${m.H}`;
   board.style.width=(state.zoom*100)+"%";
   board.innerHTML="";
-  /* Fixed example: only the numbered-sections poster (layout 0) is
-     editable; every other layout shows one pre-rendered static poster
-     image, lazy-loaded on selection, so the example stays light.
-     As soon as the student adds their own images all layouts are
-     fully editable again. */
-  if(hasExamples()&&!state.items.some(i=>!i.example)&&(state.layoutIndex>0||state.dominantOn)){
+  /* Fixed example: ONLY the numbered-sections poster (layout 0) is
+     editable. Every other layout in the example shows one single
+     pre-rendered static poster image — no moving, changing or
+     regenerating. Start-over removes the example, then the student
+     adds their own images and every layout is editable again.
+     The check is hasExamples() alone (not "no own images"): a saved
+     snapshot mixing example + own images must still show the fixed
+     poster, which was why the example stayed editable before. */
+  const staticExample=hasExamples()&&(state.layoutIndex>0||state.dominantOn);
+  const regen=$("#regenBtn");
+  if(regen){regen.disabled=staticExample;regen.style.opacity=staticExample?".45":"";regen.style.pointerEvents=staticExample?"none":"";}
+  const rulerB=$("#rulerBtn");
+  if(rulerB){rulerB.disabled=staticExample;rulerB.style.opacity=staticExample?".45":"";}
+  if(staticExample){
     const n=state.dominantOn?5:state.layoutIndex+1;
-    board.innerHTML=`<img alt="مثال ثابت — ${esc(LAYOUTS[state.layoutIndex].name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">`;
+    board.innerHTML=`<img alt="مثال ثابت — ${esc(LAYOUTS[state.layoutIndex].name)}" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none">`;
     const img=board.querySelector("img"),key="__boardStatic"+n;
     if(window[key])img.src=window[key];
-    else{const sc=document.createElement("script");sc.src=`board-static/layout-${n}.js`;
+    else{const sc=document.createElement("script");sc.src=`board-static/layout-${n}.js?v=20261223-static2`;
       sc.onload=()=>{if(img.isConnected)img.src=window[key]||"";};document.head.appendChild(sc);}
     return;
   }
@@ -4948,13 +4956,15 @@ function drawIntPersp(x,W,H,variant){
   else drawIntAtrium(x,W,H);
 }
 async function loadExampleLibrary(){
-  if(window.HX_BOARD_EXAMPLE_IMAGES)return;
-  await new Promise(res=>{
-    const sc=document.createElement("script");
-    sc.src="board-example-library.js";
-    sc.onload=res; sc.onerror=res;
-    document.head.appendChild(sc);
-  });
+  if(window.HX_BOARD_EXAMPLE_IMAGES&&window.HX_BOARD_EXAMPLE_IMAGES.length>=8)return;
+  for(const part of ["board-example-library.js","board-example-library-2.js","board-example-library-3.js","board-example-library-4.js"]){
+    await new Promise(res=>{
+      const sc=document.createElement("script");
+      sc.src=part;
+      sc.onload=res; sc.onerror=res;
+      document.head.appendChild(sc);
+    });
+  }
 }
 async function loadExample(){
   await loadExampleLibrary();
@@ -5923,6 +5933,7 @@ function init(){
     chips.appendChild(b);
   });
   $("#regenBtn").addEventListener("click",()=>{
+    if(hasExamples()&&(state.layoutIndex>0||state.dominantOn))return;
     if($("#cycleTitle").checked)
       state.titleStyle=(state.titleStyle+1)%TITLE_STYLES.length;
     // Regeneration stays inside the chosen layout logic, always: the
