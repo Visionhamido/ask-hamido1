@@ -7,7 +7,7 @@
 /* Ask Hamido auto-update: if a newer version is published, reload once
    with a cache-busting query so visitors never stay on a stale cached page. */
 (function(){try{
-  var HX_VERSION='20261224-fix4';
+  var HX_VERSION='20261224-noise-colors1';
   var base=location.pathname.replace(/[^/]*$/,'');
   fetch(base+'version.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.json():null;})
@@ -50,7 +50,7 @@ const a0_0x52f6ea=a0_0x3e37;function a0_0x3e37(_0xd47142,_0x1480fa){_0xd47142=_0
 @media(min-width:1024px){.glass-header{min-height:144px}}.glass-header nav{min-height:38px}.glass-header nav .nav-pill,.glass-header nav .hx-top{height:38px;min-height:38px;line-height:1.25;white-space:nowrap;flex:none}#brandLogoBtn>div:last-child{min-width:190px}#brandLogoBtn span{line-height:1.35}#brandLogoBtn p{line-height:1.5;white-space:nowrap}@media(max-width:479px){#brandLogoBtn>div:last-child{min-width:150px}}.glass-header nav .hx-dd{flex:none}main{min-height:calc(100dvh - 220px)}@media(min-width:480px){main{min-height:calc(100dvh - 180px)}}
 @media(min-width:640px){main{min-height:calc(100dvh - 144px)}}.fa-solid,.fa-brands,.fa-regular{display:inline-block;width:1em;min-width:1em;text-align:center;line-height:1}
 </style>
-<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2"/><link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscRiyS.woff2"/><link rel="stylesheet" href="assets/site.css?v=20261224-fix4"/>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2"/><link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscRiyS.woff2"/><link rel="stylesheet" href="assets/site.css?v=20261224-noise-colors1"/>
 <!-- Google Fonts @font-face rules are unified in assets/site.css -->
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -1402,7 +1402,7 @@ function startWelcomeScene(){
   [&#x27;loadeddata&#x27;,&#x27;canplay&#x27;,&#x27;canplaythrough&#x27;,&#x27;playing&#x27;,&#x27;timeupdate&#x27;].forEach(ev=&gt;video.addEventListener(ev,ready));
   const posterWatch=setInterval(()=&gt;{if(video.dataset.ready){clearInterval(posterWatch);return;}if(video.readyState&gt;=2||video.currentTime&gt;0)ready();},250);
   setTimeout(()=&gt;clearInterval(posterWatch),30000);
-  hxLoadB64Asset(&#x27;assets/welcome-bg.webp.b64?v=20261224-fix4&#x27;,&#x27;image/webp&#x27;).then(url=&gt;{const amb=document.getElementById(&#x27;ambient&#x27;);if(amb){amb.style.backgroundImage=&#x27;url(&#x27;+url+&#x27;)&#x27;;amb.classList.add(&#x27;hx-bg-ready&#x27;);}}).catch(()=&gt;{});
+  hxLoadB64Asset(&#x27;assets/welcome-bg.webp.b64?v=20261224-noise-colors1&#x27;,&#x27;image/webp&#x27;).then(url=&gt;{const amb=document.getElementById(&#x27;ambient&#x27;);if(amb){amb.style.backgroundImage=&#x27;url(&#x27;+url+&#x27;)&#x27;;amb.classList.add(&#x27;hx-bg-ready&#x27;);}}).catch(()=&gt;{});
   hxLoadB64Asset(&#x27;assets/welcome-model-poster.webp.b64?v=20261216-video1&#x27;,&#x27;image/webp&#x27;)
     .then(url=&gt;{if(video.dataset.ready)return;if(poster)poster.src=url;})
     .catch(()=&gt;{});
