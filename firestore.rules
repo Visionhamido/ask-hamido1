@@ -66,7 +66,7 @@ service cloud.firestore {
     }
     match /users/{uid} {
       allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
-      allow create, update: if isSignedIn() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'specialty', 'lastLogin', 'createdAt', 'favorites']) && request.resource.data.email == request.auth.token.email && (!('name' in request.resource.data) || request.resource.data.name.size() <= 100) && (!('specialty' in request.resource.data) || request.resource.data.specialty.size() <= 100) && (!('favorites' in request.resource.data) || request.resource.data.favorites.size() <= 500);
+      allow create, update: if isSignedIn() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'specialty', 'lastLogin', 'createdAt', 'reregisteredAt', 'favorites']) && request.resource.data.email == request.auth.token.email && (!('name' in request.resource.data) || request.resource.data.name.size() <= 100) && (!('specialty' in request.resource.data) || request.resource.data.specialty.size() <= 100) && (!('favorites' in request.resource.data) || request.resource.data.favorites.size() <= 500);
       allow delete: if false;
     }
     match /termSuggestions/{id} {
