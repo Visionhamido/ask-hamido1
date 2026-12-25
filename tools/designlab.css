@@ -26,3 +26,11 @@
 .dl-dropdown .dl-scale-control select{flex:1;min-width:0;border:0;background:transparent;color:#10213f;font-family:'Cairo',Tahoma,sans-serif;font-size:11px;font-weight:900;outline:none;cursor:pointer}
 .dl-dropdown .dl-panel-body{overflow:visible}
 @media(max-width:760px){.dl-tools-column{overflow:visible!important}.dl-tools-grid{grid-template-columns:repeat(3,1fr)}.dl-tools-grid .dl-tool[data-tool="select"]{grid-column:1/-1}}
+/* Mo: drawing buttons icon-only, every button exactly the same size. */
+.dl-tools-grid{grid-template-columns:repeat(4,44px);justify-content:space-between;gap:6px}
+.dl-tools-grid .dl-tool{width:44px;height:44px;min-width:44px;padding:0;font-size:16px}
+.dl-tools-grid .dl-tool[data-tool="select"]{grid-column:auto}
+.dl-multi-tree{display:inline-flex;align-items:flex-end;gap:1px;line-height:1}
+.dl-multi-tree i{font-size:11px}
+.dl-multi-tree i:nth-child(2){font-size:16px;margin:0 -3px}
+@media(max-width:760px){.dl-tools-grid{grid-template-columns:repeat(4,44px);justify-content:space-evenly}}
