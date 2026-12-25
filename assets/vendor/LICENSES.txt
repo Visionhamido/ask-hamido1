@@ -5,6 +5,7 @@ Third-party libraries self-hosted for Ask Hamido. Each file retains its original
 - Three.js OrbitControls r128 (orbit-controls-r128.js) — MIT License — https://threejs.org
 - MapLibre GL JS 4.7.1 (maplibre-gl.js, maplibre-gl.css) — BSD-3-Clause License — https://maplibre.org
 - PMTiles 3.2.0 (pmtiles.js) — BSD-3-Clause License — https://github.com/protomaps/PMTiles
+- mapbox-gl-rtl-text 0.2.3 (mapbox-gl-rtl-text.min.js) — BSD-2-Clause License, copyright (c) 2017 Mapbox; derived from ICU (Unicode, Inc.) — https://github.com/mapbox/mapbox-gl-rtl-text
 - Turf 7.5.1 (turf.min.js) — MIT License — https://turfjs.org
 - Firebase JavaScript SDK 10.12.0 (firebase-app.js, firebase-auth.js, firebase-firestore.js) — Apache License 2.0 — https://firebase.google.com
 - Font Awesome Free 6.5.2 (font-awesome.css, fonts embedded) — Icons CC BY 4.0, Fonts SIL OFL 1.1, Code MIT — https://fontawesome.com
