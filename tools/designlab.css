@@ -34,3 +34,6 @@
 .dl-multi-tree i{font-size:11px}
 .dl-multi-tree i:nth-child(2){font-size:16px;margin:0 -3px}
 @media(max-width:760px){.dl-tools-grid{grid-template-columns:repeat(4,44px);justify-content:space-evenly}}
+/* Mo: name/colour/opacity controls always visible in Properties & Analysis. */
+#dl-selected-fields{display:block}
+#dl-selected-fields [data-prop]:disabled{opacity:.55;background:#f1f5f9;cursor:not-allowed}
