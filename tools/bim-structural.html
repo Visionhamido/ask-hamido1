@@ -356,7 +356,7 @@
       <div id="slabToolsPanel">
         <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-slate-700">
           <h2 class="font-extrabold text-xs text-sky-400"><i class="fa-solid fa-compass-drafting ml-1"></i>أدوات نمذجة الغرف والبلاطات</h2>
-          <button type="button" class="panel-toggle" onclick="togglePanel('slabToolsPanel')" title="طي أو فتح أدوات البلاطات">−</button>
+          <button type="button" class="panel-toggle" onclick="togglePanel('slabToolsPanel')" title="طي أو فتح أدوات البلاطات" aria-label="طي أو فتح أدوات البلاطات">−</button>
           <span class="text-[10px] mono bg-slate-800 px-1.5 py-0.5 rounded text-slate-300" id="liveScalePill">1:100</span>
         </div>
 
@@ -722,9 +722,9 @@
               <input type="range" id="sectionCutSlider" min="5" max="95" value="50" class="w-24 accent-amber-400 cursor-pointer" oninput="renderAll()" />
             </label>
             <div class="flex items-center gap-1">
-              <button type="button" class="tool-btn cad-export-btn" onclick="changeSectionZoom(-0.5)" title="تصغير المقطع">−</button>
+              <button type="button" class="tool-btn cad-export-btn" onclick="changeSectionZoom(-0.5)" title="تصغير المقطع" aria-label="تصغير المقطع">−</button>
               <span id="sectionZoomLabel" class="mono text-[10px] text-amber-200 min-w-10 text-center">200%</span>
-              <button type="button" class="tool-btn cad-export-btn" onclick="changeSectionZoom(0.5)" title="تكبير المقطع">+</button>
+              <button type="button" class="tool-btn cad-export-btn" onclick="changeSectionZoom(0.5)" title="تكبير المقطع" aria-label="تكبير المقطع">+</button>
               <button type="button" class="tool-btn cad-export-btn" onclick="fitSectionZoom()" title="ملاءمة المقطع">ملاءمة</button>
             </div>
             <label class="text-[10px] text-slate-400 flex items-center gap-1"><input id="sectionShowRebar" type="checkbox" checked onchange="renderAll()"/>تفاصيل التسليح</label>
@@ -750,7 +750,7 @@
     <aside id="bimOutputsPanel" class="bg-slate-900 border border-slate-700 rounded-xl p-3 flex flex-col gap-3">
       <div class="panel-drag-handle flex items-center justify-between gap-2 pb-1.5 mb-1 border-b border-slate-700" id="bimOutputsDragHandle">
           <h2 class="font-extrabold text-xs text-emerald-400"><i class="fa-solid fa-diagram-project ml-1"></i>مخرجات نموذج BIM</h2>
-          <button type="button" class="panel-toggle" onclick="togglePanel('bimOutputsPanel')" title="تصغير أو توسيع المخرجات">−</button>
+          <button type="button" class="panel-toggle" onclick="togglePanel('bimOutputsPanel')" title="تصغير أو توسيع المخرجات" aria-label="تصغير أو توسيع المخرجات">−</button>
       </div>
       <div class="panel-content flex flex-col gap-3">
       <div>
