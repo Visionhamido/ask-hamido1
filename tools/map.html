@@ -43,6 +43,7 @@
 <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_290px]">
 <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100" id="mapStage" style="height:68vh;min-height:440px">
 <div id="mapCanvas" style="position:absolute;top:0;right:0;bottom:0;left:0;"></div>
+<div class="hidden absolute inset-0 z-20 cursor-crosshair" id="mapExportRectOverlay" style="touch-action:none"><div class="hidden absolute border-2 border-dashed border-blue-600 bg-blue-600/10" id="mapExportRectBox"></div></div>
 <div class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-10 px-4 py-2 rounded-xl bg-white/95 border border-amber-300 text-amber-800 text-xs font-bold shadow" id="mapStatus"></div>
 <canvas class="hidden absolute inset-0 w-full h-full cursor-pointer transition-opacity duration-500" id="studyCanvas"></canvas>
 <div aria-live="polite" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center gap-5 bg-slate-950/55 backdrop-blur-sm opacity-0 transition-opacity duration-500" id="studyLoader" role="status">
@@ -144,6 +145,10 @@
 <div class="grid grid-cols-2 gap-2 mt-3">
 <button class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer" id="mapExportPng" type="button"><i class="fa-solid fa-file-image ml-1"></i> تصدير PNG</button>
 <button class="px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold cursor-pointer" id="mapExportGlb" type="button"><i class="fa-solid fa-cube ml-1"></i> تصدير 3D GLB</button>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-2">
+<button class="px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer" id="mapExportRect" type="button"><i class="fa-regular fa-square ml-1"></i> تصدير مستطيل</button>
+<select class="px-2 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer" id="mapExportQuality" aria-label="دقة التصدير"><option value="low">دقة منخفضة</option><option value="normal" selected>دقة عادية</option><option value="ultra">دقة مرتفعة جداً جداً</option></select>
 </div>
 <p class="text-[11px] text-slate-500 mt-3 leading-5">الماوس: سحب للتحريك، عجلة الماوس للزوم، Ctrl + سحب للتدوير. على الجوال: إصبعان للزوم والتدوير.</p>
 </div>
