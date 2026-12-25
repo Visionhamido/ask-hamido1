@@ -6,16 +6,16 @@
 @media(max-width:820px){#af-root{grid-template-columns:minmax(0,1fr)}#af-root>div:nth-child(2){order:2}}#af-tools,.row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}button,select{background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;font:700 12px 'Cairo','Tajawal',system-ui,sans-serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}button:active{transform:translateY(1px)}button.on{background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#fff;border-color:#1d4ed8;box-shadow:0 5px 13px rgba(29,78,216,.2)}button:disabled{opacity:.42;cursor:not-allowed}canvas{width:100%;aspect-ratio:3/2;border:1px solid #000;border-radius:14px;background:#000;touch-action:none;display:block;box-shadow:inset 0 1px 3px rgba(15,41,100,.04)}label{display:block;margin-bottom:10px;color:#334155;font-weight:700}label b{color:#1d4ed8;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#2563eb}input[type=color]{width:42px;height:30px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:2px}#af-gr{height:8px;border-radius:999px;overflow:hidden}#af-hint{margin:9px 0 0;padding:9px 11px;border-radius:10px;background:#eff6ff;border:1px solid #dbeafe;color:#1e40af;line-height:1.8;font-size:11px}.sim-media-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 10px;padding:9px 10px;border:1px solid #dbeafe;border-radius:12px;background:linear-gradient(135deg,#f8fbff,#eff6ff)}.sim-media-tools .sim-media-title{font-size:11px;font-weight:900;color:#1e3a8a;margin-left:3px}.sim-media-tools button{padding:7px 10px;font-size:11px}.sim-media-tools .sim-record{background:#0b1f4d;color:#fff;border-color:#0b1f4d}.sim-media-tools .sim-record.recording{background:#b91c1c;border-color:#b91c1c;color:#fff}.sim-media-tools .sim-media-status{flex-basis:100%;font-size:10px;color:#64748b;min-height:15px}.sim-acoustic-panel{background:linear-gradient(180deg,#fff,#f8fbff)!important;color:#0f172a!important;border:1px solid #dbeafe!important;border-radius:14px!important;box-shadow:0 6px 18px rgba(15,41,100,.06)}.sim-acoustic-panel #ac-out{color:#334155}.sim-acoustic-panel select{background:#fff!important;color:#1e293b!important;border:1px solid #cbd5e1!important}.sim-acoustic-panel [style*="background:#1c2b3d"]{background:#e2e8f0!important}
 @media(max-width:520px){body{padding:9px}#sim-header{padding:13px 15px}#sim-header .sim-version{display:none}#af-root{padding:10px;gap:10px}.sim-tabs button{min-width:0;flex:1;padding:9px 10px}}.sim-tabs button{position:relative;overflow:hidden}.sim-tabs button[data-load="loading"]::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#38bdf8,#1d4ed8,transparent);background-size:200% 100%;animation:simload .9s linear infinite}
 @keyframes simload{from{background-position:200% 0}to{background-position:-200% 0}}.sim-tabs button.active[data-load]::after{display:none}
-</style><link rel="stylesheet" href="../assets/vendor/fonts/cairo.css"><link rel="stylesheet" href="../assets/vendor/fonts/marcellus.css?v=20261225-identity8"><style id="hamido-unified-ui">
+</style><link rel="stylesheet" href="../assets/vendor/fonts/cairo.css"><link rel="stylesheet" href="../assets/vendor/fonts/marcellus.css?v=20261225-identity9"><style id="hamido-unified-ui">
 /* تصميم أزرار وخط موحّد متل Bubble Diagram: Cairo بكل واجهة الأداة،
    أزرار فاتحة بحد أزرق خفيف، وبلا حيز/شريط أزرق فوق البانلز. */
 body *:not(.board):not(.board *){font-family:'Marcellus','Cairo',Tahoma,sans-serif!important}
 body .fa-solid,body .fa-regular{font-family:"Font Awesome 6 Free"!important}
 body .fa-brands{font-family:"Font Awesome 6 Brands"!important}
-button:not([style*="background"]):not([class*="swatch"]):not([class*="preset"]):not(.board button){
+button:not([style*="background"]):not([class*="swatch"]):not([class*="preset"]):not(.board button):not(.btn-royal):not(.hx-lib):not(.hx-details-btn):not(.bd-btn-primary):not(.btn-primary):not(.primary):not(.active):not(.is-active):not(.selected):not(.on):not(.cc-tab-on):not([aria-pressed="true"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not(.nav-btn):not(.tool-btn):not(.cad-export-btn):not(.bd-btn-light):not(.dl-tool):not(.dl-mini-btn):not(.dl-canvas-button):not(.tr-icon-btn):not(.btn):not(.hx-collapse-toggle):not(.dl-dropdown-head):not(.star-btn):not(.panel-toggle):not(.ep-chevron):not(.gd-ib):not(.dl-tab):not(.dl-preset){
   background:#dbeafe!important;color:#172554!important;border:1.5px solid #3b82f6!important;
   border-radius:12px!important;font-weight:800;box-shadow:none!important}
-button:not([style*="background"]):not([class*="swatch"]):not([class*="preset"]):not(.board button):hover{background:#bfdbfe!important;border-color:#2563eb!important}
+button:not([style*="background"]):not([class*="swatch"]):not([class*="preset"]):not(.board button):not(.btn-royal):not(.hx-lib):not(.hx-details-btn):not(.bd-btn-primary):not(.btn-primary):not(.primary):not(.active):not(.is-active):not(.selected):not(.on):not(.cc-tab-on):not([aria-pressed="true"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not(.nav-btn):not(.tool-btn):not(.cad-export-btn):not(.bd-btn-light):not(.dl-tool):not(.dl-mini-btn):not(.dl-canvas-button):not(.tr-icon-btn):not(.btn):not(.hx-collapse-toggle):not(.dl-dropdown-head):not(.star-btn):not(.panel-toggle):not(.ep-chevron):not(.gd-ib):not(.dl-tab):not(.dl-preset):hover{background:#bfdbfe!important;border-color:#2563eb!important}
 button.primary,button.btn-primary,button.bd-btn-primary,button.active,button.is-active,button.selected,button[aria-pressed="true"]{
   background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important;border-color:#1d4ed8!important;box-shadow:0 6px 16px rgba(29,78,216,.28)!important}
 button:disabled{opacity:.45}
@@ -91,6 +91,124 @@ button[class*="text-blue-"],button[class*="border-blue-"]{
 button[class*="bg-blue-50"] *,button[class*="bg-blue-100"] *,button[class*="bg-sky-50"] *,
 button[class*="bg-sky-100"] *,button[class*="text-blue-"] *,button[class*="border-blue-"] *{
   color:#fff!important;fill:#fff!important;stroke:#fff!important}
+</style><style id="hamido-identity9">
+/* identity9: متل المعاينة بالضبط — fill أزرق Home غامق متدرّج
+   linear-gradient(135deg,#1d4ed8,#0284c7) والكتابة والأيقونة بيضاء باينة،
+   مو أزرق فاتح. خصوصية عالية حتى ما تغلبها قاعدة الأزرق الفاتح القديمة. */
+html body button.btn-royal.btn-royal.btn-royal,
+html body button.hx-lib.hx-lib.hx-lib,
+html body button.hx-details-btn.hx-details-btn.hx-details-btn,
+html body button.bd-btn-primary.bd-btn-primary.bd-btn-primary,
+html body button.btn-primary.btn-primary.btn-primary,
+html body button.primary.primary.primary,
+html body button.active.active.active,
+html body button.is-active.is-active.is-active,
+html body button.selected.selected.selected,
+html body button.on.on.on,
+html body button.cc-tab-on.cc-tab-on.cc-tab-on,
+html body button[aria-pressed="true"][aria-pressed="true"][aria-pressed="true"],
+html body button[class*="bg-blue-600"][class*="bg-blue-600"][class*="bg-blue-600"],
+html body button[class*="bg-blue-700"][class*="bg-blue-700"][class*="bg-blue-700"],
+html body button[class*="bg-blue-50"][class*="bg-blue-50"][class*="bg-blue-50"],
+html body button[class*="bg-blue-100"][class*="bg-blue-100"][class*="bg-blue-100"],
+html body button[class*="bg-sky-50"][class*="bg-sky-50"][class*="bg-sky-50"],
+html body button[class*="bg-sky-100"][class*="bg-sky-100"][class*="bg-sky-100"],
+html body button.btn.btn.btn:not(.alt),
+html body label.btn.btn.btn,
+html body .nav-pill.active-nav.active-nav.active-nav,
+html body button[onclick^="quickAsk"][onclick^="quickAsk"][onclick^="quickAsk"],
+html body button#tr-go#tr-go,
+html body button#tr-add-btn#tr-add-btn,
+html body button#tr-more#tr-more,
+html body button#tr-count#tr-count,
+html body button#mapSearchBtn#mapSearchBtn,
+html body button#studyBtn#studyBtn,
+html body button#drawFinish#drawFinish,
+html body button#map3dForce#map3dForce,
+html body button#mapExportPng#mapExportPng,
+html body button#mapExportGlb#mapExportGlb,
+html body button#mapExportRect#mapExportRect,
+html body button#studyExportRect#studyExportRect,
+html body button#studyExport#studyExport,
+html body button#studyExportGlb#studyExportGlb,
+html body #tb button,
+html body #view-calc .cc-res,
+html body button.btn-royal.btn-royal.btn-royal:hover,
+html body button.hx-lib.hx-lib.hx-lib:hover,
+html body button.hx-details-btn.hx-details-btn.hx-details-btn:hover,
+html body button.bd-btn-primary.bd-btn-primary.bd-btn-primary:hover,
+html body button.btn-primary.btn-primary.btn-primary:hover,
+html body button.primary.primary.primary:hover,
+html body button.active.active.active:hover,
+html body button.is-active.is-active.is-active:hover,
+html body button.selected.selected.selected:hover,
+html body button.on.on.on:hover,
+html body button.cc-tab-on.cc-tab-on.cc-tab-on:hover,
+html body button[aria-pressed="true"][aria-pressed="true"][aria-pressed="true"]:hover,
+html body button[class*="bg-blue-600"][class*="bg-blue-600"][class*="bg-blue-600"]:hover,
+html body button[class*="bg-blue-700"][class*="bg-blue-700"][class*="bg-blue-700"]:hover,
+html body button[class*="bg-blue-50"][class*="bg-blue-50"][class*="bg-blue-50"]:hover,
+html body button[class*="bg-blue-100"][class*="bg-blue-100"][class*="bg-blue-100"]:hover,
+html body button[class*="bg-sky-50"][class*="bg-sky-50"][class*="bg-sky-50"]:hover,
+html body button[class*="bg-sky-100"][class*="bg-sky-100"][class*="bg-sky-100"]:hover,
+html body button.btn.btn.btn:not(.alt):hover,
+html body label.btn.btn.btn:hover,
+html body .nav-pill.active-nav.active-nav.active-nav:hover,
+html body button[onclick^="quickAsk"][onclick^="quickAsk"][onclick^="quickAsk"]:hover,
+html body button#tr-go#tr-go:hover,
+html body button#tr-add-btn#tr-add-btn:hover,
+html body button#tr-more#tr-more:hover,
+html body button#tr-count#tr-count:hover,
+html body button#mapSearchBtn#mapSearchBtn:hover,
+html body button#studyBtn#studyBtn:hover,
+html body button#drawFinish#drawFinish:hover,
+html body button#map3dForce#map3dForce:hover,
+html body button#mapExportPng#mapExportPng:hover,
+html body button#mapExportGlb#mapExportGlb:hover,
+html body button#mapExportRect#mapExportRect:hover,
+html body button#studyExportRect#studyExportRect:hover,
+html body button#studyExport#studyExport:hover,
+html body button#studyExportGlb#studyExportGlb:hover,
+html body #tb button:hover,
+html body #view-calc .cc-res:hover{background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;box-shadow:0 6px 20px rgba(29,78,216,.42)!important;outline:none!important}
+html body button.btn-royal.btn-royal.btn-royal *,
+html body button.hx-lib.hx-lib.hx-lib *,
+html body button.hx-details-btn.hx-details-btn.hx-details-btn *,
+html body button.bd-btn-primary.bd-btn-primary.bd-btn-primary *,
+html body button.btn-primary.btn-primary.btn-primary *,
+html body button.primary.primary.primary *,
+html body button.active.active.active *,
+html body button.is-active.is-active.is-active *,
+html body button.selected.selected.selected *,
+html body button.on.on.on *,
+html body button.cc-tab-on.cc-tab-on.cc-tab-on *,
+html body button[aria-pressed="true"][aria-pressed="true"][aria-pressed="true"] *,
+html body button[class*="bg-blue-600"][class*="bg-blue-600"][class*="bg-blue-600"] *,
+html body button[class*="bg-blue-700"][class*="bg-blue-700"][class*="bg-blue-700"] *,
+html body button[class*="bg-blue-50"][class*="bg-blue-50"][class*="bg-blue-50"] *,
+html body button[class*="bg-blue-100"][class*="bg-blue-100"][class*="bg-blue-100"] *,
+html body button[class*="bg-sky-50"][class*="bg-sky-50"][class*="bg-sky-50"] *,
+html body button[class*="bg-sky-100"][class*="bg-sky-100"][class*="bg-sky-100"] *,
+html body button.btn.btn.btn:not(.alt) *,
+html body label.btn.btn.btn *,
+html body .nav-pill.active-nav.active-nav.active-nav *,
+html body button[onclick^="quickAsk"][onclick^="quickAsk"][onclick^="quickAsk"] *,
+html body button#tr-go#tr-go *,
+html body button#tr-add-btn#tr-add-btn *,
+html body button#tr-more#tr-more *,
+html body button#tr-count#tr-count *,
+html body button#mapSearchBtn#mapSearchBtn *,
+html body button#studyBtn#studyBtn *,
+html body button#drawFinish#drawFinish *,
+html body button#map3dForce#map3dForce *,
+html body button#mapExportPng#mapExportPng *,
+html body button#mapExportGlb#mapExportGlb *,
+html body button#mapExportRect#mapExportRect *,
+html body button#studyExportRect#studyExportRect *,
+html body button#studyExport#studyExport *,
+html body button#studyExportGlb#studyExportGlb *,
+html body #tb button *,
+html body #view-calc .cc-res *{color:#fff!important;fill:#fff!important;stroke:#fff!important}
 </style></head><body>
 <div><div id="af-root"><div><div id="af-tools"><button data-t="probe" class=on>قراءة</button><button data-t="room">غرفة</button><button data-t="wall">جدار</button><button data-t="op">فتحة</button><button data-t="sel">تحديد</button><button data-t="circ">عمود</button><button data-t="er">ممحاة</button></div><canvas id="af-cv" tabindex="0"></canvas><p id="af-hint"></p></div>
 <div><label>اتجاه الرياح <b id="af-av"></b><input type="range" id="af-an" min="0" max="315" step="45" value="0"></label><label>سرعة الرياح <b id="af-sv"></b><input type="range" id="af-sp" min="1" max="12" step="0.5" value="5"></label><label>حركة الجزيئات <b id="af-vcv"></b><input type="range" id="af-vc" min="0.3" max="2" step="0.05" value="1"></label>
