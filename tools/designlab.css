@@ -37,3 +37,13 @@
 /* Mo: name/colour/opacity controls always visible in Properties & Analysis. */
 #dl-selected-fields{display:block}
 #dl-selected-fields [data-prop]:disabled{opacity:.55;background:#f1f5f9;cursor:not-allowed}
+
+/* identity3: أبيض افتراضياً، والمفعّل/المكبوس أزرق Home بكتابة بيضاء، بلا أزرق فاتح */
+.bd-btn-light,.dl-tools-grid .dl-tool,.dl-mini-btn,.dl-canvas-button,.tr-icon-btn{
+  background:#fff!important;color:#0f172a!important;border:1px solid #d7e0ec!important;box-shadow:0 2px 8px rgba(15,23,42,.06)!important;outline:none!important}
+.bd-btn-light:hover,.dl-tools-grid .dl-tool:hover,.dl-mini-btn:hover,.dl-canvas-button:hover,.tr-icon-btn:hover{
+  background:#fff!important;border-color:#c3d2e6!important}
+.bd-btn-light:active,.bd-btn-light[aria-pressed="true"],.dl-tools-grid .dl-tool.active,
+.dl-mini-btn:active,.dl-canvas-button:active,.tr-icon-btn:active{
+  background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important;outline:none!important}
+.dl-tools-grid .dl-tool.active i{color:#fff!important}

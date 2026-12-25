@@ -31,3 +31,13 @@
 .bd-draw-preview{fill:none;stroke:#7c3aed;stroke-width:3;stroke-linecap:round;stroke-dasharray:8 6;opacity:.75}
 .bd-halo-control{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;color:#1e3a8a;font-size:11px;font-weight:900}
 .bd-halo-control input{width:92px;accent-color:#2563eb}
+
+/* identity3: أبيض افتراضياً، والمفعّل/المكبوس أزرق Home بكتابة بيضاء، بلا أزرق فاتح */
+.bd-btn-light,.dl-tools-grid .dl-tool,.dl-mini-btn,.dl-canvas-button,.tr-icon-btn{
+  background:#fff!important;color:#0f172a!important;border:1px solid #d7e0ec!important;box-shadow:0 2px 8px rgba(15,23,42,.06)!important;outline:none!important}
+.bd-btn-light:hover,.dl-tools-grid .dl-tool:hover,.dl-mini-btn:hover,.dl-canvas-button:hover,.tr-icon-btn:hover{
+  background:#fff!important;border-color:#c3d2e6!important}
+.bd-btn-light:active,.bd-btn-light[aria-pressed="true"],.dl-tools-grid .dl-tool.active,
+.dl-mini-btn:active,.dl-canvas-button:active,.tr-icon-btn:active{
+  background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important;outline:none!important}
+.dl-tools-grid .dl-tool.active i{color:#fff!important}
