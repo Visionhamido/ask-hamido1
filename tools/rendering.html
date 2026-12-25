@@ -79,33 +79,33 @@ button:disabled{opacity:.45}
   <div class="styles" id="styles"></div>
   <div class="row"><span>Family</span><input type="range" id="famHue" min="0" max="360" step="1" value="210" style="background:linear-gradient(to left,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);border-radius:6px;height:14px;-webkit-appearance:none;appearance:none"></div>
   <div class="row prominent"><span>Greyscale</span><button class="btn alt" id="famGreyBtn">Greyscale</button></div>
-  <div class="row"><span>Grey Tone</span><input type="range" id="famGrey" min="0" max="1" step="0.01" value="0.5" style="background:linear-gradient(to left,#111,#888,#fff);border-radius:6px;height:14px;-webkit-appearance:none;appearance:none"></div>
+  <div class="row"><span>Tone</span><input type="range" id="famGrey" min="0" max="1" step="0.01" value="0.5" style="background:linear-gradient(to left,#111,#888,#fff);border-radius:6px;height:14px;-webkit-appearance:none;appearance:none"></div>
   </div></details>
 <details class="acc"><summary>التسويد والجدران</summary><div class="acc-body">
   <div class="row prominent"><span>لون التسويد</span><input type="color" id="cCut" class="bigcolor" value="#111111"></div>
-  <div class="row"><span>سواد التسويد</span><input type="range" id="cutDark" min="0" max="1" step="0.05" value="0"></div>
+  <div class="row"><span>Darkness</span><input type="range" id="cutDark" min="0" max="1" step="0.05" value="0"></div>
   <button class="btn alt" id="cutBlackBtn" style="margin:2px 0 8px">تسويد أسود</button>
-  <div class="row"><span>Drop shadow تحت الجدران</span><input type="checkbox" id="dropShadowOn" checked></div>
-  <div class="row prominent"><span>لون الـDrop shadow</span><input type="color" id="cDsColor" class="bigcolor" value="#000000"></div>
-  <div class="row"><span>بعد الـDrop shadow Distance</span><input type="range" id="dropShadow" min="0" max="2" step="0.05" value="0.7"></div>
-  <div class="row"><span>انتشار الـDrop shadow Spread</span><input type="range" id="dsSpread" min="0" max="2" step="0.05" value="0.25"></div>
-  <div class="row"><span>شفافية الـDrop shadow Opacity</span><input type="range" id="dsOpacity" min="0" max="1" step="0.01" value="0.42"></div>
-  <div class="row"><span>نعومة الـDrop shadow Smoothness</span><input type="range" id="dsSmooth" min="0" max="2" step="0.05" value="0.7"></div>
-  <div class="row"><span>تدرج الـDrop shadow Gradient</span><input type="range" id="dsGradient" min="0" max="1" step="0.01" value="0.35"></div>
+  <div class="row"><span>Shadow</span><input type="checkbox" id="dropShadowOn" checked></div>
+  <div class="row prominent"><span>Color</span><input type="color" id="cDsColor" class="bigcolor" value="#000000"></div>
+  <div class="row"><span>Length</span><input type="range" id="dropShadow" min="0" max="2" step="0.05" value="0.7"></div>
+  <div class="row"><span>Spread</span><input type="range" id="dsSpread" min="0" max="2" step="0.05" value="0.25"></div>
+  <div class="row"><span>Opacity</span><input type="range" id="dsOpacity" min="0" max="1" step="0.01" value="0.42"></div>
+  <div class="row"><span>Smoothness</span><input type="range" id="dsSmooth" min="0" max="2" step="0.05" value="0.7"></div>
+  <div class="row"><span>Gradient</span><input type="range" id="dsGradient" min="0" max="1" step="0.01" value="0.35"></div>
   </div></details>
 <details class="acc"><summary>الأرضية</summary><div class="acc-body">
-  <div class="row"><span>أرضية ثقيلة</span><input type="checkbox" id="heavyGroundOn" checked></div>
-  <div class="row"><span>قوة الأرضية الثقيلة</span><input type="range" id="heavyGround" min="0" max="1" step="0.05" value="0.55"></div>
+  <div class="row"><span>Ground</span><input type="checkbox" id="heavyGroundOn" checked></div>
+  <div class="row"><span>Strength</span><input type="range" id="heavyGround" min="0" max="1" step="0.05" value="0.55"></div>
   </div></details>
 <details class="acc"><summary>الخطوط والألوان</summary><div class="acc-body">
-  <div class="row"><span>سماكة الخط</span><input type="range" id="lw" min="0.2" max="4" step="0.05" value="0.8"></div>
-  <div class="row"><span>امتداد الزوايا Extensions</span><input type="checkbox" id="lineExtOn" checked></div>
-  <div class="row"><span>مقدار الامتداد</span><input type="range" id="lineExt" min="0" max="24" step="1" value="8"></div>
-  <div class="row"><span>رجفة الخطوط Sketch</span><input type="checkbox" id="wobbleOn" checked></div>
-  <div class="row"><span>مقدار الرجفة</span><input type="range" id="wobble" min="0" max="2" step="0.05" value="1"></div>
-  <div class="row"><span>لون خلفية البلوبرنت</span><input type="color" id="cBpBg" value="#213A80"></div>
-  <div class="row"><span>بهتان خلفية البلوبرنت</span><input type="range" id="bpPale" min="0" max="1" step="0.05" value="0.35"></div>
-  <div class="row"><span>الشفافية</span><input type="range" id="op" min="0.2" max="1" step="0.05" value="1"></div>
+  <div class="row"><span>Width</span><input type="range" id="lw" min="0.2" max="4" step="0.05" value="0.8"></div>
+  <div class="row"><span>Extensions</span><input type="checkbox" id="lineExtOn" checked></div>
+  <div class="row"><span>Length</span><input type="range" id="lineExt" min="0" max="24" step="1" value="8"></div>
+  <div class="row"><span>Sketch</span><input type="checkbox" id="wobbleOn" checked></div>
+  <div class="row"><span>Wobble</span><input type="range" id="wobble" min="0" max="2" step="0.05" value="1"></div>
+  <div class="row"><span>Blueprint</span><input type="color" id="cBpBg" value="#213A80"></div>
+  <div class="row"><span>Pale</span><input type="range" id="bpPale" min="0" max="1" step="0.05" value="0.35"></div>
+  <div class="row"><span>Opacity</span><input type="range" id="op" min="0.2" max="1" step="0.05" value="1"></div>
   <div class="row"><span>لون التعبئة</span><input type="color" id="cFill" value="#e8e2d6"></div>
   <div class="row"><span>لون الخط</span><input type="color" id="cLine" value="#1e293b"></div>
   <div class="row"><span>الخلفية</span><input type="color" id="cBg" value="#faf8f2"></div>
@@ -113,17 +113,17 @@ button:disabled{opacity:.45}
   <div class="row"><span>لون الشجر</span><input type="color" id="cTreeAlt" value="#2b2b2b"></div>
   <div class="row"><span>لون السماء</span><input type="color" id="cSky" value="#f3ede0"></div>
   <div class="row"><span>لون الأرض</span><input type="color" id="cGround" value="#d8cfbc"></div>
-  <div class="row"><span>الهاتش</span><input type="checkbox" id="hatch" checked></div>
-  <div class="row"><span>كثافة الهاتش</span><input type="range" id="hatchD" min="4" max="24" step="1" value="10"></div>
-  <div class="row"><span>قوة الظل</span><input type="range" id="shadow" min="0" max="1" step="0.05" value="0.8"></div>
-  <div class="row"><span>سماكة الإطار</span><input type="range" id="outlineW" min="0" max="20" step="0.5" value="3"></div>
-  <div class="row"><span>زاوية الضوء</span><input type="range" id="lightAngle" min="-70" max="70" step="1" value="-24"></div>
-  <div class="row"><span>قوة الإضاءة</span><input type="range" id="lightPow" min="0" max="1" step="0.05" value="0.85"></div>
-  <div class="row"><span>الفرشاة</span><input type="range" id="brush" min="0" max="1" step="0.05" value="0.8"></div>
-  <div class="row"><span>عمق الفراغ</span><input type="range" id="depth" min="0" max="1" step="0.05" value="0.8"></div>
-  <div class="row"><span>Ambient Occlusion</span><input type="range" id="ao" min="0" max="1" step="0.05" value="0.75"></div>
-  <div class="row"><span>برشات الظل Texture</span><input type="range" id="shadowBrush" min="0" max="1" step="0.05" value="0.65"></div>
-  <div class="row"><span>حبيبات الورق</span><input type="range" id="grain" min="0" max="0.35" step="0.01" value="0.14"></div>
+  <div class="row"><span>Hatch</span><input type="checkbox" id="hatch" checked></div>
+  <div class="row"><span>Density</span><input type="range" id="hatchD" min="4" max="24" step="1" value="10"></div>
+  <div class="row"><span>Shadow</span><input type="range" id="shadow" min="0" max="1" step="0.05" value="0.8"></div>
+  <div class="row"><span>Frame</span><input type="range" id="outlineW" min="0" max="20" step="0.5" value="3"></div>
+  <div class="row"><span>Angle</span><input type="range" id="lightAngle" min="-70" max="70" step="1" value="-24"></div>
+  <div class="row"><span>Power</span><input type="range" id="lightPow" min="0" max="1" step="0.05" value="0.85"></div>
+  <div class="row"><span>Brush</span><input type="range" id="brush" min="0" max="1" step="0.05" value="0.8"></div>
+  <div class="row"><span>Depth</span><input type="range" id="depth" min="0" max="1" step="0.05" value="0.8"></div>
+  <div class="row"><span>Occlusion</span><input type="range" id="ao" min="0" max="1" step="0.05" value="0.75"></div>
+  <div class="row"><span>Texture</span><input type="range" id="shadowBrush" min="0" max="1" step="0.05" value="0.65"></div>
+  <div class="row"><span>Grain</span><input type="range" id="grain" min="0" max="0.35" step="0.01" value="0.14"></div>
   <div class="row"><span>شكل الخلفية</span>
     <select id="bgShape">
       <option value="collage">كولاج</option><option value="none">بدون</option>
@@ -140,11 +140,11 @@ button:disabled{opacity:.45}
   <div class="row"><span>إزالة حواف الكولاج</span><input type="checkbox" id="collageNoEdges"></div>
   <div class="row prominent"><span>لون الكولاج</span><input type="color" id="cCollage" class="bigcolor" value="#e8b04a"></div>
   <div class="row prominent"><span>ستايل الدوائر</span><select id="circleStyle"><option value="wash">تكتشر مائي</option><option value="sky">سماء مائية</option><option value="gradient">تدرج ناعم</option><option value="hatch">هاتش حبر</option><option value="dots">نقاط</option><option value="grain">حبيبات</option><option value="rings">حلقات</option><option value="outline">إطار فقط</option><option value="flat">مسطح</option></select></div>
-  <div class="row"><span>شفافية الدوائر</span><input type="range" id="circleOp" min="0.05" max="1" step="0.01" value="1"></div>
-  <div class="row"><span>شفافية تكتشر الدوائر</span><input type="range" id="circleTexOp" min="0" max="1" step="0.01" value="0.75"></div>
-  <div class="row"><span>نعومة حواف الدوائر</span><input type="range" id="circleSoft" min="0" max="14" step="0.5" value="0"></div>
+  <div class="row"><span>Opacity</span><input type="range" id="circleOp" min="0.05" max="1" step="0.01" value="1"></div>
+  <div class="row"><span>Texture</span><input type="range" id="circleTexOp" min="0" max="1" step="0.01" value="0.75"></div>
+  <div class="row"><span>Softness</span><input type="range" id="circleSoft" min="0" max="14" step="0.5" value="0"></div>
   <div class="row prominent"><span>لون الغابة B1/BP1</span><input type="color" id="cForest" class="bigcolor" value="#6b7280"></div>
-  <div class="row"><span>شفافية الغابة B1/BP1</span><input type="range" id="forestOp" min="0.05" max="1" step="0.05" value="0.65"></div>
+  <div class="row"><span>Opacity</span><input type="range" id="forestOp" min="0.05" max="1" step="0.05" value="0.65"></div>
   </div></details>
 <details class="acc"><summary>مكتبة التكتشر</summary><div class="acc-body">
   <div class="row"><span>الشجر</span>
@@ -198,7 +198,7 @@ button:disabled{opacity:.45}
   <div class="row"><span>عائلة الشجر</span><select id="famTree"><option value="auto">متل الستايل</option><option value="grey">رمادي</option><option value="blue">أزرق</option><option value="mauve">نهدي</option></select></div>
   <div class="row"><span>عائلة التكتشر المائي</span><select id="famWash"><option value="auto">متل الستايل</option><option value="grey">رمادي</option><option value="blue">أزرق</option><option value="mauve">نهدي</option></select></div>
   <div class="row"><span>عائلة الطيور</span><select id="famBirds"><option value="auto">متل الستايل</option><option value="grey">رمادي</option><option value="blue">أزرق</option><option value="mauve">نهدي</option></select></div>
-  <div class="row"><span>قوة التدرج</span><input type="range" id="grad" min="0.3" max="1.4" step="0.05" value="1"></div>
+  <div class="row"><span>Gradient</span><input type="range" id="grad" min="0.3" max="1.4" step="0.05" value="1"></div>
   </div></details>
 <details class="acc"><summary>العناصر</summary><div class="acc-body">
   <div class="row prominent"><span>لون الشجر</span><input type="color" id="cTree" class="bigcolor" value="#2b2b2b"></div>
@@ -226,11 +226,11 @@ button:disabled{opacity:.45}
     <button id="delPlacedBtn">حذف المحدد</button>
     <button id="clearPlacedBtn">مسح المحطوط</button>
   </div>
-  <div class="row"><span>شفافية المحدد</span><input type="range" id="placedOp" min="0.05" max="1" step="0.01" value="0.96"></div>
+  <div class="row"><span>Opacity</span><input type="range" id="placedOp" min="0.05" max="1" step="0.01" value="0.96"></div>
   <div class="row"><span>لون المحدد (كولاج)</span><input type="color" id="placedColor" value="#2563eb"></div>
-  <div class="row"><span>Scale العنصر المحدد</span><input type="range" id="placedScale" min="0.25" max="3" step="0.05" value="1"></div>
+  <div class="row"><span>Scale</span><input type="range" id="placedScale" min="0.25" max="3" step="0.05" value="1"></div>
   <div class="row prominent"><span>ستايل الدائرة المحددة</span><select id="placedCircleStyle"><option value="auto">متل العام</option><option value="wash">تكتشر مائي</option><option value="sky">سماء مائية</option><option value="gradient">تدرج ناعم</option><option value="hatch">هاتش حبر</option><option value="dots">نقاط</option><option value="grain">حبيبات</option><option value="rings">حلقات</option><option value="outline">إطار فقط</option><option value="flat">مسطح</option></select></div>
-  <div class="row"><span>شفافية تكتشر المحددة</span><input type="range" id="placedTexOp" min="0" max="1" step="0.01" value="0.75"></div>
+  <div class="row"><span>Texture</span><input type="range" id="placedTexOp" min="0" max="1" step="0.01" value="0.75"></div>
   </div></details>
 <details class="acc"><summary>موضع الخلفية</summary><div class="acc-body">
   <div class="togs" id="posBtns">
@@ -249,8 +249,8 @@ button:disabled{opacity:.45}
       <option value="people">أشخاص</option>
     </select>
   </div>
-  <div class="row"><span>حجم العنصر</span><input type="range" id="decorSize" min="0.4" max="2.2" step="0.05" value="1"></div>
-  <div class="row"><span>شفافية العنصر</span><input type="range" id="decorOp" min="0.1" max="1" step="0.05" value="0.95"></div>
+  <div class="row"><span>Size</span><input type="range" id="decorSize" min="0.4" max="2.2" step="0.05" value="1"></div>
+  <div class="row"><span>Opacity</span><input type="range" id="decorOp" min="0.1" max="1" step="0.05" value="0.95"></div>
   </div></details>
 <details class="acc"><summary>اللوحة</summary><div class="acc-body">
   <div class="row"><span>المقاس</span>
@@ -272,21 +272,21 @@ button:disabled{opacity:.45}
     <button data-l="grain" class="on">حبيبات</button>
     <button data-l="adj" class="on">تعديلات</button>
   </div>
-  <div class="row"><span>Curves تباين</span><input type="range" id="psCurves" min="-50" max="50" step="1" value="18"></div>
-  <div class="row"><span>غوامق وظلال</span><input type="range" id="psShadows" min="-50" max="50" step="1" value="-25"></div>
-  <div class="row"><span>استرجاع إضاءات</span><input type="range" id="psHighlights" min="-50" max="50" step="1" value="-20"></div>
+  <div class="row"><span>Contrast</span><input type="range" id="psCurves" min="-50" max="50" step="1" value="18"></div>
+  <div class="row"><span>Shadows</span><input type="range" id="psShadows" min="-50" max="50" step="1" value="-25"></div>
+  <div class="row"><span>Highlights</span><input type="range" id="psHighlights" min="-50" max="50" step="1" value="-20"></div>
   <div class="row"><span>Lights</span><input type="range" id="psLights" min="-50" max="50" step="1" value="12"></div>
-  <div class="row"><span>Levels أسود</span><input type="range" id="psBlack" min="0" max="0.4" step="0.01" value="0.035"></div>
-  <div class="row"><span>Levels أبيض</span><input type="range" id="psWhite" min="0.6" max="1" step="0.01" value="1"></div>
+  <div class="row"><span>Black</span><input type="range" id="psBlack" min="0" max="0.4" step="0.01" value="0.035"></div>
+  <div class="row"><span>White</span><input type="range" id="psWhite" min="0.6" max="1" step="0.01" value="1"></div>
   <div class="row"><span>Texture</span><input type="range" id="psTexture" min="0" max="1" step="0.01" value="0.08"></div>
   <div class="row"><span>Clarity</span><input type="range" id="psClarity" min="0" max="1" step="0.01" value="0.1"></div>
   <div class="row"><span>Dehaze</span><input type="range" id="psDehaze" min="0" max="1" step="0.01" value="0.1"></div>
-  <div class="row"><span>Color Grading</span><input type="range" id="psGrade" min="-1" max="1" step="0.01" value="0"></div>
-  <div class="row"><span>Rim Light</span><input type="range" id="psRim" min="0" max="1" step="0.01" value="0.18"></div>
-  <div class="row"><span>ضباب Haze</span><input type="range" id="psHaze" min="0" max="1" step="0.01" value="0.12"></div>
-  <div class="row"><span>لمسات مضيئة</span><input type="range" id="psSpec" min="0" max="1" step="0.01" value="0.15"></div>
-  <div class="row"><span>تدفق الفرشاة</span><input type="range" id="psFlow" min="0.05" max="1" step="0.01" value="0.35"></div>
-  <div class="row"><span>تمويه الخلفية</span><input type="range" id="psBgBlur" min="0" max="8" step="0.1" value="1.5"></div>
+  <div class="row"><span>Grading</span><input type="range" id="psGrade" min="-1" max="1" step="0.01" value="0"></div>
+  <div class="row"><span>Rim</span><input type="range" id="psRim" min="0" max="1" step="0.01" value="0.18"></div>
+  <div class="row"><span>Haze</span><input type="range" id="psHaze" min="0" max="1" step="0.01" value="0.12"></div>
+  <div class="row"><span>Glow</span><input type="range" id="psSpec" min="0" max="1" step="0.01" value="0.15"></div>
+  <div class="row"><span>Flow</span><input type="range" id="psFlow" min="0.05" max="1" step="0.01" value="0.35"></div>
+  <div class="row"><span>Blur</span><input type="range" id="psBgBlur" min="0" max="8" step="0.1" value="1.5"></div>
   </div></details>
 <details class="acc"><summary>تصدير</summary><div class="acc-body">
   <button class="btn" id="cropBtn">رسم مكان التصدير</button>
