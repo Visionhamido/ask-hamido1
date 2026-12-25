@@ -697,6 +697,46 @@
 .view-section div:has(>button[aria-pressed])>button[aria-pressed]{flex:1 1 0}
 .view-section [class*="rounded-"],.view-section .glass-card,.view-section .panel,.view-section .card,
 .view-section label.btn,.nav-pill,.hx-lib,.hx-menu{corner-shape:squircle}
+/* ===== identity5: قانون الموقع — الأزرار المهمة/المختارة أزرق Home دائماً
+   بكتابة وأيقونة بيضاء باينة، والصفحة مو أغلبها أبيض ===== */
+.view-section button.btn-royal,.view-section button.hx-lib,.view-section button.hx-details-btn,
+.view-section button.bd-btn-primary,.view-section button.primary,.view-section button.btn-primary,
+#view-home button[onclick^="quickAsk"],#view-terms #tr-go,#view-terms #tr-add-btn,
+#view-terms #tr-more,#view-terms #tr-examples button,#view-terms #tr-cats button.bd-btn-primary,
+#view-map #mapSearchBtn,#view-map #studyBtn,#view-map #drawFinish,#view-map #map3dForce,
+#view-map #mapExportPng,#view-map #mapExportGlb,#view-map #mapExportRect,#view-map #studyExportRect,
+#view-map #studyExport,#view-map #studyExportGlb,
+.view-section .bd-btn-light[aria-pressed="true"],.view-section button.active,
+.view-section button.is-active,.view-section button.selected,.view-section button.on,
+.view-section button[aria-pressed="true"]{
+  background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.4)!important;box-shadow:0 6px 20px rgba(29,78,216,.42)!important;outline:none!important}
+.view-section button.btn-royal *,.view-section button.hx-lib *,.view-section button.hx-details-btn *,
+.view-section button.bd-btn-primary *,.view-section button.primary *,.view-section button.btn-primary *,
+#view-home button[onclick^="quickAsk"] *,#view-terms #tr-go *,#view-terms #tr-add-btn *,
+#view-terms #tr-more *,#view-terms #tr-examples button *,#view-terms #tr-cats button.bd-btn-primary *,
+#view-map #mapSearchBtn *,#view-map #studyBtn *,#view-map #drawFinish *,#view-map #map3dForce *,
+#view-map #mapExportPng *,#view-map #mapExportGlb *,#view-map #mapExportRect *,#view-map #studyExportRect *,
+#view-map #studyExport *,#view-map #studyExportGlb *,
+.view-section .bd-btn-light[aria-pressed="true"] *,.view-section button.active *,
+.view-section button.is-active *,.view-section button.selected *,.view-section button.on *,
+.view-section button[aria-pressed="true"] *{color:#fff!important;fill:#fff!important;stroke:#fff!important}
+/* Connect خصوصاً: أيقونة القلم بيضاء وباينة على الأزرق */
+#bd-draw-relation[aria-pressed="true"],#bd-knife[aria-pressed="true"]{
+  background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important}
+#bd-draw-relation[aria-pressed="true"] i,#bd-knife[aria-pressed="true"] i{color:#fff!important;opacity:1!important;visibility:visible!important}
+/* نجوم التقييم بلون النجمة، بلا صندوق أبيض */
+#starRatingContainer .star-btn{background:transparent!important;border:0!important;box-shadow:none!important;color:#f59e0b!important}
+#starRatingContainer .star-btn i{color:#f59e0b!important}
+#starRatingContainer .star-btn:active{background:transparent!important;color:#f59e0b!important;box-shadow:none!important}
+#starRatingContainer .star-btn:active i{color:#f59e0b!important}
+/* Translator: تصفح القاموس أبيض، والمضغوط أزرق Home، وزر عدد المصطلحات أزرق Home */
+#view-terms #tr-cats button:not(.bd-btn-primary){background:#fff!important;color:#0f172a!important;border:1px solid #d7e0ec!important;box-shadow:0 2px 8px rgba(15,23,42,.06)!important}
+#view-terms #tr-count{background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;box-shadow:0 6px 20px rgba(29,78,216,.42)!important}
+/* الكلمة الإنجليزية نفس وزن العربية (bold) */
+#view-terms [dir="ltr"],.view-section h1 [dir="ltr"],.view-section h2 [dir="ltr"]{font-weight:900!important}
+#view-terms #tr-list button [dir="ltr"],#view-terms #tr-results [dir="ltr"]{font-weight:900!important}
+
 
 
 

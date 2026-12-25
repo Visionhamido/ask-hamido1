@@ -343,7 +343,19 @@ div:has(>button[aria-pressed])>button[aria-pressed]{flex:1 1 0}
 
 
 
-</style></head>
+</style>
+<style id="hamido-identity5">
+/* identity5: أزرار BIM أزرق Home بكتابة وأيقونة بيضاء، وخلفية بيضاء */
+body{background:#fff!important}
+button.nav-btn,button.tool-btn,button.cad-export-btn,button.active,button[aria-pressed="true"]{
+ background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;box-shadow:0 6px 20px rgba(29,78,216,.35)!important;outline:none!important}
+button.nav-btn *,button.tool-btn *,button.cad-export-btn *,button.active *,button[aria-pressed="true"] *{color:#fff!important;fill:#fff!important;stroke:#fff!important}
+button.draw-shape-btn{background:#fff!important;color:#0f172a!important;border:1px solid #d7e0ec!important}
+button.draw-shape-btn.active{background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important}
+button.draw-shape-btn.active *{color:#fff!important;fill:#fff!important;stroke:#fff!important}
+[dir="ltr"]{font-weight:900}
+</style>
+</head>
 <body class="min-h-screen flex flex-col">
 
   <!-- الشريط العلوي -->

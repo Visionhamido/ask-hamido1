@@ -252,7 +252,20 @@ div:has(>button[aria-pressed])>button[aria-pressed]{flex:1 1 0}
 
 
 
-</style></head>
+</style>
+<style id="hamido-identity5">
+/* identity5: الأزرار المهمة والمختارة أزرق Home بكتابة وأيقونة بيضاء */
+#add-layer-btn,#export-png-btn,#toggle-callouts-btn,button.active,button[aria-pressed="true"],
+button[class*="bg-sky-400"],button[class*="bg-sky-500"],button[class*="bg-indigo-500"],
+button[class*="bg-emerald-400"],button[class*="bg-amber-400"]{
+ background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;box-shadow:0 6px 20px rgba(29,78,216,.35)!important;outline:none!important}
+#add-layer-btn *,#export-png-btn *,#toggle-callouts-btn *,button.active *,button[aria-pressed="true"] *,
+button[class*="bg-sky-400"] *,button[class*="bg-sky-500"] *,button[class*="bg-indigo-500"] *,
+button[class*="bg-emerald-400"] *,button[class*="bg-amber-400"] *{color:#fff!important;fill:#fff!important;stroke:#fff!important}
+.view-tab:not([class*="bg-sky-400"]),.style-tab:not([class*="bg-indigo-500"]){background:#fff!important;color:#0f172a!important;border:1px solid #d7e0ec!important}
+[dir="ltr"]{font-weight:900}
+</style>
+</head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
   <!-- ==================== STICKY HEADER ==================== -->
