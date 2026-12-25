@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://visionhamido.github.io/ask-hamido1/sitemap.xml
