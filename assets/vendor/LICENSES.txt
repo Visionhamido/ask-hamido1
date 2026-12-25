@@ -1,0 +1,13 @@
+Third-party libraries self-hosted for Ask Hamido. Each file retains its original license header where present.
+
+- Tailwind CSS Play CDN build (tailwind-play.js) — MIT License — https://tailwindcss.com
+- Three.js r128 and 0.152.2 (three-r128.min.js, three-0.152.2.min.js) — MIT License — https://threejs.org
+- Three.js OrbitControls r128 (orbit-controls-r128.js) — MIT License — https://threejs.org
+- MapLibre GL JS 4.7.1 (maplibre-gl.js, maplibre-gl.css) — BSD-3-Clause License — https://maplibre.org
+- PMTiles 3.2.0 (pmtiles.js) — BSD-3-Clause License — https://github.com/protomaps/PMTiles
+- Turf 7.5.1 (turf.min.js) — MIT License — https://turfjs.org
+- Firebase JavaScript SDK 10.12.0 (firebase-app.js, firebase-auth.js, firebase-firestore.js) — Apache License 2.0 — https://firebase.google.com
+- Font Awesome Free 6.5.2 (font-awesome.css, fonts embedded) — Icons CC BY 4.0, Fonts SIL OFL 1.1, Code MIT — https://fontawesome.com
+- Fonts in fonts/ (Cairo, Tajawal, IBM Plex Sans Arabic, Marcellus, Montserrat, Cormorant Garamond, JetBrains Mono, IBM Plex Mono, Manrope) — SIL Open Font License 1.1 (IBM Plex families also OFL) — https://fonts.google.com
+
+Map data: © OpenStreetMap contributors, ODbL. Map glyphs are served by Protomaps basemaps-assets.
