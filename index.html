@@ -736,6 +736,28 @@
 /* الكلمة الإنجليزية نفس وزن العربية (bold) */
 #view-terms [dir="ltr"],.view-section h1 [dir="ltr"],.view-section h2 [dir="ltr"]{font-weight:900!important}
 #view-terms #tr-list button [dir="ltr"],#view-terms #tr-results [dir="ltr"]{font-weight:900!important}
+/* ===== identity6: الأرقام Cairo دائماً (Marcellus للحروف الإنجليزية بس،
+   مداه مستثني الأرقام)، والمستطيل الأزرق fill أزرق Home والكتابة
+   والأيقونة بيضاء — مو مستطيل أبيض بكتابة/outline أزرق ===== */
+.view-section .font-mono,.view-section [class*="mono"],.view-section .cc-num,
+.view-section input[type="number"],.view-section input[inputmode="decimal"],
+.view-section input[inputmode="numeric"]{font-family:'Cairo',Tahoma,sans-serif!important}
+#view-calc .cc-res{background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.4)!important;box-shadow:0 6px 20px rgba(29,78,216,.42)!important;outline:none!important}
+#view-calc .cc-res b,#view-calc .cc-res>span,#view-calc .cc-res *{color:#fff!important;fill:#fff!important;stroke:#fff!important}
+#view-calc .cc-res.cc-res-on{box-shadow:inset 0 0 0 2px #fff,0 6px 20px rgba(29,78,216,.42)!important;outline:none!important}
+/* أي زر/مستطيل مقصود أزرق (خلفية زرقاء فاتحة أو كتابة/حد أزرق):
+   الـfill أزرق Home والكتابة والأيقونة بيضاء */
+.view-section button[class*="bg-blue-50"],.view-section button[class*="bg-blue-100"],
+.view-section button[class*="bg-sky-50"],.view-section button[class*="bg-sky-100"],
+.view-section button[class*="text-blue-"],.view-section button[class*="border-blue-"]{
+  background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.4)!important;box-shadow:0 6px 20px rgba(29,78,216,.42)!important;outline:none!important}
+.view-section button[class*="bg-blue-50"] *,.view-section button[class*="bg-blue-100"] *,
+.view-section button[class*="bg-sky-50"] *,.view-section button[class*="bg-sky-100"] *,
+.view-section button[class*="text-blue-"] *,.view-section button[class*="border-blue-"] *{
+  color:#fff!important;fill:#fff!important;stroke:#fff!important}
+
 
 
 
