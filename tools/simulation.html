@@ -70,6 +70,15 @@ button:disabled{opacity:.45;box-shadow:none!important}
 /* فلت آيفون: زوايا مستمرة (squircle) بنفس القيمة فوق وتحت */
 button,input,select,textarea,.panel,.card{corner-shape:squircle}
 button:not(.panel-toggle):not(.ep-chevron):not([class*="rounded-full"]){border-radius:12px!important}
+/* ===== قانون ثابت بكل الموقع: مسافة وحدة 8px بين الأزرار شاقولياً وأفقياً،
+   أزرار المجموعة الوحدة قد بعض، وفلت آيفون (squircle) بكل الأشكال ===== */
+:root{--hx-vgap:8px}
+div:has(>button){row-gap:var(--hx-vgap)!important;column-gap:var(--hx-vgap)!important}
+.panel-body,.acc-body,.panel-content,.ep-panel-body,.hx-collapse-body{
+  display:flex;flex-direction:column;gap:var(--hx-vgap)!important}
+div:has(>button[aria-pressed])>button[aria-pressed]{flex:1 1 0}
+[class*="rounded-"],.panel,.card,label.btn{corner-shape:squircle}
+
 
 
 </style></head><body>

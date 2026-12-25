@@ -47,3 +47,8 @@
 .dl-mini-btn:active,.dl-canvas-button:active,.tr-icon-btn:active{
   background:linear-gradient(135deg,#1d4ed8,#0284c7)!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important;outline:none!important}
 .dl-tools-grid .dl-tool.active i{color:#fff!important}
+
+/* قانون ثابت: مسافة وحدة 8px، أزرار المجموعة قد بعض، فلت آيفون بكل الأشكال */
+.dl-panel-body{display:flex;flex-direction:column;gap:8px!important}
+.dl-tools-grid{gap:8px!important}
+button,input,select,textarea{corner-shape:squircle}
