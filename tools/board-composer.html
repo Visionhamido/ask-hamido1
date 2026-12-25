@@ -39,8 +39,8 @@ button,input,select{min-height:40px}
 .intro h1 .gold{color:var(--gold)}
 .layout{display:grid;grid-template-columns:392px minmax(0,1fr);gap:18px;align-items:start}
 aside{display:flex;flex-direction:column;gap:14px;min-width:0}
-.panel{background:#ffffff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 10px 26px rgba(37,99,235,.10);border-top:4px solid var(--blue)}
-.panel.gold-top{border-top-color:var(--gold)}
+.panel{background:#ffffff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 10px 26px rgba(37,99,235,.10);border-top:1px solid var(--line)}
+.panel.gold-top{border-top-color:var(--line)}
 .panel h2{font-family:Cairo,sans-serif;font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:9px}
 .panel.closed h2{margin-bottom:0}
 .panel-toggle{margin-inline-start:auto;width:38px;height:38px;min-height:38px;padding:0;border:0;background:transparent;color:var(--blue);display:grid;place-items:center;border-radius:50%;flex:none}
@@ -200,7 +200,7 @@ input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
 .ruler-actions button{width:clamp(38px,4.6cqw,54px);height:clamp(38px,4.6cqw,54px);min-height:38px;border-radius:50%;border:2.5px solid #fff;font-size:clamp(19px,2.4cqw,27px);font-weight:800;line-height:1;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4);display:grid;place-items:center;padding:0}
 .ruler-actions .ruler-ok{background:#177245}
 .ruler-actions .ruler-no{background:#b3261e}
-#captionPanel{border-top-color:var(--gold)}
+#captionPanel{border-top-color:var(--line)}
 #captionPanelWhat{color:var(--muted);font-size:13px;margin:-6px 0 9px}
 .section-head.on-dark .rule{background:rgba(255,255,255,.45)}
 .side-column{position:absolute;background:color-mix(in srgb,var(--poster-primary) 7%,var(--poster-bg));pointer-events:none}
@@ -323,7 +323,21 @@ input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="../assets/vendor/fonts/ibm-plex-sans-arabic.css"><link rel="stylesheet" href="../assets/vendor/fonts/cairo.css"><link rel="stylesheet" href="../assets/vendor/fonts/marcellus.css"><link rel="stylesheet" href="../assets/vendor/fonts/montserrat.css"><link rel="stylesheet" href="../assets/vendor/fonts/cormorant-garamond.css"></head>
+<link rel="stylesheet" href="../assets/vendor/fonts/ibm-plex-sans-arabic.css"><link rel="stylesheet" href="../assets/vendor/fonts/cairo.css"><link rel="stylesheet" href="../assets/vendor/fonts/marcellus.css"><link rel="stylesheet" href="../assets/vendor/fonts/montserrat.css"><link rel="stylesheet" href="../assets/vendor/fonts/cormorant-garamond.css"><style id="hamido-unified-ui">
+/* تصميم أزرار وخط موحّد متل Bubble Diagram: Cairo بكل واجهة الأداة،
+   أزرار فاتحة بحد أزرق خفيف، وبلا حيز/شريط أزرق فوق البانلز. */
+body *:not(.board):not(.board *){font-family:'Cairo',Tahoma,sans-serif!important}
+body .fa-solid,body .fa-regular{font-family:"Font Awesome 6 Free"!important}
+body .fa-brands{font-family:"Font Awesome 6 Brands"!important}
+button:not([style*="background"]):not([class*="swatch"]):not([class*="preset"]):not(.board button){
+  background:#eff6ff!important;color:#1e3a8a!important;border:1px solid #bfdbfe!important;
+  border-radius:12px!important;font-weight:800;box-shadow:none!important}
+button:not([style*="background"]):not([class*="swatch"]):not([class*="preset"]):not(.board button):hover{background:#dbeafe!important}
+button.primary,button.btn-primary,button.bd-btn-primary,button.active,button.is-active,button.selected,button[aria-pressed="true"]{
+  background:#2563eb!important;color:#fff!important;border-color:#2563eb!important}
+button:disabled{opacity:.45}
+.panel,.glass-card,.card{border-top-width:1px!important}
+</style></head>
 <body>
 <div class="wrap">
   <header class="intro">
