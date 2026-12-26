@@ -25,21 +25,9 @@
               ترجم
             </button>
 </div>
-<!-- Recent + quick examples -->
-<div class="hidden mt-3 flex-wrap items-center gap-2" id="tr-recent"></div>
-<div class="mt-3 flex flex-wrap items-center gap-2">
-<span class="text-xs font-extrabold text-slate-500">جرّب:</span>
-<div class="flex flex-wrap gap-2" id="tr-examples"></div>
-</div>
 </div>
 <!-- Results -->
-<div aria-live="polite" class="max-w-3xl mx-auto mt-6" id="tr-results"></div>
-<div class="max-w-3xl mx-auto mt-4 text-center">
-<p class="text-xs font-bold text-slate-500 mb-2">لم تجد المصطلح؟ اقترحه وسيُراجَع من المشرف</p>
-<button class="bd-btn-primary px-5 py-2.5 rounded-xl bg-emerald-600  text-white text-sm font-extrabold shadow-md cursor-pointer" id="tr-add-btn" type="button">
-<i class="fa-solid fa-plus ml-1.5"></i> إضافة مصطلح
-          </button>
-</div>
+<div aria-live="polite" class="max-w-3xl mx-auto mt-4" id="tr-results"></div>
 <div class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md" id="tr-add-modal">
 <div class="glass-card rounded-3xl max-w-lg w-full p-6 relative">
 <button class="absolute top-4 left-4 w-9 h-9 rounded-xl bg-slate-100  text-slate-600 flex items-center justify-center cursor-pointer" id="tr-add-close" type="button" aria-label="إغلاق النافذة"><i class="fa-solid fa-xmark"></i></button>
@@ -61,14 +49,16 @@
 </div>
 </div>
 <!-- Browse dictionary -->
-<div class="mt-10 pt-8 border-t border-slate-200">
-<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-<h2 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
-<i class="fa-solid fa-book-bookmark text-blue-600"></i> تصفّح القاموس
-            </h2>
-<span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-extrabold" id="tr-count"></span>
+<div class="mt-4">
+<div class="max-w-3xl mx-auto mb-4">
+<div class="flex items-center gap-2" dir="ltr">
+<button class="bd-btn-primary px-5 py-2.5 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-800 text-white text-sm font-extrabold shadow-md cursor-pointer whitespace-nowrap" id="tr-add-btn" type="button"><i class="fa-solid fa-plus ml-1.5"></i> إضافة مصطلح</button>
+<div class="relative">
+<button aria-expanded="false" aria-haspopup="true" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 text-sm font-extrabold shadow-sm cursor-pointer whitespace-nowrap flex items-center gap-2" id="tr-cat-btn" type="button"><span id="tr-cat-label">الكل</span><i class="fa-solid fa-chevron-down text-xs"></i></button>
+<div class="hidden absolute top-full mt-2 left-0 z-40 min-w-52 rounded-2xl bg-white border border-slate-200 shadow-xl p-1.5" id="tr-cats" dir="rtl"></div>
 </div>
-<div class="flex flex-wrap gap-2 mb-4" id="tr-cats"></div>
+</div>
+</div>
 <div class="grid sm:grid-cols-2 gap-2.5" id="tr-list"></div>
 <div class="text-center mt-5">
 <button class="bd-btn-primary hidden px-5 py-2.5 rounded-xl bg-slate-100   text-slate-700 text-sm font-extrabold transition cursor-pointer" id="tr-more" type="button">

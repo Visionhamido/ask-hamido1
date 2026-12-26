@@ -14,3 +14,11 @@
 .dl-panel-body{display:flex;flex-direction:column;gap:8px!important}
 .dl-tools-grid{gap:8px!important}
 button,input,select,textarea{corner-shape:squircle}
+
+/* Translator: قائمة فلتر التصنيفات */
+#tr-results:empty{display:none}
+#tr-cats button:not(.bd-btn-primary){background:transparent}
+#tr-cats button:not(.bd-btn-primary):hover{background:#eff6ff}
+#tr-cats{corner-shape:squircle}
+#view-terms #tr-cats button:not(.bd-btn-primary){background:transparent!important;border:0!important;box-shadow:none!important}
+#view-terms #tr-cats button:not(.bd-btn-primary):hover{background:#eff6ff!important}
