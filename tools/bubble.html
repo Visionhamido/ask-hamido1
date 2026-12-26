@@ -5,7 +5,17 @@
 #view-bubble #bd-canvas-wrap{overflow:hidden;max-width:100%}
 #view-bubble #bd-svg{overflow:hidden!important;max-width:100%}
 @media(max-width:1150px){#view-bubble .bd-layout{grid-template-columns:230px minmax(0,1fr)!important}}
-@media(max-width:700px){#view-bubble .bd-layout{grid-template-columns:200px minmax(0,1fr)!important;gap:10px}}
+@media(max-width:700px){
+#view-bubble .bd-layout{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+#view-bubble .bd-main{order:-1}
+#view-bubble .bd-aside{order:0}
+#view-bubble #bd-svg{width:100%!important;height:60dvh!important;min-height:380px!important}
+#view-bubble .bd-btn{min-height:44px;font-size:13px;padding:10px 14px}
+#view-bubble .bd-select,#view-bubble .bd-input,#view-bubble .bd-rel-select{min-height:44px;font-size:16px}
+#view-bubble .bd-halo-control{min-height:44px}
+#view-bubble .bd-halo-control input[type=range]{width:110px}
+#view-bubble .glass-card{padding:14px!important}
+}
 </style>
 <section class="view-section" id="view-bubble">
 <div class="glass-card rounded-3xl p-5 sm:p-8 mb-6">
