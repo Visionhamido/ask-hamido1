@@ -1,4 +1,10 @@
 <style id="bd-layout-inline">
+/* نسخة للمعاينة المستقلة بس؛ المصدر الفعلي بالموقع هو bubble.css
+   لأنو محمّل الأدوات بيرمي هالستايل وبياخد القسم بس */
+/* bd-layout (mobile3): هالبلوك كان بـ<style> جوّات bubble.html، بس محمّل
+   الأدوات بياخد قسم الأداة بس وبيرمي الستايل اللي قبله، فما كان يوصل
+   للموقع أبداً وضلّت العمودين عالموبايل. مكانه الصح هون بـbubble.css
+   لأنو المحمّل بيثبّته فعلياً. */
 #view-bubble .bd-layout{display:grid!important;grid-template-columns:270px minmax(0,1fr)!important;gap:20px;align-items:start}
 #view-bubble .bd-aside{display:block!important;visibility:visible!important;opacity:1!important;min-width:0;grid-column:auto!important}
 #view-bubble .bd-main{display:block!important;min-width:0;grid-column:auto!important;overflow:hidden}
@@ -6,16 +12,27 @@
 #view-bubble #bd-svg{overflow:hidden!important;max-width:100%}
 @media(max-width:1150px){#view-bubble .bd-layout{grid-template-columns:230px minmax(0,1fr)!important}}
 #view-bubble .bd-tools-toggle{display:none}
-@media(max-width:700px){
-#view-bubble .bd-layout{grid-template-columns:minmax(0,1fr)!important;gap:12px}
-#view-bubble .bd-main{order:-1}
-#view-bubble .bd-aside{order:0}
-#view-bubble #bd-svg{width:100%!important;height:60dvh!important;min-height:380px!important}
+@media(max-width:820px){
+/* عالموبايل عمود واحد: شاشة الرسم أول شي مربعة وبعرض الشاشة كامل،
+   وكل القوائم (نوع المشروع، الطوابق، المساحة، إضافة فراغ، جدول
+   التوزيع) تحتها بعرض كامل، بلا أي عمود جانبي */
+#view-bubble .bd-layout{display:flex!important;flex-direction:column;gap:12px}
+#view-bubble .bd-main{display:contents!important}
+#view-bubble .bd-diagram-card{order:1;width:100%}
+#view-bubble .bd-aside{order:2;width:100%}
+#view-bubble #mx-floors-table-card{order:3;width:100%}
+#view-bubble #bd-rel-panel{order:4;width:100%}
+#view-bubble #bd-sug-card{order:5;width:100%}
+#view-bubble .bd-main>div:last-child{order:6;width:100%}
+#view-bubble .bd-aside .glass-card,#view-bubble .bd-main .glass-card{width:100%}
+#view-bubble #bd-svg{width:100%!important;height:auto!important;aspect-ratio:1/1;min-height:320px!important;max-height:68dvh}
 #view-bubble .bd-btn{min-height:44px;font-size:13px;padding:10px 14px}
 #view-bubble .bd-select,#view-bubble .bd-input,#view-bubble .bd-rel-select{min-height:44px;font-size:16px}
 #view-bubble .bd-halo-control{min-height:44px}
 #view-bubble .bd-halo-control input[type=range]{width:110px}
 #view-bubble .glass-card{padding:14px!important}
+#view-bubble>div.glass-card{padding:12px 14px!important;margin-bottom:12px!important}
+#view-bubble>div.glass-card h1{font-size:20px!important;margin-bottom:0!important}
 /* قائمة أدوات منسدلة عالموبايل: عائمة فوق المخطط، فتحها وتسكيرها
    ما بيحرّك منطقة المخطط ولا بيغيّر حجمها */
 #view-bubble .bd-diagram-card{position:relative}
