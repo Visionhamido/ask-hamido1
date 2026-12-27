@@ -1,6 +1,6 @@
 Third-party libraries self-hosted for Ask Hamido. Each file retains its original license header where present.
 
-- Tailwind CSS Play CDN build (tailwind-play.js) — MIT License — https://tailwindcss.com
+- Tailwind CSS v3.4.17 static production builds (tailwind-bim.css, tailwind-wall.css) — MIT License — https://tailwindcss.com
 - Three.js r128 and 0.152.2 (three-r128.min.js, three-0.152.2.min.js) — MIT License — https://threejs.org
 - Three.js OrbitControls r128 (orbit-controls-r128.js) — MIT License — https://threejs.org
 - MapLibre GL JS 4.7.1 (maplibre-gl.js, maplibre-gl.css) — BSD-3-Clause License — https://maplibre.org
