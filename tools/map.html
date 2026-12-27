@@ -1,6 +1,6 @@
 <section class="view-section" id="view-map">
 <div class="glass-card relative rounded-3xl p-4 sm:p-6 max-w-6xl mx-auto" id="mapToolCard">
-<style>#mapToolCard:fullscreen{width:100%;height:100dvh;max-height:100dvh;box-sizing:border-box;max-width:none;overflow:hidden;background:#f1f5f9;border-radius:0;display:flex;flex-direction:column;padding:10px}#mapToolCard:fullscreen #mapTitleBlock{display:none}#mapToolCard:fullscreen #mapMainGrid{flex:1 1 auto;min-height:0}#mapToolCard:fullscreen #mapStage{height:100%!important;min-height:0!important}#mapToolCard:fullscreen #mapAside{overflow-y:auto;min-height:0;max-height:100%;padding-inline-end:2px}
+<style>.maplibregl-ctrl-scale{direction:ltr}#mapToolCard:fullscreen{width:100%;height:100dvh;max-height:100dvh;box-sizing:border-box;max-width:none;overflow:hidden;background:#f1f5f9;border-radius:0;display:flex;flex-direction:column;padding:10px}#mapToolCard:fullscreen #mapTitleBlock{display:none}#mapToolCard:fullscreen #mapMainGrid{flex:1 1 auto;min-height:0}#mapToolCard:fullscreen #mapStage{height:100%!important;min-height:0!important}#mapToolCard:fullscreen #mapAside{overflow-y:auto;min-height:0;max-height:100%;padding-inline-end:2px}
 /* فتح/تسكير القوائم ما بيأثر على منطقة الرسم أبداً: العمود الجانبي
    ارتفاعه ثابت قد المسرح وبيتمرر جوّاته */
 #mapMainGrid{align-items:start}
@@ -58,6 +58,7 @@
 <div aria-hidden="true" class="study-loader-stack"><span></span><span></span><span></span><span></span></div>
 <p class="text-white text-sm font-extrabold tracking-wide" id="studyLoaderText">جاري تجهيز الطبقات…</p>
 <div class="w-56 max-w-[70%] h-1.5 rounded-full bg-white/20 overflow-hidden"><div class="study-loader-bar h-full w-1/3 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600"></div></div>
+<button class="px-4 py-2 rounded-xl bg-white/90 text-slate-800 text-xs font-bold cursor-pointer" id="studyCancelBtn" type="button">إلغاء</button>
 </div>
 <style>.study-loader-stack{position:relative;width:120px;height:80px}.study-loader-stack span{position:absolute;left:0;right:0;height:16px;border-radius:8px;background:linear-gradient(90deg,#38bdf8,#1d4ed8);box-shadow:0 8px 18px rgba(14,165,233,.35);animation:studyLayerFloat 1.8s ease-in-out infinite}.study-loader-stack span:nth-child(1){top:60px;animation-delay:0s;opacity:.55}.study-loader-stack span:nth-child(2){top:44px;animation-delay:.2s;opacity:.7}.study-loader-stack span:nth-child(3){top:28px;animation-delay:.4s;opacity:.85}.study-loader-stack span:nth-child(4){top:12px;animation-delay:.6s;opacity:1}
         @keyframes studyLayerFloat{0%,100%{transform:translateY(0) scaleX(1)}50%{transform:translateY(-10px) scaleX(1.05)}}.study-loader-bar{animation:studyLoaderSweep 1.3s ease-in-out infinite}
@@ -118,6 +119,7 @@
 </div>
 <div class="grid grid-cols-2 gap-2">
 <button class="px-3 py-2 rounded-xl bg-slate-100  text-slate-800 text-xs font-bold cursor-pointer" id="studyExportRect" type="button"><i class="fa-regular fa-square ml-1"></i> تصدير مستطيل</button>
+<button class="px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold cursor-pointer" id="studyExportDxf" type="button"><i class="fa-solid fa-drafting-compass ml-1"></i> تصدير DXF</button>
 <select class="px-2 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-700 cursor-pointer" id="studyExportQuality" aria-label="دقة التصدير"><option value="low">دقة منخفضة</option><option value="normal" selected>دقة عادية</option><option value="ultra">دقة مرتفعة جداً جداً</option></select>
 </div>
 </div>
