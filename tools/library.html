@@ -5,18 +5,6 @@
 <h1 class="text-2xl sm:text-3xl font-black text-slate-900">
               المكتبة الشاملة <span class="text-blue-700 font-mono" id="libTotalCountText">—</span> مرجع
             </h1>
-<!-- JSON File Importer & Export -->
-<div class="flex flex-wrap items-center gap-2.5">
-<label class="px-4 py-2.5 rounded-xl bg-blue-50  text-blue-800 border border-blue-200 text-xs sm:text-sm font-extrabold flex items-center gap-2 cursor-pointer transition">
-<i class="fa-solid fa-file-import text-blue-600"></i>
-<span>استيراد ملف JSON</span>
-<input accept=".json" class="hidden" id="jsonFileInput" onchange="handleJsonUpload(event)" type="file"/>
-</label>
-<button class="bd-btn-primary px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 transition cursor-pointer" id="toggleShowAllBtn" onclick="toggleShowAllLibrary()" type="button">
-<i class="fa-solid fa-list-ul text-sky-400"></i>
-<span id="toggleShowAllLabel">عرض الكل دفعة واحدة</span>
-</button>
-</div>
 </div>
 <!-- Library Filter Bar: search (half) + type dropdown + inside-the-type dropdown -->
 <div class="lib-filter-bar">
