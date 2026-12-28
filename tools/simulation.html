@@ -21,6 +21,12 @@
 .sim-fillet.ready b{display:inline}
 #pp-tools .sim-fillet{align-self:center;min-height:42px;padding:0 4px}
 .sim-controls{background:linear-gradient(180deg,#fff,#f8fbff);color:#0f172a;border:1px solid #dbeafe;border-radius:14px;padding:11px 13px;margin-bottom:10px;font-size:12px;box-shadow:0 5px 16px rgba(15,41,100,.05)}
+/* أزرار التحكم كلها نفس الحجم ومتتالية بلا فراغات (طلب Mo) */
+.sim-controls .sim-acc-body{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sim-controls .sim-acc-body>:first-child{grid-column:1/-1;display:flex;gap:8px}
+.sim-controls .sim-acc-body>:first-child select{flex:1;min-width:0;width:100%}
+.sim-controls .row{display:contents}
+.sim-controls .row button{width:100%;height:100%;min-height:40px;padding:8px 4px;border-radius:12px;corner-shape:squircle}
 /* قائمة شكل العمود الصغيرة تحت زر عمود: دائرة أو مربع */
 #af-tools,#ac-tools,#pp-tools{position:relative}
 .sim-colmenu{position:absolute;z-index:30;display:none;gap:6px;padding:6px;background:#fff;border:1px solid #d7e0ec;border-radius:12px;corner-shape:squircle;box-shadow:0 10px 26px rgba(15,23,42,.16)}
